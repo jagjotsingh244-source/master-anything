@@ -1,0 +1,44 @@
+digraph genesis {
+  rankdir=LR;
+  node [shape=box,fontname="system-ui"];
+  "file:.claude/skills/bmad-advanced-elicitation/scripts/pick_methods.py" [label=".claude/skills/bmad-advanced-elicitation/scripts/pick_methods.py",class="file"];
+  "file:.claude/skills/bmad-agent-po/scripts/frontmatter.py" [label=".claude/skills/bmad-agent-po/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmad-agent-po/scripts/memlog.py" [label=".claude/skills/bmad-agent-po/scripts/memlog.py",class="file"];
+  "file:.claude/skills/bmad-agent-po/scripts/read_store.py" [label=".claude/skills/bmad-agent-po/scripts/read_store.py",class="file"];
+  "file:.claude/skills/bmad-brainstorming/scripts/brain.py" [label=".claude/skills/bmad-brainstorming/scripts/brain.py",class="file"];
+  "file:.claude/skills/bmad-brainstorming/scripts/frontmatter.py" [label=".claude/skills/bmad-brainstorming/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmad-brainstorming/scripts/ideas.py" [label=".claude/skills/bmad-brainstorming/scripts/ideas.py",class="file"];
+  "file:.claude/skills/bmad-customize/scripts/frontmatter.py" [label=".claude/skills/bmad-customize/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmad-customize/scripts/list_customizable_skills.py" [label=".claude/skills/bmad-customize/scripts/list_customizable_skills.py",class="file"];
+  "file:.claude/skills/bmad-deep-recon/scripts/frontmatter.py" [label=".claude/skills/bmad-deep-recon/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmad-deep-recon/scripts/recon_kit.py" [label=".claude/skills/bmad-deep-recon/scripts/recon_kit.py",class="file"];
+  "file:.claude/skills/bmad-facilitate/scripts/frontmatter.py" [label=".claude/skills/bmad-facilitate/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmad-facilitate/scripts/progress.py" [label=".claude/skills/bmad-facilitate/scripts/progress.py",class="file"];
+  "file:.claude/skills/bmad-forge-idea/scripts/resolve_personas.py" [label=".claude/skills/bmad-forge-idea/scripts/resolve_personas.py",class="file"];
+  "file:.claude/skills/bmad-party-mode/scripts/party_memory.py" [label=".claude/skills/bmad-party-mode/scripts/party_memory.py",class="file"];
+  "file:.claude/skills/bmad-party-mode/scripts/resolve_party.py" [label=".claude/skills/bmad-party-mode/scripts/resolve_party.py",class="file"];
+  "file:.claude/skills/bmad-retrospective/scripts/git_evidence.py" [label=".claude/skills/bmad-retrospective/scripts/git_evidence.py",class="file"];
+  "file:.claude/skills/bmad-shard-pro/scripts/frontmatter.py" [label=".claude/skills/bmad-shard-pro/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmad-shard-pro/scripts/shard_tool.py" [label=".claude/skills/bmad-shard-pro/scripts/shard_tool.py",class="file"];
+  "file:.claude/skills/bmad/scripts/bmod_utils.py" [label=".claude/skills/bmad/scripts/bmod_utils.py",class="file"];
+  "file:.claude/skills/bmad/scripts/config_utils.py" [label=".claude/skills/bmad/scripts/config_utils.py",class="file"];
+  "file:.claude/skills/bmad/scripts/detect_env.py" [label=".claude/skills/bmad/scripts/detect_env.py",class="file"];
+  "file:.claude/skills/bmad/scripts/frontmatter.py" [label=".claude/skills/bmad/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmad/scripts/knowledge.py" [label=".claude/skills/bmad/scripts/knowledge.py",class="file"];
+  "file:.claude/skills/bmad/scripts/list_templates.py" [label=".claude/skills/bmad/scripts/list_templates.py",class="file"];
+  "file:.claude/skills/bmad/scripts/migrate_v6.py" [label=".claude/skills/bmad/scripts/migrate_v6.py",class="file"];
+  "file:.claude/skills/bmad/scripts/modules.py" [label=".claude/skills/bmad/scripts/modules.py",class="file"];
+  "file:.claude/skills/bmad/scripts/render_skill.py" [label=".claude/skills/bmad/scripts/render_skill.py",class="file"];
+  "file:.claude/skills/bmad/scripts/resolve_config.py" [label=".claude/skills/bmad/scripts/resolve_config.py",class="file"];
+  "file:.claude/skills/bmad/scripts/resolve_customization.py" [label=".claude/skills/bmad/scripts/resolve_customization.py",class="file"];
+  "file:.claude/skills/bmad/scripts/roster.py" [label=".claude/skills/bmad/scripts/roster.py",class="file"];
+  "file:.claude/skills/bmad/scripts/setup_check.py" [label=".claude/skills/bmad/scripts/setup_check.py",class="file"];
+  "file:.claude/skills/bmad/scripts/setup.py" [label=".claude/skills/bmad/scripts/setup.py",class="file"];
+  "file:.claude/skills/bmad/scripts/stamp_release.py" [label=".claude/skills/bmad/scripts/stamp_release.py",class="file"];
+  "file:.claude/skills/bmad/scripts/startup_check.py" [label=".claude/skills/bmad/scripts/startup_check.py",class="file"];
+  "file:.claude/skills/bmad/scripts/validate_manifests.py" [label=".claude/skills/bmad/scripts/validate_manifests.py",class="file"];
+  "file:.claude/skills/bmod-method/scripts/frontmatter.py" [label=".claude/skills/bmod-method/scripts/frontmatter.py",class="file"];
+  "file:.claude/skills/bmod-method/scripts/spec_lint.py" [label=".claude/skills/bmod-method/scripts/spec_lint.py",class="file"];
+  "file:.claude/skills/bmod-method/scripts/tickets.py" [label=".claude/skills/bmod-method/scripts/tickets.py",class="file"];
+
+}

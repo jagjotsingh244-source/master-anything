@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "project": "master anything ",
+  "revision": null,
+  "sourceHash": "35be3cf44bbe29b849e677cb2071946e98b244ae37b289a58ccd11df4a3dbbc7",
+  "provenance": {
+    "tool": "genesis-graphizer",
+    "method": "static-analysis",
+    "confidenceScale": "0..1"
+  },
+  "nodes": [
+    {
+      "id": "file:.claude/skills/bmad-advanced-elicitation/scripts/pick_methods.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-advanced-elicitation/scripts/pick_methods.py",
+      "path": ".claude/skills/bmad-advanced-elicitation/scripts/pick_methods.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "9208f7bcae8bd85b34bc0aaddbf721b8e857c43cbd4db943bbb9aacee69709bf"
+    },
+    {
+      "id": "file:.claude/skills/bmad-agent-po/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-agent-po/scripts/frontmatter.py",
+      "path": ".claude/skills/bmad-agent-po/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad-agent-po/scripts/memlog.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-agent-po/scripts/memlog.py",
+      "path": ".claude/skills/bmad-agent-po/scripts/memlog.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "ea738f3c42e939dae48910aaa6051d8009953b7ba3f9be941f8aad5db1194f2e"
+    },
+    {
+      "id": "file:.claude/skills/bmad-agent-po/scripts/read_store.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-agent-po/scripts/read_store.py",
+      "path": ".claude/skills/bmad-agent-po/scripts/read_store.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "319cd1c29727bbfb58bf6465627ea481f61427392a3507e5382c484f16099115"
+    },
+    {
+      "id": "file:.claude/skills/bmad-brainstorming/scripts/brain.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-brainstorming/scripts/brain.py",
+      "path": ".claude/skills/bmad-brainstorming/scripts/brain.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "956aeeb8b6e40606814a72a8074ca988bf716e14d11b5d8803c8ac5fa0bdd9bb"
+    },
+    {
+      "id": "file:.claude/skills/bmad-brainstorming/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-brainstorming/scripts/frontmatter.py",
+      "path": ".claude/skills/bmad-brainstorming/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad-brainstorming/scripts/ideas.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-brainstorming/scripts/ideas.py",
+      "path": ".claude/skills/bmad-brainstorming/scripts/ideas.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "60c55016eb86ea1dd87794819a142e78ad1fc818833487379c3602ec8d5b9622"
+    },
+    {
+      "id": "file:.claude/skills/bmad-customize/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-customize/scripts/frontmatter.py",
+      "path": ".claude/skills/bmad-customize/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad-customize/scripts/list_customizable_skills.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-customize/scripts/list_customizable_skills.py",
+      "path": ".claude/skills/bmad-customize/scripts/list_customizable_skills.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "06dd97edf112171ca8dd71a5ab31ab3c87670032dd1a7411ec9fb4709d6f7c5d"
+    },
+    {
+      "id": "file:.claude/skills/bmad-deep-recon/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-deep-recon/scripts/frontmatter.py",
+      "path": ".claude/skills/bmad-deep-recon/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad-deep-recon/scripts/recon_kit.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-deep-recon/scripts/recon_kit.py",
+      "path": ".claude/skills/bmad-deep-recon/scripts/recon_kit.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "4d1fa620a8b5b4bb1f430c32ba8bf1489973d6842fd958c0c0379ed05ec762f7"
+    },
+    {
+      "id": "file:.claude/skills/bmad-facilitate/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-facilitate/scripts/frontmatter.py",
+      "path": ".claude/skills/bmad-facilitate/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad-facilitate/scripts/progress.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-facilitate/scripts/progress.py",
+      "path": ".claude/skills/bmad-facilitate/scripts/progress.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "3b9a7067e8dc0a3b9148e85d399ec15770a923a0efa60d5dcde234dde042869f"
+    },
+    {
+      "id": "file:.claude/skills/bmad-forge-idea/scripts/resolve_personas.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-forge-idea/scripts/resolve_personas.py",
+      "path": ".claude/skills/bmad-forge-idea/scripts/resolve_personas.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "be4650a8fdea2aee2acd60f463de3ea02448ccb7f2f9a86fc5536a094146347b"
+    },
+    {
+      "id": "file:.claude/skills/bmad-party-mode/scripts/party_memory.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-party-mode/scripts/party_memory.py",
+      "path": ".claude/skills/bmad-party-mode/scripts/party_memory.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "febdc18dfa7342a4b0eaa9aca86263b2ab4b3b8c2d1b25366457e1322636ac75"
+    },
+    {
+      "id": "file:.claude/skills/bmad-party-mode/scripts/resolve_party.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-party-mode/scripts/resolve_party.py",
+      "path": ".claude/skills/bmad-party-mode/scripts/resolve_party.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "1095c0fc991c4cb23e9a739a1d2e0caba8e93166b7da5bfc3e7f0e432358be90"
+    },
+    {
+      "id": "file:.claude/skills/bmad-retrospective/scripts/git_evidence.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-retrospective/scripts/git_evidence.py",
+      "path": ".claude/skills/bmad-retrospective/scripts/git_evidence.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "1e5b66f9316b0b156e0fa13194139a2badac64e4d208d321cf74d95f3bc2657c"
+    },
+    {
+      "id": "file:.claude/skills/bmad-shard-pro/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-shard-pro/scripts/frontmatter.py",
+      "path": ".claude/skills/bmad-shard-pro/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad-shard-pro/scripts/shard_tool.py",
+      "type": "file",
+      "label": ".claude/skills/bmad-shard-pro/scripts/shard_tool.py",
+      "path": ".claude/skills/bmad-shard-pro/scripts/shard_tool.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "adf67f94dbd6fa729055a59bc5ba6efcd38550350fc3fc02c6d736c7e77444ef"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/bmod_utils.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/bmod_utils.py",
+      "path": ".claude/skills/bmad/scripts/bmod_utils.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "14401267ef21545eac124764ca3ef85bfa5ea6dfedb656710639e7acfa270e67"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/config_utils.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/config_utils.py",
+      "path": ".claude/skills/bmad/scripts/config_utils.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "2b3509a3e0875be146a5b2791a4eee30919abe2bf11856f2556aba2d84cdbbed"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/detect_env.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/detect_env.py",
+      "path": ".claude/skills/bmad/scripts/detect_env.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "e4f1fe3b59b7c79d77abf62e05d4e5103e6e5be0cc80e6f0dd944396c57604cd"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/frontmatter.py",
+      "path": ".claude/skills/bmad/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/knowledge.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/knowledge.py",
+      "path": ".claude/skills/bmad/scripts/knowledge.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "b5658dd6782ea992894235b7498b724b634f76ffec07908d6bd644c6bb0cfa70"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/list_templates.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/list_templates.py",
+      "path": ".claude/skills/bmad/scripts/list_templates.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "046622eac111b89d40159ee236b3eb71060a6de0761106764c3bc2ed947cbc92"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/migrate_v6.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/migrate_v6.py",
+      "path": ".claude/skills/bmad/scripts/migrate_v6.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "17e680369aabc6032a15fd726b26d33511d37dfa96bacb5548cf5b287d9b231d"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/modules.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/modules.py",
+      "path": ".claude/skills/bmad/scripts/modules.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "274820c959ff83fbf7766f0c54a2a10781506f6a624bdc7cc92d005ecbe1a35e"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/render_skill.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/render_skill.py",
+      "path": ".claude/skills/bmad/scripts/render_skill.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "802b9f8f4ebce0e80b2b51ffe2bdda7a4d36d40dbfa7a5d847571647518bd7db"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/resolve_config.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/resolve_config.py",
+      "path": ".claude/skills/bmad/scripts/resolve_config.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "21ea0e19cc36f5acfad5676184f9c88a54bb55f04fa51da09f2e47f50be07289"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/resolve_customization.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/resolve_customization.py",
+      "path": ".claude/skills/bmad/scripts/resolve_customization.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "a0d954f41acef9033952e11db0a8c69cf55ac5715957a4cf938d95608b6352ec"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/roster.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/roster.py",
+      "path": ".claude/skills/bmad/scripts/roster.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "d00618be43e8fc8937880b7fe167b2b16306ae04de08440bc708e525b51310f4"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/setup_check.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/setup_check.py",
+      "path": ".claude/skills/bmad/scripts/setup_check.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "bd0c1ebb3fb4ec87f45a3fa9549ac3f22516bb9a5de2066b74d3273a3b8114f8"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/setup.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/setup.py",
+      "path": ".claude/skills/bmad/scripts/setup.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "fd7da275d4c03d916cbd11f752c717e63c8390a295abaafb8eb46de7c746c72f"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/stamp_release.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/stamp_release.py",
+      "path": ".claude/skills/bmad/scripts/stamp_release.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "9cacf40e452ea4117fb11ce6f860906993332b05086baca414fa5a74e4ae2697"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/startup_check.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/startup_check.py",
+      "path": ".claude/skills/bmad/scripts/startup_check.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "349edf06b5d7c7546c35eb225ba03612cb1a0f46b0a695d590ae9c3b737cc1bc"
+    },
+    {
+      "id": "file:.claude/skills/bmad/scripts/validate_manifests.py",
+      "type": "file",
+      "label": ".claude/skills/bmad/scripts/validate_manifests.py",
+      "path": ".claude/skills/bmad/scripts/validate_manifests.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "115ad1e3e3e9cadb27c4d564486a0bee2e73ddbfffc01837faf83d5c8cfc1a36"
+    },
+    {
+      "id": "file:.claude/skills/bmod-method/scripts/frontmatter.py",
+      "type": "file",
+      "label": ".claude/skills/bmod-method/scripts/frontmatter.py",
+      "path": ".claude/skills/bmod-method/scripts/frontmatter.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec"
+    },
+    {
+      "id": "file:.claude/skills/bmod-method/scripts/spec_lint.py",
+      "type": "file",
+      "label": ".claude/skills/bmod-method/scripts/spec_lint.py",
+      "path": ".claude/skills/bmod-method/scripts/spec_lint.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "09b89ef6cd5e51ae918cca81533bcc079d64014b1f964b9f11a9ef87a1aceac4"
+    },
+    {
+      "id": "file:.claude/skills/bmod-method/scripts/tickets.py",
+      "type": "file",
+      "label": ".claude/skills/bmod-method/scripts/tickets.py",
+      "path": ".claude/skills/bmod-method/scripts/tickets.py",
+      "language": "python",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "e6feae7a0338bf23b36b584ea183cad8a7c477b8d62db3c822fc45c29255b3ff"
+    }
+  ],
+  "edges": [],
+  "warnings": [
+    "Python AST unavailable: Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 415, in generic_visit\n    self.visit(item)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"<string>\", line 11, in visit_ImportFrom\nAttributeError: module 'sys' has no attribute 'stdlib_module_names'"
+  ],
+  "stats": {
+    "unresolvedCalls": 0
+  }
+}
