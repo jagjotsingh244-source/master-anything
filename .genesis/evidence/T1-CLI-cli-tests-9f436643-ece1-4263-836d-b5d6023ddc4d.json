@@ -1,0 +1,30 @@
+{
+  "task": "T1-CLI",
+  "gate": "cli-tests",
+  "kind": "command",
+  "attempt": "9f436643-ece1-4263-836d-b5d6023ddc4d",
+  "command": "node --test test/cli.test.ts",
+  "started_at": "2026-12-08T18:17:12.710Z",
+  "observed_at": "2026-12-08T18:17:14.021Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "✔ claude: text only, prompt and context on stdin (157.664459ms)\n✔ codex: read-only sandbox, prompt from stdin (112.277ms)\n✔ agy: stream-json in, result event parsed out (116.721ms)\n✔ folder grants read-only access and is the cwd (240.509417ms)\n✔ non-zero exit rejects with stderr (86.211208ms)\n✔ a hung CLI is killed at the timeout (303.479083ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1153.264375\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "57445fd390f66b1f1e1deaf6a2f05743f1eadce6",
+    "dirty": true
+  },
+  "source_hash": "0fd71a2b363232d29c6d7b2ec907961b1099731ae659d703cc0f9092ecadc334",
+  "before_hash": "0fd71a2b363232d29c6d7b2ec907961b1099731ae659d703cc0f9092ecadc334",
+  "config_hash": "509f9103fc847b0fd4b3bdd405566962a155ca06df9ad9ad54952162e0f300ca",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "d07c751649b2e9d3734eb51e244d917b01ab5815f54493f7020961550b77a9e0"
+}

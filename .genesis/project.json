@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-08T17:52:19.400Z"
+    "updated_at": "2026-12-08T18:17:14.057Z"
   },
   "policy": {
     "ponytail": "full",
@@ -323,6 +323,16 @@
       "recorded_at": "2026-12-08T17:52:19.399Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-e1229886",
+      "title": "CLI call permissions",
+      "text": "Each CLI call is text-only by default (no tools, no session saved). The app decides the context. Prompt+context go through stdin. An optional folder grants read-only access to that goal folder so the CLI itself reads learner files (PDF, Markdown, transcripts); the app does not parse files. No write or shell access.",
+      "status": "accepted",
+      "source": "human 2026-12-08",
+      "recorded_at": "2026-12-08T18:02:00.696Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -370,6 +380,15 @@
       "source": "https://antigravity.google/docs/cli/headless ; https://github.com/google-antigravity/antigravity-cli/issues/76 ; https://discuss.ai.google.dev/t/is-invoking-the-official-antigravity-cli-agy-print-from-a-third-party-developer-tool-an-acceptable-use/175462",
       "tags": [],
       "recorded_at": "2026-12-08T17:25:20.736Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-24b485cd",
+      "title": "T1 live CLI proof (macOS, 2026-12-08)",
+      "text": "Proven live via src/main/cli: claude 2.1.335 (-p, prompt on stdin, --tools \"\" or Read), codex-cli 0.174.0 (exec --sandbox read-only --ephemeral -, stdin), agy 1.5.23 (stdin only as stream-json {event:user,message:{role,content}} with -p=; reply in the result event). Each answered, read a file in the goal folder, and was blocked from writing. agy --sandbox only restricts the terminal and agy --mode plan turns the prompt into /plan, so per-call --settings permissions.deny rules are used; without them agy wrote a file because of the learner's own autoExecutionPolicy. Not proven: Windows (code path only), reads outside the folder are not hard-blocked for codex/agy.",
+      "source": "live run 2026-12-08",
+      "tags": [],
+      "recorded_at": "2026-12-08T18:17:10.622Z",
       "paths": []
     }
   ],
@@ -432,8 +451,14 @@
           "kind": "command",
           "command": "node --test test/cli.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T1-CLI-cli-tests-9f436643-ece1-4263-836d-b5d6023ddc4d.json",
+            "hash": "d07c751649b2e9d3734eb51e244d917b01ab5815f54493f7020961550b77a9e0",
+            "source_hash": "0fd71a2b363232d29c6d7b2ec907961b1099731ae659d703cc0f9092ecadc334",
+            "config_hash": "509f9103fc847b0fd4b3bdd405566962a155ca06df9ad9ad54952162e0f300ca",
+            "observed_at": "2026-12-08T18:17:14.021Z"
+          }
         },
         {
           "id": "independent-review",
@@ -1107,7 +1132,32 @@
   "learning_proposals": [],
   "cleanup_proposals": [],
   "controls": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "9f436643-ece1-4263-836d-b5d6023ddc4d",
+      "task": "T1-CLI",
+      "kind": "gate",
+      "command": "node --test test/cli.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 86462,
+      "child_pid": 86479,
+      "started_at": "2026-12-08T18:17:12.710Z",
+      "status": "passed",
+      "before_hash": "0fd71a2b363232d29c6d7b2ec907961b1099731ae659d703cc0f9092ecadc334",
+      "config_hash": "509f9103fc847b0fd4b3bdd405566962a155ca06df9ad9ad54952162e0f300ca",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-08T18:17:14.021Z"
+    }
+  ],
   "authorizations": [],
   "experiments": [],
   "incidents": [],
