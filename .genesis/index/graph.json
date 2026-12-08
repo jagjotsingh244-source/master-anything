@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "project": "master anything ",
-  "revision": null,
-  "sourceHash": "35be3cf44bbe29b849e677cb2071946e98b244ae37b289a58ccd11df4a3dbbc7",
+  "revision": "0bfb9c351234d435a4972939027500b160f12803",
+  "sourceHash": "56ca5bfe829e49cd300b31bf435f4efae2c9c5f4fb5c857f341b297409bea24b",
   "provenance": {
     "tool": "genesis-graphizer",
     "method": "static-analysis",
@@ -398,13 +398,415 @@
       "confidence": 1,
       "extractor": "filesystem",
       "contentHash": "e6feae7a0338bf23b36b584ea183cad8a7c477b8d62db3c822fc45c29255b3ff"
+    },
+    {
+      "id": "file:src/main/cli/index.ts",
+      "type": "file",
+      "label": "src/main/cli/index.ts",
+      "path": "src/main/cli/index.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "1533aeba8aa06a55932296d79d0f9ceb27379d087a8b518eac7c50ceaa090881"
+    },
+    {
+      "id": "file:test/cli.test.ts",
+      "type": "file",
+      "label": "test/cli.test.ts",
+      "path": "test/cli.test.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "25a868acf2ade6614db52623c23e240080d76bcae0e996f6bea8c15d795bb06c"
+    },
+    {
+      "id": "runtime:javascript:assert",
+      "type": "runtime",
+      "label": "assert",
+      "language": "javascript",
+      "confidence": 0.85,
+      "extractor": "standard-library",
+      "contentHash": "0d6f8ae8d65e0d19074ed44cdad5dba87962922ff54d8addaf83434512e5f030"
+    },
+    {
+      "id": "runtime:javascript:child_process",
+      "type": "runtime",
+      "label": "child_process",
+      "language": "javascript",
+      "confidence": 0.85,
+      "extractor": "standard-library",
+      "contentHash": "6e1742450f7f56b80f1004a8a04675b38781504a842956d2dc868e1ff82f444c"
+    },
+    {
+      "id": "runtime:javascript:fs",
+      "type": "runtime",
+      "label": "fs",
+      "language": "javascript",
+      "confidence": 0.85,
+      "extractor": "standard-library",
+      "contentHash": "ce2a049758b0dbddfa6a0d8494e0984d628f657a4f878a68363051b6a88a7a66"
+    },
+    {
+      "id": "runtime:javascript:os",
+      "type": "runtime",
+      "label": "os",
+      "language": "javascript",
+      "confidence": 0.85,
+      "extractor": "standard-library",
+      "contentHash": "e1ee9770965255b5fb95a16d76225c6a777834d75aff4e3f658fded143df319b"
+    },
+    {
+      "id": "runtime:javascript:path",
+      "type": "runtime",
+      "label": "path",
+      "language": "javascript",
+      "confidence": 0.85,
+      "extractor": "standard-library",
+      "contentHash": "8e9e99a892940fe6824c66f1743a5359c95f727c8518cd02475056bed12dbba5"
+    },
+    {
+      "id": "runtime:javascript:test",
+      "type": "runtime",
+      "label": "test",
+      "language": "javascript",
+      "confidence": 0.85,
+      "extractor": "standard-library",
+      "contentHash": "d8f4a420508fa7a66c7bd6c179ef1524cac0cb9eef947356016e7daafe68ceeb"
+    },
+    {
+      "id": "symbol:src/main/cli/index.ts#function:args",
+      "type": "symbol",
+      "kind": "function",
+      "name": "args",
+      "label": "args",
+      "path": "src/main/cli/index.ts",
+      "line": 18,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "4b8a9dba4eb3ffefc2aa50757162416073ae8693f85ad4cbeb49929893d5fd46"
+    },
+    {
+      "id": "symbol:src/main/cli/index.ts#function:ask",
+      "type": "symbol",
+      "kind": "function",
+      "name": "ask",
+      "label": "ask",
+      "path": "src/main/cli/index.ts",
+      "line": 49,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "c5ecab8b19d70cc434ef8584b16536c12f790a8581086875df9e534fb7def8b0"
+    },
+    {
+      "id": "symbol:src/main/cli/index.ts#function:reply",
+      "type": "symbol",
+      "kind": "function",
+      "name": "reply",
+      "label": "reply",
+      "path": "src/main/cli/index.ts",
+      "line": 42,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "9195e2025241f5e2c545a8406cab83f72243bd6b5c9c942829a992e41a21acf6"
+    },
+    {
+      "id": "symbol:src/main/cli/index.ts#function:stdin",
+      "type": "symbol",
+      "kind": "function",
+      "name": "stdin",
+      "label": "stdin",
+      "path": "src/main/cli/index.ts",
+      "line": 37,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "68e5b435a840dc20331a90b963ed46ac737de6a1f2207e261e0670d28f6155b2"
+    },
+    {
+      "id": "symbol:src/main/cli/index.ts#interface:Ask",
+      "type": "symbol",
+      "kind": "interface",
+      "name": "Ask",
+      "label": "Ask",
+      "path": "src/main/cli/index.ts",
+      "line": 10,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "25b33979b9448514adf26db0c1ce2d412ebe937f9148208d044c97f60c99f2fe"
+    },
+    {
+      "id": "symbol:src/main/cli/index.ts#type:Cli",
+      "type": "symbol",
+      "kind": "type",
+      "name": "Cli",
+      "label": "Cli",
+      "path": "src/main/cli/index.ts",
+      "line": 8,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "0285b4f137f2cbaa8c39ddb94d93ff2dde385cbbaa7acc6cb82d538492e42328"
+    },
+    {
+      "id": "symbol:test/cli.test.ts#function:call",
+      "type": "symbol",
+      "kind": "function",
+      "name": "call",
+      "label": "call",
+      "path": "test/cli.test.ts",
+      "line": 29,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "275a4df1511ba5b75928c00e2c66415805a9707269292d0d5db604cece65c91e"
+    },
+    {
+      "id": "symbol:test/cli.test.ts#variable:fake",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "fake",
+      "label": "fake",
+      "path": "test/cli.test.ts",
+      "line": 10,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "7ab218ea0aba96d40554ee3bf813054a97036fd3501b61180218ab880b10de1c"
+    },
+    {
+      "id": "symbol:test/cli.test.ts#variable:input",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "input",
+      "label": "input",
+      "path": "test/cli.test.ts",
+      "line": 12,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "890c61ffeca5418926265bde395e91f4cde6a6286171d9b5c35a1ce1ba597afd"
+    },
+    {
+      "id": "symbol:test/cli.test.ts#variable:name",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "name",
+      "label": "name",
+      "path": "test/cli.test.ts",
+      "line": 11,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "7f91261430e777c1f3b39e9f810138c4572fc106719ef53dc82d19c1fcfafa46"
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "type": "calls",
+      "source": "symbol:src/main/cli/index.ts#function:ask",
+      "target": "symbol:src/main/cli/index.ts#function:args",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/cli/index.ts#function:ask",
+      "target": "symbol:src/main/cli/index.ts#function:stdin",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:test/cli.test.ts#function:call",
+      "target": "symbol:src/main/cli/index.ts#function:ask",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/cli/index.ts",
+      "target": "symbol:src/main/cli/index.ts#function:args",
+      "line": 18,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/cli/index.ts",
+      "target": "symbol:src/main/cli/index.ts#function:ask",
+      "line": 49,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/cli/index.ts",
+      "target": "symbol:src/main/cli/index.ts#function:reply",
+      "line": 42,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/cli/index.ts",
+      "target": "symbol:src/main/cli/index.ts#function:stdin",
+      "line": 37,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/cli/index.ts",
+      "target": "symbol:src/main/cli/index.ts#interface:Ask",
+      "line": 10,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/cli/index.ts",
+      "target": "symbol:src/main/cli/index.ts#type:Cli",
+      "line": 8,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:test/cli.test.ts",
+      "target": "symbol:test/cli.test.ts#function:call",
+      "line": 29,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:test/cli.test.ts",
+      "target": "symbol:test/cli.test.ts#variable:fake",
+      "line": 10,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:test/cli.test.ts",
+      "target": "symbol:test/cli.test.ts#variable:input",
+      "line": 12,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:test/cli.test.ts",
+      "target": "symbol:test/cli.test.ts#variable:name",
+      "line": 11,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/cli/index.ts",
+      "target": "runtime:javascript:child_process",
+      "specifier": "node:child_process",
+      "line": 5,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/cli/index.ts",
+      "target": "runtime:javascript:os",
+      "specifier": "node:os",
+      "line": 6,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/cli.test.ts",
+      "target": "file:src/main/cli/index.ts",
+      "specifier": "../src/main/cli/index.ts",
+      "line": 7,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/cli.test.ts",
+      "target": "runtime:javascript:assert",
+      "specifier": "node:assert/strict",
+      "line": 3,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/cli.test.ts",
+      "target": "runtime:javascript:fs",
+      "specifier": "node:fs",
+      "line": 4,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/cli.test.ts",
+      "target": "runtime:javascript:os",
+      "specifier": "node:os",
+      "line": 5,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/cli.test.ts",
+      "target": "runtime:javascript:path",
+      "specifier": "node:path",
+      "line": 6,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/cli.test.ts",
+      "target": "runtime:javascript:path",
+      "specifier": "path",
+      "line": 11,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/cli.test.ts",
+      "target": "runtime:javascript:test",
+      "specifier": "node:test",
+      "line": 2,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    }
+  ],
   "warnings": [
     "Python AST unavailable: Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 415, in generic_visit\n    self.visit(item)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"<string>\", line 11, in visit_ImportFrom\nAttributeError: module 'sys' has no attribute 'stdlib_module_names'"
   ],
   "stats": {
-    "unresolvedCalls": 0
+    "unresolvedCalls": 27
   }
 }

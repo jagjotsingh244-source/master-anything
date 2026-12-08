@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-08T18:17:14.057Z"
+    "updated_at": "2026-12-08T18:17:39.854Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1163,14 +1163,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-08T17:40:49.854Z",
+    "at": "2026-12-08T18:17:39.826Z",
     "revision": {
-      "commit": null,
-      "dirty": null,
-      "source_hash": "029f5837fde78b326d3160f23dcaa34d97f06ac0cfa0ad165c539e6e2433d836"
+      "commit": "0bfb9c351234d435a4972939027500b160f12803",
+      "dirty": false,
+      "source_hash": "0fd71a2b363232d29c6d7b2ec907961b1099731ae659d703cc0f9092ecadc334"
     },
-    "active_task": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "active_task": "T1-CLI",
+    "next_action": "Prove claude -p, codex exec and agy -p as subprocesses; record what works."
   },
   "legacy": null
 }
