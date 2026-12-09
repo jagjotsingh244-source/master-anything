@@ -1,0 +1,13 @@
+{
+  "task": "T3-PROBE-PLAN",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "c62ae746-08b6-415a-b885-6f2d894c182d",
+  "human": "Jagjot Singh",
+  "reason": "Owner reviewed the T3 diff file by file (prompts, probe/plan modules, storage, IPC, screens, docs, tests) and live-run evidence; open: native file picker/drag-drop in the real window, Windows, codex PDF reading",
+  "observed_at": "2026-12-09T08:04:52.337Z",
+  "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+  "config_hash": "5c427bde16a43b9bcafd4327c44018f93972ee5b530c13f660d1d319eefd8453",
+  "reviewed_proofs": "ffd722a2447c4eb171c593f81ea242bcd93df5080aa295c26d28356b0243193c",
+  "hash": "bcf2e776304b1e7bb86b1a49afd8fd3eda4a0ca72ec89889d8f0ee9241fc905a"
+}

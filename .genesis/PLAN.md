@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: Jagjot Singh at 2026-12-09T07:11:01.067Z
+- plan approval: Jagjot Singh at 2026-12-09T08:08:43.037Z
 
 ## Tasks
 
@@ -26,15 +26,15 @@
 
 ### T3-PROBE-PLAN — After a design session with the owner fixes the probe and plan prompt.md files, the learner states a goal, adds any files, answers MCQ probe questions (4 options, I don't know, confidence slider, optional-when-IDK reasoning), and gets an ordered big-picture-first plan with done/remaining status.
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-15, NFR-4, AC-2, AC-3, AC-9
-- scope: src, prompts, test
-- gates: probe-plan-tests: node --test test/probe.test.ts test/plan.test.ts, independent-review: pending
+- scope: src, prompts, test, SPEC.md, docs/DESIGN.md, package.json, package-lock.json
+- gates: probe-plan-tests: node --test test/probe.test.ts test/plan.test.ts, independent-review: pass
 - next: Run the probe/plan design session with the owner.
 
 ### T4-TEACH — After a design session with the owner fixes the teaching method, visuals and teach prompt.md, each concept runs story -> free-text prediction -> explanation from the learner's reasoning -> correction loop until right or skipped, with bounded per-concept context.
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-9, FR-10, FR-11, FR-12, FR-14, AC-4, AC-5
 - scope: src, prompts, test
 - gates: teach-tests: node --test test/teach.test.ts, independent-review: pending

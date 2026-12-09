@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T07:36:57.470Z"
+    "updated_at": "2026-12-09T08:09:10.413Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,9 +25,9 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T3-PROBE-PLAN",
+    "active_task": "T4-TEACH",
     "blocker": null,
-    "next_action": "Run the probe/plan design session with the owner."
+    "next_action": "Run the teaching design session with the owner."
   },
   "commands": {},
   "workflow": {
@@ -74,14 +74,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-09T07:08:42.479Z",
-      "source_hash": "ebb1d277801243341427bfd15de91ee68d1bb4f3030d86d372bb224606a94ae1"
+      "at": "2026-12-09T08:08:42.806Z",
+      "source_hash": "c42167b048b374e77a5b06d839767965f5dfb2d8fd1a36c627e16da614770b47"
     },
     "plan_approval": {
       "human": "Jagjot Singh",
-      "reason": "Re-approved unchanged seven-task plan after the FR-7/AC-3 spec update",
-      "at": "2026-12-09T07:11:01.067Z",
-      "source_hash": "ebb1d277801243341427bfd15de91ee68d1bb4f3030d86d372bb224606a94ae1"
+      "reason": "Re-approved plan after widening T3-PROBE-PLAN scope to SPEC.md, docs/DESIGN.md, package.json, package-lock.json; no other change",
+      "at": "2026-12-09T08:08:43.037Z",
+      "source_hash": "c42167b048b374e77a5b06d839767965f5dfb2d8fd1a36c627e16da614770b47"
     }
   },
   "artifacts": [
@@ -627,6 +627,16 @@
       "recorded_at": "2026-12-09T07:21:21.530Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-05a650ca",
+      "title": "T3 scope widened",
+      "text": "With owner approval (Jagjot Singh, 2026-12-09), T3-PROBE-PLAN's scope was widened by hand in project.json to add SPEC.md (FR-7/AC-3 rewording), docs/DESIGN.md (light theme only, plan panel), package.json and package-lock.json (unpdf). Genesis has no command to widen an active task's scope; papercut recorded. All four edits were owner-approved during T3.",
+      "status": "accepted",
+      "source": "human Jagjot Singh 2026-12-09",
+      "recorded_at": "2026-12-09T08:08:22.133Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -866,13 +876,17 @@
     {
       "id": "T3-PROBE-PLAN",
       "outcome": "After a design session with the owner fixes the probe and plan prompt.md files, the learner states a goal, adds any files, answers MCQ probe questions (4 options, I don't know, confidence slider, optional-when-IDK reasoning), and gets an ordered big-picture-first plan with done/remaining status.",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
         "src",
         "prompts",
-        "test"
+        "test",
+        "SPEC.md",
+        "docs/DESIGN.md",
+        "package.json",
+        "package-lock.json"
       ],
       "dependencies": [
         "T2-SHELL"
@@ -901,11 +915,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T3-PROBE-PLAN-probe-plan-tests-fb75380b-d1ce-4952-8b39-2f3e9d6c5856.json",
-            "hash": "2dc724349dd6ff9e89908cc46e6d591bce40d3cd0d9cd63f31a24c76bef3d224",
+            "path": ".genesis/evidence/T3-PROBE-PLAN-probe-plan-tests-3abb2002-701d-40d0-b332-ef466a391756.json",
+            "hash": "2264115d00d12b950e97dbfe51f4cfe3bd6478cb45b803fd8f46b11d379fa0dc",
             "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
-            "config_hash": "5c427bde16a43b9bcafd4327c44018f93972ee5b530c13f660d1d319eefd8453",
-            "observed_at": "2026-12-09T07:36:51.122Z"
+            "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+            "observed_at": "2026-12-09T08:08:50.231Z"
           }
         },
         {
@@ -913,8 +927,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T3-PROBE-PLAN-independent-review-275fe15a-5b1a-4832-9be5-59bc5b78ab0e.json",
+            "hash": "a9e9b110acbc57183f06d119c24411b78cb6ba951c603504255f97c3c8592897",
+            "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+            "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+            "observed_at": "2026-12-09T08:09:09.934Z"
+          }
         }
       ],
       "next_action": "Run the probe/plan design session with the owner.",
@@ -923,7 +943,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.748Z",
-      "updated_at": "2026-12-08T17:37:59.748Z",
+      "updated_at": "2026-12-09T08:09:10.202Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "e1597937ac80951847191f08b19186cc1517adfe1fb75bb472d4d85df0853b30",
@@ -947,7 +967,7 @@
     {
       "id": "T4-TEACH",
       "outcome": "After a design session with the owner fixes the teaching method, visuals and teach prompt.md, each concept runs story -> free-text prediction -> explanation from the learner's reasoning -> correction loop until right or skipped, with bounded per-concept context.",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -994,7 +1014,33 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.924Z",
-      "updated_at": "2026-12-08T17:37:59.924Z"
+      "updated_at": "2026-12-08T17:37:59.924Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "44a42a5e12de53b5f8b669cbf6014d93fe85cd6b910b3b5d233d356ef9839235",
+        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "7261b394d21e87718622d8fdf89663f105632c8f976ea1c87173f7a63ff24b8b",
+        "package.json": "01b186adb80cac1e00c50f67f74413aa3c9cde5170d80dd910f442856ac57ce4",
+        "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
+        "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
+        "src/main/cli/index.ts": "e693211c45e1d33b7c5b02b8603ea706641fc48968c63aa6ddecaf76e57885c3",
+        "src/main/index.ts": "465ce4433a99a99a69e6dccf70d049d249175a3437e984368a75ee0a42e18aed",
+        "src/main/plan/index.ts": "ff3d49674bb7bb66fa76ad3c3b07e529cc6fd49c179e34a7b637cfc92a5ed06c",
+        "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
+        "src/main/storage/index.ts": "c5939f2022d09bc5e24e6775ab2a7d6ce197e4382fbf517507cf92cfdcab0376",
+        "src/preload/index.ts": "6de0c9768a3797cfd585e16e084718c0d855f81f45689299b386fa9cd93a70e8",
+        "src/renderer/index.html": "e76337333031abe6b628d91a01c8efe0891de23387c4270e1b769edb5c787471",
+        "src/renderer/src/main.tsx": "689f886750bc9d30d3fa78061f88369d10bc766fd99999b29c280206c233df84",
+        "src/renderer/src/styles.css": "338390d923c901ac15fe569dcd9213cf392156f6d0f43214a48a322df84e3afa",
+        "test/cli.test.ts": "23869c27f56d27f8eb580d9ebe8105d89f268ea1a0c5f9ed04cfddb4b6176aed",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/fake.ts": "9c9ac71afdd98c7f75589672d47b402c58b7e2c0c04a5a6d37eb1f14b1cda52f",
+        "test/plan.test.ts": "75c65624b2fe5ff8f95102da56f229eb3c823f798bcfa9a9e3b74e051205a530",
+        "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T5-FINAL",
@@ -1278,6 +1324,33 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "c62ae746-08b6-415a-b885-6f2d894c182d",
+      "at": "2026-12-09T08:04:52.337Z",
+      "action": "approve",
+      "task": "T3-PROBE-PLAN",
+      "human": "Jagjot Singh",
+      "reason": "Owner reviewed the T3 diff file by file (prompts, probe/plan modules, storage, IPC, screens, docs, tests) and live-run evidence; open: native file picker/drag-drop in the real window, Windows, codex PDF reading",
+      "revision": null
+    },
+    {
+      "id": "5480c77c-82e8-4e4f-a47c-0183c30f05db",
+      "at": "2026-12-09T08:08:45.730Z",
+      "action": "resume",
+      "task": "T3-PROBE-PLAN",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "275fe15a-5b1a-4832-9be5-59bc5b78ab0e",
+      "at": "2026-12-09T08:09:09.934Z",
+      "action": "approve",
+      "task": "T3-PROBE-PLAN",
+      "human": "Jagjot Singh",
+      "reason": "Re-approved after scope widening; code unchanged since reviewed commit ccbb7e2. Open: native file picker/drag-drop in the real window, Windows, codex PDF reading",
+      "revision": null
     }
   ],
   "attempts": [
@@ -1544,6 +1617,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T07:36:51.122Z"
+    },
+    {
+      "id": "3abb2002-701d-40d0-b332-ef466a391756",
+      "task": "T3-PROBE-PLAN",
+      "kind": "gate",
+      "command": "node --test test/probe.test.ts test/plan.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 2846,
+      "child_pid": 2902,
+      "started_at": "2026-12-09T08:08:49.105Z",
+      "status": "passed",
+      "before_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+      "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T08:08:50.231Z"
     }
   ],
   "authorizations": [],
@@ -1551,14 +1648,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T07:36:57.447Z",
+    "at": "2026-12-09T08:09:10.391Z",
     "revision": {
-      "commit": "1ce4d9a45c8f1f05cf23096a082494e121570589",
+      "commit": "ccbb7e26508941218f43a0852126d24f03a35bc4",
       "dirty": true,
       "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394"
     },
-    "active_task": "T3-PROBE-PLAN",
-    "next_action": "Run the probe/plan design session with the owner."
+    "active_task": "T4-TEACH",
+    "next_action": "Run the teaching design session with the owner."
   },
   "legacy": null
 }

@@ -4,11 +4,11 @@
 
 - objective: A desktop (Electron) app that helps one person master any topic through a guided, personalised learning path.
 - phase/status: build/active
-- active task: T3-PROBE-PLAN — After a design session with the owner fixes the probe and plan prompt.md files, the learner states a goal, adds any files, answers MCQ probe questions (4 options, I don't know, confidence slider, optional-when-IDK reasoning), and gets an ordered big-picture-first plan with done/remaining status.
+- active task: T4-TEACH — After a design session with the owner fixes the teaching method, visuals and teach prompt.md, each concept runs story -> free-text prediction -> explanation from the learner's reasoning -> correction loop until right or skipped, with bounded per-concept context.
 - blocker: none
-- next action: Run the probe/plan design session with the owner.
+- next action: Run the teaching design session with the owner.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: probe-plan-tests:pass, independent-review:pending
+- gates: teach-tests:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: be63734bb9ee1c92d3ff5a34f37cf6bf3d8fa316e4b110657bc93d9cd6553645. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 8e6c7b2755c30166b4b06af79b16909f37dd98ceaa16ba93f9fe4d7c1e4af4c6. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-ab6067ff: probe.md agreed
-- KNOWLEDGE-2d03f589: Probe stage design (draft)
-- DECISION-43df1b3a: Probe screen design
+- KNOWLEDGE-5347f96d: Teach stage design (draft)
+- KNOWLEDGE-c8550766: Product vision
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

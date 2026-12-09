@@ -1,0 +1,30 @@
+{
+  "task": "T3-PROBE-PLAN",
+  "gate": "probe-plan-tests",
+  "kind": "command",
+  "attempt": "3abb2002-701d-40d0-b332-ef466a391756",
+  "command": "node --test test/probe.test.ts test/plan.test.ts",
+  "started_at": "2026-12-09T08:08:49.105Z",
+  "observed_at": "2026-12-09T08:08:50.231Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:2942) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/plan.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ plan.md is read as done, known and remaining concepts (0.891292ms)\n✔ the plan prompt is the agreed plan.md section (0.147792ms)\n✔ AC-3: after the probe, plan.md exists, the call got every answer, and the goal moves to plan (616.18225ms)\n(node:2943) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/probe.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\nWarning: Indexing all PDF objects\n✔ each call gets only its own section of the agreed probe.md (0.664625ms)\n✔ claude and codex read the resources folder themselves; agy gets file text pasted, capped (34.165208ms)\n✔ goal, clarifier, then questions: each call receives exactly the agreed context (501.42275ms)\n✔ a reply in the wrong shape is refused (0.235875ms)\n✔ AC-2: reasoning may be empty only after \"I don't know\"; right or wrong is recorded (187.615209ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 876.169709\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "ccbb7e26508941218f43a0852126d24f03a35bc4",
+    "dirty": true
+  },
+  "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+  "before_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+  "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "2264115d00d12b950e97dbfe51f4cfe3bd6478cb45b803fd8f46b11d379fa0dc"
+}
