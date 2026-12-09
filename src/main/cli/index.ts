@@ -2,7 +2,9 @@
 // Context and prompt go through stdin, so long contexts dodge the Windows
 // command-line limit. Default is text only; `folder` lets claude and codex
 // read that goal folder and nothing else, so they read the learner's files
-// themselves. agy never reads files. No CLI may write or reach the network.
+// themselves. agy never reads files. No CLI may write, run commands, or open
+// or download web pages. Known gap: agy's search_web has no CLI switch or
+// permission, so agy can still send a search query to Google (its own provider).
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
@@ -36,7 +38,8 @@ export function args(cli: Cli, folder?: string): string[] {
   // learner's agy settings may auto-approve writes (proven live). agy stays text
   // only even with a folder: its deny/ask rules beat allow, so reads cannot be
   // limited to one folder (DECISION in Genesis).
-  const deny = ['read_file(*)', 'write_file(*)', 'command(*)', 'mcp(*)', 'read_url(*)'];
+  const deny = ['read_file(*)', 'write_file(*)', 'command(*)', 'mcp(*)', 'unsandboxed(*)',
+    'read_url(*)', 'execute_url(*)', 'download_url(*)'];
   return ['--disable-slash-commands', '--sandbox', '--settings', JSON.stringify({ permissions: { deny } }),
     '--input-format', 'stream-json', '--output-format', 'stream-json', '-p='];
 }

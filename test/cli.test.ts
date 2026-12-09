@@ -45,7 +45,9 @@ test('agy: stream-json in, result event parsed out', async () => {
   const r = await call({ cli: 'agy', prompt: 'Q', context: 'CTX' });
   assert.equal(r.argv.at(-1), '-p=');
   const deny = JSON.parse(r.argv[r.argv.indexOf('--settings') + 1]).permissions.deny;
-  assert.ok(deny.includes('write_file(*)') && deny.includes('command(*)') && deny.includes('read_file(*)'));
+  for (const r of ['read_file(*)', 'write_file(*)', 'command(*)', 'read_url(*)', 'execute_url(*)', 'download_url(*)']) {
+    assert.ok(deny.includes(r), r);
+  }
   assert.deepEqual(JSON.parse(r.input), { event: 'user', message: { role: 'user', content: 'CTX\n\nQ' } });
 });
 

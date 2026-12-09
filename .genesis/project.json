@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T03:02:54.399Z"
+    "updated_at": "2026-12-09T03:21:00.271Z"
   },
   "policy": {
     "ponytail": "full",
@@ -355,6 +355,16 @@
       "recorded_at": "2026-12-09T03:02:54.191Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-328c6af7",
+      "title": "agy web access",
+      "text": "agy calls deny read_url, execute_url (browser), download_url, unsandboxed, command, mcp and file tools; proven live that page opening, browser and downloads fail. agy's search_web has no CLI permission or --settings switch (enabled per account on Google's side), so agy can still send a model-written search query to Google, its own model provider. Accepted and documented; no new party gets learner data. A PreToolUse hook was rejected because it fails open.",
+      "status": "accepted",
+      "source": "human 2026-12-09; live run 2026-12-09",
+      "recorded_at": "2026-12-09T03:20:52.026Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -475,11 +485,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T1-CLI-cli-tests-f277a717-ca71-4055-8156-f5754b3abb91.json",
-            "hash": "02de8138611d8728a9164c607908e026293feeb7aca096ee5288f9ce44c8bb3a",
-            "source_hash": "df0d388d582e4d262e4622dec60806d7b7809d76b47fa1ffcbbdb1319b69c635",
+            "path": ".genesis/evidence/T1-CLI-cli-tests-45a66bb3-5ad7-401f-b23a-6d56610aa151.json",
+            "hash": "34d3ff803af84abc3634dd75f56d6e71a09f3f70382c92e211ea134f6b022524",
+            "source_hash": "f9720e46200180be6a1c3bf299e8f64a7655eba167f2562c33cd8545ff2f19ac",
             "config_hash": "509f9103fc847b0fd4b3bdd405566962a155ca06df9ad9ad54952162e0f300ca",
-            "observed_at": "2026-12-09T02:50:51.930Z"
+            "observed_at": "2026-12-09T03:20:53.443Z"
           }
         },
         {
@@ -1202,6 +1212,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T02:50:51.930Z"
+    },
+    {
+      "id": "45a66bb3-5ad7-401f-b23a-6d56610aa151",
+      "task": "T1-CLI",
+      "kind": "gate",
+      "command": "node --test test/cli.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 88847,
+      "child_pid": 88876,
+      "started_at": "2026-12-09T03:20:52.185Z",
+      "status": "passed",
+      "before_hash": "f9720e46200180be6a1c3bf299e8f64a7655eba167f2562c33cd8545ff2f19ac",
+      "config_hash": "509f9103fc847b0fd4b3bdd405566962a155ca06df9ad9ad54952162e0f300ca",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T03:20:53.443Z"
     }
   ],
   "authorizations": [],
@@ -1209,11 +1243,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T03:02:54.373Z",
+    "at": "2026-12-09T03:21:00.250Z",
     "revision": {
-      "commit": "45e02be55cc0a5531de4539bfa9977012ace6a86",
+      "commit": "bb2942621852620b7ea05c840621b27130bf418b",
       "dirty": true,
-      "source_hash": "df0d388d582e4d262e4622dec60806d7b7809d76b47fa1ffcbbdb1319b69c635"
+      "source_hash": "f9720e46200180be6a1c3bf299e8f64a7655eba167f2562c33cd8545ff2f19ac"
     },
     "active_task": "T1-CLI",
     "next_action": "Prove claude -p, codex exec and agy -p as subprocesses; record what works."
