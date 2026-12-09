@@ -13,9 +13,9 @@ These steps are written for the coding agent this link was pasted into, and for 
 
 ## What will happen
 
-- Download Master Anything v0.1.0 from this project's GitHub Releases page.
+- Download Master Anything v0.1.1 from this project's GitHub Releases page.
 - Check the download's SHA-256 fingerprint against the one below, and stop if it differs.
-- Install it for your user only, with no admin password: on macOS to `~/Applications/Master Anything.app`, on Windows to `%LOCALAPPDATA%\Programs\Master Anything` with a Start menu shortcut. An older copy there is replaced.
+- Install it for your user only, with no admin password: on macOS to `~/Applications/Master Anything.app`, on Windows to `%LOCALAPPDATA%\Programs\Master Anything` with a Start menu shortcut. An older copy there is moved to a temporary folder, not deleted.
 - The app is not code-signed (that needs a paid Apple or Microsoft certificate). So the install removes the "downloaded from the internet" mark from the app's files; otherwise macOS Gatekeeper or Windows SmartScreen would block it.
 - Connect the app to this CLI by writing `cli` (and on macOS the CLI's full path) to `Documents/Master Anything/app.json` in your home folder. Your learning goals in that folder are kept.
 - Open the app. On first open, macOS may ask to let Master Anything use your Documents folder, which is where your goals are saved: click Allow.
@@ -24,8 +24,8 @@ These steps are written for the coding agent this link was pasted into, and for 
 
 | System | File | SHA-256 |
 | --- | --- | --- |
-| macOS (Apple silicon and Intel) | [Master-Anything-0.1.0-mac.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.0/Master-Anything-0.1.0-mac.zip) | `99c44d6c33b35607d0bbffe2ea4abfce049a4af3753ffefa14c967806a709f93` |
-| Windows (x64) | [Master-Anything-0.1.0-win.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.0/Master-Anything-0.1.0-win.zip) | `962298873c427fc3efc14b991f2d6d0fc5bbd326f1ec9222802135b04a24a8dc` |
+| macOS (Apple silicon and Intel) | [Master-Anything-0.1.1-mac.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.1/Master-Anything-0.1.1-mac.zip) | `7a0b8cb3f2da629d7f958a22d80fdf5ffd92f33490ca4d2d70e0b5dec19c9619` |
+| Windows (x64) | [Master-Anything-0.1.1-win.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.1/Master-Anything-0.1.1-win.zip) | `3bf86445e7a3495a33dc306bd186088eb31f8d98a984d608d1e60017600b011a` |
 
 ## macOS
 
@@ -34,10 +34,10 @@ Install:
 ```sh
 set -e
 cd "$(mktemp -d)"
-curl -fL -o app.zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.0/Master-Anything-0.1.0-mac.zip
-echo "99c44d6c33b35607d0bbffe2ea4abfce049a4af3753ffefa14c967806a709f93  app.zip" | shasum -a 256 -c
+curl -fL -o app.zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.1/Master-Anything-0.1.1-mac.zip
+echo "7a0b8cb3f2da629d7f958a22d80fdf5ffd92f33490ca4d2d70e0b5dec19c9619  app.zip" | shasum -a 256 -c
 mkdir -p ~/Applications
-rm -rf ~/Applications/"Master Anything.app"
+if [ -e ~/Applications/"Master Anything.app" ]; then mv ~/Applications/"Master Anything.app" "$(mktemp -d)/"; fi
 ditto -x -k app.zip ~/Applications
 xattr -dr com.apple.quarantine ~/Applications/"Master Anything.app"
 ```
@@ -62,11 +62,11 @@ Install:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$zip = Join-Path $env:TEMP 'Master-Anything-0.1.0-win.zip'
-curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.0/Master-Anything-0.1.0-win.zip
-if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '962298873c427fc3efc14b991f2d6d0fc5bbd326f1ec9222802135b04a24a8dc') { throw 'SHA-256 does not match; stopping.' }
+$zip = Join-Path $env:TEMP 'Master-Anything-0.1.1-win.zip'
+curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.1.1/Master-Anything-0.1.1-win.zip
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '3bf86445e7a3495a33dc306bd186088eb31f8d98a984d608d1e60017600b011a') { throw 'SHA-256 does not match; stopping.' }
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\Master Anything'
-if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
+if (Test-Path $dir) { Move-Item $dir (Join-Path $env:TEMP "Master Anything old $(Get-Date -Format yyyyMMddHHmmss)") }
 Expand-Archive $zip (Split-Path $dir)
 Get-ChildItem -Recurse $dir | Unblock-File
 $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Master Anything.lnk")

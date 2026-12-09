@@ -54,7 +54,7 @@
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
 - scope: INSTALL.md, README.md, scripts, test, package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts
 - gates: install-tests: node --test test/install.test.ts, independent-review: pending
-- next: v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete.
+- next: v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete.
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
 
@@ -70,5 +70,5 @@
 - requirements: FR-18, AC-10
 - scope: src/main/cli, scripts, test
 - gates: model-tests: node --test test/models.test.ts, independent-review: pending
-- next: Agree light/strong model per CLI and which jobs are light with the owner.
+- next: Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests.
 

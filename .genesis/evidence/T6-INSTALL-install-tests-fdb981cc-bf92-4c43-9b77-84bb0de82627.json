@@ -1,0 +1,30 @@
+{
+  "task": "T6-INSTALL",
+  "gate": "install-tests",
+  "kind": "command",
+  "attempt": "fdb981cc-bf92-4c43-9b77-84bb0de82627",
+  "command": "node --test test/install.test.ts",
+  "started_at": "2026-12-09T17:37:54.704Z",
+  "observed_at": "2026-12-09T17:37:55.127Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:22257) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/install.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ the agent asks for consent before any command (NFR-3) (0.327667ms)\n✔ every command block is for macOS (sh) or Windows (powershell) (0.259833ms)\n✔ downloads are pinned to this version and checked against the hash in the Files table (0.177083ms)\n✔ an older copy is moved aside, never force-deleted (Codex refuses rm -rf, AC-1 run 2026-12-09) (0.058584ms)\n✔ connect only names the CLIs the app supports (0.085875ms)\n✔ the macOS connect block writes cli and cliPath and keeps lastGoal (18.843708ms)\n✔ README covers install, workflow and design choices, and links the pinned INSTALL.md (AC-8, NFR-6) (0.192667ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 151.325\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "427375af6e39ff9e5adf5ef68b0b06592839cc0a",
+    "dirty": true
+  },
+  "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a",
+  "before_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a",
+  "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "63798fddcea0e01d35274cd2f5a7c2d484ba76210f764e9bf7b94eac42ca0b20"
+}
