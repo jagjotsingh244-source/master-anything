@@ -169,6 +169,7 @@ test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz an
     'Quiz answer on this concept: ' + JSON.stringify({ question: 'Question 3?', options: { A: 'a', B: 'b', C: 'c', D: 'd' },
       correct: 'B', choice: "I don't know", right: false, confidence: 'Guessing', reasoning: '' }, null, 2) + '\n\n' +
     'Teaching preferences:\n- use cricket examples where they fit\n\n' +
+    'Passages from the learner\'s files on this concept:\nnone\n\n' +
     'Stage: first answer\n\nChat on this concept:\nTutor: Story two.\n\nWhat would you do?\n\nLearner: My answer on concept two');
   assert.ok(!fake.calls().some((c, i) => i > 1 && c.input.includes('SECRET-FROM-CONCEPT-ONE') && c.input.includes('Concept now: Recursive case')),
     'another concept\'s chat never reaches the model');

@@ -4,7 +4,8 @@
 //   <root>/app.json                { lastGoal, cli, cliPath }
 //   <root>/<slug>/goal.json         { title, color, phase, createdAt }
 //   <root>/<slug>/chat.jsonl        one Message per line
-//   <root>/<slug>/resources/        learner files; the only path a CLI may read
+//   <root>/<slug>/resources/        learner files; read by the app only, never by a CLI
+//   <root>/<slug>/docs.json         their text as passages (src/main/docs)
 //   <root>/<slug>/probe.json        probe questions and answers (src/main/probe)
 //   <root>/<slug>/plan.md           the plan; ticked boxes are the only progress record
 //   <root>/<slug>/teaching.md       the learner's teaching preferences (src/main/teach)

@@ -1,7 +1,7 @@
 // Uses a fake CLI on PATH so tests spend no subscription tokens.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, realpathSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
 import { ask } from '../src/main/cli/index.ts';
@@ -49,18 +49,6 @@ test('agy: stream-json in, result event parsed out', async () => {
     assert.ok(deny.includes(r), r);
   }
   assert.deepEqual(JSON.parse(r.input), { event: 'user', message: { role: 'user', content: 'CTX\n\nQ' } });
-});
-
-test('folder: claude and codex may read only it; agy stays text only', async () => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'goal-')));
-  const c = await call({ cli: 'claude', prompt: 'Q', folder: dir });
-  assert.deepEqual(c.argv.slice(5), ['--tools', 'Read', '--add-dir', dir]);
-  assert.equal(c.cwd, dir);
-  const x = await call({ cli: 'codex', prompt: 'Q', folder: dir });
-  assert.deepEqual(x.argv.slice(-4), [`permissions.goal.filesystem={':minimal'='read','${dir}'='read'}`, '-C', dir, '-']);
-  const a = await call({ cli: 'agy', prompt: 'Q', folder: dir });
-  assert.ok(a.argv.join(' ').includes('read_file(*)') && !a.argv.includes(dir), 'agy never reads files');
-  assert.equal(a.cwd, dir);
 });
 
 test('web: claude and codex search and read pages, agy only searches; still no writes, commands or downloads', async () => {

@@ -44,3 +44,15 @@ export const questions = (n = 5, concepts = ['Containers', 'Pods', 'Deployments'
     options: { A: 'a', B: 'b', C: 'c', D: 'd' }, answer: 'B',
   })),
 });
+
+// A PDF with one line of text per page ('' = a page with no text, like a scan).
+export function pdf(pages: string[]): string {
+  const objs = ['<</Type/Catalog/Pages 2 0 R>>', `<</Type/Pages/Kids[${pages.map((_, i) => `${4 + 2 * i} 0 R`).join(' ')}]/Count ${pages.length}>>`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+  pages.forEach((t, i) => {
+    const s = `BT /F1 12 Tf 20 50 Td (${t}) Tj ET`;
+    objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 100]/Contents ${5 + 2 * i} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`,
+      `<</Length ${s.length}>>stream\n${s}\nendstream`);
+  });
+  return `%PDF-1.4\n${objs.map((o, i) => `${i + 1} 0 obj${o}\nendobj`).join('\n')}\ntrailer<</Root 1 0 R>>\n%%EOF`;
+}

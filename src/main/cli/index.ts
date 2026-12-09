@@ -1,8 +1,8 @@
 // One headless call to the learner's coding-agent CLI (FR-2, NFR-5).
 // Context and prompt go through stdin, so long contexts dodge the Windows
-// command-line limit. Default is text only; `folder` lets claude and codex
-// read that goal folder and nothing else, so they read the learner's files
-// themselves. agy never reads files. `web` (teaching calls only, DECISION-66621f8b)
+// command-line limit. No CLI reads files: the app gives each call the
+// passages it needs from the learner's files (src/main/docs, DECISION-b30df902).
+// `web` (teaching calls only, DECISION-66621f8b)
 // lets claude and codex search the web and read pages. agy only searches: it
 // has no headless page reader, and its browser stays blocked (DECISION in
 // Genesis). No CLI may write, run commands, download or use the learner's MCP
@@ -17,36 +17,30 @@ export interface Ask {
   cli: Cli;
   prompt: string;
   context?: string;
-  folder?: string;
   web?: boolean;
   timeoutMs?: number;
 }
 
-export function args(cli: Cli, folder?: string, web = false): string[] {
+export function args(cli: Cli, web = false): string[] {
   if (cli === 'claude') {
     const webTools = web ? ['WebSearch', 'WebFetch'] : [];
     // --strict-mcp-config with no --mcp-config loads none of the learner's MCP servers.
     return ['-p', '--output-format', 'text', '--no-session-persistence', '--strict-mcp-config',
-      '--tools', [...(folder ? ['Read'] : []), ...webTools].join(','),
-      ...(web ? ['--allowedTools', webTools.join(',')] : []), ...(folder ? ['--add-dir', folder] : [])];
+      '--tools', webTools.join(','), ...(web ? ['--allowedTools', webTools.join(',')] : [])];
   }
   if (cli === 'codex') {
-    // A permission profile: read only system paths (:minimal) and the folder,
-    // write nothing. TOML literal strings keep Windows backslashes as-is.
+    // A permission profile: read only system paths (:minimal), write nothing.
     // --ignore-user-config skips the learner's ~/.codex/config.toml (its MCP
     // servers, plugins and any sandbox_mode); login still works. features.apps
     // is the ChatGPT account's connectors, which load even without that file.
-    const fs = [':minimal', ...(folder ? [folder] : [])]
-      .map((p) => `${p.includes("'") ? JSON.stringify(p) : `'${p}'`}='read'`).join(',');
     // --search (the hosted web_search tool) is a top-level flag: before `exec`.
     return [...(web ? ['--search'] : []), 'exec', '--skip-git-repo-check', '--ephemeral', '--ignore-user-config', '-c', 'features.apps=false', '-c', "default_permissions='goal'",
-      '-c', `permissions.goal.filesystem={${fs}}`, ...(folder ? ['-C', folder] : []), '-'];
+      '-c', "permissions.goal.filesystem={':minimal'='read'}", '-'];
   }
   // agy does not read a plain prompt from stdin, only stream-json; '-p=' keeps
   // -p from swallowing the next flag. Deny rules are set per call because the
-  // learner's agy settings may auto-approve writes (proven live). agy stays text
-  // only even with a folder: its deny/ask rules beat allow, so reads cannot be
-  // limited to one folder (DECISION in Genesis).
+  // learner's agy settings may auto-approve writes (proven live). Its deny/ask
+  // rules beat allow, so reads could never be limited to one folder (DECISION in Genesis).
   const deny = ['read_file(*)', 'write_file(*)', 'command(*)', 'mcp(*)', 'unsandboxed(*)',
     'read_url(*)', 'execute_url(*)', 'download_url(*)'];
   return ['--disable-slash-commands', '--sandbox', '--settings', JSON.stringify({ permissions: { deny } }),
@@ -65,13 +59,13 @@ function reply(cli: Cli, out: string): string {
   return result.response.trim();
 }
 
-export function ask({ cli, prompt, context, folder, web, timeoutMs = 600_000 }: Ask): Promise<string> {
+export function ask({ cli, prompt, context, web, timeoutMs = 600_000 }: Ask): Promise<string> {
   // Windows npm installs of claude/codex are .cmd shims, which need a shell;
   // quote every arg (Windows paths cannot contain '"') so the empty
   // `--tools ""` survives. agy ships as an .exe and its JSON arg needs no shell.
   const win = process.platform === 'win32' && cli !== 'agy';
-  const argv = win ? args(cli, folder, web).map((a) => `"${a}"`) : args(cli, folder, web);
-  const child = spawn(cli, argv, { cwd: folder ?? tmpdir(), shell: win, timeout: timeoutMs, windowsHide: true });
+  const argv = win ? args(cli, web).map((a) => `"${a}"`) : args(cli, web);
+  const child = spawn(cli, argv, { cwd: tmpdir(), shell: win, timeout: timeoutMs, windowsHide: true });
   let out = '';
   let err = '';
   child.stdout.on('data', (d) => (out += d));

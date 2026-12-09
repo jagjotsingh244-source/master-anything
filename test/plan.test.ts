@@ -57,7 +57,7 @@ test('AC-3: after the probe, plan.md exists, the call got every answer, and the 
   await advance(g);
 
   const call = fake.calls().at(-1)!;
-  assert.match(call.input, /^Goal: Kubernetes for my new job\nClarifying question: What will you run\?\nLearner's answer: Web apps\nFiles: notes.md\n\n### File: notes.md\nA pod wraps containers\./);
+  assert.match(call.input, /^Goal: Kubernetes for my new job\nClarifying question: What will you run\?\nLearner's answer: Web apps\nFiles: notes.md\n\nPassages from the files:\n\n### notes.md\nA pod wraps containers\./);
   assert.match(call.input, /Concept map, in order: Containers; Pods; Deployments/);
   const results = JSON.parse(call.input.match(/Probe results:\n(\[[\s\S]*?\n\])/)![1]);
   assert.equal(results.length, 5);

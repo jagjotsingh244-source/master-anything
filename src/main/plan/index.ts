@@ -52,10 +52,11 @@ export async function writePlan(c: Call): Promise<Plan> {
     return { concept: q.concept, question: q.question, options: q.options, correct: q.answer,
       choice: a.choice === 'idk' ? "I don't know" : a.choice, right: a.right, confidence: a.confidence, reasoning: a.reasoning };
   });
-  const context = `Goal: ${openGoal(c.root, c.slug).goal.title}\nClarifying question: ${probe.clarifier.question}\n` +
-    `Learner's answer: ${probe.clarifier.answer}\n${await files(join(c.root, c.slug, 'resources'), c.cli)}\n\n` +
+  const title = openGoal(c.root, c.slug).goal.title;
+  const context = `Goal: ${title}\nClarifying question: ${probe.clarifier.question}\n` +
+    `Learner's answer: ${probe.clarifier.answer}\n${await files(c, `${title} ${probe.clarifier.answer} ${probe.concepts.join(' ')}`)}\n\n` +
     `Concept map, in order: ${probe.concepts.join('; ')}\n\nProbe results:\n${JSON.stringify(results, null, 2)}`;
-  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context, folder: join(c.root, c.slug, 'resources') });
+  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context });
   const plan = parsePlan(reply);
   writeFileSync(planFile(c), planMd(plan));
   return plan;

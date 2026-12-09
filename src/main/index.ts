@@ -2,10 +2,11 @@
 // and the probe, plan, teach and final phases.
 import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron';
 import { copyFileSync } from 'node:fs';
-import { basename, delimiter, dirname, extname, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
-import { type Call, readProbe, readable, recordAnswer } from './probe/index.ts';
+import { type Call, readProbe, recordAnswer } from './probe/index.ts';
+import { docs, readable } from './docs/index.ts';
 import { advance, readPlan } from './plan/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
@@ -35,11 +36,14 @@ const conceptNow = (slug: string) => current(readPlan({ root, slug }));
 
 ipcMain.handle('state', () => state());
 ipcMain.handle('pick', async () => (await dialog.showOpenDialog({ properties: ['openFile', 'multiSelections'] })).filePaths);
+// Text files and PDFs only, for every CLI (FR-4); their text is read in the
+// background from here on, so the clarifying question never waits for it.
 ipcMain.handle('create', (_e, title: string, files: string[] = []) => {
-  const bad = appCli(root) === 'agy' ? files.filter((f) => !readable.includes(extname(f).toLowerCase())) : [];
-  if (bad.length) throw new Error(`Antigravity can't read ${bad.map((f) => basename(f)).join(', ')}. Add Markdown, text, transcript or PDF files.`);
+  const bad = files.filter((f) => !readable(f));
+  if (bad.length) throw new Error(`Can't read ${bad.map((f) => basename(f)).join(', ')}. Add text files (Markdown, notes, transcripts, code) or PDFs.`);
   const slug = createGoal(root, String(title).trim());
   for (const f of files) copyFileSync(f, join(root, slug, 'resources', basename(f)));
+  docs({ root, slug }).catch(() => {}); // a failed read is retried by the call that needs it
   return state(slug);
 });
 ipcMain.handle('open', (_e, slug: string) => { setLastGoal(root, slug); return state(slug); });
