@@ -70,5 +70,5 @@
 - requirements: FR-18, AC-10
 - scope: src/main/cli, scripts, test
 - gates: model-tests: node --test test/models.test.ts, independent-review: pending
-- next: Agree light/strong model per CLI and which jobs are light with the owner.
+- next: Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests.
 

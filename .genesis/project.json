@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T16:53:36.155Z"
+    "updated_at": "2026-12-09T17:06:38.064Z"
   },
   "policy": {
     "ponytail": "full",
@@ -799,6 +799,18 @@
       "recorded_at": "2026-12-09T15:45:41.721Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-67de5412",
+      "title": "T7-MODELS asks for one model and thinking level",
+      "text": "Owner, 2026-12-09: drop the light/strong model split. While connecting, the agent asks the learner for ONE default model and thinking level, used for every CLI call and changeable later, and recommends a top-tier model at medium: Claude Code --model opus --effort medium; Codex -m gpt-6-luna -c model_reasoning_effort=medium (its top listed model; the app runs codex with --ignore-user-config, so both must be passed); Antigravity --model gemini-4-hydrogen-medium (agy models lists only Gemini 4 Hydrogen low/medium/high/xhigh). This replaces the lighter-model recommendation in FR-18 and the light/main split in AC-10; proposed AC-10: after install, every CLI call uses the chosen model and thinking level. SPEC.md and the T7 outcome are reworded when T7 starts, with owner spec and plan re-approval, so the T6-INSTALL scope and its fresh install-tests proof stay untouched.",
+      "status": "accepted",
+      "source": "owner in chat 2026-12-09; claude 2.1.335 --help, codex-cli 0.174.0 models_cache.json, agy 1.5.27 models",
+      "recorded_at": "2026-12-09T17:06:29.167Z",
+      "paths": [],
+      "tags": [
+        "T7-MODELS"
+      ]
     }
   ],
   "knowledge": [
@@ -1508,13 +1520,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Agree light/strong model per CLI and which jobs are light with the owner.",
+      "next_action": "Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-09T04:32:22.992Z",
-      "updated_at": "2026-12-09T04:32:22.993Z"
+      "updated_at": "2026-12-09T17:06:32.413Z"
     }
   ],
   "learning_proposals": [],
@@ -2083,9 +2095,9 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T16:53:36.126Z",
+    "at": "2026-12-09T17:06:38.034Z",
     "revision": {
-      "commit": "29e57f1bd17dfbf86d6ab0d0b1065616e593f537",
+      "commit": "7e437f6bce1805d57f6d21fcf0b2a8453bb99bf1",
       "dirty": true,
       "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef"
     },
