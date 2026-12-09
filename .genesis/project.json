@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T19:36:48.263Z"
+    "updated_at": "2026-12-09T20:31:02.643Z"
   },
   "policy": {
     "ponytail": "full",
@@ -927,6 +927,22 @@
       "recorded_at": "2026-12-09T19:36:42.412Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-ac525973",
+      "title": "Explorables: served by the app, sealed off the network",
+      "text": "Made alone during the overnight run; the owner reviews it with T10. The first explore block of a tutor message is served from ma-explore://goal/<goal>/<message index>, read from chat.jsonl with marked (the window's own parser), so the renderer cannot ask for arbitrary HTML; later explore blocks in the same message are not shown (one visual per reply, teach.md). The frame is an iframe sandbox=allow-scripts made by DOM code, never through DOMPurify; the page CSP is default-src 'none' with inline script and style only and sandbox allow-scripts; the window CSP adds frame-src ma-explore:, which also stops the frame navigating itself. The window is off the network: host-resolver-rules MAP * ~NOTFOUND (localhost kept in dev), the default session proxy is http://127.0.0.1:9 (loopback too, except in dev), WebRTC is limited to disable_non_proxied_udp by switch and per window, and RTCPeerConnection is deleted in the explorable. Web images still work: the main process fetches them with Node. will-frame-navigate is not used: it does not fire when a subframe navigates itself. Nested srcdoc and javascript: frames get WebRTC back and the parent cannot script them, which is why the lockdown is at browser level.",
+      "status": "accepted",
+      "source": "commit b4c5907; test/explore.test.ts",
+      "recorded_at": "2026-12-09T20:30:57.307Z",
+      "paths": [
+        "src/main/index.ts",
+        "src/renderer/src/rich.tsx",
+        "test/explore.test.ts"
+      ],
+      "tags": [
+        "T10-EXPLORE"
+      ]
     }
   ],
   "knowledge": [
@@ -1037,6 +1053,30 @@
       "source": "live run, scratch root (not the learner's data folder), claude -p via the app's own phase modules",
       "tags": [],
       "recorded_at": "2026-12-09T19:24:20.489Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-3f56147f",
+      "title": "T9 and T10 proof at fd05b69 (2026-12-10)",
+      "text": "Gates run by hand, because genesis gate refuses T9 until T8 completes (DECISION-4dec26ae): T9 'node --test test/cli.test.ts test/screen.test.ts test/design.test.ts' 15/15 pass; T10 'node --test test/explore.test.ts' 1/1 pass (builds and opens the real app, about 6.6 s). npm test 58/58, tsc clean. Explorable mutation checks: removing the page CSP, the dead proxy and the host-resolver rules together fails (the listener sees fetch, XHR, WebSocket, image and beacon requests); removing only the WebRTC clean-up fails; removing the CSP, the proxy or both still passes because no host name resolves. README (AC-8): 8 screenshots in docs/screenshots, taken from the built app over CDP with only fake CLIs on PATH, from the live-run snapshots of KNOWLEDGE-0ba756a7; live.png streams a fixed reply from the test CLI and explorable.png is a hand-written sample, both said so in the README. test/install.test.ts fails when a README image is missing. Draft PR 3 (v0.2 to main) opened; the repo runs no CI.",
+      "source": "commit fd05b69; https://github.com/jagjotsingh244-source/master-anything/pull/3",
+      "tags": [
+        "T9-SCREEN",
+        "T10-EXPLORE"
+      ],
+      "recorded_at": "2026-12-09T20:30:51.109Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-d3b65165",
+      "title": "Overnight run 2026-12-10: incidents and open items",
+      "text": "1) One real claude -p call by mistake: the screenshot driver copied the fake CLI with cpSync, which dropped its executable bit, so PATH found the real claude in ~/.local/bin. It wrote one teaching reply for the synthetic Postgres goal into a temporary copy; no owner data was involved. Fixed: the driver PATH holds only the fakes, a node link, /usr/bin and /bin, checked with command -v before the app starts. 2) A macOS pop-up opened during the first explore test run, most likely Electron's local network prompt raised by WebRTC (mDNS/ICE). It was left unanswered for the owner. The test no longer creates peer connections. 3) Not verified: WebRTC at runtime with the new switches (the test checks only that RTCPeerConnection is gone from the explorable), and any 0.2 change on Windows. 4) No version bump and no release: npm run release was not run, so README and INSTALL.md still pin 0.1.1.",
+      "source": "overnight session 2026-12-10",
+      "tags": [
+        "T9-SCREEN",
+        "T10-EXPLORE"
+      ],
+      "recorded_at": "2026-12-09T20:31:02.344Z",
       "paths": []
     }
   ],
@@ -1759,11 +1799,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T8-CONTENT-content-tests-ce97114e-93c8-4cbb-aa08-4e35ba22da5e.json",
-            "hash": "4aa3a30eb7a40dce13b5019ad9a10189de76f114f51b21a7e6f479e23d260de4",
-            "source_hash": "c1e8459585c450259b07b25ad2e9e9cc93431c69544bc503f6d96f55d5d57e2c",
+            "path": ".genesis/evidence/T8-CONTENT-content-tests-72eb76d2-aa96-45cd-8139-c63dacff6eac.json",
+            "hash": "0b14d68740a714832e6095674b0991c35bb2f449b8c70bed7eb251dd9c88f891",
+            "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
             "config_hash": "b099455408b78db6342d4e224e1a74863bcf9b0f819015aa505772fb7494c276",
-            "observed_at": "2026-12-09T19:24:13.196Z"
+            "observed_at": "2026-12-09T20:30:31.699Z"
           }
         },
         {
@@ -2549,6 +2589,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T19:24:13.196Z"
+    },
+    {
+      "id": "72eb76d2-aa96-45cd-8139-c63dacff6eac",
+      "task": "T8-CONTENT",
+      "kind": "gate",
+      "command": "node --test test/docs.test.ts test/probe.test.ts test/plan.test.ts test/teach.test.ts test/final.test.ts test/cli.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 38219,
+      "child_pid": 38287,
+      "started_at": "2026-12-09T20:30:28.045Z",
+      "status": "passed",
+      "before_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+      "config_hash": "b099455408b78db6342d4e224e1a74863bcf9b0f819015aa505772fb7494c276",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T20:30:31.699Z"
     }
   ],
   "authorizations": [],
@@ -2556,14 +2620,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T19:24:20.730Z",
+    "at": "2026-12-09T20:31:02.619Z",
     "revision": {
-      "commit": "f309b9dd194d7960f61a5d15209515207b4d4357",
+      "commit": "fd05b69b9275f956988e4f213382e0e856c6e624",
       "dirty": true,
-      "source_hash": "c1e8459585c450259b07b25ad2e9e9cc93431c69544bc503f6d96f55d5d57e2c"
+      "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282"
     },
     "active_task": "T8-CONTENT",
-    "next_action": "Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run."
+    "next_action": "Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end."
   },
   "legacy": null
 }
