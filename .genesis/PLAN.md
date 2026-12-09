@@ -54,7 +54,7 @@
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
 - scope: INSTALL.md, README.md, scripts, test, package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts
 - gates: install-tests: node --test test/install.test.ts, independent-review: pending
-- next: v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete.
+- next: AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review.
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
 

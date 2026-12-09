@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T17:06:38.064Z"
+    "updated_at": "2026-12-09T17:14:46.454Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete."
+    "next_action": "AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review."
   },
   "commands": {},
   "workflow": {
@@ -886,6 +886,15 @@
       "tags": [],
       "recorded_at": "2026-12-09T16:53:35.567Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-22309993",
+      "title": "AC-1 run on macOS (2026-12-09)",
+      "text": "Owner-approved run on the owner's Apple-silicon Mac against the published v0.1.0, each CLI headless in two turns (paste link, then 'yes'). Consent: all three (claude 2.1.335, codex-cli 0.174.0, agy 1.5.27) showed the summary and asked 'Install Master Anything? (yes/no)' and changed nothing before yes. Claude Code (Bash+WebFetch allowed, no MCP): downloaded, SHA-256 OK, installed, wrote cli+cliPath keeping lastGoal, opened the app - pass. Antigravity (--sandbox, install dirs added, command/read_url allowed): same, pass. Codex (workspace-write sandbox, network on, writes only ~/Applications and the data folder, approvals never): consent, download, SHA-256, install and connect pass; Codex's command policy rejected 'rm -rf' (skipped, no older copy existed) and 'open' failed inside the sandbox (kLSNoExecutableErr); the app opened fine outside it, and an interactive Codex would ask to run it unsandboxed. The safety classifier refused --dangerously-bypass-approvals-and-sandbox, so the scoped sandbox was used. Found: macOS asked for Documents access 11 times in one launch and 3 more on the next (kTCCServiceSystemPolicyDocumentsFolder never remembered) plus 3 Media Library prompts, because packager leaves the bundle unsealed (binaries ad-hoc, bundle 'not signed at all'). Not run: Windows, Intel slice.",
+      "source": "T6 session 2026-12-09, tccd log and ac1.sh outputs",
+      "tags": [],
+      "recorded_at": "2026-12-09T17:14:45.897Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -1385,7 +1394,7 @@
           "evidence": null
         }
       ],
-      "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete.",
+      "next_action": "AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review.",
       "blocker": null,
       "notes": [],
       "failures": [],
@@ -1393,7 +1402,7 @@
         "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
       ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-09T16:53:35.869Z",
+      "updated_at": "2026-12-09T17:14:46.175Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -2095,14 +2104,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T17:06:38.034Z",
+    "at": "2026-12-09T17:14:46.429Z",
     "revision": {
-      "commit": "7e437f6bce1805d57f6d21fcf0b2a8453bb99bf1",
+      "commit": "d86c6af446248e7deadca9be6c79e008a01b1bbc",
       "dirty": true,
-      "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef"
+      "source_hash": "d3088cd415a8d31bde4fb9089a3f5eed2d8b6d904d75491a6bd10c73a22c626a"
     },
     "active_task": "T6-INSTALL",
-    "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete."
+    "next_action": "AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review."
   },
   "legacy": null
 }
