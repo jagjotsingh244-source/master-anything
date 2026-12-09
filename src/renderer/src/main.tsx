@@ -58,7 +58,7 @@ function Mark({ size = 22 }: { size?: number }) {
   return (
     <svg className="mark-logo" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
       <path d="M22 74V26l28 32 28-32" fill="none" stroke="#1C1B19" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M78 40v26" fill="none" stroke="#B9B2A3" strokeWidth="7" strokeLinecap="round" strokeDasharray="0.1 13" />
+      <circle cx="78" cy="47.8" r="3.5" fill="#B9B2A3" /><circle cx="78" cy="55.6" r="3.5" fill="#B9B2A3" />
       <circle cx="22" cy="74" r="8.5" fill="#1C1B19" /><circle cx="22" cy="26" r="8.5" fill="#1C1B19" /><circle cx="50" cy="58" r="8.5" fill="#1C1B19" />
       <circle cx="78" cy="26" r="11" fill="#FFFEFB" stroke="#A4502E" strokeWidth="6" />
       <circle cx="78" cy="74" r="8.5" fill="#FFFEFB" stroke="#1C1B19" strokeWidth="4.5" />

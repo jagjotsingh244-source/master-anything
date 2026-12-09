@@ -16,7 +16,8 @@ execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 rmSync('dist', { recursive: true, force: true });
 // Ship only what the app runs (main loads unpdf from node_modules); other local files stay out.
 const keep = /^\/(out|prompts|package\.json|node_modules(?!\/\.))(\/|$)/;
-const opts = { dir: '.', name, out: 'dist', asar: true, ignore: (p) => p !== '' && !keep.test(p) };
+// icon: build/icon.icns on macOS, build/icon.ico on Windows (scripts/icon.mjs makes them).
+const opts = { dir: '.', name, out: 'dist', asar: true, icon: 'build/icon', ignore: (p) => p !== '' && !keep.test(p) };
 
 // packager leaves each binary ad-hoc signed (enough to run on Apple silicon) but the bundle
 // unsealed, so macOS could not remember the learner's "Allow" for Documents and asked again on

@@ -80,6 +80,8 @@ ipcMain.handle('retake', call(retake));
 protocol.registerSchemesAsPrivileged([{ scheme: 'ma-image', privileges: { standard: true, secure: true } }]);
 
 app.whenReady().then(() => {
+  // The packaged app takes its icon from build/icon.icns; in development, set the dock's.
+  if (!app.isPackaged && process.platform === 'darwin') app.dock?.setIcon(join(__dirname, '../../build/icon.png'));
   protocol.handle('ma-image', (req) => {
     const [, slug, file, ...rest] = new URL(req.url).pathname.split('/').map(decodeURIComponent);
     if (rest.length || !listGoals(root).some((g) => g.slug === slug) || !/^[0-9a-f]{16}\.(png|jpg|gif|webp)$/.test(file ?? '')) {
