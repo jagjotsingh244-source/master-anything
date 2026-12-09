@@ -22,9 +22,9 @@ const plan = `# Plan: Kubernetes for my new job
 
 test('plan.md is read as done, known and remaining concepts', () => {
   assert.deepEqual(parsePlan(plan), { title: 'Kubernetes for my new job', concepts: [
-    { name: 'Containers', why: 'you explained why an app runs the same everywhere', done: true, known: true },
-    { name: 'Pods', why: 'the unit your app runs in, and what happens when it crashes', done: false, known: false },
-    { name: 'Deployments', why: 'how your team keeps apps running and rolls out new versions', done: false, known: false },
+    { name: 'Containers', why: 'you explained why an app runs the same everywhere', done: true, known: true, skipped: false },
+    { name: 'Pods', why: 'the unit your app runs in, and what happens when it crashes', done: false, known: false, skipped: false },
+    { name: 'Deployments', why: 'how your team keeps apps running and rolls out new versions', done: false, known: false, skipped: false },
   ] });
   assert.equal(parsePlan('Sure, here it is:\n```markdown\n' + plan + '```').concepts.length, 3);
   assert.throws(() => parsePlan(plan + 'Good luck!\n'), /wrong shape \("Good luck!"\)/);

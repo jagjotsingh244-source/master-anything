@@ -10,6 +10,8 @@ const api = {
   send: (slug: string, text: string) => ipcRenderer.invoke('send', slug, text),
   answer: (slug: string, a: { choice: string; confidence: string; reasoning: string }) => ipcRenderer.invoke('answer', slug, a),
   advance: (slug: string) => ipcRenderer.invoke('advance', slug),
+  start: (slug: string) => ipcRenderer.invoke('start', slug),
+  skip: (slug: string) => ipcRenderer.invoke('skip', slug),
 };
 contextBridge.exposeInMainWorld('api', api);
 export type Api = typeof api;

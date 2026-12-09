@@ -1,5 +1,5 @@
-// The app window: goal list, one conversation per goal, the probe card and the
-// plan panel. Matches the agreed Editorial design (docs/DESIGN.md).
+// The app window: goal list, one conversation per goal, the probe card, the
+// plan panel and the teach chat. Matches the agreed Editorial design (docs/DESIGN.md).
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPlus, IconX } from '@tabler/icons-react';
@@ -11,12 +11,14 @@ import '@fontsource-variable/inter';
 import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Plan } from '../../main/plan/index.ts';
+import { Rich } from './rich.tsx';
 import './styles.css';
 
 type Shown = Omit<Question, 'answer'> & { answer?: Question['answer'] };
 interface State {
   goals: { slug: string; goal: Goal }[]; current?: string; goal?: Goal; chat?: Message[];
   probe?: { total: number; answers: Answer[]; questions: Shown[] }; plan?: Plan;
+  teach?: { concept: number; waiting: boolean }; // concept: plan index being taught, -1 when none
 }
 declare global {
   interface Window { api: {
@@ -24,6 +26,7 @@ declare global {
     create(title: string, files: string[]): Promise<State>; open(slug: string): Promise<State>;
     send(slug: string, text: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
+    start(slug: string): Promise<State>; skip(slug: string): Promise<State>;
   } }
 }
 
@@ -57,9 +60,10 @@ function App() {
   // Run the model call the goal is waiting on, if any (see advance() in src/main/plan).
   const chat = s?.chat ?? [];
   const probe = s?.probe;
-  const waiting = !!s?.current && s.goal?.phase === 'probe' && (
+  const teaching = s?.goal?.phase === 'teach';
+  const waiting = !!s?.current && ((s.goal?.phase === 'probe' && (
     !chat.some((m) => m.role === 'tutor') || (!probe && clarified(chat)) ||
-    (!!probe && probe.answers.length === probe.total && shown === undefined));
+    (!!probe && probe.answers.length === probe.total && shown === undefined))) || (teaching && !!s.teach?.waiting));
   useEffect(() => {
     if (!waiting || working || error) return;
     const slug = s!.current!;
@@ -87,7 +91,7 @@ function App() {
       if (!s.current) { setS(await window.api.create(text, files)); setFiles([]); setDraft(''); return; }
       setDraft('');
       const m = await window.api.send(s.current, text);
-      setS({ ...s, chat: [...chat, m] });
+      setS(teaching ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // teaching: the reply is now due
     } catch (e) { fail(e); }
   };
   const keys = (e: React.KeyboardEvent) => {
@@ -98,8 +102,16 @@ function App() {
   const plan = s.plan;
   const done = plan?.concepts.filter((k) => k.done).length ?? 0;
   const progress = plan ? done / plan.concepts.length : probe ? probe.answers.length / probe.total : 0;
-  const composer = s.goal?.phase === 'probe' && chat.some((m) => m.role === 'tutor') && !clarified(chat);
-  const thinking = !chat.some((m) => m.role === 'tutor') ? 'Thinking…' : !probe ? 'Writing your questions…' : 'Building your plan…';
+  const concept = s.teach?.concept ?? -1;
+  const composer = (s.goal?.phase === 'probe' && chat.some((m) => m.role === 'tutor') && !clarified(chat)) ||
+    (teaching && concept >= 0 && !s.teach!.waiting);
+  const thinking = teaching ? (chat.some((m) => m.phase === 'teach' && m.concept === concept) ? 'Thinking…' : 'Writing your story…')
+    : !chat.some((m) => m.role === 'tutor') ? 'Thinking…' : !probe ? 'Writing your questions…' : 'Building your plan…';
+  const act = (f: (slug: string) => Promise<State>) => async () => {
+    setError(undefined); setPlanOpen(false);
+    try { setS(await f(s.current!)); } catch (e) { fail(e); }
+  };
+  const startLearning = act(window.api.start);
 
   return (
     <div className="app">
@@ -140,8 +152,12 @@ function App() {
       ) : (
         <main className="page">
           <header className="top">
-            <span>{s.goal!.title}<span className="slash">/</span>{phaseLabel[s.goal!.phase]}</span>
-            {plan && <button className="secondary" onClick={() => setPlanOpen(true)}>Plan</button>}
+            <span>{s.goal!.title}<span className="slash">/</span>
+              {teaching && plan && concept >= 0 ? `${concept + 1} of ${plan.concepts.length}` : phaseLabel[s.goal!.phase]}</span>
+            <span className="actions">
+              {teaching && concept >= 0 && !working && <button className="quiet" onClick={act(window.api.skip)}>Skip concept</button>}
+              {plan && <button className="secondary" onClick={() => setPlanOpen(true)}>Plan</button>}
+            </span>
           </header>
           <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>
           <div className="chat">
@@ -154,7 +170,17 @@ function App() {
                 onContinue={() => setShown(undefined)} />
             ) : (<>
               <p className="learner">{s.goal!.title}</p>
-              {chat.map((m, i) => <p key={i} className={m.role}>{m.text}</p>)}
+              {chat.map((m, i) => {
+                if (m.phase !== 'teach') return <p key={i} className={m.role}>{m.text}</p>;
+                const first = m.concept !== undefined && chat.findIndex((x) => x.phase === 'teach' && x.concept === m.concept) === i;
+                return (<div key={i} className="turn">
+                  {first && plan && <p className="concept-head"><span className="kicker">CONCEPT {m.concept! + 1} OF {plan.concepts.length}</span>
+                    <span className="concept-name">{plan.concepts[m.concept!]?.name}</span></p>}
+                  {m.role === 'tutor' ? <Rich text={m.text} slug={s.current!} className={'tutor rich' + (first ? ' story' : '')} />
+                    : <p className="learner">{m.text}</p>}
+                </div>);
+              })}
+              {s.goal!.phase === 'plan' && !working && <div className="row start"><button className="primary" onClick={startLearning}>Start learning</button></div>}
             </>)}
             {working && <p className="tutor thinking">{thinking}</p>}
             {error && <p className="error">{error} <button className="link" onClick={() => setError(undefined)}>Try again</button></p>}
@@ -170,7 +196,8 @@ function App() {
               <button className="send" aria-label="Send" disabled={!draft.trim()}><IconArrowUp size={18} stroke={2} /></button>
             </form>
           )}
-          {plan && planOpen && <PlanPanel plan={plan} onClose={() => setPlanOpen(false)} />}
+          {plan && planOpen && <PlanPanel plan={plan} onClose={() => setPlanOpen(false)}
+            onStart={s.goal!.phase === 'plan' ? startLearning : undefined} />}
         </main>
       )}
     </div>
@@ -226,7 +253,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue }: {
 }
 
 // The whole plan with done and remaining concepts (FR-8, AC-3).
-function PlanPanel({ plan, onClose }: { plan: Plan; onClose(): void }) {
+function PlanPanel({ plan, onClose, onStart }: { plan: Plan; onClose(): void; onStart?(): void }) {
   const done = plan.concepts.filter((k) => k.done).length;
   const now = plan.concepts.findIndex((k) => !k.done);
   return (<>
@@ -237,17 +264,19 @@ function PlanPanel({ plan, onClose }: { plan: Plan; onClose(): void }) {
       <p className="summary">{done} done · {plan.concepts.length - done} to go</p>
       <ol className="timeline">
         {plan.concepts.map((k, i) => (
-          <li key={i} className={k.known ? 'known' : k.done ? 'done' : i === now ? 'now' : ''}>
-            <span className="mark">{k.done && !k.known && <IconCheck size={9} stroke={3} />}</span>
+          <li key={i} className={k.known || k.skipped ? 'known' : k.done ? 'done' : i === now ? 'now' : ''}>
+            <span className="mark">{k.done && !k.known && !k.skipped && <IconCheck size={9} stroke={3} />}</span>
             <div>
               <span className="cname">{k.name}</span>
               {i === now && <span className="tag">now</span>}
               {k.known && <span className="tag">already known</span>}
+              {k.skipped && <span className="tag">skipped</span>}
               <p className="why">{k.why}</p>
             </div>
           </li>
         ))}
       </ol>
+      {onStart && <button className="primary wide" onClick={onStart}>Start learning</button>}
     </aside>
   </>);
 }

@@ -8,7 +8,8 @@ import { ask } from '../cli/index.ts';
 import { addMessage, openGoal, saveGoal } from '../storage/index.ts';
 import { type Call, clarifier, clarify, files, readProbe, section, writeProbe } from '../probe/index.ts';
 
-export interface Concept { name: string; why: string; done: boolean; known: boolean }
+// known: ticked by the plan call; skipped: ticked when the learner skipped it in teaching.
+export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean }
 export interface Plan { title: string; concepts: Concept[] }
 
 const line = /^- \[( |x)\] (.+?): (.+)$/;
@@ -21,14 +22,25 @@ export function parsePlan(md: string): Plan {
   for (const l of lines.slice(1).map((l) => l.trim()).filter(Boolean)) {
     const m = l.match(line);
     if (!m) throw new Error(`The plan came back in the wrong shape ("${l}"). Try again.`);
-    const known = m[1] === 'x' && m[3].endsWith('(already known)');
-    concepts.push({ name: m[2], why: known ? m[3].replace(/\s*\(already known\)$/, '') : m[3], done: m[1] === 'x', known });
+    const tag = m[1] === 'x' ? m[3].match(/\s*\((already known|skipped)\)$/) : null;
+    concepts.push({ name: m[2], why: tag ? m[3].slice(0, tag.index) : m[3], done: m[1] === 'x',
+      known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped' });
   }
   if (!title || !concepts.length) throw new Error('The plan came back in the wrong shape. Try again.');
   return { title, concepts };
 }
 
 const planFile = ({ root, slug }: { root: string; slug: string }) => join(root, slug, 'plan.md');
+export const planMd = (plan: Plan) => `# Plan: ${plan.title}\n\n` + plan.concepts.map((k) =>
+  `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n';
+
+// Tick concept i as learned or skipped: the only progress record (FR-8).
+export function tick(g: { root: string; slug: string }, i: number, skipped = false): Plan {
+  const plan = readPlan(g)!;
+  plan.concepts[i] = { ...plan.concepts[i], done: true, skipped };
+  writeFileSync(planFile(g), planMd(plan));
+  return plan;
+}
 export const readPlan = (g: { root: string; slug: string }): Plan | undefined =>
   existsSync(planFile(g)) ? parsePlan(readFileSync(planFile(g), 'utf8')) : undefined;
 
@@ -45,9 +57,7 @@ export async function writePlan(c: Call): Promise<Plan> {
     `Concept map, in order: ${probe.concepts.join('; ')}\n\nProbe results:\n${JSON.stringify(results, null, 2)}`;
   const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context, folder: join(c.root, c.slug, 'resources') });
   const plan = parsePlan(reply);
-  const md = `# Plan: ${plan.title}\n\n` + plan.concepts.map((k) =>
-    `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.known ? ' (already known)' : ''}`).join('\n') + '\n';
-  writeFileSync(planFile(c), md);
+  writeFileSync(planFile(c), planMd(plan));
   return plan;
 }
 
