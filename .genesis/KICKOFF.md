@@ -6,9 +6,9 @@
 - phase/status: build/active
 - active task: T5-FINAL — After the last concept, the learner gets a final goal project and feedback on their submission, driven by an owner-agreed prompt.md.
 - blocker: none
-- next action: Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts.
+- next action: Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: final-tests:pending, independent-review:pending
+- gates: final-tests:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 90730a37f74d21cd35b699e750f9e9d8e09f8454471f9c6cfc0d622d667eb0b1. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: d8f487582aa7edb4fd26c2621699ff5d36e5cf28401221f5a456c11a610b62b5. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-ab6067ff: probe.md agreed
 - DECISION-17714b24: Final stage is a final challenge, not a project
-- DECISION-af4c26f1: Sidebar chats
+- KNOWLEDGE-c8550766: Product vision
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T15:25:25.628Z"
+    "updated_at": "2026-12-09T15:28:49.889Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T5-FINAL",
     "blocker": null,
-    "next_action": "Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts."
+    "next_action": "Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR."
   },
   "commands": {},
   "workflow": {
@@ -1216,8 +1216,14 @@
           "kind": "command",
           "command": "node --test test/final.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T5-FINAL-final-tests-e4c85880-d673-475f-8a60-a5d3e6e27245.json",
+            "hash": "96d352661fccfd0ee7fe735cbb4811489852453ea2f7fd3ffdd2b24139d757a5",
+            "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+            "config_hash": "ca4128a85c3ceafab03427821b89ab6fec5d5de0c0c7b14c18ff3f2db50f7e3e",
+            "observed_at": "2026-12-09T15:28:45.879Z"
+          }
         },
         {
           "id": "independent-review",
@@ -1228,7 +1234,7 @@
           "evidence": null
         }
       ],
-      "next_action": "Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts.",
+      "next_action": "Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.",
       "blocker": null,
       "notes": [
         "Outcome wording 'final goal project' is superseded by the approved final challenge (FR-13, AC-7; DECISION-17714b24, DECISION-cc4896da, DECISION-f76beac6)."
@@ -1236,7 +1242,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:38:00.099Z",
-      "updated_at": "2026-12-09T15:25:12.642Z",
+      "updated_at": "2026-12-09T15:28:49.634Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "af63b7ae490a616991fa361c15d7dcc6b9c0db9b13f94922a3eded2baebd3459",
@@ -1871,6 +1877,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T11:58:48.480Z"
+    },
+    {
+      "id": "e4c85880-d673-475f-8a60-a5d3e6e27245",
+      "task": "T5-FINAL",
+      "kind": "gate",
+      "command": "node --test test/final.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 11920,
+      "child_pid": 11964,
+      "started_at": "2026-12-09T15:28:44.015Z",
+      "status": "passed",
+      "before_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+      "config_hash": "ca4128a85c3ceafab03427821b89ab6fec5d5de0c0c7b14c18ff3f2db50f7e3e",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T15:28:45.879Z"
     }
   ],
   "authorizations": [],
@@ -1878,14 +1908,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T15:25:25.606Z",
+    "at": "2026-12-09T15:28:49.864Z",
     "revision": {
-      "commit": "eb89dd8b8c875f3e2e8a110bc2c7cbaf38247e43",
+      "commit": "1e546cf4e9c59c30c38948d0d488f0342c507d1f",
       "dirty": true,
-      "source_hash": "3dfc2bbef70d54f71c0ece16c9f91b5d90383ed060a71c284186b43777f7ece3"
+      "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac"
     },
     "active_task": "T5-FINAL",
-    "next_action": "Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts."
+    "next_action": "Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR."
   },
   "legacy": null
 }

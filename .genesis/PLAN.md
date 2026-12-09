@@ -46,7 +46,7 @@
 - requirements: FR-13, AC-7
 - scope: src, prompts, test
 - gates: final-tests: node --test test/final.test.ts, independent-review: pending
-- next: Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts.
+- next: Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.
 
 ### T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 
