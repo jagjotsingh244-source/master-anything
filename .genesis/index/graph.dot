@@ -42,6 +42,7 @@ digraph genesis {
   "file:.claude/skills/bmod-method/scripts/tickets.py" [label=".claude/skills/bmod-method/scripts/tickets.py",class="file"];
   "file:src/main/cli/index.ts" [label="src/main/cli/index.ts",class="file"];
   "file:test/cli.test.ts" [label="test/cli.test.ts",class="file"];
+  "file:test/design.test.ts" [label="test/design.test.ts",class="file"];
   "runtime:javascript:assert" [label="assert",class="runtime"];
   "runtime:javascript:child_process" [label="child_process",class="runtime"];
   "runtime:javascript:fs" [label="fs",class="runtime"];
@@ -58,6 +59,7 @@ digraph genesis {
   "symbol:test/cli.test.ts#variable:fake" [label="fake",class="symbol"];
   "symbol:test/cli.test.ts#variable:input" [label="input",class="symbol"];
   "symbol:test/cli.test.ts#variable:name" [label="name",class="symbol"];
+  "symbol:test/design.test.ts#variable:doc" [label="doc",class="symbol"];
   "symbol:src/main/cli/index.ts#function:ask" -> "symbol:src/main/cli/index.ts#function:args" [label="calls"];
   "symbol:src/main/cli/index.ts#function:ask" -> "symbol:src/main/cli/index.ts#function:stdin" [label="calls"];
   "symbol:test/cli.test.ts#function:call" -> "symbol:src/main/cli/index.ts#function:ask" [label="calls"];
@@ -71,6 +73,7 @@ digraph genesis {
   "file:test/cli.test.ts" -> "symbol:test/cli.test.ts#variable:fake" [label="defines"];
   "file:test/cli.test.ts" -> "symbol:test/cli.test.ts#variable:input" [label="defines"];
   "file:test/cli.test.ts" -> "symbol:test/cli.test.ts#variable:name" [label="defines"];
+  "file:test/design.test.ts" -> "symbol:test/design.test.ts#variable:doc" [label="defines"];
   "file:src/main/cli/index.ts" -> "runtime:javascript:child_process" [label="imports"];
   "file:src/main/cli/index.ts" -> "runtime:javascript:os" [label="imports"];
   "file:test/cli.test.ts" -> "file:src/main/cli/index.ts" [label="imports"];
@@ -80,4 +83,7 @@ digraph genesis {
   "file:test/cli.test.ts" -> "runtime:javascript:path" [label="imports"];
   "file:test/cli.test.ts" -> "runtime:javascript:path" [label="imports"];
   "file:test/cli.test.ts" -> "runtime:javascript:test" [label="imports"];
+  "file:test/design.test.ts" -> "runtime:javascript:assert" [label="imports"];
+  "file:test/design.test.ts" -> "runtime:javascript:fs" [label="imports"];
+  "file:test/design.test.ts" -> "runtime:javascript:test" [label="imports"];
 }

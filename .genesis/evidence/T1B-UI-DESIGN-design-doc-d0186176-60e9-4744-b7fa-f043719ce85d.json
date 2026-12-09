@@ -1,0 +1,30 @@
+{
+  "task": "T1B-UI-DESIGN",
+  "gate": "design-doc",
+  "kind": "command",
+  "attempt": "d0186176-60e9-4744-b7fa-f043719ce85d",
+  "command": "node --test test/design.test.ts",
+  "started_at": "2026-12-09T03:59:42.736Z",
+  "observed_at": "2026-12-09T03:59:43.008Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "✔ DESIGN.md covers every screen (0.458625ms)\n✔ DESIGN.md fixes layout, colours, type and components (0.128666ms)\n✔ probe design keeps the AC-2 controls (0.071125ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 116.511833\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "4882b1bacfdd8bfd8a08cf0b080754e7478c71fd",
+    "dirty": true
+  },
+  "source_hash": "a4ea0f60e31642c3ed9ce193a884951b4c410ae9f1fbd1de8843ebe50efab2ab",
+  "before_hash": "a4ea0f60e31642c3ed9ce193a884951b4c410ae9f1fbd1de8843ebe50efab2ab",
+  "config_hash": "0d3cc05c78e778d9346c1e9bf9b694f520d807f209f7a173dd362eeea6bf3ee4",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "98f98636a23a0586d280cfa3422a4c47f37b66369e8d317d1c466fdf509abb9d"
+}

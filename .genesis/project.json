@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T03:28:13.066Z"
+    "updated_at": "2026-12-09T04:00:45.765Z"
   },
   "policy": {
     "ponytail": "full",
@@ -373,6 +373,46 @@
       "status": "accepted",
       "source": "human Jagjot Singh 2026-12-09",
       "recorded_at": "2026-12-09T03:28:06.357Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-7e98ab14",
+      "title": "UI layout",
+      "text": "Left sidebar lists all chats, like Claude's sidebar. A Plan button at the top right opens the whole plan and shows which concept the learner is on. Theme follows the system light/dark setting; no in-app toggle.",
+      "status": "accepted",
+      "source": "owner, T1B design session 2026-12-09",
+      "recorded_at": "2026-12-09T03:36:10.239Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-af4c26f1",
+      "title": "Sidebar chats",
+      "text": "One chat per learning goal in the left sidebar. Probe, plan, teach and final project for that goal flow as one conversation. Each goal shows a coloured dot before its name.",
+      "status": "accepted",
+      "source": "owner, T1B design session 2026-12-09",
+      "recorded_at": "2026-12-09T03:39:55.135Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-5dd7d61a",
+      "title": "Visual style: Editorial",
+      "text": "Editorial style locked. Fonts: Instrument Serif (titles, logo), Newsreader (tutor text), Inter (learner messages, UI). Logo: one-line wordmark 'Master Anything' with 'Anything' italic in the accent. Light: sidebar #EFEAE0, chat pane #FFFEFB, ink #1C1B19, accent terracotta #A4502E, hairlines #E4DED1. Dark: sidebar #131210, pane #22211E, text #EDE9E0, accent #D98A66. Learner messages in a soft bubble at the right; tutor text has no bubble. 'I don't know' is a bordered button next to Send. Theme follows the system.",
+      "status": "accepted",
+      "source": "owner, T1B design session 2026-12-09",
+      "recorded_at": "2026-12-09T03:49:08.841Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-43df1b3a",
+      "title": "Probe screen design",
+      "text": "Probe: centred column (max 440px). Header 'FINDING WHERE YOU ARE' + 'n of N' + thin progress bar. Question in Newsreader 21px. Options A-D as cards with round letter badges, chosen one filled ink; 'I don't know' is a dashed fifth card. Confidence slider with four labelled stops (Guessing, Unsure, Fairly sure, Certain), current stop shown only by its darker label. Reasoning box 'Why did you pick X?' with Next inside; optional when I don't know is chosen.",
+      "status": "accepted",
+      "source": "owner, T1B design session 2026-12-09",
+      "recorded_at": "2026-12-09T03:59:06.922Z",
       "paths": [],
       "tags": []
     }
@@ -793,7 +833,7 @@
     {
       "id": "T1B-UI-DESIGN",
       "outcome": "In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.",
-      "state": "queued",
+      "state": "done",
       "risk": "low",
       "owner": null,
       "scope": [
@@ -818,8 +858,14 @@
           "kind": "command",
           "command": "node --test test/design.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T1B-UI-DESIGN-design-doc-d0186176-60e9-4744-b7fa-f043719ce85d.json",
+            "hash": "98f98636a23a0586d280cfa3422a4c47f37b66369e8d317d1c466fdf509abb9d",
+            "source_hash": "a4ea0f60e31642c3ed9ce193a884951b4c410ae9f1fbd1de8843ebe50efab2ab",
+            "config_hash": "0d3cc05c78e778d9346c1e9bf9b694f520d807f209f7a173dd362eeea6bf3ee4",
+            "observed_at": "2026-12-09T03:59:43.008Z"
+          }
         }
       ],
       "next_action": "Run the UI design session with the owner before T2-SHELL.",
@@ -828,7 +874,13 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:40:46.505Z",
-      "updated_at": "2026-12-08T17:40:46.507Z"
+      "updated_at": "2026-12-09T04:00:45.446Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "7b69fe4b0c07d29f2a06ff8a417983861c6bf480b1796efa1eaf5ad9a074bbb3",
+        "src/main/cli/index.ts": "e693211c45e1d33b7c5b02b8603ea706641fc48968c63aa6ddecaf76e57885c3",
+        "test/cli.test.ts": "23869c27f56d27f8eb580d9ebe8105d89f268ea1a0c5f9ed04cfddb4b6176aed"
+      }
     }
   ],
   "learning_proposals": [],
@@ -841,6 +893,33 @@
       "task": "T1-CLI",
       "human": "Jagjot Singh",
       "reason": "Reviewed PR #1 diff and live proof",
+      "revision": null
+    },
+    {
+      "id": "a2639c6b-0197-4412-9828-c6acd75f7c3f",
+      "at": "2026-12-09T03:30:20.815Z",
+      "action": "pause",
+      "task": "T2-SHELL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "2a07faea-3343-4f8f-b032-c33de91dc5a1",
+      "at": "2026-12-09T03:30:20.972Z",
+      "action": "resume",
+      "task": "T1B-UI-DESIGN",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "8a7a81a9-213d-4ce8-9f35-c5ea0e97bffe",
+      "at": "2026-12-09T04:00:45.594Z",
+      "action": "resume",
+      "task": "T2-SHELL",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -916,6 +995,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T03:20:53.443Z"
+    },
+    {
+      "id": "d0186176-60e9-4744-b7fa-f043719ce85d",
+      "task": "T1B-UI-DESIGN",
+      "kind": "gate",
+      "command": "node --test test/design.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 90875,
+      "child_pid": 90898,
+      "started_at": "2026-12-09T03:59:42.736Z",
+      "status": "passed",
+      "before_hash": "a4ea0f60e31642c3ed9ce193a884951b4c410ae9f1fbd1de8843ebe50efab2ab",
+      "config_hash": "0d3cc05c78e778d9346c1e9bf9b694f520d807f209f7a173dd362eeea6bf3ee4",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T03:59:43.008Z"
     }
   ],
   "authorizations": [],
@@ -923,11 +1026,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T03:28:13.043Z",
+    "at": "2026-12-09T04:00:45.745Z",
     "revision": {
-      "commit": "3faab1e7b7d8cfc34fa0476f38aa6ad3a128e99b",
+      "commit": "4882b1bacfdd8bfd8a08cf0b080754e7478c71fd",
       "dirty": true,
-      "source_hash": "f9720e46200180be6a1c3bf299e8f64a7655eba167f2562c33cd8545ff2f19ac"
+      "source_hash": "a4ea0f60e31642c3ed9ce193a884951b4c410ae9f1fbd1de8843ebe50efab2ab"
     },
     "active_task": "T2-SHELL",
     "next_action": "Design the per-goal folder layout with the owner, then build."

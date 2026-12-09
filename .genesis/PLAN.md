@@ -58,7 +58,7 @@
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
 
-- state/risk: queued / low
+- state/risk: done / low
 - requirements: FR-5, FR-8, FR-10, AC-2
 - scope: docs/DESIGN.md, test
 - gates: design-doc: node --test test/design.test.ts

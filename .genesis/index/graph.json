@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "project": "master anything ",
-  "revision": "3faab1e7b7d8cfc34fa0476f38aa6ad3a128e99b",
-  "sourceHash": "e4dee8cf10d3e6d8cc69c550319eda0bd4cf6aee7922f5f7dfa446f749ea080c",
+  "revision": "4882b1bacfdd8bfd8a08cf0b080754e7478c71fd",
+  "sourceHash": "227240183bf67ab9f5667bf61d959209a84a437af9605b5d979574ee2f22534c",
   "provenance": {
     "tool": "genesis-graphizer",
     "method": "static-analysis",
@@ -420,6 +420,16 @@
       "contentHash": "bc279a2f840fcb0b1b8c41478f4b2113cf0c9e5dd9d098a73c8765efba2b59d2"
     },
     {
+      "id": "file:test/design.test.ts",
+      "type": "file",
+      "label": "test/design.test.ts",
+      "path": "test/design.test.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "1d1d26853dafbda08dff32b5e12ba357d47c4028ebec2219a175b1358b8f65fc"
+    },
+    {
       "id": "runtime:javascript:assert",
       "type": "runtime",
       "label": "assert",
@@ -592,6 +602,18 @@
       "confidence": 0.8,
       "extractor": "conservative-js-symbols",
       "contentHash": "7f91261430e777c1f3b39e9f810138c4572fc106719ef53dc82d19c1fcfafa46"
+    },
+    {
+      "id": "symbol:test/design.test.ts#variable:doc",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "doc",
+      "label": "doc",
+      "path": "test/design.test.ts",
+      "line": 6,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "65e1a52272f76a0f147d1474bec2d83eeb79c1383142eaab0b70b262a2b7105a"
     }
   ],
   "edges": [
@@ -713,6 +735,15 @@
       "extractor": "conservative-js-symbols"
     },
     {
+      "type": "defines",
+      "source": "file:test/design.test.ts",
+      "target": "symbol:test/design.test.ts#variable:doc",
+      "line": 6,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
       "type": "imports",
       "source": "file:src/main/cli/index.ts",
       "target": "runtime:javascript:child_process",
@@ -801,12 +832,42 @@
       "resolved": true,
       "confidence": 0.85,
       "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/design.test.ts",
+      "target": "runtime:javascript:assert",
+      "specifier": "node:assert/strict",
+      "line": 3,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/design.test.ts",
+      "target": "runtime:javascript:fs",
+      "specifier": "node:fs",
+      "line": 4,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/design.test.ts",
+      "target": "runtime:javascript:test",
+      "specifier": "node:test",
+      "line": 2,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
     }
   ],
   "warnings": [
     "Python AST unavailable: Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 415, in generic_visit\n    self.visit(item)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"<string>\", line 11, in visit_ImportFrom\nAttributeError: module 'sys' has no attribute 'stdlib_module_names'"
   ],
   "stats": {
-    "unresolvedCalls": 35
+    "unresolvedCalls": 39
   }
 }
