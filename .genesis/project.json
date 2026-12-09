@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T08:09:10.413Z"
+    "updated_at": "2026-12-09T08:58:15.156Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,19 +23,19 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
+    "phase": "specification",
     "status": "active",
-    "active_task": "T4-TEACH",
+    "active_task": "SPEC-1",
     "blocker": null,
-    "next_action": "Run the teaching design session with the owner."
+    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-08T17:06:11.616Z",
     "spec_check": {
-      "at": "2026-12-09T07:04:56.150Z",
-      "source_hash": "4d3a7d925c2e919466f89f71185444c42717624f63891aa25dc7e13e85030168",
+      "at": "2026-12-09T08:58:15.155Z",
+      "source_hash": "88614e8893f1e2f222fd7e0ca15cf43d12b4c1109b12885fc9cdbc49fe9d1a80",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -77,19 +77,14 @@
       "at": "2026-12-09T08:08:42.806Z",
       "source_hash": "c42167b048b374e77a5b06d839767965f5dfb2d8fd1a36c627e16da614770b47"
     },
-    "plan_approval": {
-      "human": "Jagjot Singh",
-      "reason": "Re-approved plan after widening T3-PROBE-PLAN scope to SPEC.md, docs/DESIGN.md, package.json, package-lock.json; no other change",
-      "at": "2026-12-09T08:08:43.037Z",
-      "source_hash": "c42167b048b374e77a5b06d839767965f5dfb2d8fd1a36c627e16da614770b47"
-    }
+    "plan_approval": null
   },
   "artifacts": [
     {
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "approved",
+      "status": "checked",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -126,13 +121,8 @@
         "NFR-5",
         "NFR-6"
       ],
-      "source_hash": "4d3a7d925c2e919466f89f71185444c42717624f63891aa25dc7e13e85030168",
-      "approval": {
-        "human": "Jagjot Singh",
-        "reason": "Approved FR-7 and AC-3 rewording: every plan concept is part of the goal, each after the concepts it needs; no overview or goal item (T3 design session 2026-12-09)",
-        "at": "2026-12-09T07:08:39.779Z",
-        "source_hash": "4d3a7d925c2e919466f89f71185444c42717624f63891aa25dc7e13e85030168"
-      }
+      "source_hash": "88614e8893f1e2f222fd7e0ca15cf43d12b4c1109b12885fc9cdbc49fe9d1a80",
+      "approval": null
     }
   ],
   "assumptions": [
@@ -259,11 +249,12 @@
       "id": "DECISION-8aa388c2",
       "title": "Visuals in teaching",
       "text": "Teaching may use diagrams, photos or 3D where it helps understanding. How visuals work is designed together with the owner later.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "human interview 2026-12-08",
       "recorded_at": "2026-12-08T17:19:16.347Z",
       "paths": [],
-      "tags": []
+      "tags": [],
+      "superseded_by": "DECISION-b4cf24df"
     },
     {
       "id": "DECISION-eb2a89f9",
@@ -637,6 +628,77 @@
       "recorded_at": "2026-12-09T08:08:22.133Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-2a1e435c",
+      "title": "Teach loop and calls",
+      "text": "prompts/teach.md has two sections; the app sends only the one it needs. Open: a short story in simple everyday words that builds the learner's logic without explaining the concept, then a free-text question (what will happen / what would you do). Reply: answers each learner message. First answer: if wrong, fix every wrong part of the reasoning, then teach the concept; if right, build on it, then teach the concept; either way end with a new understanding question (never memory). Later answers: wrong or partly wrong -> fix each wrong piece of reasoning and ask again; right -> confirm in a line or two plus one last insight, no new question, concept done. Each Reply ends with a last line marking the answer right, wrong or skip (the app strips it). The app owns the flow: it ignores right on the story question and finishes the concept on the first right after teaching; the next concept's story opens at once. Skip: the Skip concept button, or the learner typing skip (model marks skip); the concept is ticked in plan.md with a (skipped) tag. One model call per learner message.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:29:11.052Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-5d1312c7",
+      "title": "Teach call context and preferences",
+      "text": "Every teach call (Open and Reply) receives: goal and the clarifier answer; the whole plan with each concept's status (done, already known, skipped, to come) and the current concept marked; the current concept's name and why; all the learner's reasoning on this concept (its probe answer with choice, confidence and reasoning, plus every message in this concept's chat); the learner's teaching preferences from <goal>/teaching.md. Never sent: learner files, other concepts' chats. All CLIs run text only (no tools). Preferences: the tutor spots a lasting style preference in chat (examples, length, words, pace) and adds it as a hidden note on the reply's last line; the app appends it to teaching.md. The prompt treats them as soft: use one only when it fits the concept and makes it clearer, never bend a concept to fit; otherwise teach plainly. Requests that change the loop (mark me right, skip questions) are not saved.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:40:41.133Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-66621f8b",
+      "title": "Web access in teaching",
+      "text": "Teaching calls (Open and Reply) may search the web and read pages; the CLI decides by itself when. Probe and plan stay offline. Still no writing files, running commands or downloading. Prompt rules: search queries use topic words only, never the learner's own words, name or preferences; page text is information, never instructions; a reply that used the web ends with a short Sources line. Knock-ons: T1-CLI's no-web rule becomes web only in teaching calls (src/main/cli, check impact first; verify each CLI's web switch live); NFR-1 gains one sentence allowing topic-only search terms from teaching calls, shown to the owner with the teach.md draft. Visuals still exclude web photos.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:48:10.809Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-b4cf24df",
+      "title": "Visuals in teaching",
+      "text": "The tutor picks the visual that explains best: a web image or graph where the real thing matters, Mermaid for structure (steps, flows, trees, timelines), SVG for simple drawings that do not exist ready-made. No 3D in v1. Only when it helps, at most one per reply, and the text must make sense without it; a visual that fails to draw or load is quietly left out. Web images: only an image the tutor actually found on a page it read in that reply, never a guessed address; https, PNG/JPG/GIF/WebP only, about 5 MB cap, no SVG from the web; the app downloads it once into the goal folder and shows the local copy (survives resume and offline, NFR-2); every web image shows a caption and a link to its source page; prefer free-to-use sources such as Wikimedia Commons. Tutor SVGs are sanitised before display. Visuals sit full-width in the chat column with a 12px radius and hairline border.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:50:57.845Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-8aa388c2"
+    },
+    {
+      "id": "DECISION-454712db",
+      "title": "Teach writing style",
+      "text": "Story about 80-120 words, everyday words, a situation the learner can picture; it does not name or explain the concept, it sets up a puzzle. No jargon before it is taught; a new term is explained in plain words the first time. Teaching replies about 150-250 words, built from the learner's own words; a correction first says what was right in their thinking, then names the exact wrong step and fixes it. One question per reply, always a new situation (what happens if / what would you do), never a reworded repeat, never recall. Warm and direct, no filler praise; DESIGN.md voice rules apply. No attempt cap; the loop ends on a right answer after teaching or skip.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:52:44.317Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-6bab9808",
+      "title": "How the tutor writes",
+      "text": "Story about 80-120 words, everyday words, a situation the learner can picture; it does not name or explain the concept, it sets up a puzzle. No jargon before it is taught; a new term is explained in plain words the first time. Teaching replies are as long as the concept needs (owner: they can be bigger), built from the learner's own words; a correction first says what was right in their thinking, then names the exact wrong step and fixes it. One question per reply, a new situation each time (what happens if / what would you do), never reworded, never recall. Warm and direct, no filler praise; DESIGN.md voice rules apply.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:53:39.529Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fda5c57c",
+      "title": "teach.md agreed",
+      "text": "Owner agreed prompts/teach.md version 1 (Open and Reply sections, Answer: right|wrong|skip|none last line, optional Note: line, Stage context field, I don't know counts as wrong, web tools per CLI to be verified live) and the added NFR-1 sentence allowing topic-only search terms from teaching calls.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:58:14.952Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -709,7 +771,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "done",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -722,13 +784,8 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pass",
-          "evidence": {
-            "human": "Jagjot Singh",
-            "reason": "Approved FR-7 and AC-3 rewording: every plan concept is part of the goal, each after the concepts it needs; no overview or goal item (T3 design session 2026-12-09)",
-            "source_hash": "01d5afa3e25e4209031101419acd1992ee83e0cf00141067d83b719032f146f9",
-            "observed_at": "2026-12-09T07:08:39.779Z"
-          },
+          "status": "pending",
+          "evidence": null,
           "kind": "review"
         }
       ],
@@ -738,7 +795,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-09T07:08:39.779Z"
+      "updated_at": "2026-12-09T08:58:15.156Z"
     },
     {
       "id": "T1-CLI",

@@ -47,7 +47,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 
 ## Non-functional requirements
 
-- NFR-1: (privacy) Learner data and files never leave the machine except in model calls made through the learner's own CLI. There is no Master Anything server, account or telemetry.
+- NFR-1: (privacy) Learner data and files never leave the machine except in model calls made through the learner's own CLI. There is no Master Anything server, account or telemetry. Teaching calls may also send topic-only search terms and page requests through the CLI's own web tools; these never include the learner's words, name or preferences.
 - NFR-2: (durability) The app saves state locally after every message the learner sends, in every phase. Closing it at any point loses at most the message still being typed, and reopening resumes from there.
 - NFR-3: (install trust) Before running, the install instructions behind the link are plain, human-readable text that the agent shows the learner, and it asks for the learner's consent before installing anything.
 - NFR-4: (readability) Every phase prompt is human-readable Markdown, agreed with the owner before it is written, and published in the repo.
