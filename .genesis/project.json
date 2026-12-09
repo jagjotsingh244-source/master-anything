@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T18:14:51.333Z"
+    "updated_at": "2026-12-09T18:40:08.099Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete."
+    "next_action": "Owner records independent-review (owner closes T6 without a separate review), then: genesis task complete . --id T6-INSTALL"
   },
   "commands": {},
   "workflow": {
@@ -811,6 +811,16 @@
       "tags": [
         "T7-MODELS"
       ]
+    },
+    {
+      "id": "DECISION-2ddefb2e",
+      "title": "T6 closed by owner",
+      "text": "Owner (2026-12-10) chose to close T6-INSTALL without a separate independent review, accepting the evidence shown (install-tests gate passed, AC-1 run on macOS with claude, codex and agy, v0.1.1 published and verified). Windows install testing is deferred to the owner. License choice and the Claude co-author lines in earlier commits are left unchanged.",
+      "status": "accepted",
+      "source": "owner 2026-12-10",
+      "recorded_at": "2026-12-09T18:40:07.834Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -1412,15 +1422,16 @@
           "evidence": null
         }
       ],
-      "next_action": "v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete.",
+      "next_action": "Owner records independent-review (owner closes T6 without a separate review), then: genesis task complete . --id T6-INSTALL",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [
-        "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
+        "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release.",
+        "Owner deferred (2026-12-10): Windows install not yet run on a real machine; owner will test it later. Intel slice of the macOS app not launched (no Rosetta). License choice and the Claude co-author lines in earlier commits left as they are by owner decision."
       ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-09T18:14:51.061Z",
+      "updated_at": "2026-12-09T18:40:07.561Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -2146,14 +2157,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T18:14:51.307Z",
+    "at": "2026-12-09T18:40:08.076Z",
     "revision": {
-      "commit": "0bde0470d99b81a4cbbbde3a52f35d1d41155760",
+      "commit": "cdfa1b9c975951683d9ce0b3a69a088df3071375",
       "dirty": true,
       "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a"
     },
     "active_task": "T6-INSTALL",
-    "next_action": "v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete."
+    "next_action": "Owner records independent-review (owner closes T6 without a separate review), then: genesis task complete . --id T6-INSTALL"
   },
   "legacy": null
 }
