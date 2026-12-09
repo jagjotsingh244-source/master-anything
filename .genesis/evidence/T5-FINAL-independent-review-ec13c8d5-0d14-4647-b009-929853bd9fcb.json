@@ -1,0 +1,13 @@
+{
+  "task": "T5-FINAL",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "ec13c8d5-0d14-4647-b009-929853bd9fcb",
+  "human": "Jagjot Singh",
+  "reason": "Re-approved after scope widening; code unchanged since owner-reviewed commit 1e546cf",
+  "observed_at": "2026-12-09T15:35:19.992Z",
+  "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+  "config_hash": "905831caffbe193dfc59068918eb0c2218d2f65112a975f53904037c49533836",
+  "reviewed_proofs": "f259cd518f4209937195e3a32636b447745a7e32ba1bf3f554b3751364306180",
+  "hash": "0265d6b8c802b40be9934cb64b1d83eb603c3326f1a2da05e8371aba00d50c73"
+}

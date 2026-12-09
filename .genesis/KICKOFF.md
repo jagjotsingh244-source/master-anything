@@ -4,11 +4,11 @@
 
 - objective: A desktop (Electron) app that helps one person master any topic through a guided, personalised learning path.
 - phase/status: build/active
-- active task: T5-FINAL — After the last concept, the learner gets a final goal project and feedback on their submission, driven by an owner-agreed prompt.md.
+- active task: T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 - blocker: none
-- next action: Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.
+- next action: Draft INSTALL.md with the owner.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: final-tests:pass, independent-review:pass
+- gates: install-tests:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,9 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 36aefbf8e23f254ae71c3fab8d3c9e2eb54c60032cd160a4e32308ad509e3833. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-ab6067ff: probe.md agreed
-- DECISION-af4c26f1: Sidebar chats
+Context fingerprint: 200d41d5a11ae1a69b0b3f1676aa86ab27c1584a3f2f8f7575f36ac6d3725452. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-ec33045c: T3 live probe/plan proof (macOS, 2026-12-09)
+- DECISION-027c064a: Stack
+- DECISION-a59fb3b1: Release-1 targets
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

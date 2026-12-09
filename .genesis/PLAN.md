@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: Jagjot Singh at 2026-12-09T15:25:18.383Z
+- plan approval: Jagjot Singh at 2026-12-09T15:35:16.995Z
 
 ## Tasks
 
@@ -42,15 +42,15 @@
 
 ### T5-FINAL — After the last concept, the learner gets a final goal project and feedback on their submission, driven by an owner-agreed prompt.md.
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-13, AC-7
-- scope: src, prompts, test
+- scope: src, prompts, test, SPEC.md
 - gates: final-tests: node --test test/final.test.ts, independent-review: pass
 - next: Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.
 
 ### T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 
-- state/risk: queued / high
+- state/risk: active / high
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
 - scope: INSTALL.md, README.md, scripts, test
 - gates: install-tests: node --test test/install.test.ts, independent-review: pending
