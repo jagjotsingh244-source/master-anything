@@ -1,0 +1,13 @@
+{
+  "task": "T3-PROBE-PLAN",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "275fe15a-5b1a-4832-9be5-59bc5b78ab0e",
+  "human": "Jagjot Singh",
+  "reason": "Re-approved after scope widening; code unchanged since reviewed commit ccbb7e2. Open: native file picker/drag-drop in the real window, Windows, codex PDF reading",
+  "observed_at": "2026-12-09T08:09:09.934Z",
+  "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+  "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+  "reviewed_proofs": "9f4cbb52409566e613874b5e4ebb0b9e1c66fff7e7471ef0f3f56d238e3d88f0",
+  "hash": "a9e9b110acbc57183f06d119c24411b78cb6ba951c603504255f97c3c8592897"
+}

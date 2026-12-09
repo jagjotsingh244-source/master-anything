@@ -1,0 +1,30 @@
+{
+  "task": "T5-FINAL",
+  "gate": "final-tests",
+  "kind": "command",
+  "attempt": "e4c85880-d673-475f-8a60-a5d3e6e27245",
+  "command": "node --test test/final.test.ts",
+  "started_at": "2026-12-09T15:28:44.015Z",
+  "observed_at": "2026-12-09T15:28:45.879Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:11998) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/final.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ the final prompt is the agreed final.md, with Challenge, Feedback and Report sections (0.433583ms)\n✔ the app picks 3 to 5 questions, about one per two or three concepts (0.251292ms)\n✔ results and verdict follow final.md: reached, almost (a quarter, rounded up), not yet (0.114042ms)\n✔ a challenge in the wrong shape never reaches the learner (0.38625ms)\n✔ feedback marks are read and removed; an unmarked concept counts shaky; none and no marks mean unanswered (0.247334ms)\n✔ AC-7: challenge offered, each answer gets feedback, the report names concepts to revisit (515.35875ms)\n✔ a failed report call is retried; the saved marks are not asked for again (511.529375ms)\n✔ New challenge: a fresh set after the report, which knows the earlier questions (481.015917ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1643.282125\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "1e546cf4e9c59c30c38948d0d488f0342c507d1f",
+    "dirty": true
+  },
+  "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+  "before_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+  "config_hash": "ca4128a85c3ceafab03427821b89ab6fec5d5de0c0c7b14c18ff3f2db50f7e3e",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "96d352661fccfd0ee7fe735cbb4811489852453ea2f7fd3ffdd2b24139d757a5"
+}

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T04:00:45.765Z"
+    "updated_at": "2026-12-09T16:53:36.155Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,19 +25,20 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T2-SHELL",
+    "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "Design the per-goal folder layout with the owner, then build."
+    "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-08T17:06:11.616Z",
     "spec_check": {
-      "at": "2026-12-08T17:24:06.757Z",
-      "source_hash": "170e5cc6c282b480d2009005c632d44a03835461936faef0deba0248793f4f15",
+      "at": "2026-12-09T15:35:16.378Z",
+      "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a",
       "requirements": [
         "AC-1",
+        "AC-10",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -55,6 +56,7 @@
         "FR-15",
         "FR-16",
         "FR-17",
+        "FR-18",
         "FR-2",
         "FR-3",
         "FR-4",
@@ -72,14 +74,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-08T17:40:46.711Z",
-      "source_hash": "afc5bcb12ce5c11e36ecf0a4a85851536c4eeeec28b4175c685d4bf1729547f5"
+      "at": "2026-12-09T16:44:48.190Z",
+      "source_hash": "09140471d3a5c2d0967a408e5dd13b963db354d8f732106b0fbdea4be4b6c8c4"
     },
     "plan_approval": {
-      "human": "jagjotsingh9888-coder",
-      "reason": "Owner approved the seven-task plan; order T1-CLI then T1B-UI-DESIGN then T2..T6, one task per new chat.",
-      "at": "2026-12-08T17:44:09.210Z",
-      "source_hash": "afc5bcb12ce5c11e36ecf0a4a85851536c4eeeec28b4175c685d4bf1729547f5"
+      "human": "Jagjot Singh",
+      "reason": "Re-approved after owner-approved T6 scope widening (DECISION-b1e03634: package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts); SPEC.md unchanged",
+      "at": "2026-12-09T16:44:52.791Z",
+      "source_hash": "09140471d3a5c2d0967a408e5dd13b963db354d8f732106b0fbdea4be4b6c8c4"
     }
   },
   "artifacts": [
@@ -90,6 +92,7 @@
       "status": "approved",
       "requirements": [
         "AC-1",
+        "AC-10",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -107,6 +110,7 @@
         "FR-15",
         "FR-16",
         "FR-17",
+        "FR-18",
         "FR-2",
         "FR-3",
         "FR-4",
@@ -122,12 +126,12 @@
         "NFR-5",
         "NFR-6"
       ],
-      "source_hash": "170e5cc6c282b480d2009005c632d44a03835461936faef0deba0248793f4f15",
+      "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a",
       "approval": {
-        "human": "jagjotsingh9888-coder",
-        "reason": "Owner approved SPEC.md as a rough structure; teaching method and each phase prompt to be designed with the owner before that phase is built.",
-        "at": "2026-12-08T17:24:56.951Z",
-        "source_hash": "170e5cc6c282b480d2009005c632d44a03835461936faef0deba0248793f4f15"
+        "human": "Jagjot Singh",
+        "reason": "Re-approved after owner-approved T5 scope widening (DECISION-24190d1f); SPEC.md unchanged since approval DECISION-f76beac6",
+        "at": "2026-12-09T15:35:16.578Z",
+        "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a"
       }
     }
   ],
@@ -255,11 +259,12 @@
       "id": "DECISION-8aa388c2",
       "title": "Visuals in teaching",
       "text": "Teaching may use diagrams, photos or 3D where it helps understanding. How visuals work is designed together with the owner later.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "human interview 2026-12-08",
       "recorded_at": "2026-12-08T17:19:16.347Z",
       "paths": [],
-      "tags": []
+      "tags": [],
+      "superseded_by": "DECISION-b4cf24df"
     },
     {
       "id": "DECISION-eb2a89f9",
@@ -415,6 +420,385 @@
       "recorded_at": "2026-12-09T03:59:06.922Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-2a74db7c",
+      "title": "Goal folder layout",
+      "text": "Root ~/Documents/Master Anything/. app.json holds lastGoal. One folder per goal: goal.json {title,color,phase,concept,createdAt} rewritten atomically (temp+rename); chat.jsonl appended one line per message {role,text,phase,at}; plan.md written by the plan phase; resources/ holds learner files and is the only path the CLI is given to read. In T2 a sent message is saved and shown only; model replies arrive with the phase tasks.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T04:09:47.819Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-4a14d701",
+      "title": "Default models chosen at connect time",
+      "text": "When the learner gives the install link to their agent (FR-1/FR-2), that agent asks which default models (and thinking level) the app should use, recommending a weaker, cheaper model for light jobs such as viewing or reading the learner's files and a stronger one for the main teaching work. The app passes the chosen model and effort on each CLI call. Details (job list, where the choice is stored, per-CLI flags) to be agreed when T6-INSTALL and the first model-calling task are designed.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T04:31:00.079Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fb008c19",
+      "title": "T2 scope widened",
+      "text": "T2-SHELL's scope (src, test) left out files T2 genuinely needed or the owner asked for: package.json, package-lock.json, tsconfig.json, electron.vite.config.ts (Electron/React/TS setup), docs/DESIGN.md (owner-enlarged sizes) and SPEC.md (owner-approved FR-18/AC-10). With the owner's approval these six paths were added to the task's scope by editing project.json once, since no CLI command changes a task's scope. Papercut recorded.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T04:49:27.510Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-ec03a089",
+      "title": "Probe question generation",
+      "text": "After the goal and files, one model call writes the whole probe as one batch of about 8 MCQ questions, so the screen can show 'n of N'. Not adaptive.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.267Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-000215c3",
+      "title": "Probe feedback",
+      "text": "The learner sees right or wrong after each probe question. So each generated question carries its correct option (and a short explanation shown after answering).",
+      "status": "superseded",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.473Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-f53de294"
+    },
+    {
+      "id": "DECISION-1bcf3078",
+      "title": "Plan skip rule",
+      "text": "A concept is skipped as known only when the probe answer is correct AND confidence is Fairly sure or Certain AND the model judges the reasoning sound.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.648Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-2f95e553",
+      "title": "Antigravity file text",
+      "text": "For agy, the app reads .md, .txt and transcripts as plain text and uses one small PDF text-extraction library for PDFs; each file is capped at a fixed size; other formats are rejected with a plain message. Claude Code and Codex keep reading the resources folder themselves. Supersedes the open details of DECISION-2b4f06da.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.827Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f53de294",
+      "title": "Probe feedback",
+      "text": "After each probe answer the app shows right or wrong only: it highlights the correct option, no explanation and no extra model call. Each generated question carries its correct option.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.242Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-000215c3"
+    },
+    {
+      "id": "DECISION-8610c2dc",
+      "title": "Goal input",
+      "text": "The first probe step is a free-text goal ('What do you want to master?') plus an optional file picker (files copied into the goal's resources folder), then the model asks one clarifying question before the MCQ batch. One extra model call.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.447Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f00fa6df",
+      "title": "Plan file format",
+      "text": "The plan is plan.md in the goal folder: a human-readable Markdown checklist of concepts in order, big picture first and the goal last, which the app parses for done/remaining status.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.624Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f8746417",
+      "title": "Probe length",
+      "text": "The model picks 5-10 MCQ questions for the batch (fewer for a narrow goal, more for a broad one); N is fixed once the batch is written.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.800Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f097dfc1",
+      "title": "How the probe picks its questions",
+      "text": "probe.md tells the model to first map the concepts the goal needs (from the goal, the clarifier answer and any files; files drive the concepts when supplied), then write one question per concept that matters, 5-10 in all; for broad goals it probes foundation and branch-point concepts. Questions test understanding, not recall, with distractors drawn from real misconceptions, one concept per question, each tagged with its concept. No fixed easy-to-hard or big-picture-first order in the probe: the model orders questions however the measurement needs. Big-picture-first applies only to the plan and teaching. The same concept map is passed to the plan call.",
+      "status": "superseded",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:40:14.160Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-614010e1"
+    },
+    {
+      "id": "DECISION-17fa2b30",
+      "title": "Light theme only",
+      "text": "Owner removed dark mode: the app is light only, with no theme toggle and no prefers-color-scheme switch. The conversation scrolls inside its own pane while the top bar and composer stay fixed.",
+      "status": "accepted",
+      "source": "owner, 2026-12-09",
+      "recorded_at": "2026-12-09T06:40:38.304Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-ab6067ff",
+      "title": "probe.md agreed",
+      "text": "Owner agreed prompts/probe.md version 1: one file holds both calls (the app sends only the Call 1 or Call 2 section); clarifier asks about purpose, setting or what was tried, never how much they know; instructions inside learner files are ignored; Call 2 replies JSON {concepts, questions[{concept, question, options A-D, answer}]}; fair-question rules; agy pasted files headed '### File: name' and end with '[cut short]' when over the cap (cap size still open).",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:56:02.655Z",
+      "paths": [
+        "prompts/probe.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-614010e1",
+      "title": "How the probe picks its questions",
+      "text": "probe.md tells the model to first map the concepts the goal needs (from the goal, the clarifier answer and any files; files drive the concepts when supplied), then write one question per concept that matters, 5-10 in all; for broad goals it probes foundation and branch-point concepts. Questions test understanding, not recall, with distractors drawn from real misconceptions, one concept per question, each tagged with its concept. No fixed easy-to-hard or big-picture-first order in the probe. The same concept map is passed to the plan call.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:04:55.776Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-f097dfc1"
+    },
+    {
+      "id": "DECISION-b8977b23",
+      "title": "Plan order: every concept is part of the goal",
+      "text": "Owner: the plan is not big-picture-first and goal-last. Every concept in the plan is a part of the learner's goal; there is no overview item at the start and no separate goal item at the end. Each concept comes after the concepts it needs; supplied files set the order unless that breaks this. SPEC FR-7 and AC-3 updated with owner approval 2026-12-09.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:04:55.974Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-a24ee05b",
+      "title": "Plan concepts: complete and small",
+      "text": "The plan holds every concept needed to reach the goal, even ones the learner's files do not cover: files add to the plan, never limit it. Each concept is small, one idea taught in a single sitting, because teaching covers one concept at a time; the plan splits larger map concepts, but a known concept is not split and stays one line.",
+      "status": "superseded",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:15:50.097Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-2f265c39"
+    },
+    {
+      "id": "DECISION-2f265c39",
+      "title": "Plan concepts: complete, one sitting each",
+      "text": "The plan holds every concept needed to reach the goal, even ones the learner's files do not cover: files add to the plan, never limit it. Each concept is one meaningful idea sized for a single teaching sitting, because teaching covers one concept at a time: split a map concept only when too big for one sitting, never cut into tiny steps, join pieces too small to teach alone. A known concept is not split and stays one line.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:21:21.163Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-a24ee05b"
+    },
+    {
+      "id": "DECISION-b4885a05",
+      "title": "probe.md concept map includes beyond files",
+      "text": "probe.md Call 2 amended with owner approval: when the learner adds files, the concept map includes what the files cover plus every other concept the goal needs (was: concepts taken from the files).",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:21:21.348Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-a05c8293",
+      "title": "plan.md agreed",
+      "text": "Owner agreed prompts/plan.md version 1: one call after the probe; skip rule correct + Fairly sure/Certain + sound reasoning; unprobed concepts stay in the plan; every concept the goal needs, files add never limit; concepts sized for one sitting, not tiny; no overview or goal item, each concept after what it needs, files' order when supplied; one line per concept saying how it serves the goal (what the learner showed if known); the model only replies and the app writes plan.md; strict lines '- [ ] Name: why' or '- [x] Name: why (already known)' under '# Plan:'.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:21:21.530Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-05a650ca",
+      "title": "T3 scope widened",
+      "text": "With owner approval (Jagjot Singh, 2026-12-09), T3-PROBE-PLAN's scope was widened by hand in project.json to add SPEC.md (FR-7/AC-3 rewording), docs/DESIGN.md (light theme only, plan panel), package.json and package-lock.json (unpdf). Genesis has no command to widen an active task's scope; papercut recorded. All four edits were owner-approved during T3.",
+      "status": "accepted",
+      "source": "human Jagjot Singh 2026-12-09",
+      "recorded_at": "2026-12-09T08:08:22.133Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-2a1e435c",
+      "title": "Teach loop and calls",
+      "text": "prompts/teach.md has two sections; the app sends only the one it needs. Open: a short story in simple everyday words that builds the learner's logic without explaining the concept, then a free-text question (what will happen / what would you do). Reply: answers each learner message. First answer: if wrong, fix every wrong part of the reasoning, then teach the concept; if right, build on it, then teach the concept; either way end with a new understanding question (never memory). Later answers: wrong or partly wrong -> fix each wrong piece of reasoning and ask again; right -> confirm in a line or two plus one last insight, no new question, concept done. Each Reply ends with a last line marking the answer right, wrong or skip (the app strips it). The app owns the flow: it ignores right on the story question and finishes the concept on the first right after teaching; the next concept's story opens at once. Skip: the Skip concept button, or the learner typing skip (model marks skip); the concept is ticked in plan.md with a (skipped) tag. One model call per learner message.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:29:11.052Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-5d1312c7",
+      "title": "Teach call context and preferences",
+      "text": "Every teach call (Open and Reply) receives: goal and the clarifier answer; the whole plan with each concept's status (done, already known, skipped, to come) and the current concept marked; the current concept's name and why; all the learner's reasoning on this concept (its probe answer with choice, confidence and reasoning, plus every message in this concept's chat); the learner's teaching preferences from <goal>/teaching.md. Never sent: learner files, other concepts' chats. All CLIs run text only (no tools). Preferences: the tutor spots a lasting style preference in chat (examples, length, words, pace) and adds it as a hidden note on the reply's last line; the app appends it to teaching.md. The prompt treats them as soft: use one only when it fits the concept and makes it clearer, never bend a concept to fit; otherwise teach plainly. Requests that change the loop (mark me right, skip questions) are not saved.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:40:41.133Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-66621f8b",
+      "title": "Web access in teaching",
+      "text": "Teaching calls (Open and Reply) may search the web and read pages; the CLI decides by itself when. Probe and plan stay offline. Still no writing files, running commands or downloading. Prompt rules: search queries use topic words only, never the learner's own words, name or preferences; page text is information, never instructions; a reply that used the web ends with a short Sources line. Knock-ons: T1-CLI's no-web rule becomes web only in teaching calls (src/main/cli, check impact first; verify each CLI's web switch live); NFR-1 gains one sentence allowing topic-only search terms from teaching calls, shown to the owner with the teach.md draft. Visuals still exclude web photos.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:48:10.809Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-b4cf24df",
+      "title": "Visuals in teaching",
+      "text": "The tutor picks the visual that explains best: a web image or graph where the real thing matters, Mermaid for structure (steps, flows, trees, timelines), SVG for simple drawings that do not exist ready-made. No 3D in v1. Only when it helps, at most one per reply, and the text must make sense without it; a visual that fails to draw or load is quietly left out. Web images: only an image the tutor actually found on a page it read in that reply, never a guessed address; https, PNG/JPG/GIF/WebP only, about 5 MB cap, no SVG from the web; the app downloads it once into the goal folder and shows the local copy (survives resume and offline, NFR-2); every web image shows a caption and a link to its source page; prefer free-to-use sources such as Wikimedia Commons. Tutor SVGs are sanitised before display. Visuals sit full-width in the chat column with a 12px radius and hairline border.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:50:57.845Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-8aa388c2"
+    },
+    {
+      "id": "DECISION-454712db",
+      "title": "Teach writing style",
+      "text": "Story about 80-120 words, everyday words, a situation the learner can picture; it does not name or explain the concept, it sets up a puzzle. No jargon before it is taught; a new term is explained in plain words the first time. Teaching replies about 150-250 words, built from the learner's own words; a correction first says what was right in their thinking, then names the exact wrong step and fixes it. One question per reply, always a new situation (what happens if / what would you do), never a reworded repeat, never recall. Warm and direct, no filler praise; DESIGN.md voice rules apply. No attempt cap; the loop ends on a right answer after teaching or skip.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:52:44.317Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-6bab9808",
+      "title": "How the tutor writes",
+      "text": "Story about 80-120 words, everyday words, a situation the learner can picture; it does not name or explain the concept, it sets up a puzzle. No jargon before it is taught; a new term is explained in plain words the first time. Teaching replies are as long as the concept needs (owner: they can be bigger), built from the learner's own words; a correction first says what was right in their thinking, then names the exact wrong step and fixes it. One question per reply, a new situation each time (what happens if / what would you do), never reworded, never recall. Warm and direct, no filler praise; DESIGN.md voice rules apply.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:53:39.529Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fda5c57c",
+      "title": "teach.md agreed",
+      "text": "Owner agreed prompts/teach.md version 1 (Open and Reply sections, Answer: right|wrong|skip|none last line, optional Note: line, Stage context field, I don't know counts as wrong, web tools per CLI to be verified live) and the added NFR-1 sentence allowing topic-only search terms from teaching calls.",
+      "status": "accepted",
+      "source": "owner, T4 design session 2026-12-09",
+      "recorded_at": "2026-12-09T08:58:14.952Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-ac4f5c7b",
+      "title": "CLI web and connector lockdown",
+      "text": "Owner agreed: agy only searches in teaching (no headless page reader; its browser stays blocked, read_url stays denied); claude and codex search and read pages when web is on. Gap found live and fixed: CLIs loaded the learner's own connectors (claude offered Google Drive; codex exposed node_repl, computer-use and ChatGPT apps, a pets call succeeded). Every claude call now passes --strict-mcp-config; every codex call passes --ignore-user-config and -c features.apps=false. Proven live: claude tools = WebSearch, WebFetch (none offline); codex app and MCP tools gone, writes still refused. agy schedule, send_message and subagent tools need no rule: a subagent's write and command were refused by the same deny list, and timers end with the headless run.",
+      "status": "accepted",
+      "source": "owner, T4 build 2026-12-09, proven live",
+      "recorded_at": "2026-12-09T09:22:21.721Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-17714b24",
+      "title": "Final stage is a final challenge, not a project",
+      "text": "Owner chose a 'Final challenge' over a build project or a per-topic exam: a few scenario questions set in the learner's goal and setting, each needing two or more concepts together; the last asks how they would now tackle their real goal; feedback after each answer (right parts, wrong steps fixed, concept named); ends with a goal report (each concept solid/shaky, verdict reached/almost/not yet, concepts to revisit); skipped concepts are still tested and flagged; offline calls. Basis: cumulative and transfer-style testing research discussed with owner. FR-13 and AC-7 need rewording from 'final goal project'. Details (question count, not-yet behaviour, retake) still to settle.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:08:21.378Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fa997a67",
+      "title": "Final challenge details",
+      "text": "Question count scales with the plan (about one per 2-3 concepts, 3 to 5); the last question always asks how the learner would now tackle their real goal. A 'not yet' or 'almost' report only lists concepts to revisit and how; no re-teach flow. The learner can retake with a fresh set of questions; earlier attempts and reports stay saved in the goal folder.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:09:55.216Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-3094ee1a",
+      "title": "Final challenge question design",
+      "text": "Questions are new situations from the learner's goal and clarifying answer, never teach stories reworded. Each needs 2-3 concepts together. Kinds mixed across the set: predict, decide, diagnose, judge a claim. Never recall or definitions. Every plan concept (taught, skipped, already known) appears at least once; skipped concepts and concepts that needed corrections in teach appear more often (the app passes status and a corrections flag, not chats). Difficulty matches what the real situation demands (owner: 'difficulties should match a real scenario'), not simplified. Set goes from simpler combinations to the goal question last; written all at once and shown one at a time; a retake writes a different set.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:23:09.583Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-cc4896da",
+      "title": "Final challenge questions are short case studies",
+      "text": "Each challenge question is its own short case study in a different situation from the learner's goal and setting, followed by one predict/decide/diagnose/judge question; the last question is always the learner's own real goal. Difficulty matches real-world conditions: real constraints, trade-offs, realistic numbers and details, not simplified textbook cases.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:24:35.692Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f76beac6",
+      "title": "final.md agreed",
+      "text": "Owner agreed prompts/final.md version 1: short case-study questions (80-150 words, real-world conditions), 3-5 by plan size with the goal question last, every concept covered with weak ones weighted, one feedback round per question with Mark lines, app-owned results and verdict (reached: none shaky; almost: shaky at most a quarter of the plan rounded up; not yet: more), goal report, New challenge retake, offline calls, attempt-N.json and report-N.md under final/.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T15:24:48.648Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-24190d1f",
+      "title": "T5 scope widened",
+      "text": "With owner approval (Jagjot Singh, 2026-12-09), T5-FINAL's scope was widened by hand in project.json to add SPEC.md (owner-approved FR-13/AC-7/FR-15 rewording to final challenge). Genesis has no command to widen an active task's scope (papercut already recorded in T3).",
+      "status": "accepted",
+      "source": "owner, T5 session 2026-12-09",
+      "recorded_at": "2026-12-09T15:35:09.709Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-b1e03634",
+      "title": "T6 scope widened",
+      "text": "With owner approval (2026-12-09, question A of the T6 brief), T6-INSTALL's scope was widened by hand in project.json to add package.json and package-lock.json (@electron/packager dev dependency, npm run release) and src/main/index.ts plus src/main/storage/index.ts (read cliPath from app.json and put the CLI's folder first on PATH, because a macOS app opened from the Dock gets a bare PATH). Genesis has no command to widen an active task's scope (papercut recorded in T3).",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T15:45:41.484Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-688b9f86",
+      "title": "Install by pinned zip",
+      "text": "Owner approved (2026-12-09): releases are plain zips made by @electron/packager (macOS universal, Windows x64) with scripts/release.mjs on the owner's Mac, which writes the zips' SHA-256 and version into INSTALL.md and README.md. The pasted link is INSTALL.md at the v<version> tag on raw.githubusercontent.com. INSTALL.md: show steps, ask yes/no before any command, curl the release, check SHA-256, install per user with no admin (macOS ~/Applications, Windows %LOCALAPPDATA%\\Programs + Start menu shortcut), clear the download mark (xattr / Unblock-File), write cli (and on macOS cliPath) into ~/Documents/Master Anything/app.json keeping other keys, open the app. Chosen over electron-builder installers (dmg/exe need clicks an agent cannot make) and over CI-built releases (not needed yet). Publishing a release stays a manual owner step.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T15:45:41.721Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -472,6 +856,24 @@
       "tags": [],
       "recorded_at": "2026-12-08T18:17:10.622Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-ec33045c",
+      "title": "T3 live probe/plan proof (macOS, 2026-12-09)",
+      "text": "Ran goal -> clarifier -> questions -> answers -> plan through the real CLIs with prompts/probe.md and prompts/plan.md v1, one Markdown file in resources. claude: 7s/41s/16s, 9 questions, 11-concept plan; codex: 17s/75s/31s, 10-concept plan; agy (file text pasted): 20s/73s/38s, 9-concept plan. All replies parsed in the agreed shapes. With generic reasoning on right answers, the plan did not skip them (skip rule held). UI checked in the built renderer with a stubbed main process holding the claude run's data: file chips, clarifier, probe card (Next disabled until reasoning unless I don't know, right/wrong highlight, code keeps line breaks), plan panel done/known/now states. Electron smoke launch clean. Not proven: the native file picker, drag and drop, and IPC file copy in the live window; Windows; codex reading PDFs itself.",
+      "source": "T3 build session 2026-12-09",
+      "tags": [],
+      "recorded_at": "2026-12-09T07:36:57.253Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-df6d5969",
+      "title": "v0.1.0 published (2026-12-09)",
+      "text": "Owner approved publishing. GitHub release v0.1.0, tag at 29e57f1 (t2-shell), not draft, not prerelease. Assets: Master-Anything-0.1.0-mac.zip sha256 99c44d6c33b35607d0bbffe2ea4abfce049a4af3753ffefa14c967806a709f93 (macOS universal); Master-Anything-0.1.0-win.zip sha256 962298873c427fc3efc14b991f2d6d0fc5bbd326f1ec9222802135b04a24a8dc (Windows x64). GitHub's stored asset digests match INSTALL.md, and raw.githubusercontent.com serves INSTALL.md at v0.1.0 identical to the committed file. Built on the owner's Apple-silicon Mac; Intel slice and Windows build not run on real machines.",
+      "source": "T6 build session 2026-12-09, gh release view v0.1.0",
+      "tags": [],
+      "recorded_at": "2026-12-09T16:53:35.567Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -493,10 +895,10 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "human": "jagjotsingh9888-coder",
-            "reason": "Owner approved SPEC.md as a rough structure; teaching method and each phase prompt to be designed with the owner before that phase is built.",
-            "source_hash": "029f5837fde78b326d3160f23dcaa34d97f06ac0cfa0ad165c539e6e2433d836",
-            "observed_at": "2026-12-08T17:24:56.951Z"
+            "human": "Jagjot Singh",
+            "reason": "Re-approved after owner-approved T5 scope widening (DECISION-24190d1f); SPEC.md unchanged since approval DECISION-f76beac6",
+            "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+            "observed_at": "2026-12-09T15:35:16.578Z"
           },
           "kind": "review"
         }
@@ -507,7 +909,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-08T17:24:56.951Z"
+      "updated_at": "2026-12-09T15:35:16.578Z"
     },
     {
       "id": "T1-CLI",
@@ -572,12 +974,18 @@
     {
       "id": "T2-SHELL",
       "outcome": "Electron + React app opens, creates one local folder per learning goal, saves state after every learner message, and resumes exactly where it was closed.",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
         "src",
-        "test"
+        "test",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "electron.vite.config.ts",
+        "docs/DESIGN.md",
+        "SPEC.md"
       ],
       "dependencies": [
         "T1-CLI"
@@ -598,25 +1006,37 @@
           "kind": "command",
           "command": "node --test test/storage.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T2-SHELL-storage-tests-7512463a-a873-4f08-92ad-91180b2e90dc.json",
+            "hash": "3eba32f731cd591b108b38094e4ff542d0ba66aadf512ef9183ab0eef7f651d7",
+            "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+            "config_hash": "62042fef9621424635bc9aa136d30467e6b04ac51850c12d789db2fce809a879",
+            "observed_at": "2026-12-09T04:51:02.726Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T2-SHELL-independent-review-b8f13887-f736-4b4d-94ad-a738daab9c8d.json",
+            "hash": "467770a556df6441e3ca31f1526280050872b7d7df2d7358ad9209cf25c0d8cb",
+            "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+            "config_hash": "62042fef9621424635bc9aa136d30467e6b04ac51850c12d789db2fce809a879",
+            "observed_at": "2026-12-09T04:51:03.006Z"
+          }
         }
       ],
-      "next_action": "Design the per-goal folder layout with the owner, then build.",
+      "next_action": "Owner reviews the diff and the app (npm run dev), then approves independent-review; open the T2 PR.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.571Z",
-      "updated_at": "2026-12-08T17:37:59.571Z",
+      "updated_at": "2026-12-09T04:51:03.289Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "7b69fe4b0c07d29f2a06ff8a417983861c6bf480b1796efa1eaf5ad9a074bbb3",
@@ -627,13 +1047,17 @@
     {
       "id": "T3-PROBE-PLAN",
       "outcome": "After a design session with the owner fixes the probe and plan prompt.md files, the learner states a goal, adds any files, answers MCQ probe questions (4 options, I don't know, confidence slider, optional-when-IDK reasoning), and gets an ordered big-picture-first plan with done/remaining status.",
-      "state": "queued",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
         "src",
         "prompts",
-        "test"
+        "test",
+        "SPEC.md",
+        "docs/DESIGN.md",
+        "package.json",
+        "package-lock.json"
       ],
       "dependencies": [
         "T2-SHELL"
@@ -660,16 +1084,28 @@
           "kind": "command",
           "command": "node --test test/probe.test.ts test/plan.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T3-PROBE-PLAN-probe-plan-tests-3abb2002-701d-40d0-b332-ef466a391756.json",
+            "hash": "2264115d00d12b950e97dbfe51f4cfe3bd6478cb45b803fd8f46b11d379fa0dc",
+            "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+            "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+            "observed_at": "2026-12-09T08:08:50.231Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T3-PROBE-PLAN-independent-review-275fe15a-5b1a-4832-9be5-59bc5b78ab0e.json",
+            "hash": "a9e9b110acbc57183f06d119c24411b78cb6ba951c603504255f97c3c8592897",
+            "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+            "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+            "observed_at": "2026-12-09T08:09:09.934Z"
+          }
         }
       ],
       "next_action": "Run the probe/plan design session with the owner.",
@@ -678,18 +1114,40 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.748Z",
-      "updated_at": "2026-12-08T17:37:59.748Z"
+      "updated_at": "2026-12-09T08:09:10.202Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "e1597937ac80951847191f08b19186cc1517adfe1fb75bb472d4d85df0853b30",
+        "docs/DESIGN.md": "1955c8df8f5ca01b7cf6a10ed7c137f761886c4477248afcc5eeaabdcd5c9197",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "a8d8e3ada3d1306d8b08d7533b95779b22415438936b6731217c297d2357ef35",
+        "package.json": "4f5e9503a3c03afdb345882b6b48341d9cd146fbee16be93240f887d2e998e7e",
+        "src/main/cli/index.ts": "e693211c45e1d33b7c5b02b8603ea706641fc48968c63aa6ddecaf76e57885c3",
+        "src/main/index.ts": "861bd1c3a05bf7ae9525f241ae3976c91cf1f3db71826936756e7bc1237d6ec9",
+        "src/main/storage/index.ts": "766f1abb6e95bdeb9e443511098bdae4068a9b98717b5951848ea76f30e4cc43",
+        "src/preload/index.ts": "e002609164ada5ed1f85240fc4ffb38a8c4460e99a8e3dc6e64b8a1e915625e0",
+        "src/renderer/index.html": "e76337333031abe6b628d91a01c8efe0891de23387c4270e1b769edb5c787471",
+        "src/renderer/src/main.tsx": "11aa262e2e15d19d1c0c5969255f7fb3d8c0791ba48acd4000c4ad753902fd6a",
+        "src/renderer/src/styles.css": "a7e56d465cd780cfc48f914f9318b3d394d25e1f5b595ea1b0c77950c0d3c35e",
+        "test/cli.test.ts": "23869c27f56d27f8eb580d9ebe8105d89f268ea1a0c5f9ed04cfddb4b6176aed",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/storage.test.ts": "60859c62e1d3829c22cc46cd522f83aab650bb0fa7053c177ca6ab7b56355f46",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T4-TEACH",
       "outcome": "After a design session with the owner fixes the teaching method, visuals and teach prompt.md, each concept runs story -> free-text prediction -> explanation from the learner's reasoning -> correction loop until right or skipped, with bounded per-concept context.",
-      "state": "queued",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
         "src",
         "prompts",
-        "test"
+        "test",
+        "SPEC.md",
+        "package.json",
+        "package-lock.json"
       ],
       "dependencies": [
         "T3-PROBE-PLAN"
@@ -712,36 +1170,75 @@
           "kind": "command",
           "command": "node --test test/teach.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T4-TEACH-teach-tests-f87d43ae-85ed-4699-8570-618e8095ec89.json",
+            "hash": "f0bfc509ab3c75928993ac4a2222824b146f05cfd353209ff50dcafa5929cded",
+            "source_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+            "config_hash": "27c1e0a4e3fb21e3db65e86fb4a0db29143b13de8c730b7c96f78021f713e3f6",
+            "observed_at": "2026-12-09T11:58:48.480Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T4-TEACH-independent-review-25fbe4a8-570c-4f3b-acce-64505e83e1c2.json",
+            "hash": "a557c860dd3a3457ef0b963aeb21f0bcddf3f73bb6858fb646a44200a04b6adb",
+            "source_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+            "config_hash": "27c1e0a4e3fb21e3db65e86fb4a0db29143b13de8c730b7c96f78021f713e3f6",
+            "observed_at": "2026-12-09T11:59:52.176Z"
+          }
         }
       ],
-      "next_action": "Run the teaching design session with the owner.",
+      "next_action": "Owner: re-approve spec (NFR-1 sentence), widen T4 scope to SPEC.md, package.json, package-lock.json and re-approve plan, review commits 2d0c00c..15bdfc0 and a live run, then gate T4-TEACH and complete",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.924Z",
-      "updated_at": "2026-12-08T17:37:59.924Z"
+      "updated_at": "2026-12-09T11:59:58.046Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "44a42a5e12de53b5f8b669cbf6014d93fe85cd6b910b3b5d233d356ef9839235",
+        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "7261b394d21e87718622d8fdf89663f105632c8f976ea1c87173f7a63ff24b8b",
+        "package.json": "01b186adb80cac1e00c50f67f74413aa3c9cde5170d80dd910f442856ac57ce4",
+        "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
+        "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
+        "src/main/cli/index.ts": "e693211c45e1d33b7c5b02b8603ea706641fc48968c63aa6ddecaf76e57885c3",
+        "src/main/index.ts": "465ce4433a99a99a69e6dccf70d049d249175a3437e984368a75ee0a42e18aed",
+        "src/main/plan/index.ts": "ff3d49674bb7bb66fa76ad3c3b07e529cc6fd49c179e34a7b637cfc92a5ed06c",
+        "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
+        "src/main/storage/index.ts": "c5939f2022d09bc5e24e6775ab2a7d6ce197e4382fbf517507cf92cfdcab0376",
+        "src/preload/index.ts": "6de0c9768a3797cfd585e16e084718c0d855f81f45689299b386fa9cd93a70e8",
+        "src/renderer/index.html": "e76337333031abe6b628d91a01c8efe0891de23387c4270e1b769edb5c787471",
+        "src/renderer/src/main.tsx": "689f886750bc9d30d3fa78061f88369d10bc766fd99999b29c280206c233df84",
+        "src/renderer/src/styles.css": "338390d923c901ac15fe569dcd9213cf392156f6d0f43214a48a322df84e3afa",
+        "test/cli.test.ts": "23869c27f56d27f8eb580d9ebe8105d89f268ea1a0c5f9ed04cfddb4b6176aed",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/fake.ts": "9c9ac71afdd98c7f75589672d47b402c58b7e2c0c04a5a6d37eb1f14b1cda52f",
+        "test/plan.test.ts": "75c65624b2fe5ff8f95102da56f229eb3c823f798bcfa9a9e3b74e051205a530",
+        "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T5-FINAL",
       "outcome": "After the last concept, the learner gets a final goal project and feedback on their submission, driven by an owner-agreed prompt.md.",
-      "state": "queued",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
         "src",
         "prompts",
-        "test"
+        "test",
+        "SPEC.md"
       ],
       "dependencies": [
         "T4-TEACH"
@@ -759,37 +1256,85 @@
           "kind": "command",
           "command": "node --test test/final.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T5-FINAL-final-tests-e2e88097-e040-4a0b-82ce-d5d44736e0b6.json",
+            "hash": "f1939b3ee4049eb624132be8c1ba752de62ea1bc91168bd8bb304c4ee2b257ec",
+            "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+            "config_hash": "905831caffbe193dfc59068918eb0c2218d2f65112a975f53904037c49533836",
+            "observed_at": "2026-12-09T15:35:19.721Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T5-FINAL-independent-review-ec13c8d5-0d14-4647-b009-929853bd9fcb.json",
+            "hash": "0265d6b8c802b40be9934cb64b1d83eb603c3326f1a2da05e8371aba00d50c73",
+            "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+            "config_hash": "905831caffbe193dfc59068918eb0c2218d2f65112a975f53904037c49533836",
+            "observed_at": "2026-12-09T15:35:19.992Z"
+          }
         }
       ],
-      "next_action": "Agree the final-project prompt with the owner.",
+      "next_action": "Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.",
       "blocker": null,
-      "notes": [],
+      "notes": [
+        "Outcome wording 'final goal project' is superseded by the approved final challenge (FR-13, AC-7; DECISION-17714b24, DECISION-cc4896da, DECISION-f76beac6)."
+      ],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:38:00.099Z",
-      "updated_at": "2026-12-08T17:38:00.099Z"
+      "updated_at": "2026-12-09T15:35:20.301Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "af63b7ae490a616991fa361c15d7dcc6b9c0db9b13f94922a3eded2baebd3459",
+        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "1d4dd0e38f88cc0e42fc8ad55ab2ff882326992db59bbb2554660f4b67853103",
+        "package.json": "8d9af476171a0fff9125c79a4fcb5aa0dc32afe819531cd0e1042f15f170b8a9",
+        "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
+        "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
+        "prompts/teach.md": "30e2ff394fbf329bfb0db2ed44de12ebe78882a3cf82b0e448f19f2951e2892a",
+        "src/main/cli/index.ts": "4e43d9cd150113d355261c5354c2b2af7219cacc8daea5944aad8b17a234ed6a",
+        "src/main/index.ts": "e27826f1e640d2718f6f1236efa71d0e8e6128e48e54ca52fb3d55e1d2ce3fee",
+        "src/main/plan/index.ts": "55d5adf649b501a9b68d95698f9515d72dedc8a14284bdabda98b026e1399d3a",
+        "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
+        "src/main/storage/index.ts": "ac7b11677b91d1c0a5aa884ba44a5058b86da791a127aedb4337f9aa3c28e26e",
+        "src/main/teach/index.ts": "73142ad5599575b9e95625071fd4fa076b6caee61c73b312fdca7a7bcde2629e",
+        "src/preload/index.ts": "4b24ee85333ca4b944f4f7717cbf7c4086a117c36f476be16b92c74333111b9f",
+        "src/renderer/index.html": "32cd1aaaab5be211b2a398ff8492e53ba954b02434641c907b77004f443e6545",
+        "src/renderer/src/main.tsx": "cc04649ba24d2e07e706cdc9f5fb20a201ec33b23447595510c3c840be537b35",
+        "src/renderer/src/rich.tsx": "37866d15308a977fdf3121e84cd997fe6ed49e89c9cdd1e0ea974454723a8a2a",
+        "src/renderer/src/styles.css": "67fcdc065b3d281e610132dde39c4dc90a8b658a4ca83433ff06ac9e0a91bdb8",
+        "test/cli.test.ts": "bf74c4264df3637854bf309b4f409bf7afcf829791f2e2d2223a4c386e368aee",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/fake.ts": "19846ebbcaafb7064cc58382703024095851c96f92328551aa37a456feae5481",
+        "test/plan.test.ts": "63735a9c794eb3e17a4ad45fb6e55cf3700bc53265bf722151d3feaa54b9a636",
+        "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "c0e5c15bc42b578642a5e360ceda692da8d41adec6cdb5e18efc89ddde7902f1",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T6-INSTALL",
       "outcome": "One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.",
-      "state": "queued",
+      "state": "active",
       "risk": "high",
       "owner": null,
       "scope": [
         "INSTALL.md",
         "README.md",
         "scripts",
-        "test"
+        "test",
+        "package.json",
+        "package-lock.json",
+        "src/main/index.ts",
+        "src/main/storage/index.ts"
       ],
       "dependencies": [
         "T5-FINAL"
@@ -810,8 +1355,14 @@
           "kind": "command",
           "command": "node --test test/install.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T6-INSTALL-install-tests-61c35afb-0835-4455-9d4f-72ae8b944d93.json",
+            "hash": "b1d6592d91526970f679e70f3f7d8d97ae848c48cd9730c87671bd4cebdc3a99",
+            "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef",
+            "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+            "observed_at": "2026-12-09T16:45:12.461Z"
+          }
         },
         {
           "id": "independent-review",
@@ -822,13 +1373,48 @@
           "evidence": null
         }
       ],
-      "next_action": "Draft INSTALL.md with the owner.",
+      "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete.",
       "blocker": null,
       "notes": [],
       "failures": [],
-      "limitations": [],
+      "limitations": [
+        "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
+      ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-08T17:38:00.275Z"
+      "updated_at": "2026-12-09T16:53:35.869Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
+        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "1d4dd0e38f88cc0e42fc8ad55ab2ff882326992db59bbb2554660f4b67853103",
+        "package.json": "8d9af476171a0fff9125c79a4fcb5aa0dc32afe819531cd0e1042f15f170b8a9",
+        "prompts/final.md": "95c6eb28acaa63a3b28eeb3de8cb5a2c3ece04591d3881b330c90df0cb6059a3",
+        "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
+        "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
+        "prompts/teach.md": "30e2ff394fbf329bfb0db2ed44de12ebe78882a3cf82b0e448f19f2951e2892a",
+        "src/main/cli/index.ts": "4e43d9cd150113d355261c5354c2b2af7219cacc8daea5944aad8b17a234ed6a",
+        "src/main/final/index.ts": "49f2d4531ee000f2449c84f9bcf9cd202868be12e0fe4b3039a6fc74b54c3d27",
+        "src/main/index.ts": "25e33876ed1db1eb2ad8218fa55c9ee495abc446759bc1a2052f814d6dcca501",
+        "src/main/plan/index.ts": "55d5adf649b501a9b68d95698f9515d72dedc8a14284bdabda98b026e1399d3a",
+        "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
+        "src/main/storage/index.ts": "c196bca17e5bbf2447d3d1187829f92cc4cddd177943ea81bba5930ec2fcf641",
+        "src/main/teach/index.ts": "c4d4164a65125182cc78c1b1c8c765549103f99b2b2eb6b33998bbe5a09a85bf",
+        "src/preload/index.ts": "d896a2e18b1bb3501050572e033577125033fbe727183d9acb01d4041661b207",
+        "src/renderer/index.html": "32cd1aaaab5be211b2a398ff8492e53ba954b02434641c907b77004f443e6545",
+        "src/renderer/src/main.tsx": "32aab075430f6beb6155702ce341f3b7e97d7174ef0712ad30f94ed0f102ae90",
+        "src/renderer/src/rich.tsx": "37866d15308a977fdf3121e84cd997fe6ed49e89c9cdd1e0ea974454723a8a2a",
+        "src/renderer/src/styles.css": "67fcdc065b3d281e610132dde39c4dc90a8b658a4ca83433ff06ac9e0a91bdb8",
+        "test/cli.test.ts": "bf74c4264df3637854bf309b4f409bf7afcf829791f2e2d2223a4c386e368aee",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/fake.ts": "3b96af9613726e76d60ff7cfe4738efc7120a7d37c8a82e59ad88dde68b6a944",
+        "test/final.test.ts": "35a616d791f4021d1af9f25e51a7fb99449c326e02078d0bcfed56b0be9bf25d",
+        "test/plan.test.ts": "63735a9c794eb3e17a4ad45fb6e55cf3700bc53265bf722151d3feaa54b9a636",
+        "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "3d56f4a4c8b3f77ae8e13006c0e7fb77fc81b3159c3c52fb26ad4ccb3024a727",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T1B-UI-DESIGN",
@@ -881,6 +1467,54 @@
         "src/main/cli/index.ts": "e693211c45e1d33b7c5b02b8603ea706641fc48968c63aa6ddecaf76e57885c3",
         "test/cli.test.ts": "23869c27f56d27f8eb580d9ebe8105d89f268ea1a0c5f9ed04cfddb4b6176aed"
       }
+    },
+    {
+      "id": "T7-MODELS",
+      "outcome": "When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "src/main/cli",
+        "scripts",
+        "test"
+      ],
+      "dependencies": [
+        "T3-PROBE-PLAN",
+        "T6-INSTALL"
+      ],
+      "requirements": [
+        "FR-18",
+        "AC-10"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "model-tests",
+          "kind": "command",
+          "command": "node --test test/models.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Agree light/strong model per CLI and which jobs are light with the owner.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-09T04:32:22.992Z",
+      "updated_at": "2026-12-09T04:32:22.993Z"
     }
   ],
   "learning_proposals": [],
@@ -918,6 +1552,141 @@
       "at": "2026-12-09T04:00:45.594Z",
       "action": "resume",
       "task": "T2-SHELL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "15e91283-017e-40f4-83ad-2ccb24af1c95",
+      "at": "2026-12-09T04:32:31.583Z",
+      "action": "resume",
+      "task": "T2-SHELL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "4c884b34-0e02-469c-a0dc-1a0ead1b0946",
+      "at": "2026-12-09T04:45:18.232Z",
+      "action": "approve",
+      "task": "T2-SHELL",
+      "human": "jagjotsingh9888-coder",
+      "reason": "Owner reviewed the T2 window (npm run dev) and diff on 2026-12-09: Editorial restyle, enlarged sizes, save/resume behaviour.",
+      "revision": null
+    },
+    {
+      "id": "8ad487d3-95fd-4b4f-9329-b9b7a9906f0f",
+      "at": "2026-12-09T04:51:02.090Z",
+      "action": "resume",
+      "task": "T2-SHELL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "b8f13887-f736-4b4d-94ad-a738daab9c8d",
+      "at": "2026-12-09T04:51:03.006Z",
+      "action": "approve",
+      "task": "T2-SHELL",
+      "human": "jagjotsingh9888-coder",
+      "reason": "Owner reviewed the T2 window (npm run dev) and diff on 2026-12-09: Editorial restyle, enlarged sizes, save/resume behaviour; scope widened with owner approval.",
+      "revision": null
+    },
+    {
+      "id": "be48e006-15d0-4180-bdf3-96ba204885e4",
+      "at": "2026-12-09T07:11:05.142Z",
+      "action": "resume",
+      "task": "T3-PROBE-PLAN",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "c62ae746-08b6-415a-b885-6f2d894c182d",
+      "at": "2026-12-09T08:04:52.337Z",
+      "action": "approve",
+      "task": "T3-PROBE-PLAN",
+      "human": "Jagjot Singh",
+      "reason": "Owner reviewed the T3 diff file by file (prompts, probe/plan modules, storage, IPC, screens, docs, tests) and live-run evidence; open: native file picker/drag-drop in the real window, Windows, codex PDF reading",
+      "revision": null
+    },
+    {
+      "id": "5480c77c-82e8-4e4f-a47c-0183c30f05db",
+      "at": "2026-12-09T08:08:45.730Z",
+      "action": "resume",
+      "task": "T3-PROBE-PLAN",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "275fe15a-5b1a-4832-9be5-59bc5b78ab0e",
+      "at": "2026-12-09T08:09:09.934Z",
+      "action": "approve",
+      "task": "T3-PROBE-PLAN",
+      "human": "Jagjot Singh",
+      "reason": "Re-approved after scope widening; code unchanged since reviewed commit ccbb7e2. Open: native file picker/drag-drop in the real window, Windows, codex PDF reading",
+      "revision": null
+    },
+    {
+      "id": "8ee63600-4e5e-48ee-8366-e2835d64aba5",
+      "at": "2026-12-09T11:58:42.581Z",
+      "action": "resume",
+      "task": "T4-TEACH",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "25fbe4a8-570c-4f3b-acce-64505e83e1c2",
+      "at": "2026-12-09T11:59:52.176Z",
+      "action": "approve",
+      "task": "T4-TEACH",
+      "human": "Jagjot Singh",
+      "reason": "Reviewed T4 commits and independent review findings",
+      "revision": null
+    },
+    {
+      "id": "de7500d2-9024-4531-ae64-3ccf59352da3",
+      "at": "2026-12-09T15:25:20.943Z",
+      "action": "resume",
+      "task": "T5-FINAL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "064e9079-6fdd-425d-857e-052729ec214c",
+      "at": "2026-12-09T15:34:29.330Z",
+      "action": "approve",
+      "task": "T5-FINAL",
+      "human": "Jagjot Singh",
+      "reason": "Owner reviewed the T5 diff (27e65c3..1e546cf) and final-tests proof in session; approved",
+      "revision": null
+    },
+    {
+      "id": "550c896e-a52b-48d3-a368-6bed15154f70",
+      "at": "2026-12-09T15:35:17.197Z",
+      "action": "resume",
+      "task": "T5-FINAL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "ec13c8d5-0d14-4647-b009-929853bd9fcb",
+      "at": "2026-12-09T15:35:19.992Z",
+      "action": "approve",
+      "task": "T5-FINAL",
+      "human": "Jagjot Singh",
+      "reason": "Re-approved after scope widening; code unchanged since owner-reviewed commit 1e546cf",
+      "revision": null
+    },
+    {
+      "id": "9e9b65ae-28ea-494c-8e4b-fdd9adf9f464",
+      "at": "2026-12-09T16:45:09.413Z",
+      "action": "resume",
+      "task": "T6-INSTALL",
       "human": null,
       "reason": null,
       "revision": null
@@ -1019,6 +1788,294 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T03:59:43.008Z"
+    },
+    {
+      "id": "8f2558d6-ec80-4b4e-8cd6-3414e9ecfc77",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 92842,
+      "child_pid": 92868,
+      "started_at": "2026-12-09T04:26:01.679Z",
+      "status": "passed",
+      "before_hash": "0e0784d933463f44daae7413f921cf8f496524d1413e1513ddc45acef952edaa",
+      "config_hash": "7fe2108276a4dc8d02841cdba5c6923dfe8ef0817e8b3c89b337d91a7bebf371",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:26:01.973Z"
+    },
+    {
+      "id": "f2879295-8f71-4370-8108-4a352ff35185",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 93089,
+      "child_pid": 93127,
+      "started_at": "2026-12-09T04:26:15.276Z",
+      "status": "passed",
+      "before_hash": "68967a68af8be1123aa6d6b731e4390861871a0d13be3f1cda97b3922ce1f1f1",
+      "config_hash": "7fe2108276a4dc8d02841cdba5c6923dfe8ef0817e8b3c89b337d91a7bebf371",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:26:15.600Z"
+    },
+    {
+      "id": "c752ca3e-a851-4b05-8be6-47f9e661620d",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 93865,
+      "child_pid": 93903,
+      "started_at": "2026-12-09T04:32:31.757Z",
+      "status": "passed",
+      "before_hash": "c9745cbfecbfebe6fcd1524308a2ccc9dc9e6d0cb5415a195ee31c53ed309aea",
+      "config_hash": "4adf5c3ffea991f62501241e3068635df0f4c6c75f8700e69ee505f45e184c49",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:32:32.082Z"
+    },
+    {
+      "id": "780e10c5-f838-469a-a860-0a846c9ecacf",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 94705,
+      "child_pid": 94743,
+      "started_at": "2026-12-09T04:38:20.558Z",
+      "status": "passed",
+      "before_hash": "e6ee4f9e05243a1e6a93ac824644c88349e24bb888856948d4c3658ea8d3c348",
+      "config_hash": "4adf5c3ffea991f62501241e3068635df0f4c6c75f8700e69ee505f45e184c49",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:38:20.879Z"
+    },
+    {
+      "id": "8050358a-705a-4f3c-b815-12a2dae681de",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 95379,
+      "child_pid": 95417,
+      "started_at": "2026-12-09T04:44:48.337Z",
+      "status": "passed",
+      "before_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+      "config_hash": "4adf5c3ffea991f62501241e3068635df0f4c6c75f8700e69ee505f45e184c49",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:44:48.660Z"
+    },
+    {
+      "id": "7512463a-a873-4f08-92ad-91180b2e90dc",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 96322,
+      "child_pid": 96372,
+      "started_at": "2026-12-09T04:51:02.342Z",
+      "status": "passed",
+      "before_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+      "config_hash": "62042fef9621424635bc9aa136d30467e6b04ac51850c12d789db2fce809a879",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:51:02.726Z"
+    },
+    {
+      "id": "fb75380b-d1ce-4952-8b39-2f3e9d6c5856",
+      "task": "T3-PROBE-PLAN",
+      "kind": "gate",
+      "command": "node --test test/probe.test.ts test/plan.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 1021,
+      "child_pid": 1053,
+      "started_at": "2026-12-09T07:36:50.067Z",
+      "status": "passed",
+      "before_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+      "config_hash": "5c427bde16a43b9bcafd4327c44018f93972ee5b530c13f660d1d319eefd8453",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T07:36:51.122Z"
+    },
+    {
+      "id": "3abb2002-701d-40d0-b332-ef466a391756",
+      "task": "T3-PROBE-PLAN",
+      "kind": "gate",
+      "command": "node --test test/probe.test.ts test/plan.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 2846,
+      "child_pid": 2902,
+      "started_at": "2026-12-09T08:08:49.105Z",
+      "status": "passed",
+      "before_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+      "config_hash": "c391b7222899485a0a29b4d636a61949dad42266e54d5f84acd14b116bddd4e4",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T08:08:50.231Z"
+    },
+    {
+      "id": "f87d43ae-85ed-4699-8570-618e8095ec89",
+      "task": "T4-TEACH",
+      "kind": "gate",
+      "command": "node --test test/teach.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 8547,
+      "child_pid": 8585,
+      "started_at": "2026-12-09T11:58:46.215Z",
+      "status": "passed",
+      "before_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+      "config_hash": "27c1e0a4e3fb21e3db65e86fb4a0db29143b13de8c730b7c96f78021f713e3f6",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T11:58:48.480Z"
+    },
+    {
+      "id": "e4c85880-d673-475f-8a60-a5d3e6e27245",
+      "task": "T5-FINAL",
+      "kind": "gate",
+      "command": "node --test test/final.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 11920,
+      "child_pid": 11964,
+      "started_at": "2026-12-09T15:28:44.015Z",
+      "status": "passed",
+      "before_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+      "config_hash": "ca4128a85c3ceafab03427821b89ab6fec5d5de0c0c7b14c18ff3f2db50f7e3e",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T15:28:45.879Z"
+    },
+    {
+      "id": "e2e88097-e040-4a0b-82ce-d5d44736e0b6",
+      "task": "T5-FINAL",
+      "kind": "gate",
+      "command": "node --test test/final.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 12987,
+      "child_pid": 13055,
+      "started_at": "2026-12-09T15:35:17.450Z",
+      "status": "passed",
+      "before_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+      "config_hash": "905831caffbe193dfc59068918eb0c2218d2f65112a975f53904037c49533836",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T15:35:19.721Z"
+    },
+    {
+      "id": "61c35afb-0835-4455-9d4f-72ae8b944d93",
+      "task": "T6-INSTALL",
+      "kind": "gate",
+      "command": "node --test test/install.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 17229,
+      "child_pid": 17279,
+      "started_at": "2026-12-09T16:45:12.082Z",
+      "status": "passed",
+      "before_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef",
+      "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T16:45:12.461Z"
     }
   ],
   "authorizations": [],
@@ -1026,14 +2083,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T04:00:45.745Z",
+    "at": "2026-12-09T16:53:36.126Z",
     "revision": {
-      "commit": "4882b1bacfdd8bfd8a08cf0b080754e7478c71fd",
+      "commit": "29e57f1bd17dfbf86d6ab0d0b1065616e593f537",
       "dirty": true,
-      "source_hash": "a4ea0f60e31642c3ed9ce193a884951b4c410ae9f1fbd1de8843ebe50efab2ab"
+      "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef"
     },
-    "active_task": "T2-SHELL",
-    "next_action": "Design the per-goal folder layout with the owner, then build."
+    "active_task": "T6-INSTALL",
+    "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete."
   },
   "legacy": null
 }

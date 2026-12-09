@@ -30,13 +30,13 @@ const call = async (o: Parameters<typeof ask>[0]) => JSON.parse(await ask(o));
 
 test('claude: text only, prompt and context on stdin', async () => {
   const r = await call({ cli: 'claude', prompt: 'Q', context: 'CTX' });
-  assert.deepEqual(r.argv, ['-p', '--output-format', 'text', '--no-session-persistence', '--tools', '']);
+  assert.deepEqual(r.argv, ['-p', '--output-format', 'text', '--no-session-persistence', '--strict-mcp-config', '--tools', '']);
   assert.equal(r.input, 'CTX\n\nQ');
 });
 
-test('codex: reads system paths only, prompt from stdin', async () => {
+test("codex: reads system paths only, ignores the learner's config, prompt from stdin", async () => {
   const r = await call({ cli: 'codex', prompt: 'Q' });
-  assert.deepEqual(r.argv, ['exec', '--skip-git-repo-check', '--ephemeral', '-c', "default_permissions='goal'",
+  assert.deepEqual(r.argv, ['exec', '--skip-git-repo-check', '--ephemeral', '--ignore-user-config', '-c', 'features.apps=false', '-c', "default_permissions='goal'",
     '-c', "permissions.goal.filesystem={':minimal'='read'}", '-']);
   assert.equal(r.input, 'Q');
 });
@@ -54,13 +54,23 @@ test('agy: stream-json in, result event parsed out', async () => {
 test('folder: claude and codex may read only it; agy stays text only', async () => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'goal-')));
   const c = await call({ cli: 'claude', prompt: 'Q', folder: dir });
-  assert.deepEqual(c.argv.slice(4), ['--tools', 'Read', '--add-dir', dir]);
+  assert.deepEqual(c.argv.slice(5), ['--tools', 'Read', '--add-dir', dir]);
   assert.equal(c.cwd, dir);
   const x = await call({ cli: 'codex', prompt: 'Q', folder: dir });
   assert.deepEqual(x.argv.slice(-4), [`permissions.goal.filesystem={':minimal'='read','${dir}'='read'}`, '-C', dir, '-']);
   const a = await call({ cli: 'agy', prompt: 'Q', folder: dir });
   assert.ok(a.argv.join(' ').includes('read_file(*)') && !a.argv.includes(dir), 'agy never reads files');
   assert.equal(a.cwd, dir);
+});
+
+test('web: claude and codex search and read pages, agy only searches; still no writes, commands or downloads', async () => {
+  const c = await call({ cli: 'claude', prompt: 'Q', web: true });
+  assert.deepEqual(c.argv.slice(5), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch']);
+  const x = await call({ cli: 'codex', prompt: 'Q', web: true });
+  assert.deepEqual(x.argv.slice(0, 2), ['--search', 'exec']);
+  const a = await call({ cli: 'agy', prompt: 'Q', web: true });
+  const deny = JSON.parse(a.argv[a.argv.indexOf('--settings') + 1]).permissions.deny;
+  for (const r of ['read_file(*)', 'write_file(*)', 'command(*)', 'read_url(*)', 'execute_url(*)', 'download_url(*)']) assert.ok(deny.includes(r), r);
 });
 
 test('non-zero exit rejects with stderr', async () => {

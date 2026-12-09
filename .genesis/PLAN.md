@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: jagjotsingh9888-coder at 2026-12-08T17:44:09.210Z
+- plan approval: Jagjot Singh at 2026-12-09T16:44:52.791Z
 
 ## Tasks
 
@@ -18,43 +18,43 @@
 
 ### T2-SHELL — Electron + React app opens, creates one local folder per learning goal, saves state after every learner message, and resumes exactly where it was closed.
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-16, FR-17, NFR-1, NFR-2, AC-6
-- scope: src, test
-- gates: storage-tests: node --test test/storage.test.ts, independent-review: pending
-- next: Design the per-goal folder layout with the owner, then build.
+- scope: src, test, package.json, package-lock.json, tsconfig.json, electron.vite.config.ts, docs/DESIGN.md, SPEC.md
+- gates: storage-tests: node --test test/storage.test.ts, independent-review: pass
+- next: Owner reviews the diff and the app (npm run dev), then approves independent-review; open the T2 PR.
 
 ### T3-PROBE-PLAN — After a design session with the owner fixes the probe and plan prompt.md files, the learner states a goal, adds any files, answers MCQ probe questions (4 options, I don't know, confidence slider, optional-when-IDK reasoning), and gets an ordered big-picture-first plan with done/remaining status.
 
-- state/risk: queued / medium
+- state/risk: done / medium
 - requirements: FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-15, NFR-4, AC-2, AC-3, AC-9
-- scope: src, prompts, test
-- gates: probe-plan-tests: node --test test/probe.test.ts test/plan.test.ts, independent-review: pending
+- scope: src, prompts, test, SPEC.md, docs/DESIGN.md, package.json, package-lock.json
+- gates: probe-plan-tests: node --test test/probe.test.ts test/plan.test.ts, independent-review: pass
 - next: Run the probe/plan design session with the owner.
 
 ### T4-TEACH — After a design session with the owner fixes the teaching method, visuals and teach prompt.md, each concept runs story -> free-text prediction -> explanation from the learner's reasoning -> correction loop until right or skipped, with bounded per-concept context.
 
-- state/risk: queued / medium
+- state/risk: done / medium
 - requirements: FR-9, FR-10, FR-11, FR-12, FR-14, AC-4, AC-5
-- scope: src, prompts, test
-- gates: teach-tests: node --test test/teach.test.ts, independent-review: pending
-- next: Run the teaching design session with the owner.
+- scope: src, prompts, test, SPEC.md, package.json, package-lock.json
+- gates: teach-tests: node --test test/teach.test.ts, independent-review: pass
+- next: Owner: re-approve spec (NFR-1 sentence), widen T4 scope to SPEC.md, package.json, package-lock.json and re-approve plan, review commits 2d0c00c..15bdfc0 and a live run, then gate T4-TEACH and complete
 
 ### T5-FINAL — After the last concept, the learner gets a final goal project and feedback on their submission, driven by an owner-agreed prompt.md.
 
-- state/risk: queued / medium
+- state/risk: done / medium
 - requirements: FR-13, AC-7
-- scope: src, prompts, test
-- gates: final-tests: node --test test/final.test.ts, independent-review: pending
-- next: Agree the final-project prompt with the owner.
+- scope: src, prompts, test, SPEC.md
+- gates: final-tests: node --test test/final.test.ts, independent-review: pass
+- next: Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.
 
 ### T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 
-- state/risk: queued / high
+- state/risk: active / high
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
-- scope: INSTALL.md, README.md, scripts, test
+- scope: INSTALL.md, README.md, scripts, test, package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts
 - gates: install-tests: node --test test/install.test.ts, independent-review: pending
-- next: Draft INSTALL.md with the owner.
+- next: v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete.
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
 
@@ -63,4 +63,12 @@
 - scope: docs/DESIGN.md, test
 - gates: design-doc: node --test test/design.test.ts
 - next: Run the UI design session with the owner before T2-SHELL.
+
+### T7-MODELS — When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.
+
+- state/risk: queued / medium
+- requirements: FR-18, AC-10
+- scope: src/main/cli, scripts, test
+- gates: model-tests: node --test test/models.test.ts, independent-review: pending
+- next: Agree light/strong model per CLI and which jobs are light with the owner.
 

@@ -1,0 +1,30 @@
+{
+  "task": "T3-PROBE-PLAN",
+  "gate": "probe-plan-tests",
+  "kind": "command",
+  "attempt": "fb75380b-d1ce-4952-8b39-2f3e9d6c5856",
+  "command": "node --test test/probe.test.ts test/plan.test.ts",
+  "started_at": "2026-12-09T07:36:50.067Z",
+  "observed_at": "2026-12-09T07:36:51.122Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:1088) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/plan.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ plan.md is read as done, known and remaining concepts (0.836958ms)\n✔ the plan prompt is the agreed plan.md section (0.142959ms)\n✔ AC-3: after the probe, plan.md exists, the call got every answer, and the goal moves to plan (629.179333ms)\n(node:1089) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/probe.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\nWarning: Indexing all PDF objects\n✔ each call gets only its own section of the agreed probe.md (0.621209ms)\n✔ claude and codex read the resources folder themselves; agy gets file text pasted, capped (30.3795ms)\n✔ goal, clarifier, then questions: each call receives exactly the agreed context (517.508708ms)\n✔ a reply in the wrong shape is refused (0.227333ms)\n✔ AC-2: reasoning may be empty only after \"I don't know\"; right or wrong is recorded (191.647ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 866.061\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "1ce4d9a45c8f1f05cf23096a082494e121570589",
+    "dirty": true
+  },
+  "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+  "before_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+  "config_hash": "5c427bde16a43b9bcafd4327c44018f93972ee5b530c13f660d1d319eefd8453",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "2dc724349dd6ff9e89908cc46e6d591bce40d3cd0d9cd63f31a24c76bef3d224"
+}
