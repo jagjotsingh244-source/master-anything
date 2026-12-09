@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: Jagjot Singh at 2026-12-09T15:35:16.995Z
+- plan approval: Jagjot Singh at 2026-12-09T16:44:52.791Z
 
 ## Tasks
 
@@ -54,7 +54,7 @@
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
 - scope: INSTALL.md, README.md, scripts, test, package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts
 - gates: install-tests: node --test test/install.test.ts, independent-review: pending
-- next: Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review.
+- next: install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review.
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
 

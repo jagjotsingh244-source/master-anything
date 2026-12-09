@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T15:53:17.783Z"
+    "updated_at": "2026-12-09T16:45:20.230Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review."
+    "next_action": "install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review."
   },
   "commands": {},
   "workflow": {
@@ -74,14 +74,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-09T15:35:16.791Z",
-      "source_hash": "e40ec93682e6d024808c3292e790466df4f81c0a723749b87f8e50f23ba0ccdf"
+      "at": "2026-12-09T16:44:48.190Z",
+      "source_hash": "09140471d3a5c2d0967a408e5dd13b963db354d8f732106b0fbdea4be4b6c8c4"
     },
     "plan_approval": {
       "human": "Jagjot Singh",
-      "reason": "Re-approved after owner-approved T5 scope widening (DECISION-24190d1f); SPEC.md unchanged since approval DECISION-f76beac6",
-      "at": "2026-12-09T15:35:16.995Z",
-      "source_hash": "e40ec93682e6d024808c3292e790466df4f81c0a723749b87f8e50f23ba0ccdf"
+      "reason": "Re-approved after owner-approved T6 scope widening (DECISION-b1e03634: package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts); SPEC.md unchanged",
+      "at": "2026-12-09T16:44:52.791Z",
+      "source_hash": "09140471d3a5c2d0967a408e5dd13b963db354d8f732106b0fbdea4be4b6c8c4"
     }
   },
   "artifacts": [
@@ -1346,8 +1346,14 @@
           "kind": "command",
           "command": "node --test test/install.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T6-INSTALL-install-tests-61c35afb-0835-4455-9d4f-72ae8b944d93.json",
+            "hash": "b1d6592d91526970f679e70f3f7d8d97ae848c48cd9730c87671bd4cebdc3a99",
+            "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef",
+            "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+            "observed_at": "2026-12-09T16:45:12.461Z"
+          }
         },
         {
           "id": "independent-review",
@@ -1358,7 +1364,7 @@
           "evidence": null
         }
       ],
-      "next_action": "Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review.",
+      "next_action": "install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review.",
       "blocker": null,
       "notes": [],
       "failures": [],
@@ -1366,7 +1372,7 @@
         "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
       ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-09T15:53:17.547Z",
+      "updated_at": "2026-12-09T16:45:19.967Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -1665,6 +1671,15 @@
       "task": "T5-FINAL",
       "human": "Jagjot Singh",
       "reason": "Re-approved after scope widening; code unchanged since owner-reviewed commit 1e546cf",
+      "revision": null
+    },
+    {
+      "id": "9e9b65ae-28ea-494c-8e4b-fdd9adf9f464",
+      "at": "2026-12-09T16:45:09.413Z",
+      "action": "resume",
+      "task": "T6-INSTALL",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -2028,6 +2043,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T15:35:19.721Z"
+    },
+    {
+      "id": "61c35afb-0835-4455-9d4f-72ae8b944d93",
+      "task": "T6-INSTALL",
+      "kind": "gate",
+      "command": "node --test test/install.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 17229,
+      "child_pid": 17279,
+      "started_at": "2026-12-09T16:45:12.082Z",
+      "status": "passed",
+      "before_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef",
+      "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T16:45:12.461Z"
     }
   ],
   "authorizations": [],
@@ -2035,14 +2074,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T15:53:17.760Z",
+    "at": "2026-12-09T16:45:20.208Z",
     "revision": {
-      "commit": "71284b2cdd590c984132096a32b03418af529ebd",
+      "commit": "0dbc2a0cd5754e41e4f75311b329255d6eba01f8",
       "dirty": true,
-      "source_hash": "639080c48ec2edc6e04cac15fd08e4010c3237186e6d83f9235bc3a8d8fae9fc"
+      "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef"
     },
     "active_task": "T6-INSTALL",
-    "next_action": "Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review."
+    "next_action": "install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review."
   },
   "legacy": null
 }

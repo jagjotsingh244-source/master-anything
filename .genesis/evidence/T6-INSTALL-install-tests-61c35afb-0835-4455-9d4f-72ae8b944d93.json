@@ -1,0 +1,30 @@
+{
+  "task": "T6-INSTALL",
+  "gate": "install-tests",
+  "kind": "command",
+  "attempt": "61c35afb-0835-4455-9d4f-72ae8b944d93",
+  "command": "node --test test/install.test.ts",
+  "started_at": "2026-12-09T16:45:12.082Z",
+  "observed_at": "2026-12-09T16:45:12.461Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:17313) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/install.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ the agent asks for consent before any command (NFR-3) (0.476667ms)\n✔ every command block is for macOS (sh) or Windows (powershell) (0.26075ms)\n✔ downloads are pinned to this version and checked against the hash in the Files table (0.234875ms)\n✔ connect only names the CLIs the app supports (0.122ms)\n✔ the macOS connect block writes cli and cliPath and keeps lastGoal (18.113667ms)\n✔ README covers install, workflow and design choices, and links the pinned INSTALL.md (AC-8, NFR-6) (0.165583ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.440708\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "0dbc2a0cd5754e41e4f75311b329255d6eba01f8",
+    "dirty": true
+  },
+  "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef",
+  "before_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef",
+  "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "b1d6592d91526970f679e70f3f7d8d97ae848c48cd9730c87671bd4cebdc3a99"
+}
