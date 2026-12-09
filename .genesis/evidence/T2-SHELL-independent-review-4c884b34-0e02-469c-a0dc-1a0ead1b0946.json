@@ -1,0 +1,13 @@
+{
+  "task": "T2-SHELL",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "4c884b34-0e02-469c-a0dc-1a0ead1b0946",
+  "human": "jagjotsingh9888-coder",
+  "reason": "Owner reviewed the T2 window (npm run dev) and diff on 2026-12-09: Editorial restyle, enlarged sizes, save/resume behaviour.",
+  "observed_at": "2026-12-09T04:45:18.232Z",
+  "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+  "config_hash": "4adf5c3ffea991f62501241e3068635df0f4c6c75f8700e69ee505f45e184c49",
+  "reviewed_proofs": "c5ca46a59bb1feb1893117364e8a6c19103c81562950c3fbdecc887be19bb62b",
+  "hash": "c94f9ca013270d1ea18b0b98d1af1e34b84c8e2ec00c081978f0960d5ce084a8"
+}

@@ -4,12 +4,14 @@ Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Edi
 
 ## Layout
 
+Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups).
+
 ```
 +-------------+-------------------------------------------+
 | Master      |  Recursion / 3 of 9               [Plan]  |
 |   Anything  |  ─────────── (progress hairline)          |
 |             |                                           |
-| + New goal  |  chat column (max ~640px, centred)        |
+| + New goal  |  chat column (max ~760px, centred)        |
 | GOALS       |                                           |
 | ● Goal one  |                                           |
 | ● Goal two  |                                           |
@@ -53,20 +55,20 @@ Bundle all three as free Google fonts with the app, so they work offline.
 
 | Font | Use |
 |---|---|
-| **Instrument Serif** | logo, screen and story titles (28–36px), option letters, plan heading |
-| **Newsreader** | everything the tutor says: stories, explanations, questions (15.5px, line-height 1.6; probe question 21px) |
-| **Inter** | learner messages, the interface, labels, buttons (11–13.5px) |
+| **Instrument Serif** | logo (27px), screen and story titles (28–46px), option letters, plan heading |
+| **Newsreader** | everything the tutor says: stories, explanations, questions (18.5px, line-height 1.6; probe question 21px) |
+| **Inter** | learner messages, the interface, labels, buttons (11.5–16px; learner messages 16px) |
 
 The type shows who is speaking: the tutor writes in serif with no bubble, like a book page, and the learner writes in sans inside a soft bubble at the right. Kickers are 10.5px uppercase with `letter-spacing: .1em`, in the accent colour.
 
 ## Components
 
 - **Logo:** `Master Anything` on one line in Instrument Serif, with *Anything* in italics and the accent colour.
-- **Composer:** a white rounded box (12px radius, hairline border) containing a placeholder ("Write your reasoning"), an **I don't know** button (bordered, help icon), and a square ink Send button with an up arrow.
+- **Composer:** a white rounded box (16px radius, hairline border, 15.5px text) containing a placeholder ("Write your reasoning"), an **I don't know** button (bordered, help icon), and a 38px square ink Send button with an up arrow.
 - **Buttons:** primary is an ink fill with page-coloured text, 8px radius. Secondary is a hairline border on white. Only one primary per view.
-- **Learner bubble:** `bubble` fill, 14px radius with a 4px bottom-right corner, max 72% width, right-aligned.
+- **Learner bubble:** `bubble` fill, 18px radius with a 5px bottom-right corner, 13px × 18px padding, max 72% width, right-aligned.
 - **Story block:** an "A STORY" kicker, a title in Instrument Serif, then the body in Newsreader. No box.
-- **Icons:** Tabler outline icons, 13–17px.
+- **Icons:** Tabler outline icons, 14–18px.
 - **Borders:** 0.5px hairlines. No shadows or gradients.
 
 ## Screens

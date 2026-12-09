@@ -1,0 +1,30 @@
+{
+  "task": "T2-SHELL",
+  "gate": "storage-tests",
+  "kind": "command",
+  "attempt": "8f2558d6-ec80-4b4e-8cd6-3414e9ecfc77",
+  "command": "node --test test/storage.test.ts",
+  "started_at": "2026-12-09T04:26:01.679Z",
+  "observed_at": "2026-12-09T04:26:01.973Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:92890) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/storage.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ creates one plain folder per goal with unique slugs (6.611666ms)\n✔ each message is on disk as soon as it is added, and resume restores goal, phase, concept and chat (1.8985ms)\n✔ a line torn by a crash mid-write does not block resume (1.621334ms)\n✔ no goals yet means nothing to resume (0.10375ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.480792\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "c85ecf1b1609ede6c635806cb3597884bd1c1dd9",
+    "dirty": true
+  },
+  "source_hash": "0e0784d933463f44daae7413f921cf8f496524d1413e1513ddc45acef952edaa",
+  "before_hash": "0e0784d933463f44daae7413f921cf8f496524d1413e1513ddc45acef952edaa",
+  "config_hash": "7fe2108276a4dc8d02841cdba5c6923dfe8ef0817e8b3c89b337d91a7bebf371",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "039abd674cb563f21a2fe9f0522802a9eda99b04f69949cd2f1259a31d355545"
+}

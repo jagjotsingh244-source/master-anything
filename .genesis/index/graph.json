@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "project": "master anything ",
-  "revision": "4882b1bacfdd8bfd8a08cf0b080754e7478c71fd",
-  "sourceHash": "227240183bf67ab9f5667bf61d959209a84a437af9605b5d979574ee2f22534c",
+  "revision": "c85ecf1b1609ede6c635806cb3597884bd1c1dd9",
+  "sourceHash": "7d199148b26e07a4983708f446d07ca54a3130567f36c72862975d053ec19f01",
   "provenance": {
     "tool": "genesis-graphizer",
     "method": "static-analysis",
@@ -400,6 +400,16 @@
       "contentHash": "e6feae7a0338bf23b36b584ea183cad8a7c477b8d62db3c822fc45c29255b3ff"
     },
     {
+      "id": "file:electron.vite.config.ts",
+      "type": "file",
+      "label": "electron.vite.config.ts",
+      "path": "electron.vite.config.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "bf60c3b7b9b2ea78a1bce387f059dc6243e3ce96b51a01474ee1a8d1d3214d32"
+    },
+    {
       "id": "file:src/main/cli/index.ts",
       "type": "file",
       "label": "src/main/cli/index.ts",
@@ -408,6 +418,46 @@
       "confidence": 1,
       "extractor": "filesystem",
       "contentHash": "d9a5ec159c1e780433c9e609f519cf2b57d4be205f34d9af8b3f9c000df84361"
+    },
+    {
+      "id": "file:src/main/index.ts",
+      "type": "file",
+      "label": "src/main/index.ts",
+      "path": "src/main/index.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "28354002c1679b9f20042a6b80da32601540165bc18d063e888065a2ad5faeb9"
+    },
+    {
+      "id": "file:src/main/storage/index.ts",
+      "type": "file",
+      "label": "src/main/storage/index.ts",
+      "path": "src/main/storage/index.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "83570e87525349242732923bef78ad45c9f868fef6f6341e04a5d19646567760"
+    },
+    {
+      "id": "file:src/preload/index.ts",
+      "type": "file",
+      "label": "src/preload/index.ts",
+      "path": "src/preload/index.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "15a944bb27708785aba58c273480b603a5ca8abe08834a4d6cce4f401cc695c7"
+    },
+    {
+      "id": "file:src/renderer/src/main.tsx",
+      "type": "file",
+      "label": "src/renderer/src/main.tsx",
+      "path": "src/renderer/src/main.tsx",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "d02df43ef1870066240c263cf845ff1d76476c83cbc515f9e964e54f131a3731"
     },
     {
       "id": "file:test/cli.test.ts",
@@ -428,6 +478,97 @@
       "confidence": 1,
       "extractor": "filesystem",
       "contentHash": "1d1d26853dafbda08dff32b5e12ba357d47c4028ebec2219a175b1358b8f65fc"
+    },
+    {
+      "id": "file:test/storage.test.ts",
+      "type": "file",
+      "label": "test/storage.test.ts",
+      "path": "test/storage.test.ts",
+      "language": "javascript",
+      "confidence": 1,
+      "extractor": "filesystem",
+      "contentHash": "53b989d8664f15c589ee67a5fda885e2b6e79adb4085efe5dc40f5e801cf5dac"
+    },
+    {
+      "id": "package:npm:@fontsource-variable/inter",
+      "type": "package",
+      "label": "@fontsource-variable/inter",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "340025c67a5998046c82ca911cf9ea963bb5bc0b81894bcc9b7b00b598ed64d9"
+    },
+    {
+      "id": "package:npm:@fontsource-variable/newsreader",
+      "type": "package",
+      "label": "@fontsource-variable/newsreader",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "77f0d0bf07ab639f0fd2b6601a06aa4b2906ee2ed2959271b92e1c866fb52b1e"
+    },
+    {
+      "id": "package:npm:@fontsource/instrument-serif",
+      "type": "package",
+      "label": "@fontsource/instrument-serif",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "e80f02bc0308c8d6a0e98ab2745a16ec627e83a44ecbb23393b5a9f0871dd666"
+    },
+    {
+      "id": "package:npm:@tabler/icons-react",
+      "type": "package",
+      "label": "@tabler/icons-react",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "f834db8e5b3bd84f9fb454c2bdc826044b0817ebf7da539f5639c23a6069f383"
+    },
+    {
+      "id": "package:npm:@vitejs/plugin-react",
+      "type": "package",
+      "label": "@vitejs/plugin-react",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "329fe87afb29363cee154f365b90dbf2161e037f799c57b8111cdde51bc2fa57"
+    },
+    {
+      "id": "package:npm:electron",
+      "type": "package",
+      "label": "electron",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "26ac5f0d20b1f0a7ffe9f47d74cbe4abe4077761366cb8ad3f2473da033461fa"
+    },
+    {
+      "id": "package:npm:electron-vite",
+      "type": "package",
+      "label": "electron-vite",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "05c4f8ae63e88fafd84dea1cd7d255e995f706f7cdad8f2a9e23999b0ff57b36"
+    },
+    {
+      "id": "package:npm:react",
+      "type": "package",
+      "label": "react",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "5235ef4d5d23a83db39d749bfea92bdc3cac601ea2cfae3a8f15e91d7ee494ff"
+    },
+    {
+      "id": "package:npm:react-dom",
+      "type": "package",
+      "label": "react-dom",
+      "ecosystem": "npm",
+      "confidence": 0.85,
+      "extractor": "import",
+      "contentHash": "5f9d9dcdbb9a5bf248cc9f6a01e1c2894b76c1c610e37cf4787581b41cc75bea"
     },
     {
       "id": "runtime:javascript:assert",
@@ -556,6 +697,246 @@
       "contentHash": "0285b4f137f2cbaa8c39ddb94d93ff2dde385cbbaa7acc6cb82d538492e42328"
     },
     {
+      "id": "symbol:src/main/index.ts#function:state",
+      "type": "symbol",
+      "kind": "function",
+      "name": "state",
+      "label": "state",
+      "path": "src/main/index.ts",
+      "line": 7,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "805334784c310cf6207d761dd458965e82b2f8f47fe00c82b6d774ba47c1fe5c"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:addMessage",
+      "type": "symbol",
+      "kind": "function",
+      "name": "addMessage",
+      "label": "addMessage",
+      "path": "src/main/storage/index.ts",
+      "line": 61,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "40dd531b6d09da52d89d1931b6ce672f63396b38f7072639964779840c46551c"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:createGoal",
+      "type": "symbol",
+      "kind": "function",
+      "name": "createGoal",
+      "label": "createGoal",
+      "path": "src/main/storage/index.ts",
+      "line": 34,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "21e9257808f58eff387103b3096a114b684913d1c45de3890b3e82c6e2e80862"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:lastGoal",
+      "type": "symbol",
+      "kind": "function",
+      "name": "lastGoal",
+      "label": "lastGoal",
+      "path": "src/main/storage/index.ts",
+      "line": 69,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "a424fa0b23823c0a975c8c5259ec3987983bcd7e5b85cdce13459ce7d35d556a"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:listGoals",
+      "type": "symbol",
+      "kind": "function",
+      "name": "listGoals",
+      "label": "listGoals",
+      "path": "src/main/storage/index.ts",
+      "line": 26,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "89b9a79c74cab3e24e2ca1a7d4c928204ab7bf04ddf2b882f9f145a93defbec6"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:openGoal",
+      "type": "symbol",
+      "kind": "function",
+      "name": "openGoal",
+      "label": "openGoal",
+      "path": "src/main/storage/index.ts",
+      "line": 49,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "f5f91fa346ee77cfbe4fef009334cd2f33d6cd455afa74c5600eb5d906289e74"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:readJson",
+      "type": "symbol",
+      "kind": "function",
+      "name": "readJson",
+      "label": "readJson",
+      "path": "src/main/storage/index.ts",
+      "line": 24,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "e7e614181c3a5826ed83c84b62510e853afc742bdbbc4b090a77d49e36cf111b"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:saveGoal",
+      "type": "symbol",
+      "kind": "function",
+      "name": "saveGoal",
+      "label": "saveGoal",
+      "path": "src/main/storage/index.ts",
+      "line": 45,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "9b2b74127dab5b086b413352d3ee05ba365d472ee2b2c82f6a829a7c1c4813c0"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:setLastGoal",
+      "type": "symbol",
+      "kind": "function",
+      "name": "setLastGoal",
+      "label": "setLastGoal",
+      "path": "src/main/storage/index.ts",
+      "line": 75,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "b02c507113cdf1bccd39b43b7c869a1fc38f4508be5cbedbe9791071ae52a1a4"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#function:writeJson",
+      "type": "symbol",
+      "kind": "function",
+      "name": "writeJson",
+      "label": "writeJson",
+      "path": "src/main/storage/index.ts",
+      "line": 20,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "80fb1627dcb07418137e22e07c870c9f8f2a2a7ca19fc9b245a79d04cd359aea"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#interface:Goal",
+      "type": "symbol",
+      "kind": "interface",
+      "name": "Goal",
+      "label": "Goal",
+      "path": "src/main/storage/index.ts",
+      "line": 13,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "777a4a5e7afd8045483ead935c26be5e4d4b0c28f4e1ac6c957a9cb562ddc149"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#interface:Message",
+      "type": "symbol",
+      "kind": "interface",
+      "name": "Message",
+      "label": "Message",
+      "path": "src/main/storage/index.ts",
+      "line": 14,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "0193effa4025ae6a6d91299de2932be94d4642e07802a00bea9ad2f341e1e2ca"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#type:Phase",
+      "type": "symbol",
+      "kind": "type",
+      "name": "Phase",
+      "label": "Phase",
+      "path": "src/main/storage/index.ts",
+      "line": 12,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "27c55a0ee72e1256b28b86cc0ff5276f99548669791d0307d846d4f5aa72943e"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#variable:colors",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "colors",
+      "label": "colors",
+      "path": "src/main/storage/index.ts",
+      "line": 17,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "06173859a06de8d29cf05ee2d98976f670cb81883b662c2635c47b98c6dc1a48"
+    },
+    {
+      "id": "symbol:src/main/storage/index.ts#variable:defaultRoot",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "defaultRoot",
+      "label": "defaultRoot",
+      "path": "src/main/storage/index.ts",
+      "line": 16,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "9267ebcb3f1f26bc6b9c60c6ab41078caac959c9180d3b0ea243c7681ae20070"
+    },
+    {
+      "id": "symbol:src/preload/index.ts#type:Api",
+      "type": "symbol",
+      "kind": "type",
+      "name": "Api",
+      "label": "Api",
+      "path": "src/preload/index.ts",
+      "line": 11,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "00a9d7f393a3bc9c4414eeda8be419252094ecdb54a25689b78d77cb5e833942"
+    },
+    {
+      "id": "symbol:src/preload/index.ts#variable:api",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "api",
+      "label": "api",
+      "path": "src/preload/index.ts",
+      "line": 4,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "6438da595e77a66a4a8c112029423889d4d7b2f40dd5793a70a1353ff734707c"
+    },
+    {
+      "id": "symbol:src/renderer/src/main.tsx#function:App",
+      "type": "symbol",
+      "kind": "function",
+      "name": "App",
+      "label": "App",
+      "path": "src/renderer/src/main.tsx",
+      "line": 26,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "4a655959380f93bf139d7f42bab50fda20c1ae29c9ecffb3ca2f4f5536289fde"
+    },
+    {
+      "id": "symbol:src/renderer/src/main.tsx#interface:State",
+      "type": "symbol",
+      "kind": "interface",
+      "name": "State",
+      "label": "State",
+      "path": "src/renderer/src/main.tsx",
+      "line": 14,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "2b7956a7eda592a68958cfdbeec155b919753da076342cf677007ea9fccea589"
+    },
+    {
+      "id": "symbol:src/renderer/src/main.tsx#variable:phaseLabel",
+      "type": "symbol",
+      "kind": "variable",
+      "name": "phaseLabel",
+      "label": "phaseLabel",
+      "path": "src/renderer/src/main.tsx",
+      "line": 22,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "6b415842cb7c04b04328d4e38bd18df3892054a91fb91403f6044bf5efbfaf18"
+    },
+    {
       "id": "symbol:test/cli.test.ts#function:call",
       "type": "symbol",
       "kind": "function",
@@ -614,6 +995,26 @@
       "confidence": 0.8,
       "extractor": "conservative-js-symbols",
       "contentHash": "65e1a52272f76a0f147d1474bec2d83eeb79c1383142eaab0b70b262a2b7105a"
+    },
+    {
+      "id": "symbol:test/storage.test.ts#function:fresh",
+      "type": "symbol",
+      "kind": "function",
+      "name": "fresh",
+      "label": "fresh",
+      "path": "test/storage.test.ts",
+      "line": 9,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols",
+      "contentHash": "168687fad6a152f4f57583c09991db504d88f8ecef333742e0c268e4bf4ae7d0"
+    },
+    {
+      "id": "unresolved:src/renderer/src/main.tsx:./styles.css",
+      "type": "unresolved",
+      "label": "./styles.css",
+      "confidence": 0.4,
+      "extractor": "import",
+      "contentHash": "a9a523af05adac0c68a2408c0ceebeef2aa8dfbe245161b10cb817a90ec2fcbd"
     }
   ],
   "edges": [
@@ -637,8 +1038,209 @@
     },
     {
       "type": "calls",
+      "source": "symbol:src/main/index.ts#function:state",
+      "target": "symbol:src/main/storage/index.ts#function:addMessage",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/index.ts#function:state",
+      "target": "symbol:src/main/storage/index.ts#function:lastGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/index.ts#function:state",
+      "target": "symbol:src/main/storage/index.ts#function:listGoals",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/index.ts#function:state",
+      "target": "symbol:src/main/storage/index.ts#function:openGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/index.ts#function:state",
+      "target": "symbol:src/main/storage/index.ts#function:setLastGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:addMessage",
+      "target": "symbol:src/main/storage/index.ts#function:readJson",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:addMessage",
+      "target": "symbol:src/main/storage/index.ts#function:setLastGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:createGoal",
+      "target": "symbol:src/main/storage/index.ts#function:listGoals",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:createGoal",
+      "target": "symbol:src/main/storage/index.ts#function:saveGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:createGoal",
+      "target": "symbol:src/main/storage/index.ts#function:setLastGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:lastGoal",
+      "target": "symbol:src/main/storage/index.ts#function:readJson",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:listGoals",
+      "target": "symbol:src/main/storage/index.ts#function:readJson",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:openGoal",
+      "target": "symbol:src/main/storage/index.ts#function:readJson",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:saveGoal",
+      "target": "symbol:src/main/storage/index.ts#function:writeJson",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/main/storage/index.ts#function:setLastGoal",
+      "target": "symbol:src/main/storage/index.ts#function:writeJson",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.75,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:src/renderer/src/main.tsx#interface:State",
+      "target": "symbol:src/main/index.ts#function:state",
+      "tier": "ambiguous",
+      "candidates": [
+        "symbol:src/main/index.ts#function:state"
+      ],
+      "resolved": false,
+      "confidence": 0.3,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
       "source": "symbol:test/cli.test.ts#function:call",
       "target": "symbol:src/main/cli/index.ts#function:ask",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:test/storage.test.ts#function:fresh",
+      "target": "symbol:src/main/storage/index.ts#function:addMessage",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:test/storage.test.ts#function:fresh",
+      "target": "symbol:src/main/storage/index.ts#function:createGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:test/storage.test.ts#function:fresh",
+      "target": "symbol:src/main/storage/index.ts#function:lastGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:test/storage.test.ts#function:fresh",
+      "target": "symbol:src/main/storage/index.ts#function:listGoals",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:test/storage.test.ts#function:fresh",
+      "target": "symbol:src/main/storage/index.ts#function:openGoal",
+      "tier": "proven",
+      "resolved": true,
+      "confidence": 0.7,
+      "extractor": "conservative-js-calls"
+    },
+    {
+      "type": "calls",
+      "source": "symbol:test/storage.test.ts#function:fresh",
+      "target": "symbol:src/main/storage/index.ts#function:saveGoal",
       "tier": "proven",
       "resolved": true,
       "confidence": 0.7,
@@ -700,6 +1302,186 @@
     },
     {
       "type": "defines",
+      "source": "file:src/main/index.ts",
+      "target": "symbol:src/main/index.ts#function:state",
+      "line": 7,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:addMessage",
+      "line": 61,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:createGoal",
+      "line": 34,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:lastGoal",
+      "line": 69,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:listGoals",
+      "line": 26,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:openGoal",
+      "line": 49,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:readJson",
+      "line": 24,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:saveGoal",
+      "line": 45,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:setLastGoal",
+      "line": 75,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#function:writeJson",
+      "line": 20,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#interface:Goal",
+      "line": 13,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#interface:Message",
+      "line": 14,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#type:Phase",
+      "line": 12,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#variable:colors",
+      "line": 17,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/main/storage/index.ts",
+      "target": "symbol:src/main/storage/index.ts#variable:defaultRoot",
+      "line": 16,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/preload/index.ts",
+      "target": "symbol:src/preload/index.ts#type:Api",
+      "line": 11,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/preload/index.ts",
+      "target": "symbol:src/preload/index.ts#variable:api",
+      "line": 4,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "symbol:src/renderer/src/main.tsx#function:App",
+      "line": 26,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "symbol:src/renderer/src/main.tsx#interface:State",
+      "line": 14,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "symbol:src/renderer/src/main.tsx#variable:phaseLabel",
+      "line": 22,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "defines",
       "source": "file:test/cli.test.ts",
       "target": "symbol:test/cli.test.ts#function:call",
       "line": 29,
@@ -744,6 +1526,35 @@
       "extractor": "conservative-js-symbols"
     },
     {
+      "type": "defines",
+      "source": "file:test/storage.test.ts",
+      "target": "symbol:test/storage.test.ts#function:fresh",
+      "line": 9,
+      "resolved": true,
+      "confidence": 0.8,
+      "extractor": "conservative-js-symbols"
+    },
+    {
+      "type": "imports",
+      "source": "file:electron.vite.config.ts",
+      "target": "package:npm:@vitejs/plugin-react",
+      "specifier": "@vitejs/plugin-react",
+      "line": 2,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:electron.vite.config.ts",
+      "target": "package:npm:electron-vite",
+      "specifier": "electron-vite",
+      "line": 1,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
       "type": "imports",
       "source": "file:src/main/cli/index.ts",
       "target": "runtime:javascript:child_process",
@@ -761,6 +1572,176 @@
       "line": 9,
       "resolved": true,
       "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/index.ts",
+      "target": "file:src/main/storage/index.ts",
+      "specifier": "./storage/index.ts",
+      "line": 4,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/index.ts",
+      "target": "package:npm:electron",
+      "specifier": "electron",
+      "line": 2,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/index.ts",
+      "target": "runtime:javascript:path",
+      "specifier": "node:path",
+      "line": 3,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/storage/index.ts",
+      "target": "runtime:javascript:fs",
+      "specifier": "node:fs",
+      "line": 8,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/storage/index.ts",
+      "target": "runtime:javascript:os",
+      "specifier": "node:os",
+      "line": 9,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/main/storage/index.ts",
+      "target": "runtime:javascript:path",
+      "specifier": "node:path",
+      "line": 10,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/preload/index.ts",
+      "target": "package:npm:electron",
+      "specifier": "electron",
+      "line": 2,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "file:src/main/storage/index.ts",
+      "specifier": "../../main/storage/index.ts",
+      "line": 11,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:@fontsource-variable/inter",
+      "specifier": "@fontsource-variable/inter",
+      "line": 10,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:@fontsource-variable/newsreader",
+      "specifier": "@fontsource-variable/newsreader",
+      "line": 8,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:@fontsource-variable/newsreader",
+      "specifier": "@fontsource-variable/newsreader/opsz-italic.css",
+      "line": 9,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:@fontsource/instrument-serif",
+      "specifier": "@fontsource/instrument-serif/400-italic.css",
+      "line": 7,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:@fontsource/instrument-serif",
+      "specifier": "@fontsource/instrument-serif/400.css",
+      "line": 6,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:@tabler/icons-react",
+      "specifier": "@tabler/icons-react",
+      "line": 5,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:react-dom",
+      "specifier": "react-dom/client",
+      "line": 4,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "package:npm:react",
+      "specifier": "react",
+      "line": 3,
+      "resolved": false,
+      "confidence": 0.5,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:src/renderer/src/main.tsx",
+      "target": "unresolved:src/renderer/src/main.tsx:./styles.css",
+      "specifier": "./styles.css",
+      "line": 12,
+      "resolved": false,
+      "confidence": 0.4,
       "extractor": "javascript-imports"
     },
     {
@@ -862,12 +1843,72 @@
       "resolved": true,
       "confidence": 0.85,
       "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/storage.test.ts",
+      "target": "file:src/main/storage/index.ts",
+      "specifier": "../src/main/storage/index.ts",
+      "line": 7,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/storage.test.ts",
+      "target": "runtime:javascript:assert",
+      "specifier": "node:assert/strict",
+      "line": 3,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/storage.test.ts",
+      "target": "runtime:javascript:fs",
+      "specifier": "node:fs",
+      "line": 4,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/storage.test.ts",
+      "target": "runtime:javascript:os",
+      "specifier": "node:os",
+      "line": 5,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/storage.test.ts",
+      "target": "runtime:javascript:path",
+      "specifier": "node:path",
+      "line": 6,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
+    },
+    {
+      "type": "imports",
+      "source": "file:test/storage.test.ts",
+      "target": "runtime:javascript:test",
+      "specifier": "node:test",
+      "line": 2,
+      "resolved": true,
+      "confidence": 0.85,
+      "extractor": "javascript-imports"
     }
   ],
   "warnings": [
     "Python AST unavailable: Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 415, in generic_visit\n    self.visit(item)\n  File \"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/ast.py\", line 407, in visit\n    return visitor(node)\n  File \"<string>\", line 11, in visit_ImportFrom\nAttributeError: module 'sys' has no attribute 'stdlib_module_names'"
   ],
   "stats": {
-    "unresolvedCalls": 39
+    "unresolvedCalls": 75
   }
 }

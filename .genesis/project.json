@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T04:00:45.765Z"
+    "updated_at": "2026-12-09T04:51:03.492Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,19 +25,20 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T2-SHELL",
+    "active_task": "T3-PROBE-PLAN",
     "blocker": null,
-    "next_action": "Design the per-goal folder layout with the owner, then build."
+    "next_action": "Run the probe/plan design session with the owner."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-08T17:06:11.616Z",
     "spec_check": {
-      "at": "2026-12-08T17:24:06.757Z",
-      "source_hash": "170e5cc6c282b480d2009005c632d44a03835461936faef0deba0248793f4f15",
+      "at": "2026-12-09T04:49:34.991Z",
+      "source_hash": "5e5532dba4da161f909bc5b3641934890ba1a8a606befae490c8d52750a28785",
       "requirements": [
         "AC-1",
+        "AC-10",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -55,6 +56,7 @@
         "FR-15",
         "FR-16",
         "FR-17",
+        "FR-18",
         "FR-2",
         "FR-3",
         "FR-4",
@@ -72,14 +74,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-08T17:40:46.711Z",
-      "source_hash": "afc5bcb12ce5c11e36ecf0a4a85851536c4eeeec28b4175c685d4bf1729547f5"
+      "at": "2026-12-09T04:50:58.113Z",
+      "source_hash": "ebb1d277801243341427bfd15de91ee68d1bb4f3030d86d372bb224606a94ae1"
     },
     "plan_approval": {
       "human": "jagjotsingh9888-coder",
-      "reason": "Owner approved the seven-task plan; order T1-CLI then T1B-UI-DESIGN then T2..T6, one task per new chat.",
-      "at": "2026-12-08T17:44:09.210Z",
-      "source_hash": "afc5bcb12ce5c11e36ecf0a4a85851536c4eeeec28b4175c685d4bf1729547f5"
+      "reason": "Owner approved the plan with T2-SHELL's scope widened to its config and docs files, 2026-12-09.",
+      "at": "2026-12-09T04:50:58.285Z",
+      "source_hash": "ebb1d277801243341427bfd15de91ee68d1bb4f3030d86d372bb224606a94ae1"
     }
   },
   "artifacts": [
@@ -90,6 +92,7 @@
       "status": "approved",
       "requirements": [
         "AC-1",
+        "AC-10",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -107,6 +110,7 @@
         "FR-15",
         "FR-16",
         "FR-17",
+        "FR-18",
         "FR-2",
         "FR-3",
         "FR-4",
@@ -122,12 +126,12 @@
         "NFR-5",
         "NFR-6"
       ],
-      "source_hash": "170e5cc6c282b480d2009005c632d44a03835461936faef0deba0248793f4f15",
+      "source_hash": "5e5532dba4da161f909bc5b3641934890ba1a8a606befae490c8d52750a28785",
       "approval": {
         "human": "jagjotsingh9888-coder",
-        "reason": "Owner approved SPEC.md as a rough structure; teaching method and each phase prompt to be designed with the owner before that phase is built.",
-        "at": "2026-12-08T17:24:56.951Z",
-        "source_hash": "170e5cc6c282b480d2009005c632d44a03835461936faef0deba0248793f4f15"
+        "reason": "Owner re-approved SPEC.md (unchanged since FR-18/AC-10) after the T2 scope edit reset approvals, 2026-12-09.",
+        "at": "2026-12-09T04:50:57.907Z",
+        "source_hash": "5e5532dba4da161f909bc5b3641934890ba1a8a606befae490c8d52750a28785"
       }
     }
   ],
@@ -415,6 +419,36 @@
       "recorded_at": "2026-12-09T03:59:06.922Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-2a74db7c",
+      "title": "Goal folder layout",
+      "text": "Root ~/Documents/Master Anything/. app.json holds lastGoal. One folder per goal: goal.json {title,color,phase,concept,createdAt} rewritten atomically (temp+rename); chat.jsonl appended one line per message {role,text,phase,at}; plan.md written by the plan phase; resources/ holds learner files and is the only path the CLI is given to read. In T2 a sent message is saved and shown only; model replies arrive with the phase tasks.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T04:09:47.819Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-4a14d701",
+      "title": "Default models chosen at connect time",
+      "text": "When the learner gives the install link to their agent (FR-1/FR-2), that agent asks which default models (and thinking level) the app should use, recommending a weaker, cheaper model for light jobs such as viewing or reading the learner's files and a stronger one for the main teaching work. The app passes the chosen model and effort on each CLI call. Details (job list, where the choice is stored, per-CLI flags) to be agreed when T6-INSTALL and the first model-calling task are designed.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T04:31:00.079Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fb008c19",
+      "title": "T2 scope widened",
+      "text": "T2-SHELL's scope (src, test) left out files T2 genuinely needed or the owner asked for: package.json, package-lock.json, tsconfig.json, electron.vite.config.ts (Electron/React/TS setup), docs/DESIGN.md (owner-enlarged sizes) and SPEC.md (owner-approved FR-18/AC-10). With the owner's approval these six paths were added to the task's scope by editing project.json once, since no CLI command changes a task's scope. Papercut recorded.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T04:49:27.510Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -494,9 +528,9 @@
           "status": "pass",
           "evidence": {
             "human": "jagjotsingh9888-coder",
-            "reason": "Owner approved SPEC.md as a rough structure; teaching method and each phase prompt to be designed with the owner before that phase is built.",
-            "source_hash": "029f5837fde78b326d3160f23dcaa34d97f06ac0cfa0ad165c539e6e2433d836",
-            "observed_at": "2026-12-08T17:24:56.951Z"
+            "reason": "Owner re-approved SPEC.md (unchanged since FR-18/AC-10) after the T2 scope edit reset approvals, 2026-12-09.",
+            "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+            "observed_at": "2026-12-09T04:50:57.907Z"
           },
           "kind": "review"
         }
@@ -507,7 +541,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-08T17:24:56.951Z"
+      "updated_at": "2026-12-09T04:50:57.907Z"
     },
     {
       "id": "T1-CLI",
@@ -572,12 +606,18 @@
     {
       "id": "T2-SHELL",
       "outcome": "Electron + React app opens, creates one local folder per learning goal, saves state after every learner message, and resumes exactly where it was closed.",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
         "src",
-        "test"
+        "test",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "electron.vite.config.ts",
+        "docs/DESIGN.md",
+        "SPEC.md"
       ],
       "dependencies": [
         "T1-CLI"
@@ -598,25 +638,37 @@
           "kind": "command",
           "command": "node --test test/storage.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T2-SHELL-storage-tests-7512463a-a873-4f08-92ad-91180b2e90dc.json",
+            "hash": "3eba32f731cd591b108b38094e4ff542d0ba66aadf512ef9183ab0eef7f651d7",
+            "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+            "config_hash": "62042fef9621424635bc9aa136d30467e6b04ac51850c12d789db2fce809a879",
+            "observed_at": "2026-12-09T04:51:02.726Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T2-SHELL-independent-review-b8f13887-f736-4b4d-94ad-a738daab9c8d.json",
+            "hash": "467770a556df6441e3ca31f1526280050872b7d7df2d7358ad9209cf25c0d8cb",
+            "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+            "config_hash": "62042fef9621424635bc9aa136d30467e6b04ac51850c12d789db2fce809a879",
+            "observed_at": "2026-12-09T04:51:03.006Z"
+          }
         }
       ],
-      "next_action": "Design the per-goal folder layout with the owner, then build.",
+      "next_action": "Owner reviews the diff and the app (npm run dev), then approves independent-review; open the T2 PR.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.571Z",
-      "updated_at": "2026-12-08T17:37:59.571Z",
+      "updated_at": "2026-12-09T04:51:03.289Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "7b69fe4b0c07d29f2a06ff8a417983861c6bf480b1796efa1eaf5ad9a074bbb3",
@@ -627,7 +679,7 @@
     {
       "id": "T3-PROBE-PLAN",
       "outcome": "After a design session with the owner fixes the probe and plan prompt.md files, the learner states a goal, adds any files, answers MCQ probe questions (4 options, I don't know, confidence slider, optional-when-IDK reasoning), and gets an ordered big-picture-first plan with done/remaining status.",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -678,7 +730,26 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.748Z",
-      "updated_at": "2026-12-08T17:37:59.748Z"
+      "updated_at": "2026-12-08T17:37:59.748Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "e1597937ac80951847191f08b19186cc1517adfe1fb75bb472d4d85df0853b30",
+        "docs/DESIGN.md": "1955c8df8f5ca01b7cf6a10ed7c137f761886c4477248afcc5eeaabdcd5c9197",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "a8d8e3ada3d1306d8b08d7533b95779b22415438936b6731217c297d2357ef35",
+        "package.json": "4f5e9503a3c03afdb345882b6b48341d9cd146fbee16be93240f887d2e998e7e",
+        "src/main/cli/index.ts": "e693211c45e1d33b7c5b02b8603ea706641fc48968c63aa6ddecaf76e57885c3",
+        "src/main/index.ts": "861bd1c3a05bf7ae9525f241ae3976c91cf1f3db71826936756e7bc1237d6ec9",
+        "src/main/storage/index.ts": "766f1abb6e95bdeb9e443511098bdae4068a9b98717b5951848ea76f30e4cc43",
+        "src/preload/index.ts": "e002609164ada5ed1f85240fc4ffb38a8c4460e99a8e3dc6e64b8a1e915625e0",
+        "src/renderer/index.html": "e76337333031abe6b628d91a01c8efe0891de23387c4270e1b769edb5c787471",
+        "src/renderer/src/main.tsx": "11aa262e2e15d19d1c0c5969255f7fb3d8c0791ba48acd4000c4ad753902fd6a",
+        "src/renderer/src/styles.css": "a7e56d465cd780cfc48f914f9318b3d394d25e1f5b595ea1b0c77950c0d3c35e",
+        "test/cli.test.ts": "23869c27f56d27f8eb580d9ebe8105d89f268ea1a0c5f9ed04cfddb4b6176aed",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/storage.test.ts": "60859c62e1d3829c22cc46cd522f83aab650bb0fa7053c177ca6ab7b56355f46",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T4-TEACH",
@@ -881,6 +952,54 @@
         "src/main/cli/index.ts": "e693211c45e1d33b7c5b02b8603ea706641fc48968c63aa6ddecaf76e57885c3",
         "test/cli.test.ts": "23869c27f56d27f8eb580d9ebe8105d89f268ea1a0c5f9ed04cfddb4b6176aed"
       }
+    },
+    {
+      "id": "T7-MODELS",
+      "outcome": "When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "src/main/cli",
+        "scripts",
+        "test"
+      ],
+      "dependencies": [
+        "T3-PROBE-PLAN",
+        "T6-INSTALL"
+      ],
+      "requirements": [
+        "FR-18",
+        "AC-10"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "model-tests",
+          "kind": "command",
+          "command": "node --test test/models.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Agree light/strong model per CLI and which jobs are light with the owner.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-09T04:32:22.992Z",
+      "updated_at": "2026-12-09T04:32:22.993Z"
     }
   ],
   "learning_proposals": [],
@@ -920,6 +1039,42 @@
       "task": "T2-SHELL",
       "human": null,
       "reason": null,
+      "revision": null
+    },
+    {
+      "id": "15e91283-017e-40f4-83ad-2ccb24af1c95",
+      "at": "2026-12-09T04:32:31.583Z",
+      "action": "resume",
+      "task": "T2-SHELL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "4c884b34-0e02-469c-a0dc-1a0ead1b0946",
+      "at": "2026-12-09T04:45:18.232Z",
+      "action": "approve",
+      "task": "T2-SHELL",
+      "human": "jagjotsingh9888-coder",
+      "reason": "Owner reviewed the T2 window (npm run dev) and diff on 2026-12-09: Editorial restyle, enlarged sizes, save/resume behaviour.",
+      "revision": null
+    },
+    {
+      "id": "8ad487d3-95fd-4b4f-9329-b9b7a9906f0f",
+      "at": "2026-12-09T04:51:02.090Z",
+      "action": "resume",
+      "task": "T2-SHELL",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "b8f13887-f736-4b4d-94ad-a738daab9c8d",
+      "at": "2026-12-09T04:51:03.006Z",
+      "action": "approve",
+      "task": "T2-SHELL",
+      "human": "jagjotsingh9888-coder",
+      "reason": "Owner reviewed the T2 window (npm run dev) and diff on 2026-12-09: Editorial restyle, enlarged sizes, save/resume behaviour; scope widened with owner approval.",
       "revision": null
     }
   ],
@@ -1019,6 +1174,150 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T03:59:43.008Z"
+    },
+    {
+      "id": "8f2558d6-ec80-4b4e-8cd6-3414e9ecfc77",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 92842,
+      "child_pid": 92868,
+      "started_at": "2026-12-09T04:26:01.679Z",
+      "status": "passed",
+      "before_hash": "0e0784d933463f44daae7413f921cf8f496524d1413e1513ddc45acef952edaa",
+      "config_hash": "7fe2108276a4dc8d02841cdba5c6923dfe8ef0817e8b3c89b337d91a7bebf371",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:26:01.973Z"
+    },
+    {
+      "id": "f2879295-8f71-4370-8108-4a352ff35185",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 93089,
+      "child_pid": 93127,
+      "started_at": "2026-12-09T04:26:15.276Z",
+      "status": "passed",
+      "before_hash": "68967a68af8be1123aa6d6b731e4390861871a0d13be3f1cda97b3922ce1f1f1",
+      "config_hash": "7fe2108276a4dc8d02841cdba5c6923dfe8ef0817e8b3c89b337d91a7bebf371",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:26:15.600Z"
+    },
+    {
+      "id": "c752ca3e-a851-4b05-8be6-47f9e661620d",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 93865,
+      "child_pid": 93903,
+      "started_at": "2026-12-09T04:32:31.757Z",
+      "status": "passed",
+      "before_hash": "c9745cbfecbfebe6fcd1524308a2ccc9dc9e6d0cb5415a195ee31c53ed309aea",
+      "config_hash": "4adf5c3ffea991f62501241e3068635df0f4c6c75f8700e69ee505f45e184c49",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:32:32.082Z"
+    },
+    {
+      "id": "780e10c5-f838-469a-a860-0a846c9ecacf",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 94705,
+      "child_pid": 94743,
+      "started_at": "2026-12-09T04:38:20.558Z",
+      "status": "passed",
+      "before_hash": "e6ee4f9e05243a1e6a93ac824644c88349e24bb888856948d4c3658ea8d3c348",
+      "config_hash": "4adf5c3ffea991f62501241e3068635df0f4c6c75f8700e69ee505f45e184c49",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:38:20.879Z"
+    },
+    {
+      "id": "8050358a-705a-4f3c-b815-12a2dae681de",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 95379,
+      "child_pid": 95417,
+      "started_at": "2026-12-09T04:44:48.337Z",
+      "status": "passed",
+      "before_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+      "config_hash": "4adf5c3ffea991f62501241e3068635df0f4c6c75f8700e69ee505f45e184c49",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:44:48.660Z"
+    },
+    {
+      "id": "7512463a-a873-4f08-92ad-91180b2e90dc",
+      "task": "T2-SHELL",
+      "kind": "gate",
+      "command": "node --test test/storage.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 96322,
+      "child_pid": 96372,
+      "started_at": "2026-12-09T04:51:02.342Z",
+      "status": "passed",
+      "before_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
+      "config_hash": "62042fef9621424635bc9aa136d30467e6b04ac51850c12d789db2fce809a879",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T04:51:02.726Z"
     }
   ],
   "authorizations": [],
@@ -1026,14 +1325,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T04:00:45.745Z",
+    "at": "2026-12-09T04:51:03.468Z",
     "revision": {
-      "commit": "4882b1bacfdd8bfd8a08cf0b080754e7478c71fd",
+      "commit": "c85ecf1b1609ede6c635806cb3597884bd1c1dd9",
       "dirty": true,
-      "source_hash": "a4ea0f60e31642c3ed9ce193a884951b4c410ae9f1fbd1de8843ebe50efab2ab"
+      "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5"
     },
-    "active_task": "T2-SHELL",
-    "next_action": "Design the per-goal folder layout with the owner, then build."
+    "active_task": "T3-PROBE-PLAN",
+    "next_action": "Run the probe/plan design session with the owner."
   },
   "legacy": null
 }

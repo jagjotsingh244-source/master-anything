@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: jagjotsingh9888-coder at 2026-12-08T17:44:09.210Z
+- plan approval: jagjotsingh9888-coder at 2026-12-09T04:50:58.285Z
 
 ## Tasks
 
@@ -18,15 +18,15 @@
 
 ### T2-SHELL — Electron + React app opens, creates one local folder per learning goal, saves state after every learner message, and resumes exactly where it was closed.
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-16, FR-17, NFR-1, NFR-2, AC-6
-- scope: src, test
-- gates: storage-tests: node --test test/storage.test.ts, independent-review: pending
-- next: Design the per-goal folder layout with the owner, then build.
+- scope: src, test, package.json, package-lock.json, tsconfig.json, electron.vite.config.ts, docs/DESIGN.md, SPEC.md
+- gates: storage-tests: node --test test/storage.test.ts, independent-review: pass
+- next: Owner reviews the diff and the app (npm run dev), then approves independent-review; open the T2 PR.
 
 ### T3-PROBE-PLAN — After a design session with the owner fixes the probe and plan prompt.md files, the learner states a goal, adds any files, answers MCQ probe questions (4 options, I don't know, confidence slider, optional-when-IDK reasoning), and gets an ordered big-picture-first plan with done/remaining status.
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-15, NFR-4, AC-2, AC-3, AC-9
 - scope: src, prompts, test
 - gates: probe-plan-tests: node --test test/probe.test.ts test/plan.test.ts, independent-review: pending
@@ -63,4 +63,12 @@
 - scope: docs/DESIGN.md, test
 - gates: design-doc: node --test test/design.test.ts
 - next: Run the UI design session with the owner before T2-SHELL.
+
+### T7-MODELS — When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.
+
+- state/risk: queued / medium
+- requirements: FR-18, AC-10
+- scope: src/main/cli, scripts, test
+- gates: model-tests: node --test test/models.test.ts, independent-review: pending
+- next: Agree light/strong model per CLI and which jobs are light with the owner.
 

@@ -43,6 +43,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - FR-15: Each phase (probe, plan, teach, final project) is driven by its own versioned `prompt.md` file with a declared list of the tools it may use. The teaching and explaining method, and each `prompt.md`'s content, are designed in a discussion with the owner and agreed before that phase is built; this spec fixes only the rough structure.
 - FR-16: Plans, progress and chats are stored as plain Markdown and JSON files in one local folder per learning goal.
 - FR-17: Reopening the app after closing it resumes exactly where the learner left off: same goal, phase, concept and conversation.
+- FR-18: While connecting the app (FR-2), the agent asks which default models and thinking level the app should use, recommending a lighter model for light jobs such as reading the learner's files and a stronger one for probe, plan and teach. The app sends the chosen model and thinking level with every CLI call, and the learner can change the choice later.
 
 ## Non-functional requirements
 
@@ -81,6 +82,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - AC-7: After the last concept, a final goal project is offered and the learner's submission gets feedback.
 - AC-8: The repo contains one `prompt.md` per phase and a README covering install, workflow and design choices.
 - AC-9: A PDF, a Markdown file and a transcript supplied by the learner are each used in the probe questions and the plan.
+- AC-10: After install, light calls use the chosen light model and teaching calls use the chosen main model.
 
 ## Risks
 
