@@ -26,7 +26,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - FR-6: Probe questions measure the learner's current knowledge of the concepts the goal or the supplied resources require.
 
 ### Plan
-- FR-7: From the probe results, the agent builds a plan: concepts in sequence, starting from the big picture, ending at the learner's goal, and skipping concepts the learner already understands.
+- FR-7: From the probe results, the agent builds a plan: the concepts that make up the learner's goal, each placed after the concepts it needs, skipping concepts the learner already understands. Every concept is part of the goal; there is no separate overview or goal item.
 - FR-8: The learner can see the whole plan and which concepts are done and which remain.
 
 ### Teach
@@ -75,7 +75,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 
 - AC-1: On clean macOS and Windows machines, for each of Claude Code, Codex and Antigravity (signed in), pasting the install link leads to the desktop app installed and connected after the learner gives consent, with no manual steps beyond consent.
 - AC-2: A learner who states a goal completes the probe. Every non-goal question shows four options, "I don't know", a confidence slider and a reasoning box, and the form submits with an empty reasoning box only when "I don't know" is selected.
-- AC-3: After the probe, a plan file exists listing ordered concepts from big picture to goal, and the app shows done/remaining status.
+- AC-3: After the probe, a plan file exists listing the goal's concepts, each after the concepts it needs, and the app shows done/remaining status.
 - AC-4: For a concept, the app shows a story and a free-text question. A deliberately wrong answer produces a correction and another attempt, and choosing skip moves on.
 - AC-5: Every model call's context for a concept contains only that concept's chat and a plan-progress summary (checked from a logged request).
 - AC-6: Closing the app mid-concept and reopening it returns the learner to the same concept and conversation, with plan and progress restored from the local folder.

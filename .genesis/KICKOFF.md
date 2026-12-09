@@ -8,7 +8,7 @@
 - blocker: none
 - next action: Run the probe/plan design session with the owner.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: probe-plan-tests:pending, independent-review:pending
+- gates: probe-plan-tests:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 73f6c1cc47730ee1e5bd5ac18eafb80e9b907f07d01ed106a46265607b2de133. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: be63734bb9ee1c92d3ff5a34f37cf6bf3d8fa316e4b110657bc93d9cd6553645. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-ab6067ff: probe.md agreed
 - KNOWLEDGE-2d03f589: Probe stage design (draft)
 - DECISION-43df1b3a: Probe screen design
-- KNOWLEDGE-5347f96d: Teach stage design (draft)
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

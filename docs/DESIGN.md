@@ -21,31 +21,31 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 ```
 
 - **Left sidebar** (darker): one-line logo, "New goal", then one chat per learning goal, each with its own colour dot. The CLI status sits at the bottom.
-- **Main pane** (lighter): one conversation per goal. Probe, plan, teach and final project flow in it, top to bottom.
+- **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
-- The theme follows the system's light/dark setting. There is no in-app toggle.
+- Light theme only. There is no dark mode and no theme toggle.
 
 ## Colour tokens
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `sidebar` | `#EFEAE0` | `#131210` | left sidebar |
-| `page` | `#FFFEFB` | `#22211E` | main pane |
-| `surface` | `#FFFFFF` | `#2A2925` | composer, cards, options |
-| `bubble` | `#F3EFE6` | `#302E29` | learner messages |
-| `selected` | `#E3DCCE` | `#24221E` | active goal in sidebar |
-| `ink` | `#1C1B19` | `#EDE9E0` | text, primary buttons, done state |
-| `ink-2` | `#33302B` | `#D6D1C6` | tutor body text |
-| `muted` | `#8A857A` | `#938E84` | metadata, labels |
-| `placeholder` | `#A8A397` | `#7E796F` | input placeholders |
-| `line` | `#E4DED1` | `#34322D` | hairlines, card borders |
-| `line-strong` | `#CFC9BB` | `#403D37` | control borders |
-| `accent` | `#A4502E` | `#D98A66` | the single accent (terracotta) |
-| `ok` | `#5E7D6A` | `#8FB09B` | CLI connected, success |
-| `warn` | `#BA7517` | `#EF9F27` | CLI reconnecting |
-| `error` | `#A32D2D` | `#F09595` | CLI failed |
+| Token | Value | Use |
+|---|---|---|
+| `sidebar` | `#EFEAE0` | left sidebar |
+| `page` | `#FFFEFB` | main pane |
+| `surface` | `#FFFFFF` | composer, cards, options |
+| `bubble` | `#F3EFE6` | learner messages |
+| `selected` | `#E3DCCE` | active goal in sidebar |
+| `ink` | `#1C1B19` | text, primary buttons, done state |
+| `ink-2` | `#33302B` | tutor body text |
+| `muted` | `#8A857A` | metadata, labels |
+| `placeholder` | `#A8A397` | input placeholders |
+| `line` | `#E4DED1` | hairlines, card borders |
+| `line-strong` | `#CFC9BB` | control borders |
+| `accent` | `#A4502E` | the single accent (terracotta) |
+| `ok` | `#5E7D6A` | CLI connected, success |
+| `warn` | `#BA7517` | CLI reconnecting |
+| `error` | `#A32D2D` | CLI failed |
 
-Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`, plus lighter variants in dark mode.
+Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`.
 
 Use the accent sparingly: for "Anything" in the logo, small section kickers ("A STORY", "FINDING WHERE YOU ARE"), the current concept in the plan, and the goal marker. Never for buttons. Primary buttons are ink.
 
@@ -86,14 +86,13 @@ A centred column, max 440px:
 6. A reasoning box with the placeholder "Why did you pick B? One sentence is enough." and **Next** inside it. Reasoning is required, except when "I don't know" is chosen.
 
 ### 3. Plan (FR-7, FR-8)
-The **Plan** button slides in a right-hand panel about 230px wide. It is white, with a hairline left border and a close ×; the chat behind it dims. It contains:
-- The heading "Your plan" in Instrument Serif, and the summary `2 done · 7 to go · big picture first`.
-- A vertical timeline, big picture first:
+The **Plan** button slides in a right-hand panel about 280px wide. It is white, with a hairline left border and a close ×; the chat behind it dims. It contains:
+- The heading "Your plan" in Instrument Serif, and the summary `2 done · 7 to go`.
+- A vertical timeline of the goal's concepts, each after the concepts it needs, with one line on how each serves the goal:
   - done: a filled ink dot with a check, muted text
   - current: an accent ring and the label "now"
   - remaining: a hollow dot
   - skipped or already known: a dashed dot, struck-through name and "already known"
-  - goal: a small accent square with the goal in serif, at the end
 - The top-bar hairline shows the same progress at all times.
 
 ### 4. Teach chat (FR-9 – FR-12)

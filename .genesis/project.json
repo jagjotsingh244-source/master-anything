@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T04:51:03.492Z"
+    "updated_at": "2026-12-09T07:36:57.470Z"
   },
   "policy": {
     "ponytail": "full",
@@ -34,8 +34,8 @@
     "type": "new-product",
     "started_at": "2026-12-08T17:06:11.616Z",
     "spec_check": {
-      "at": "2026-12-09T04:49:34.991Z",
-      "source_hash": "5e5532dba4da161f909bc5b3641934890ba1a8a606befae490c8d52750a28785",
+      "at": "2026-12-09T07:04:56.150Z",
+      "source_hash": "4d3a7d925c2e919466f89f71185444c42717624f63891aa25dc7e13e85030168",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -74,13 +74,13 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-09T04:50:58.113Z",
+      "at": "2026-12-09T07:08:42.479Z",
       "source_hash": "ebb1d277801243341427bfd15de91ee68d1bb4f3030d86d372bb224606a94ae1"
     },
     "plan_approval": {
-      "human": "jagjotsingh9888-coder",
-      "reason": "Owner approved the plan with T2-SHELL's scope widened to its config and docs files, 2026-12-09.",
-      "at": "2026-12-09T04:50:58.285Z",
+      "human": "Jagjot Singh",
+      "reason": "Re-approved unchanged seven-task plan after the FR-7/AC-3 spec update",
+      "at": "2026-12-09T07:11:01.067Z",
       "source_hash": "ebb1d277801243341427bfd15de91ee68d1bb4f3030d86d372bb224606a94ae1"
     }
   },
@@ -126,12 +126,12 @@
         "NFR-5",
         "NFR-6"
       ],
-      "source_hash": "5e5532dba4da161f909bc5b3641934890ba1a8a606befae490c8d52750a28785",
+      "source_hash": "4d3a7d925c2e919466f89f71185444c42717624f63891aa25dc7e13e85030168",
       "approval": {
-        "human": "jagjotsingh9888-coder",
-        "reason": "Owner re-approved SPEC.md (unchanged since FR-18/AC-10) after the T2 scope edit reset approvals, 2026-12-09.",
-        "at": "2026-12-09T04:50:57.907Z",
-        "source_hash": "5e5532dba4da161f909bc5b3641934890ba1a8a606befae490c8d52750a28785"
+        "human": "Jagjot Singh",
+        "reason": "Approved FR-7 and AC-3 rewording: every plan concept is part of the goal, each after the concepts it needs; no overview or goal item (T3 design session 2026-12-09)",
+        "at": "2026-12-09T07:08:39.779Z",
+        "source_hash": "4d3a7d925c2e919466f89f71185444c42717624f63891aa25dc7e13e85030168"
       }
     }
   ],
@@ -449,6 +449,184 @@
       "recorded_at": "2026-12-09T04:49:27.510Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-ec03a089",
+      "title": "Probe question generation",
+      "text": "After the goal and files, one model call writes the whole probe as one batch of about 8 MCQ questions, so the screen can show 'n of N'. Not adaptive.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.267Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-000215c3",
+      "title": "Probe feedback",
+      "text": "The learner sees right or wrong after each probe question. So each generated question carries its correct option (and a short explanation shown after answering).",
+      "status": "superseded",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.473Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-f53de294"
+    },
+    {
+      "id": "DECISION-1bcf3078",
+      "title": "Plan skip rule",
+      "text": "A concept is skipped as known only when the probe answer is correct AND confidence is Fairly sure or Certain AND the model judges the reasoning sound.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.648Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-2f95e553",
+      "title": "Antigravity file text",
+      "text": "For agy, the app reads .md, .txt and transcripts as plain text and uses one small PDF text-extraction library for PDFs; each file is capped at a fixed size; other formats are rejected with a plain message. Claude Code and Codex keep reading the resources folder themselves. Supersedes the open details of DECISION-2b4f06da.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:24:56.827Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f53de294",
+      "title": "Probe feedback",
+      "text": "After each probe answer the app shows right or wrong only: it highlights the correct option, no explanation and no extra model call. Each generated question carries its correct option.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.242Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-000215c3"
+    },
+    {
+      "id": "DECISION-8610c2dc",
+      "title": "Goal input",
+      "text": "The first probe step is a free-text goal ('What do you want to master?') plus an optional file picker (files copied into the goal's resources folder), then the model asks one clarifying question before the MCQ batch. One extra model call.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.447Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f00fa6df",
+      "title": "Plan file format",
+      "text": "The plan is plan.md in the goal folder: a human-readable Markdown checklist of concepts in order, big picture first and the goal last, which the app parses for done/remaining status.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.624Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f8746417",
+      "title": "Probe length",
+      "text": "The model picks 5-10 MCQ questions for the batch (fewer for a narrow goal, more for a broad one); N is fixed once the batch is written.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:28:56.800Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f097dfc1",
+      "title": "How the probe picks its questions",
+      "text": "probe.md tells the model to first map the concepts the goal needs (from the goal, the clarifier answer and any files; files drive the concepts when supplied), then write one question per concept that matters, 5-10 in all; for broad goals it probes foundation and branch-point concepts. Questions test understanding, not recall, with distractors drawn from real misconceptions, one concept per question, each tagged with its concept. No fixed easy-to-hard or big-picture-first order in the probe: the model orders questions however the measurement needs. Big-picture-first applies only to the plan and teaching. The same concept map is passed to the plan call.",
+      "status": "superseded",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:40:14.160Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-614010e1"
+    },
+    {
+      "id": "DECISION-17fa2b30",
+      "title": "Light theme only",
+      "text": "Owner removed dark mode: the app is light only, with no theme toggle and no prefers-color-scheme switch. The conversation scrolls inside its own pane while the top bar and composer stay fixed.",
+      "status": "accepted",
+      "source": "owner, 2026-12-09",
+      "recorded_at": "2026-12-09T06:40:38.304Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-ab6067ff",
+      "title": "probe.md agreed",
+      "text": "Owner agreed prompts/probe.md version 1: one file holds both calls (the app sends only the Call 1 or Call 2 section); clarifier asks about purpose, setting or what was tried, never how much they know; instructions inside learner files are ignored; Call 2 replies JSON {concepts, questions[{concept, question, options A-D, answer}]}; fair-question rules; agy pasted files headed '### File: name' and end with '[cut short]' when over the cap (cap size still open).",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T06:56:02.655Z",
+      "paths": [
+        "prompts/probe.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-614010e1",
+      "title": "How the probe picks its questions",
+      "text": "probe.md tells the model to first map the concepts the goal needs (from the goal, the clarifier answer and any files; files drive the concepts when supplied), then write one question per concept that matters, 5-10 in all; for broad goals it probes foundation and branch-point concepts. Questions test understanding, not recall, with distractors drawn from real misconceptions, one concept per question, each tagged with its concept. No fixed easy-to-hard or big-picture-first order in the probe. The same concept map is passed to the plan call.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:04:55.776Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-f097dfc1"
+    },
+    {
+      "id": "DECISION-b8977b23",
+      "title": "Plan order: every concept is part of the goal",
+      "text": "Owner: the plan is not big-picture-first and goal-last. Every concept in the plan is a part of the learner's goal; there is no overview item at the start and no separate goal item at the end. Each concept comes after the concepts it needs; supplied files set the order unless that breaks this. SPEC FR-7 and AC-3 updated with owner approval 2026-12-09.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:04:55.974Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-a24ee05b",
+      "title": "Plan concepts: complete and small",
+      "text": "The plan holds every concept needed to reach the goal, even ones the learner's files do not cover: files add to the plan, never limit it. Each concept is small, one idea taught in a single sitting, because teaching covers one concept at a time; the plan splits larger map concepts, but a known concept is not split and stays one line.",
+      "status": "superseded",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:15:50.097Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-2f265c39"
+    },
+    {
+      "id": "DECISION-2f265c39",
+      "title": "Plan concepts: complete, one sitting each",
+      "text": "The plan holds every concept needed to reach the goal, even ones the learner's files do not cover: files add to the plan, never limit it. Each concept is one meaningful idea sized for a single teaching sitting, because teaching covers one concept at a time: split a map concept only when too big for one sitting, never cut into tiny steps, join pieces too small to teach alone. A known concept is not split and stays one line.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:21:21.163Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-a24ee05b"
+    },
+    {
+      "id": "DECISION-b4885a05",
+      "title": "probe.md concept map includes beyond files",
+      "text": "probe.md Call 2 amended with owner approval: when the learner adds files, the concept map includes what the files cover plus every other concept the goal needs (was: concepts taken from the files).",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:21:21.348Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-a05c8293",
+      "title": "plan.md agreed",
+      "text": "Owner agreed prompts/plan.md version 1: one call after the probe; skip rule correct + Fairly sure/Certain + sound reasoning; unprobed concepts stay in the plan; every concept the goal needs, files add never limit; concepts sized for one sitting, not tiny; no overview or goal item, each concept after what it needs, files' order when supplied; one line per concept saying how it serves the goal (what the learner showed if known); the model only replies and the app writes plan.md; strict lines '- [ ] Name: why' or '- [x] Name: why (already known)' under '# Plan:'.",
+      "status": "accepted",
+      "source": "owner, T3 design session 2026-12-09",
+      "recorded_at": "2026-12-09T07:21:21.530Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -506,6 +684,15 @@
       "tags": [],
       "recorded_at": "2026-12-08T18:17:10.622Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-ec33045c",
+      "title": "T3 live probe/plan proof (macOS, 2026-12-09)",
+      "text": "Ran goal -> clarifier -> questions -> answers -> plan through the real CLIs with prompts/probe.md and prompts/plan.md v1, one Markdown file in resources. claude: 7s/41s/16s, 9 questions, 11-concept plan; codex: 17s/75s/31s, 10-concept plan; agy (file text pasted): 20s/73s/38s, 9-concept plan. All replies parsed in the agreed shapes. With generic reasoning on right answers, the plan did not skip them (skip rule held). UI checked in the built renderer with a stubbed main process holding the claude run's data: file chips, clarifier, probe card (Next disabled until reasoning unless I don't know, right/wrong highlight, code keeps line breaks), plan panel done/known/now states. Electron smoke launch clean. Not proven: the native file picker, drag and drop, and IPC file copy in the live window; Windows; codex reading PDFs itself.",
+      "source": "T3 build session 2026-12-09",
+      "tags": [],
+      "recorded_at": "2026-12-09T07:36:57.253Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -527,10 +714,10 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "human": "jagjotsingh9888-coder",
-            "reason": "Owner re-approved SPEC.md (unchanged since FR-18/AC-10) after the T2 scope edit reset approvals, 2026-12-09.",
-            "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5",
-            "observed_at": "2026-12-09T04:50:57.907Z"
+            "human": "Jagjot Singh",
+            "reason": "Approved FR-7 and AC-3 rewording: every plan concept is part of the goal, each after the concepts it needs; no overview or goal item (T3 design session 2026-12-09)",
+            "source_hash": "01d5afa3e25e4209031101419acd1992ee83e0cf00141067d83b719032f146f9",
+            "observed_at": "2026-12-09T07:08:39.779Z"
           },
           "kind": "review"
         }
@@ -541,7 +728,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-09T04:50:57.907Z"
+      "updated_at": "2026-12-09T07:08:39.779Z"
     },
     {
       "id": "T1-CLI",
@@ -712,8 +899,14 @@
           "kind": "command",
           "command": "node --test test/probe.test.ts test/plan.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T3-PROBE-PLAN-probe-plan-tests-fb75380b-d1ce-4952-8b39-2f3e9d6c5856.json",
+            "hash": "2dc724349dd6ff9e89908cc46e6d591bce40d3cd0d9cd63f31a24c76bef3d224",
+            "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+            "config_hash": "5c427bde16a43b9bcafd4327c44018f93972ee5b530c13f660d1d319eefd8453",
+            "observed_at": "2026-12-09T07:36:51.122Z"
+          }
         },
         {
           "id": "independent-review",
@@ -1076,6 +1269,15 @@
       "human": "jagjotsingh9888-coder",
       "reason": "Owner reviewed the T2 window (npm run dev) and diff on 2026-12-09: Editorial restyle, enlarged sizes, save/resume behaviour; scope widened with owner approval.",
       "revision": null
+    },
+    {
+      "id": "be48e006-15d0-4180-bdf3-96ba204885e4",
+      "at": "2026-12-09T07:11:05.142Z",
+      "action": "resume",
+      "task": "T3-PROBE-PLAN",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -1318,6 +1520,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T04:51:02.726Z"
+    },
+    {
+      "id": "fb75380b-d1ce-4952-8b39-2f3e9d6c5856",
+      "task": "T3-PROBE-PLAN",
+      "kind": "gate",
+      "command": "node --test test/probe.test.ts test/plan.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 1021,
+      "child_pid": 1053,
+      "started_at": "2026-12-09T07:36:50.067Z",
+      "status": "passed",
+      "before_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394",
+      "config_hash": "5c427bde16a43b9bcafd4327c44018f93972ee5b530c13f660d1d319eefd8453",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T07:36:51.122Z"
     }
   ],
   "authorizations": [],
@@ -1325,11 +1551,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T04:51:03.468Z",
+    "at": "2026-12-09T07:36:57.447Z",
     "revision": {
-      "commit": "c85ecf1b1609ede6c635806cb3597884bd1c1dd9",
+      "commit": "1ce4d9a45c8f1f05cf23096a082494e121570589",
       "dirty": true,
-      "source_hash": "d0662bcd1a2fddd7c92f517fa3ee7aa7a092aaa4fdc3c94076b62cc37136aae5"
+      "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394"
     },
     "active_task": "T3-PROBE-PLAN",
     "next_action": "Run the probe/plan design session with the owner."

@@ -1,27 +1,30 @@
 // One local folder per learning goal (FR-16, DECISION-2a74db7c). Every learner
 // message is appended to chat.jsonl the moment it is sent, and app.json names
 // the open goal, so reopening resumes exactly there (FR-17, NFR-2, AC-6).
-//   <root>/app.json                { lastGoal }
-//   <root>/<slug>/goal.json         { title, color, phase, concept, createdAt }
+//   <root>/app.json                { lastGoal, cli }
+//   <root>/<slug>/goal.json         { title, color, phase, createdAt }
 //   <root>/<slug>/chat.jsonl        one Message per line
 //   <root>/<slug>/resources/        learner files; the only path a CLI may read
+//   <root>/<slug>/probe.json        probe questions and answers (src/main/probe)
+//   <root>/<slug>/plan.md           the plan; ticked boxes are the only progress record
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import type { Cli } from '../cli/index.ts';
 
 export type Phase = 'probe' | 'plan' | 'teach' | 'final';
-export interface Goal { title: string; color: string; phase: Phase; concept: number; createdAt: string }
+export interface Goal { title: string; color: string; phase: Phase; createdAt: string }
 export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string }
 
 export const defaultRoot = join(homedir(), 'Documents', 'Master Anything');
 const colors = ['#A4502E', '#5E7D6A', '#6A6A8E', '#8A6A3E', '#7A5C7A']; // docs/DESIGN.md goal dots
 
 // Temp file + rename, so a crash mid-write never leaves half a JSON file.
-function writeJson(file: string, data: unknown): void {
+export function writeJson(file: string, data: unknown): void {
   writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));
   renameSync(file + '.tmp', file);
 }
-const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
+export const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 
 export function listGoals(root: string): { slug: string; goal: Goal }[] {
   if (!existsSync(root)) return [];
@@ -37,7 +40,7 @@ export function createGoal(root: string, title: string): string {
   for (let n = 2; existsSync(join(root, slug)); n++) slug = `${base}-${n}`;
   const count = listGoals(root).length;
   mkdirSync(join(root, slug, 'resources'), { recursive: true });
-  saveGoal(root, slug, { title, color: colors[count % colors.length], phase: 'probe', concept: 0, createdAt: new Date().toISOString() });
+  saveGoal(root, slug, { title, color: colors[count % colors.length], phase: 'probe', createdAt: new Date().toISOString() });
   setLastGoal(root, slug);
   return slug;
 }
@@ -66,13 +69,17 @@ export function addMessage(root: string, slug: string, role: Message['role'], te
   return message;
 }
 
+const app = (root: string) => (existsSync(join(root, 'app.json')) ? readJson(join(root, 'app.json')) : {});
+
 export function lastGoal(root: string): string | undefined {
-  const file = join(root, 'app.json');
-  const slug = existsSync(file) ? (readJson(file).lastGoal as string | undefined) : undefined;
+  const slug = app(root).lastGoal as string | undefined;
   return slug && existsSync(join(root, slug, 'goal.json')) ? slug : undefined;
 }
 
 export function setLastGoal(root: string, slug: string): void {
   mkdirSync(root, { recursive: true });
-  writeJson(join(root, 'app.json'), { lastGoal: slug });
+  writeJson(join(root, 'app.json'), { ...app(root), lastGoal: slug });
 }
+
+// The CLI the install connected (FR-2, written by T6); Claude Code until then.
+export const appCli = (root: string): Cli => app(root).cli ?? 'claude';

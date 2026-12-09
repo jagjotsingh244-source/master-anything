@@ -19,12 +19,12 @@ test('creates one plain folder per goal with unique slugs', () => {
   assert.notEqual(listGoals(root)[0].goal.color, listGoals(root)[1].goal.color);
 });
 
-test('each message is on disk as soon as it is added, and resume restores goal, phase, concept and chat', () => {
+test('each message is on disk as soon as it is added, and resume restores goal, phase and chat', () => {
   const root = fresh();
   const slug = createGoal(root, 'Recursion');
   createGoal(root, 'Other');
   const goal = openGoal(root, slug).goal;
-  saveGoal(root, slug, { ...goal, phase: 'teach', concept: 3 });
+  saveGoal(root, slug, { ...goal, phase: 'teach' });
   addMessage(root, slug, 'learner', 'What is a base case?');
   assert.match(readFileSync(join(root, slug, 'chat.jsonl'), 'utf8'), /base case/);
   addMessage(root, slug, 'tutor', 'The point where it stops.');
@@ -34,7 +34,6 @@ test('each message is on disk as soon as it is added, and resume restores goal, 
   assert.equal(back, slug);
   const { goal: g, chat } = openGoal(root, back);
   assert.equal(g.phase, 'teach');
-  assert.equal(g.concept, 3);
   assert.deepEqual(chat.map((m) => [m.role, m.text, m.phase]),
     [['learner', 'What is a base case?', 'teach'], ['tutor', 'The point where it stops.', 'teach']]);
 });
