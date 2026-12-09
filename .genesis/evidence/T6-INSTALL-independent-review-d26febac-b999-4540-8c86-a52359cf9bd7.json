@@ -1,0 +1,13 @@
+{
+  "task": "T6-INSTALL",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "d26febac-b999-4540-8c86-a52359cf9bd7",
+  "human": "Jagjot Singh",
+  "reason": "Owner closed T6 without a separate review; accepted the install-tests gate, macOS install test with all three CLIs, and v0.1.1 (DECISION-2ddefb2e)",
+  "observed_at": "2026-12-09T19:02:52.847Z",
+  "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a",
+  "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+  "reviewed_proofs": "1dc7b7c1c17eeaff02b6199974e39511b77c5e8657670e7a121636cb7d7990f3",
+  "hash": "b1858eea4f145fe02366d67c185584630b72fed09087be983fefda52333bd004"
+}

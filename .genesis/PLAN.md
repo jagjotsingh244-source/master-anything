@@ -50,10 +50,10 @@
 
 ### T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 
-- state/risk: active / high
+- state/risk: done / high
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
 - scope: INSTALL.md, README.md, scripts, test, package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts
-- gates: install-tests: node --test test/install.test.ts, independent-review: pending
+- gates: install-tests: node --test test/install.test.ts, independent-review: pass
 - next: Owner records independent-review (owner closes T6 without a separate review), then: genesis task complete . --id T6-INSTALL
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
@@ -66,7 +66,7 @@
 
 ### T7-MODELS — When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-18, AC-10
 - scope: src/main/cli, scripts, test
 - gates: model-tests: node --test test/models.test.ts, independent-review: pending

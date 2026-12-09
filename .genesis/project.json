@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T18:40:08.099Z"
+    "updated_at": "2026-12-09T19:03:04.579Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,9 +25,9 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T6-INSTALL",
+    "active_task": "T7-MODELS",
     "blocker": null,
-    "next_action": "Owner records independent-review (owner closes T6 without a separate review), then: genesis task complete . --id T6-INSTALL"
+    "next_action": "Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests."
   },
   "commands": {},
   "workflow": {
@@ -1372,7 +1372,7 @@
     {
       "id": "T6-INSTALL",
       "outcome": "One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.",
-      "state": "active",
+      "state": "done",
       "risk": "high",
       "owner": null,
       "scope": [
@@ -1418,8 +1418,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T6-INSTALL-independent-review-d26febac-b999-4540-8c86-a52359cf9bd7.json",
+            "hash": "b1858eea4f145fe02366d67c185584630b72fed09087be983fefda52333bd004",
+            "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a",
+            "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+            "observed_at": "2026-12-09T19:02:52.847Z"
+          }
         }
       ],
       "next_action": "Owner records independent-review (owner closes T6 without a separate review), then: genesis task complete . --id T6-INSTALL",
@@ -1431,7 +1437,7 @@
         "Owner deferred (2026-12-10): Windows install not yet run on a real machine; owner will test it later. Intel slice of the macOS app not launched (no Rosetta). License choice and the Claude co-author lines in earlier commits left as they are by owner decision."
       ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-09T18:40:07.561Z",
+      "updated_at": "2026-12-09T19:02:55.278Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -1521,7 +1527,7 @@
     {
       "id": "T7-MODELS",
       "outcome": "When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1564,7 +1570,44 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-09T04:32:22.992Z",
-      "updated_at": "2026-12-09T17:06:32.413Z"
+      "updated_at": "2026-12-09T17:06:32.413Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "INSTALL.md": "bd8397c9ea0056eb1fdb7778fda42a7d0db9af68d2a132fd68bab004d2ad942d",
+        "README.md": "3040418b1ff72c12f9b7ac671f05f1be8b14c602062ecc15be0f7cf6a10c1113",
+        "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
+        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "4adba7baeda4ca934c94d547aaac3362352508f5ca936b2a467e5854125423e7",
+        "package.json": "3324a52ef03a8b79b10903ab764123697f7f9e9f550eb61cd3df8a2584bdf27b",
+        "prompts/final.md": "95c6eb28acaa63a3b28eeb3de8cb5a2c3ece04591d3881b330c90df0cb6059a3",
+        "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
+        "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
+        "prompts/teach.md": "30e2ff394fbf329bfb0db2ed44de12ebe78882a3cf82b0e448f19f2951e2892a",
+        "scripts/release.mjs": "fa8839e79ead2ee60db61230759d6f194e098b543cc8a561b52724d255140bfc",
+        "src/main/cli/index.ts": "4e43d9cd150113d355261c5354c2b2af7219cacc8daea5944aad8b17a234ed6a",
+        "src/main/final/index.ts": "49f2d4531ee000f2449c84f9bcf9cd202868be12e0fe4b3039a6fc74b54c3d27",
+        "src/main/index.ts": "92c059f44b512e0893b0a90fc993e4a6bf04d47377cae774b1a1929ffdb0b30e",
+        "src/main/plan/index.ts": "55d5adf649b501a9b68d95698f9515d72dedc8a14284bdabda98b026e1399d3a",
+        "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
+        "src/main/storage/index.ts": "b54479369d777d2071c8b4202d88a327c8f3281d3e15188f6beda3ee48595d09",
+        "src/main/teach/index.ts": "c4d4164a65125182cc78c1b1c8c765549103f99b2b2eb6b33998bbe5a09a85bf",
+        "src/preload/index.ts": "d896a2e18b1bb3501050572e033577125033fbe727183d9acb01d4041661b207",
+        "src/renderer/index.html": "32cd1aaaab5be211b2a398ff8492e53ba954b02434641c907b77004f443e6545",
+        "src/renderer/src/main.tsx": "32aab075430f6beb6155702ce341f3b7e97d7174ef0712ad30f94ed0f102ae90",
+        "src/renderer/src/rich.tsx": "37866d15308a977fdf3121e84cd997fe6ed49e89c9cdd1e0ea974454723a8a2a",
+        "src/renderer/src/styles.css": "67fcdc065b3d281e610132dde39c4dc90a8b658a4ca83433ff06ac9e0a91bdb8",
+        "test/cli.test.ts": "bf74c4264df3637854bf309b4f409bf7afcf829791f2e2d2223a4c386e368aee",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/fake.ts": "3b96af9613726e76d60ff7cfe4738efc7120a7d37c8a82e59ad88dde68b6a944",
+        "test/final.test.ts": "35a616d791f4021d1af9f25e51a7fb99449c326e02078d0bcfed56b0be9bf25d",
+        "test/install.test.ts": "40fa466816b2fe53a162e7707a40310e33968db3a8b191e433109150bf4d2e90",
+        "test/plan.test.ts": "63735a9c794eb3e17a4ad45fb6e55cf3700bc53265bf722151d3feaa54b9a636",
+        "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "3d56f4a4c8b3f77ae8e13006c0e7fb77fc81b3159c3c52fb26ad4ccb3024a727",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     }
   ],
   "learning_proposals": [],
@@ -1739,6 +1782,15 @@
       "task": "T6-INSTALL",
       "human": null,
       "reason": null,
+      "revision": null
+    },
+    {
+      "id": "d26febac-b999-4540-8c86-a52359cf9bd7",
+      "at": "2026-12-09T19:02:52.847Z",
+      "action": "approve",
+      "task": "T6-INSTALL",
+      "human": "Jagjot Singh",
+      "reason": "Owner closed T6 without a separate review; accepted the install-tests gate, macOS install test with all three CLIs, and v0.1.1 (DECISION-2ddefb2e)",
       "revision": null
     }
   ],
@@ -2157,14 +2209,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T18:40:08.076Z",
+    "at": "2026-12-09T19:03:04.537Z",
     "revision": {
-      "commit": "cdfa1b9c975951683d9ce0b3a69a088df3071375",
+      "commit": "dad1743ecc8c8d34e770d26880dc54cdbdea2257",
       "dirty": true,
       "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a"
     },
-    "active_task": "T6-INSTALL",
-    "next_action": "Owner records independent-review (owner closes T6 without a separate review), then: genesis task complete . --id T6-INSTALL"
+    "active_task": "T7-MODELS",
+    "next_action": "Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests."
   },
   "legacy": null
 }
