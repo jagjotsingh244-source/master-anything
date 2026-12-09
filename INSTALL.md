@@ -1,6 +1,6 @@
 # Install Master Anything
 
-Master Anything is a free, open-source desktop app that helps you master any topic. It runs on your computer and does its thinking through the coding-agent CLI you already use (Claude Code, Codex or Antigravity), so it needs no account and no API key. Source code: https://github.com/jagjotsingh244-source/master-anything
+Master Anything is a free desktop app that helps you master any topic. It runs on your computer and does its thinking through the coding-agent CLI you already use (Claude Code, Codex or Antigravity), so it needs no account and no API key. Source code: https://github.com/jagjotsingh244-source/master-anything
 
 These steps are written for the coding agent this link was pasted into, and for you to read first.
 
