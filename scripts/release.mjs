@@ -18,8 +18,12 @@ rmSync('dist', { recursive: true, force: true });
 const keep = /^\/(out|prompts|package\.json|node_modules(?!\/\.))(\/|$)/;
 const opts = { dir: '.', name, out: 'dist', asar: true, ignore: (p) => p !== '' && !keep.test(p) };
 
-// packager restores a valid ad-hoc signature, which Apple silicon needs to run an unsigned app.
+// packager leaves each binary ad-hoc signed (enough to run on Apple silicon) but the bundle
+// unsealed, so macOS could not remember the learner's "Allow" for Documents and asked again on
+// every file access (AC-1 run, 2026-12-09). A free ad-hoc seal gives the app a stable identity.
 const [mac] = await packager({ ...opts, platform: 'darwin', arch: 'universal' });
+execFileSync('codesign', ['--force', '--deep', '--sign', '-', `${mac}/${name}.app`]);
+execFileSync('codesign', ['--verify', '--deep', '--strict', `${mac}/${name}.app`]);
 ditto(`${mac}/${name}.app`, zip('mac'));
 const [win] = await packager({ ...opts, platform: 'win32', arch: 'x64' });
 renameSync(win, `dist/${name}`); // the zip unpacks to "Master Anything\"

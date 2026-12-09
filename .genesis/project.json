@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T17:14:46.454Z"
+    "updated_at": "2026-12-09T17:37:55.720Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review."
+    "next_action": "v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete."
   },
   "commands": {},
   "workflow": {
@@ -895,6 +895,15 @@
       "tags": [],
       "recorded_at": "2026-12-09T17:14:45.897Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-b67141e7",
+      "title": "v0.1.1 build: Documents permission remembered (2026-12-09)",
+      "text": "With an ad-hoc seal over the whole macOS bundle (codesign --force --deep --sign -, verified --deep --strict in scripts/release.mjs), the owner's Mac asked for Documents access once on first open (owner clicked Allow) and not again after quitting and reopening (tccd log, owner confirmed). v0.1.0 had asked 11 times in one launch and on every launch. Opening the file picker later raised one-time prompts for Media Library, Photos, Desktop and Downloads (the open panel touching those places; standard for an unsandboxed app). v0.1.1 also moves an older copy to a temp folder instead of rm -rf / Remove-Item, which Codex's command policy refuses.",
+      "source": "T6 session 2026-12-09, tccd log, owner confirmation",
+      "tags": [],
+      "recorded_at": "2026-12-09T17:37:54.433Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -1378,11 +1387,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T6-INSTALL-install-tests-61c35afb-0835-4455-9d4f-72ae8b944d93.json",
-            "hash": "b1d6592d91526970f679e70f3f7d8d97ae848c48cd9730c87671bd4cebdc3a99",
-            "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef",
+            "path": ".genesis/evidence/T6-INSTALL-install-tests-fdb981cc-bf92-4c43-9b77-84bb0de82627.json",
+            "hash": "63798fddcea0e01d35274cd2f5a7c2d484ba76210f764e9bf7b94eac42ca0b20",
+            "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a",
             "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
-            "observed_at": "2026-12-09T16:45:12.461Z"
+            "observed_at": "2026-12-09T17:37:55.127Z"
           }
         },
         {
@@ -1394,7 +1403,7 @@
           "evidence": null
         }
       ],
-      "next_action": "AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review.",
+      "next_action": "v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete.",
       "blocker": null,
       "notes": [],
       "failures": [],
@@ -1402,7 +1411,7 @@
         "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
       ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-09T17:14:46.175Z",
+      "updated_at": "2026-12-09T17:37:55.433Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -2097,6 +2106,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T16:45:12.461Z"
+    },
+    {
+      "id": "fdb981cc-bf92-4c43-9b77-84bb0de82627",
+      "task": "T6-INSTALL",
+      "kind": "gate",
+      "command": "node --test test/install.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 22158,
+      "child_pid": 22220,
+      "started_at": "2026-12-09T17:37:54.704Z",
+      "status": "passed",
+      "before_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a",
+      "config_hash": "c5ad8c2f04e53e72eaf4b85703c7416cd593e1c5fb593fcc9896299facc83e00",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T17:37:55.127Z"
     }
   ],
   "authorizations": [],
@@ -2104,14 +2137,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T17:14:46.429Z",
+    "at": "2026-12-09T17:37:55.695Z",
     "revision": {
-      "commit": "d86c6af446248e7deadca9be6c79e008a01b1bbc",
+      "commit": "427375af6e39ff9e5adf5ef68b0b06592839cc0a",
       "dirty": true,
-      "source_hash": "d3088cd415a8d31bde4fb9089a3f5eed2d8b6d904d75491a6bd10c73a22c626a"
+      "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a"
     },
     "active_task": "T6-INSTALL",
-    "next_action": "AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review."
+    "next_action": "v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete."
   },
   "legacy": null
 }

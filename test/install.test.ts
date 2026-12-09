@@ -35,6 +35,10 @@ test('downloads are pinned to this version and checked against the hash in the F
   }
 });
 
+test('an older copy is moved aside, never force-deleted (Codex refuses rm -rf, AC-1 run 2026-12-09)', () => {
+  assert.doesNotMatch(doc, /rm -rf|Remove-Item/);
+});
+
 test('connect only names the CLIs the app supports', () => {
   assert.match(read('src/main/cli/index.ts'), /type Cli = 'claude' \| 'codex' \| 'agy';/);
   assert.match(doc, /`claude` \(Claude Code\), `codex` \(Codex\) or `agy` \(Antigravity\)/);

@@ -6,9 +6,9 @@
 - phase/status: build/active
 - active task: T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 - blocker: none
-- next action: AC-1 on macOS run (KNOWLEDGE record). Owner decides on v0.1.1: ad-hoc seal of the macOS bundle (scripts/release.mjs) so the Documents permission is remembered, older copy moved aside instead of rm -rf (Codex refuses it); then retest the Documents prompt with the owner, publish v0.1.1, Windows when a machine is available, then independent review.
+- next action: v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: install-tests:stale, independent-review:pending
+- gates: install-tests:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,7 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 57e67dcd1751dcf8ed4672320feaa4f5a9970e34e102874f194e1670f8f51cf5. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 61536568d68b25ab3784e9fa52e1e63a5034de0a27f282c526931526a370d3c3. Use --since only after receiving that full packet; kickoff is not the packet.
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
