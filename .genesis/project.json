@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T15:28:49.889Z"
+    "updated_at": "2026-12-09T15:34:29.772Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1230,8 +1230,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T5-FINAL-independent-review-064e9079-6fdd-425d-857e-052729ec214c.json",
+            "hash": "8ebdc726a74e1e865e203a1e31110cf33d5fac6d9f415ad23298eae3ded9d5d2",
+            "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+            "config_hash": "ca4128a85c3ceafab03427821b89ab6fec5d5de0c0c7b14c18ff3f2db50f7e3e",
+            "observed_at": "2026-12-09T15:34:29.330Z"
+          }
         }
       ],
       "next_action": "Owner reviews the T5 diff (27e65c3..HEAD) and final-tests proof, then records independent-review; then task complete and open the PR.",
@@ -1562,6 +1568,15 @@
       "task": "T5-FINAL",
       "human": null,
       "reason": null,
+      "revision": null
+    },
+    {
+      "id": "064e9079-6fdd-425d-857e-052729ec214c",
+      "at": "2026-12-09T15:34:29.330Z",
+      "action": "approve",
+      "task": "T5-FINAL",
+      "human": "Jagjot Singh",
+      "reason": "Owner reviewed the T5 diff (27e65c3..1e546cf) and final-tests proof in session; approved",
       "revision": null
     }
   ],
@@ -1908,9 +1923,9 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T15:28:49.864Z",
+    "at": "2026-12-09T15:34:29.748Z",
     "revision": {
-      "commit": "1e546cf4e9c59c30c38948d0d488f0342c507d1f",
+      "commit": "2cea7a8151bd6b87c1c3e76eb9f2f324a359c854",
       "dirty": true,
       "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac"
     },

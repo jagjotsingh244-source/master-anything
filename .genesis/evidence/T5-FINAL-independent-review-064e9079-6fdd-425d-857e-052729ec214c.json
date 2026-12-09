@@ -1,0 +1,13 @@
+{
+  "task": "T5-FINAL",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "064e9079-6fdd-425d-857e-052729ec214c",
+  "human": "Jagjot Singh",
+  "reason": "Owner reviewed the T5 diff (27e65c3..1e546cf) and final-tests proof in session; approved",
+  "observed_at": "2026-12-09T15:34:29.330Z",
+  "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
+  "config_hash": "ca4128a85c3ceafab03427821b89ab6fec5d5de0c0c7b14c18ff3f2db50f7e3e",
+  "reviewed_proofs": "ad86cf72de44bf2963a0abc65f172ab4aa623a72c6a24dbacbd52152b4fcf8cd",
+  "hash": "8ebdc726a74e1e865e203a1e31110cf33d5fac6d9f415ad23298eae3ded9d5d2"
+}
