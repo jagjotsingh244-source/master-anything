@@ -34,7 +34,8 @@ export async function files(g: { root: string; slug: string }, query: string): P
   return names(g) + (ps.length ? `\n\nPassages from the files:\n\n${block(ps)}` : '');
 }
 
-export interface Call { root: string; slug: string; cli: Cli; prompts: string }
+// onText: the reply so far, for calls whose text the learner reads (clarify, teach, final feedback and report).
+export interface Call { root: string; slug: string; cli: Cli; prompts: string; onText?: (text: string) => void }
 export const probeFile = ({ root, slug }: { root: string; slug: string }) => join(root, slug, 'probe.json');
 
 // The clarifier is the first tutor message; the learner's reply is the next one.
@@ -48,7 +49,7 @@ export function clarifier(root: string, slug: string) {
 export async function clarify(c: Call): Promise<string> {
   const context = `Goal: ${openGoal(c.root, c.slug).goal.title}\n${names(c)}`;
   const prompt = section(join(c.prompts, 'probe.md'), 'Call 1: Clarify');
-  return ask({ cli: c.cli, prompt, context });
+  return ask({ cli: c.cli, prompt, context, onText: c.onText });
 }
 
 // Throws unless the reply is exactly the agreed shape, so a bad reply never

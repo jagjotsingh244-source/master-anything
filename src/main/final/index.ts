@@ -168,14 +168,14 @@ export async function final(c: Call): Promise<void> {
   const file = join(c.prompts, 'final.md');
   const i = a.marks.indexOf(null);
   if (i >= 0) {
-    const f = parseFeedback(await ask({ cli: c.cli, prompt: section(file, 'Feedback'), context: context(c, 'Feedback') }), a.questions[i]);
+    const f = parseFeedback(await ask({ cli: c.cli, prompt: section(file, 'Feedback'), context: context(c, 'Feedback'), onText: c.onText }), a.questions[i]);
     if (f.marks) { a.marks[i] = f.marks; writeJson(attemptFile(c, attempts(c)), a); } // before the message, as in teach
     say(c, f.text, i);
     if (f.marks && i + 1 < a.questions.length) say(c, ask1(a, i + 1), i + 1);
     if (!f.marks || i + 1 < a.questions.length) return;
   }
   const { verdict } = results(readPlan(c)!, a);
-  const body = await ask({ cli: c.cli, prompt: section(file, 'Report'), context: context(c, 'Report') });
+  const body = await ask({ cli: c.cli, prompt: section(file, 'Report'), context: context(c, 'Report'), onText: c.onText });
   const report = `## ${verdict}\n\n${body.trim()}`;
   writeFileSync(reportFile(c, attempts(c)), `# Goal report, attempt ${attempts(c)}\n\n${report}\n`);
   say(c, report);

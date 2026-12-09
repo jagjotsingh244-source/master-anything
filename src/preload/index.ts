@@ -13,6 +13,12 @@ const api = {
   start: (slug: string) => ipcRenderer.invoke('start', slug),
   skip: (slug: string) => ipcRenderer.invoke('skip', slug),
   retake: (slug: string) => ipcRenderer.invoke('retake', slug),
+  // The reply so far while a model call runs; returns a function that stops listening.
+  onPartial: (f: (slug: string, text: string) => void) => {
+    const h = (_e: unknown, slug: string, text: string) => f(slug, text);
+    ipcRenderer.on('partial', h);
+    return () => { ipcRenderer.off('partial', h); };
+  },
 };
 contextBridge.exposeInMainWorld('api', api);
 export type Api = typeof api;

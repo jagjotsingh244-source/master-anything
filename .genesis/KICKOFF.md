@@ -6,7 +6,7 @@
 - phase/status: build/active
 - active task: T8-CONTENT — Prompts v2, agreed with the owner, and the content they need: the app extracts learner files in the background and gives the probe, plan and every teaching call the matching passages, the same for all three CLIs, with no CLI file reading; the probe asks 5 to 10 questions and up to 15 for a big goal; the final challenge adds approach questions (4 to 6 questions in all); teaching includes a visual by default and may use charts, formulas and explorables.
 - blocker: none
-- next action: Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run.
+- next action: Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
 - gates: content-tests:pass, independent-review:pending
 - recent failures: none
@@ -19,7 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 1ec913005a065484c8dc6b08bf7ddb6bd715ee2c1c5b6b415852914f691d63ea. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: d543512671077f812352ef49d910813852d98370b48593cfb83a4dbd916dbe56. Use --since only after receiving that full packet; kickoff is not the packet.
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

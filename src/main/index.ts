@@ -1,6 +1,6 @@
 // Electron main process: one window, and IPC over the goal-folder storage
 // and the probe, plan, teach and final phases.
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell, type IpcMainInvokeEvent } from 'electron';
 import { copyFileSync } from 'node:fs';
 import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -62,11 +62,13 @@ ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return st
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
 // One model call at a time per goal: whichever the goal waits on, or a New challenge.
+// The reply so far goes to the window as it is written (NFR-7).
 const call = (run: (c: Call) => Promise<void>) =>
-  async (_e: unknown, slug: string) => {
+  async (e: IpcMainInvokeEvent, slug: string) => {
     if (busy.has(slug)) return state(slug);
     busy.add(slug);
-    try { await run({ root, slug, cli: appCli(root), prompts }); } finally { busy.delete(slug); }
+    const onText = (text: string) => { if (!e.sender.isDestroyed()) e.sender.send('partial', slug, text); };
+    try { await run({ root, slug, cli: appCli(root), prompts, onText }); } finally { busy.delete(slug); }
     return state(slug);
   };
 ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));

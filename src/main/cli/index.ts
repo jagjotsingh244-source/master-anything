@@ -8,6 +8,8 @@
 // Genesis). No CLI may write, run commands, download or use the learner's MCP
 // connectors. Known gap: agy's search_web has no CLI switch or permission, so
 // agy can still send a search query to Google (its own provider) without `web`.
+// `onText` gets the reply so far as it is written (NFR-7, DECISION-fdfca0d7):
+// claude and agy stream; codex's headless mode only returns the whole reply.
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
@@ -19,13 +21,14 @@ export interface Ask {
   context?: string;
   web?: boolean;
   timeoutMs?: number;
+  onText?: (text: string) => void;
 }
 
 export function args(cli: Cli, web = false): string[] {
   if (cli === 'claude') {
     const webTools = web ? ['WebSearch', 'WebFetch'] : [];
     // --strict-mcp-config with no --mcp-config loads none of the learner's MCP servers.
-    return ['-p', '--output-format', 'text', '--no-session-persistence', '--strict-mcp-config',
+    return ['-p', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--no-session-persistence', '--strict-mcp-config',
       '--tools', webTools.join(','), ...(web ? ['--allowedTools', webTools.join(',')] : [])];
   }
   if (cli === 'codex') {
@@ -52,14 +55,39 @@ function stdin(cli: Cli, text: string): string {
   return JSON.stringify({ event: 'user', message: { role: 'user', content: text } }) + '\n';
 }
 
+const events = (out: string) => out.split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+
 function reply(cli: Cli, out: string): string {
-  if (cli !== 'agy') return out.trim();
-  const result = out.split('\n').filter(Boolean).map((l) => JSON.parse(l)).find((e) => e.event === 'result')?.result;
+  if (cli === 'codex') return out.trim();
+  if (cli === 'claude') {
+    const r = events(out).find((e) => e.type === 'result');
+    if (!r || r.is_error || typeof r.result !== 'string') throw new Error(`claude: ${r?.result || r?.subtype || 'no result event'}`);
+    return r.result.trim();
+  }
+  const result = events(out).find((e) => e.event === 'result')?.result;
   if (result?.status !== 'SUCCESS') throw new Error(`agy: ${result?.error ?? 'no result event'}`);
   return result.response.trim();
 }
 
-export function ask({ cli, prompt, context, web, timeoutMs = 600_000 }: Ask): Promise<string> {
+// Adds one stream-json event's text to the reply so far; true when it grew. A new
+// message (claude, after a tool call) or a new response step (agy) starts over,
+// as the final reply is only the last one.
+function grow(e: any, live: { text: string; step?: number }): boolean {
+  if (e.type === 'stream_event') {
+    if (e.event?.type === 'message_start') live.text = '';
+    if (e.event?.type !== 'content_block_delta' || e.event.delta?.type !== 'text_delta') return false;
+    live.text += e.event.delta.text;
+    return true;
+  }
+  const s = e.event === 'step_update' ? e.step_update : undefined;
+  if (s?.step_type !== 'agent_response' || !s.text_delta) return false;
+  if (live.step !== s.step_index) live.text = '';
+  live.step = s.step_index;
+  live.text += s.text_delta;
+  return true;
+}
+
+export function ask({ cli, prompt, context, web, timeoutMs = 600_000, onText }: Ask): Promise<string> {
   // Windows npm installs of claude/codex are .cmd shims, which need a shell;
   // quote every arg (Windows paths cannot contain '"') so the empty
   // `--tools ""` survives. agy ships as an .exe and its JSON arg needs no shell.
@@ -68,7 +96,16 @@ export function ask({ cli, prompt, context, web, timeoutMs = 600_000 }: Ask): Pr
   const child = spawn(cli, argv, { cwd: tmpdir(), shell: win, timeout: timeoutMs, windowsHide: true });
   let out = '';
   let err = '';
-  child.stdout.on('data', (d) => (out += d));
+  let line = '';
+  const live = { text: '' };
+  child.stdout.setEncoding('utf8'); // a character split between chunks stays whole
+  child.stdout.on('data', (d: string) => {
+    out += d;
+    if (!onText || cli === 'codex') return;
+    const lines = (line + d).split('\n');
+    line = lines.pop()!;
+    for (const e of events(lines.join('\n'))) if (grow(e, live)) onText(live.text);
+  });
   child.stderr.on('data', (d) => (err += d));
   child.stdin.end(stdin(cli, context ? `${context}\n\n${prompt}` : prompt));
   return new Promise((resolve, reject) => {

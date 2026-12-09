@@ -209,7 +209,7 @@ export async function teach(c: Call): Promise<void> {
   const mine = conceptChat(openGoal(c.root, c.slug).chat, i);
   const file = join(c.prompts, 'teach.md');
   if (!mine.length) {
-    const story = await ask({ cli: c.cli, prompt: section(file, 'Open'), context: await context(c, i), web: true });
+    const story = await ask({ cli: c.cli, prompt: section(file, 'Open'), context: await context(c, i), web: true, onText: c.onText });
     addMessage(c.root, c.slug, 'tutor', parseReply(story).text, i);
     return;
   }
@@ -217,7 +217,7 @@ export async function teach(c: Call): Promise<void> {
   // concept), the learner is still on the story's question: side questions (none) don't count.
   const taught = mine.some((m) => m.role === 'tutor' && (m.answer === 'right' || m.answer === 'wrong'));
   const stage = taught ? 'check question' : 'first answer';
-  const r = parseReply(await ask({ cli: c.cli, prompt: section(file, 'Reply'), context: await context(c, i, stage), web: true }));
+  const r = parseReply(await ask({ cli: c.cli, prompt: section(file, 'Reply'), context: await context(c, i, stage), web: true, onText: c.onText }));
   if (r.note && r.answer !== 'skip') addPref(c, r.note);
   const text = await localiseImages(r.text, join(c.root, c.slug, 'images'));
   const finished = r.answer === 'skip' || (r.answer === 'right' && taught);

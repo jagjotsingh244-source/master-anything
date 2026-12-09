@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T19:24:20.751Z"
+    "updated_at": "2026-12-09T19:36:48.263Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T8-CONTENT",
     "blocker": null,
-    "next_action": "Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run."
+    "next_action": "Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end."
   },
   "commands": {},
   "workflow": {
@@ -917,6 +917,16 @@
       "recorded_at": "2026-12-09T19:05:53.636Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-4dec26ae",
+      "title": "Owner reviews T8, T9 and T10 together at the end",
+      "text": "Owner chose 'Review all at the end': T8-CONTENT's independent review waits until T9-SCREEN and T10-EXPLORE are built on the v0.2 branch; the owner then reviews all three together (diff, tests, screenshots, live-run notes). Building T9 and T10 before T8 is reviewed is the owner's call; no review is recorded on the owner's behalf.",
+      "status": "accepted",
+      "source": "owner, chat 2026-12-10",
+      "recorded_at": "2026-12-09T19:36:42.412Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -1765,13 +1775,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run.",
+      "next_action": "Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-09T19:08:34.779Z",
-      "updated_at": "2026-12-09T19:08:34.779Z",
+      "updated_at": "2026-12-09T19:36:48.263Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "INSTALL.md": "bd8397c9ea0056eb1fdb7778fda42a7d0db9af68d2a132fd68bab004d2ad942d",

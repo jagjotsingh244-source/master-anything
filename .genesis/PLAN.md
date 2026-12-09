@@ -78,7 +78,7 @@
 - requirements: FR-4, FR-6, FR-10, FR-13, FR-14, AC-5, AC-7, AC-9, NFR-5
 - scope: src/main, prompts, test, SPEC.md
 - gates: content-tests: node --test test/docs.test.ts test/probe.test.ts test/plan.test.ts test/teach.test.ts test/final.test.ts test/cli.test.ts, independent-review: pending
-- next: Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run.
+- next: Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end.
 
 ### T9-SCREEN — Claude Code and Antigravity replies stream into the window word by word; every generated text, questions included, sits in a rounded box slightly darker than the page; answered probe questions stay in the scrollable chat; teaching type gets a drop cap, pull-quotes from the learner's files, a set-apart question and footnoted sources; final questions, feedback and report are styled; formulas render with KaTeX and charts with Mermaid; the app icon is the path that spells M; the README is rewritten with screenshots of the probe, teaching and final challenge from a real run.
 
