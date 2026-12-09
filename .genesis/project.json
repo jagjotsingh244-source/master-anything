@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T08:58:15.156Z"
+    "updated_at": "2026-12-09T09:22:21.721Z"
   },
   "policy": {
     "ponytail": "full",
@@ -697,6 +697,16 @@
       "status": "accepted",
       "source": "owner, T4 design session 2026-12-09",
       "recorded_at": "2026-12-09T08:58:14.952Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-ac4f5c7b",
+      "title": "CLI web and connector lockdown",
+      "text": "Owner agreed: agy only searches in teaching (no headless page reader; its browser stays blocked, read_url stays denied); claude and codex search and read pages when web is on. Gap found live and fixed: CLIs loaded the learner's own connectors (claude offered Google Drive; codex exposed node_repl, computer-use and ChatGPT apps, a pets call succeeded). Every claude call now passes --strict-mcp-config; every codex call passes --ignore-user-config and -c features.apps=false. Proven live: claude tools = WebSearch, WebFetch (none offline); codex app and MCP tools gone, writes still refused. agy schedule, send_message and subagent tools need no rule: a subagent's write and command were refused by the same deny list, and timers end with the headless run.",
+      "status": "accepted",
+      "source": "owner, T4 build 2026-12-09, proven live",
+      "recorded_at": "2026-12-09T09:22:21.721Z",
       "paths": [],
       "tags": []
     }
