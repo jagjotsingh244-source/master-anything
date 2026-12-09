@@ -10,15 +10,15 @@
 
 ### T1-CLI — The app can send one prompt with a given context to Claude Code, Codex or Antigravity headlessly and get the reply back, on macOS; Windows paths covered by the same code. Proven live per installed CLI; tests use a fake CLI.
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-2, NFR-5
 - scope: src/main/cli, test
-- gates: cli-tests: node --test test/cli.test.ts, independent-review: pending
+- gates: cli-tests: node --test test/cli.test.ts, independent-review: pass
 - next: Prove claude -p, codex exec and agy -p as subprocesses; record what works.
 
 ### T2-SHELL — Electron + React app opens, creates one local folder per learning goal, saves state after every learner message, and resumes exactly where it was closed.
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-16, FR-17, NFR-1, NFR-2, AC-6
 - scope: src, test
 - gates: storage-tests: node --test test/storage.test.ts, independent-review: pending

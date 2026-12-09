@@ -1,0 +1,30 @@
+{
+  "task": "T1-CLI",
+  "gate": "cli-tests",
+  "kind": "command",
+  "attempt": "f277a717-ca71-4055-8156-f5754b3abb91",
+  "command": "node --test test/cli.test.ts",
+  "started_at": "2026-12-09T02:50:50.627Z",
+  "observed_at": "2026-12-09T02:50:51.930Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "✔ claude: text only, prompt and context on stdin (169.159667ms)\n✔ codex: reads system paths only, prompt from stdin (110.891458ms)\n✔ agy: stream-json in, result event parsed out (108.535125ms)\n✔ folder: claude and codex may read only it; agy stays text only (232.81ms)\n✔ non-zero exit rejects with stderr (78.101875ms)\n✔ a hung CLI is killed at the timeout (308.648916ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1130.7305\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "7e9af1335cbc54f064891e4351589c5d0e6b30e0",
+    "dirty": true
+  },
+  "source_hash": "df0d388d582e4d262e4622dec60806d7b7809d76b47fa1ffcbbdb1319b69c635",
+  "before_hash": "df0d388d582e4d262e4622dec60806d7b7809d76b47fa1ffcbbdb1319b69c635",
+  "config_hash": "509f9103fc847b0fd4b3bdd405566962a155ca06df9ad9ad54952162e0f300ca",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "02de8138611d8728a9164c607908e026293feeb7aca096ee5288f9ce44c8bb3a"
+}

@@ -4,11 +4,11 @@
 
 - objective: A desktop (Electron) app that helps one person master any topic through a guided, personalised learning path.
 - phase/status: build/active
-- active task: T1-CLI — The app can send one prompt with a given context to Claude Code, Codex or Antigravity headlessly and get the reply back, on macOS; Windows paths covered by the same code. Proven live per installed CLI; tests use a fake CLI.
+- active task: T2-SHELL — Electron + React app opens, creates one local folder per learning goal, saves state after every learner message, and resumes exactly where it was closed.
 - blocker: none
-- next action: Prove claude -p, codex exec and agy -p as subprocesses; record what works.
+- next action: Design the per-goal folder layout with the owner, then build.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: cli-tests:pending, independent-review:pending
+- gates: storage-tests:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 3eb93fe08ea32cf4b62d4305a6d5e17c223eeafefc7cf5c677283eb8e326889a. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 4188161773e0b53c3033525e60abdd96af2a6eccb77937fabef3581fb71379de. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-eb2a89f9: Save after every learner message
+- KNOWLEDGE-c8550766: Product vision
 - DECISION-027c064a: Stack
-- KNOWLEDGE-14b59703: Antigravity headless mode
-- DECISION-a59fb3b1: Release-1 targets
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
