@@ -4,11 +4,11 @@
 
 - objective: A desktop (Electron) app that helps one person master any topic through a guided, personalised learning path.
 - phase/status: build/active
-- active task: T7-MODELS — When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.
+- active task: T8-CONTENT — Prompts v2, agreed with the owner, and the content they need: the app extracts learner files in the background and gives the probe, plan and every teaching call the matching passages, the same for all three CLIs, with no CLI file reading; the probe asks 5 to 10 questions and up to 15 for a big goal; the final challenge adds approach questions (4 to 6 questions in all); teaching includes a visual by default and may use charts, formulas and explorables.
 - blocker: none
-- next action: Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests.
+- next action: Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: model-tests:pending, independent-review:pending
+- gates: content-tests:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,8 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 9b600db60a1fc3e1e2e410a55cef3cadcdc1a1c86b374fa4487c3ef513058bcf. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-4a14d701: Default models chosen at connect time
-- DECISION-5d1312c7: Teach call context and preferences
-- DECISION-eb2a89f9: Save after every learner message
+Context fingerprint: b48a2ef7de774d58b7d999c291f25c3c75bbe20c8d45fefb41bfe757fedc387d. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-b4885a05: probe.md concept map includes beyond files
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

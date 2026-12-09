@@ -21,8 +21,8 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 
 ### Probe
 - FR-3: The first probe question captures the learner's goal (topic, concept, goal or supplied resources).
-- FR-4: A learner can supply their own resources as input to the probe, the plan and teaching. Any file counts: Markdown, PDF, transcripts and other documents.
-- FR-5: Every later probe question is multiple choice with four options and an "I don't know" option, plus a confidence slider and a reasoning box. Reasoning is optional when "I don't know" is selected.
+- FR-4: A learner can supply their own resources as input to the probe, the plan and teaching. Text files (Markdown, notes, transcripts, code) and PDFs count. The app extracts their text once, in the background, and gives each call the passages it needs, the same way for every CLI.
+- FR-5: Every later probe question is multiple choice with four options and an "I don't know" option, plus a confidence slider and a reasoning box. Reasoning is optional when "I don't know" is selected. Answered questions stay in the conversation with the learner's choice and the right answer.
 - FR-6: Probe questions measure the learner's current knowledge of the concepts the goal or the supplied resources require.
 
 ### Plan
@@ -31,15 +31,15 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 
 ### Teach
 - FR-9: Each concept opens with a short story, in plain beginner words, about a problem the concept solves. Then comes a free-text question such as "What do you think will happen?" or "What would you do?"; "I don't know" is an accepted answer.
-- FR-10: The agent explains and expands the concept starting from the learner's own reasoning, using visuals (diagrams, photos or 3D) where they help understanding. How visuals work is designed with the owner before the teach phase is built.
+- FR-10: The agent explains and expands the concept starting from the learner's own reasoning, using visuals where they help understanding: diagrams, charts, drawings, photos, formulas or small interactive explorables. The reply that first teaches a concept includes one unless the idea has no shape to draw. How visuals work is designed with the owner before it is built.
 - FR-11: If the reasoning is wrong or incomplete, the agent corrects or extends it in a loop until the learner's reasoning is right or the learner chooses to skip.
 - FR-12: Teaching questions test understanding (applying or predicting), never recall of definitions.
 
 ### Final challenge
-- FR-13: After the plan's concepts are completed or skipped, the learner gets a final challenge: scenario questions set in their own goal, each needing several concepts together, the last asking how they would now tackle their real goal. The agent gives feedback on each answer and ends with a report on whether the goal was reached and which concepts to revisit.
+- FR-13: After the plan's concepts are completed or skipped, the learner gets a final challenge: scenario questions set in their own goal, then questions asking them to outline how they would approach parts of their real goal in their own situation, each needing several concepts together, and last a question asking how they would now tackle their whole goal. The agent gives feedback on each answer and ends with a report on whether the goal was reached and which concepts to revisit.
 
 ### Context and storage
-- FR-14: Each model call for a concept receives a bounded context: that concept's chat history plus a summary of whole-plan progress, not every past conversation.
+- FR-14: Each model call for a concept receives a bounded context: that concept's chat history, a summary of whole-plan progress and the passages from the learner's files that match the concept, not every past conversation or whole files.
 - FR-15: Each phase (probe, plan, teach, final challenge) is driven by its own versioned `prompt.md` file with a declared list of the tools it may use. The teaching and explaining method, and each `prompt.md`'s content, are designed in a discussion with the owner and agreed before that phase is built; this spec fixes only the rough structure.
 - FR-16: Plans, progress and chats are stored as plain Markdown and JSON files in one local folder per learning goal.
 - FR-17: Reopening the app after closing it resumes exactly where the learner left off: same goal, phase, concept and conversation.
@@ -53,6 +53,8 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - NFR-4: (readability) Every phase prompt is human-readable Markdown, agreed with the owner before it is written, and published in the repo.
 - NFR-5: (portability) Runs on macOS and Windows, with each of Claude Code, Codex and Antigravity.
 - NFR-6: (originality) No code or prompt text is copied from AGPL-licensed learnharness; it is used for ideas only.
+- NFR-7: (responsiveness) Tutor replies appear word by word as the model writes them wherever the learner's CLI can stream (Claude Code and Antigravity; Codex's headless mode returns whole replies). Reading the learner's files runs in the background and never delays the first question.
+- NFR-8: (sandbox) An interactive explorable written by the model runs in a sandboxed frame that cannot reach the network, the learner's files or the rest of the app.
 
 ## Constraints
 
@@ -77,12 +79,14 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - AC-2: A learner who states a goal completes the probe. Every non-goal question shows four options, "I don't know", a confidence slider and a reasoning box, and the form submits with an empty reasoning box only when "I don't know" is selected.
 - AC-3: After the probe, a plan file exists listing the goal's concepts, each after the concepts it needs, and the app shows done/remaining status.
 - AC-4: For a concept, the app shows a story and a free-text question. A deliberately wrong answer produces a correction and another attempt, and choosing skip moves on.
-- AC-5: Every model call's context for a concept contains only that concept's chat and a plan-progress summary (checked from a logged request).
+- AC-5: Every model call's context for a concept contains only that concept's chat, a plan-progress summary and passages from the learner's files for that concept (checked from a logged request).
 - AC-6: Closing the app mid-concept and reopening it returns the learner to the same concept and conversation, with plan and progress restored from the local folder.
 - AC-7: After the last concept, a final challenge is offered, each answer gets feedback, and a goal report names the concepts to revisit.
-- AC-8: The repo contains one `prompt.md` per phase and a README covering install, workflow and design choices.
-- AC-9: A PDF, a Markdown file and a transcript supplied by the learner are each used in the probe questions and the plan.
+- AC-8: The repo contains one `prompt.md` per phase and a README covering install, workflow and design choices, with screenshots of the probe, teaching and final challenge from a real run.
+- AC-9: A PDF, a Markdown file and a transcript supplied by the learner are each used in the probe questions, the plan and teaching, and every CLI receives the same passages from them.
 - AC-10: After install, light calls use the chosen light model and teaching calls use the chosen main model.
+- AC-11: With Claude Code or Antigravity, a tutor reply starts showing in the app before the model call ends (checked with a fake CLI that streams).
+- AC-12: An explorable in a tutor reply runs in a frame where network requests, navigation and access to the app fail (checked with a test explorable that tries each).
 
 ## Risks
 

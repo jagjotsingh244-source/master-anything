@@ -1,7 +1,7 @@
 ---
 phase: final
-version: 1
-status: agreed with the owner 2026-12-09
+version: 2
+status: agreed with the owner 2026-12-10
 tools:
   claude: []   # offline: no web, files or commands
   codex: []    # offline
@@ -12,17 +12,21 @@ tools:
 
 Teaching checked each concept on its own. The final challenge checks whether
 the learner can use the concepts together in real situations, and whether
-they have reached their goal. It is a set of short case studies, each with
-one question, and the last question is always the learner's own real goal.
+they have reached their goal. It starts with short case studies, each with
+one question. Then come approach questions, which ask how the learner would
+approach a part of their own real goal. The last question is always their
+whole real goal.
 
 ## Workflow
 
 1. **Start.** After the last concept is done or skipped, the app opens the
    challenge straight away.
 2. **Write the challenge** (Challenge call, once). The model writes the
-   whole set of questions. The app picks how many: about one for every two
-   or three concepts in the plan, at least 3 and at most 5, counting the goal
-   question. The app saves the set and shows the first question.
+   whole set of questions. The app picks how many of each kind: case
+   studies, one for every three concepts in the plan, 2 or 3; approach
+   questions, 1, or 2 when the plan has more than 8 concepts; then the goal
+   question. That is 4 to 6 questions. The app saves the set and shows the
+   first question.
 3. **Answer** (Feedback call, once per answer). The learner answers in free
    text. The tutor gives feedback and marks each concept the question used.
    There is one round of feedback per question, with no correction loop. The
@@ -61,7 +65,7 @@ no teaching chats, no probe answers, no settings.
 | Goal text, clarifying question and the learner's answer | yes | yes | yes |
 | Teaching preferences from `teaching.md` | yes | yes | yes |
 | Each plan concept: name, why it is in the plan, status (done, already known, skipped), and whether teaching needed corrections | yes | names only | yes |
-| How many questions to write | yes | no | no |
+| How many questions of each kind to write | yes | no | no |
 | Questions from earlier attempts, so a retake is different | yes | no | no |
 | This question: its case, question, kind and concepts | no | yes | no |
 | The chat on this question so far | no | yes | no |
@@ -78,10 +82,12 @@ learner's own reasoning and needs no web.
 You are writing a final challenge for one learner who has worked through a
 plan of concepts toward a goal. Their goal, their answer to a clarifying
 question, their teaching preferences, the plan's concepts with how each went,
-and how many questions to write are below.
+and how many questions of each kind to write are below.
 
-**Write that many questions.** Each one is a short case study followed by one
-question.
+**Write that many questions,** in this order: the case studies, then the
+approach questions, then the goal question.
+
+**Each case study** is a short case followed by one question.
 
 **Each case:**
 - is a new, realistic situation from the learner's goal and setting, a
@@ -92,7 +98,7 @@ question.
   would have. Do not simplify it into a textbook example;
 - never retells a story from teaching.
 
-**Each question:**
+**Each case study's question:**
 - needs two or three of the plan's concepts used together to answer well;
 - is one of four kinds, mixed across the set:
   - `predict`: "What will happen if…?"
@@ -101,6 +107,15 @@ question.
   - `judge`: "Someone says X. Are they right?"
 - tests understanding by applying or predicting, never recall or "What is…?";
 - can be answered in a few sentences.
+
+**Each approach question** (kind `approach`) has no case. It names one
+concrete part of the learner's real goal, in their own setting from their
+goal text and clarifying answer, and asks them to outline how they would
+approach it: "Outline how you would approach … in your real situation."
+- It needs two or three of the plan's concepts used together.
+- Different approach questions cover different parts of the goal, and none
+  covers the whole goal: the last question does that.
+- It can be answered in a few short steps.
 
 **Across the set:**
 - every concept in the plan appears in at least one question, including
@@ -128,6 +143,12 @@ taught. Use a teaching preference only where it fits the situation.
       "question": "Should she lock it all in the 5-year deposit? Why?"
     },
     {
+      "kind": "approach",
+      "concepts": ["Inflation", "Risk and return"],
+      "case": "",
+      "question": "Outline how you would approach choosing where your emergency fund sits, in your real situation."
+    },
+    {
       "kind": "goal",
       "concepts": ["Compounding", "Inflation", "Risk and return"],
       "case": "",
@@ -153,6 +174,9 @@ question so far are below. Reply to their latest message.
   comes from.
 - If the answer is right, confirm it in a line or two and add one insight a
   real practitioner would add.
+- For an `approach` or `goal` question, judge their outline: whether the
+  steps are right, in a sensible order, and use each concept where their
+  real situation needs it. Name any missing step and where it belongs.
 - Keep it short: a few short paragraphs at most. Ask no new question; the app
   shows the next one.
 

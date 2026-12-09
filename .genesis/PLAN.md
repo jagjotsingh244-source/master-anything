@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: Jagjot Singh at 2026-12-09T16:44:52.791Z
+- plan approval: Jagjot Singh at 2026-12-09T19:08:38.605Z
 
 ## Tasks
 
@@ -66,9 +66,33 @@
 
 ### T7-MODELS — When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.
 
-- state/risk: active / medium
+- state/risk: paused / medium
 - requirements: FR-18, AC-10
 - scope: src/main/cli, scripts, test
 - gates: model-tests: node --test test/models.test.ts, independent-review: pending
 - next: Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests.
+
+### T8-CONTENT — Prompts v2, agreed with the owner, and the content they need: the app extracts learner files in the background and gives the probe, plan and every teaching call the matching passages, the same for all three CLIs, with no CLI file reading; the probe asks 5 to 10 questions and up to 15 for a big goal; the final challenge adds approach questions (4 to 6 questions in all); teaching includes a visual by default and may use charts, formulas and explorables.
+
+- state/risk: active / medium
+- requirements: FR-4, FR-6, FR-10, FR-13, FR-14, AC-5, AC-7, AC-9, NFR-5
+- scope: src/main, prompts, test, SPEC.md
+- gates: content-tests: node --test test/docs.test.ts test/probe.test.ts test/plan.test.ts test/teach.test.ts test/final.test.ts test/cli.test.ts, independent-review: pending
+- next: Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run.
+
+### T9-SCREEN — Claude Code and Antigravity replies stream into the window word by word; every generated text, questions included, sits in a rounded box slightly darker than the page; answered probe questions stay in the scrollable chat; teaching type gets a drop cap, pull-quotes from the learner's files, a set-apart question and footnoted sources; final questions, feedback and report are styled; formulas render with KaTeX and charts with Mermaid; the app icon is the path that spells M; the README is rewritten with screenshots of the probe, teaching and final challenge from a real run.
+
+- state/risk: queued / medium
+- requirements: FR-5, FR-10, NFR-7, AC-2, AC-8, AC-11
+- scope: src, test, docs, README.md, scripts, build, package.json, package-lock.json
+- gates: screen-tests: node --test test/cli.test.ts test/screen.test.ts test/design.test.ts, independent-review: pending
+- next: Build streaming, boxed tutor text, probe history, typography, KaTeX and the icon; capture screenshots from a live run; rewrite the README.
+
+### T10-EXPLORE — A teaching reply may include one interactive explorable (model-written HTML and JavaScript) that the app saves into the goal folder and shows in a sandboxed frame with no network, no navigation and no access to the app or the learner's files.
+
+- state/risk: queued / high
+- requirements: FR-10, NFR-8, AC-12
+- scope: src, test
+- gates: explore-tests: node --test test/explore.test.ts, independent-review: pending
+- next: Build the ma-explore protocol, the sandboxed frame and the frame-navigation block; prove with explore-tests and a live explorable.
 

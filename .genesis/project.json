@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T19:03:04.579Z"
+    "updated_at": "2026-12-09T19:08:44.570Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,20 +25,22 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T7-MODELS",
+    "active_task": "T8-CONTENT",
     "blocker": null,
-    "next_action": "Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests."
+    "next_action": "Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-08T17:06:11.616Z",
     "spec_check": {
-      "at": "2026-12-09T15:35:16.378Z",
-      "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a",
+      "at": "2026-12-09T19:05:35.528Z",
+      "source_hash": "61ba5f8c43eb319b5702c87a543c455a285be80937f2c7217f4f153dfea8434f",
       "requirements": [
         "AC-1",
         "AC-10",
+        "AC-11",
+        "AC-12",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -70,18 +72,20 @@
         "NFR-3",
         "NFR-4",
         "NFR-5",
-        "NFR-6"
+        "NFR-6",
+        "NFR-7",
+        "NFR-8"
       ]
     },
     "plan_check": {
-      "at": "2026-12-09T16:44:48.190Z",
-      "source_hash": "09140471d3a5c2d0967a408e5dd13b963db354d8f732106b0fbdea4be4b6c8c4"
+      "at": "2026-12-09T19:08:35.464Z",
+      "source_hash": "d662cde24970f34dcd14e04858ad02b51e96038f2ed0c10961e961f564610ccc"
     },
     "plan_approval": {
       "human": "Jagjot Singh",
-      "reason": "Re-approved after owner-approved T6 scope widening (DECISION-b1e03634: package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts); SPEC.md unchanged",
-      "at": "2026-12-09T16:44:52.791Z",
-      "source_hash": "09140471d3a5c2d0967a408e5dd13b963db354d8f732106b0fbdea4be4b6c8c4"
+      "reason": "Owner approved tasks T8-CONTENT, T9-SCREEN and T10-EXPLORE as presented in chat 2026-12-10 (outcomes, risks, scopes, gates); T7-MODELS waits until they are done",
+      "at": "2026-12-09T19:08:38.605Z",
+      "source_hash": "d662cde24970f34dcd14e04858ad02b51e96038f2ed0c10961e961f564610ccc"
     }
   },
   "artifacts": [
@@ -93,6 +97,8 @@
       "requirements": [
         "AC-1",
         "AC-10",
+        "AC-11",
+        "AC-12",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -124,14 +130,16 @@
         "NFR-3",
         "NFR-4",
         "NFR-5",
-        "NFR-6"
+        "NFR-6",
+        "NFR-7",
+        "NFR-8"
       ],
-      "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a",
+      "source_hash": "61ba5f8c43eb319b5702c87a543c455a285be80937f2c7217f4f153dfea8434f",
       "approval": {
         "human": "Jagjot Singh",
-        "reason": "Re-approved after owner-approved T5 scope widening (DECISION-24190d1f); SPEC.md unchanged since approval DECISION-f76beac6",
-        "at": "2026-12-09T15:35:16.578Z",
-        "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a"
+        "reason": "Owner approved v0.2 spec changes in chat 2026-12-10 (FR-4/5/10/13/14, AC-5/8/9 reworded; NFR-7, NFR-8, AC-11, AC-12 added) after reviewing the SPEC.md diff",
+        "at": "2026-12-09T19:08:34.544Z",
+        "source_hash": "61ba5f8c43eb319b5702c87a543c455a285be80937f2c7217f4f153dfea8434f"
       }
     }
   ],
@@ -486,11 +494,12 @@
       "id": "DECISION-2f95e553",
       "title": "Antigravity file text",
       "text": "For agy, the app reads .md, .txt and transcripts as plain text and uses one small PDF text-extraction library for PDFs; each file is capped at a fixed size; other formats are rejected with a plain message. Claude Code and Codex keep reading the resources folder themselves. Supersedes the open details of DECISION-2b4f06da.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "owner, T3 design session 2026-12-09",
       "recorded_at": "2026-12-09T06:24:56.827Z",
       "paths": [],
-      "tags": []
+      "tags": [],
+      "superseded_by": "DECISION-b30df902"
     },
     {
       "id": "DECISION-f53de294",
@@ -527,11 +536,12 @@
       "id": "DECISION-f8746417",
       "title": "Probe length",
       "text": "The model picks 5-10 MCQ questions for the batch (fewer for a narrow goal, more for a broad one); N is fixed once the batch is written.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "owner, T3 design session 2026-12-09",
       "recorded_at": "2026-12-09T06:28:56.800Z",
       "paths": [],
-      "tags": []
+      "tags": [],
+      "superseded_by": "DECISION-6814ac42"
     },
     {
       "id": "DECISION-f097dfc1",
@@ -673,12 +683,13 @@
       "id": "DECISION-b4cf24df",
       "title": "Visuals in teaching",
       "text": "The tutor picks the visual that explains best: a web image or graph where the real thing matters, Mermaid for structure (steps, flows, trees, timelines), SVG for simple drawings that do not exist ready-made. No 3D in v1. Only when it helps, at most one per reply, and the text must make sense without it; a visual that fails to draw or load is quietly left out. Web images: only an image the tutor actually found on a page it read in that reply, never a guessed address; https, PNG/JPG/GIF/WebP only, about 5 MB cap, no SVG from the web; the app downloads it once into the goal folder and shows the local copy (survives resume and offline, NFR-2); every web image shows a caption and a link to its source page; prefer free-to-use sources such as Wikimedia Commons. Tutor SVGs are sanitised before display. Visuals sit full-width in the chat column with a 12px radius and hairline border.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "owner, T4 design session 2026-12-09",
       "recorded_at": "2026-12-09T08:50:57.845Z",
       "paths": [],
       "tags": [],
-      "supersedes": "DECISION-8aa388c2"
+      "supersedes": "DECISION-8aa388c2",
+      "superseded_by": "DECISION-42c0fca4"
     },
     {
       "id": "DECISION-454712db",
@@ -734,11 +745,12 @@
       "id": "DECISION-fa997a67",
       "title": "Final challenge details",
       "text": "Question count scales with the plan (about one per 2-3 concepts, 3 to 5); the last question always asks how the learner would now tackle their real goal. A 'not yet' or 'almost' report only lists concepts to revisit and how; no re-teach flow. The learner can retake with a fresh set of questions; earlier attempts and reports stay saved in the goal folder.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "owner, T5 design session 2026-12-09",
       "recorded_at": "2026-12-09T13:09:55.216Z",
       "paths": [],
-      "tags": []
+      "tags": [],
+      "superseded_by": "DECISION-fd502795"
     },
     {
       "id": "DECISION-3094ee1a",
@@ -819,6 +831,90 @@
       "status": "accepted",
       "source": "owner 2026-12-10",
       "recorded_at": "2026-12-09T18:40:07.834Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-b30df902",
+      "title": "Learner files: app-picked passages for every CLI",
+      "text": "Owner chose app-side passages over a search tool the CLI calls. The app extracts each learner file once, in the background, when the goal is created (PDFs page by page with unpdf; any UTF-8 text file, transcript cue lines dropped), splits the text into passages of about 1,000 characters headed with file and page or heading, and saves them in <goal>/docs.json. Each call gets passages the app picks with a keyword (BM25) search: probe questions and plan get all passages when they fit about 40,000 characters, else the best match from each stretch of the files; each teaching call gets the passages best matching the current concept, up to about 6,000 characters. No CLI reads files any more, so claude, codex and agy get the same context; files that are neither text nor PDF are refused for every CLI. Clarify gets only the goal and file names so it starts while extraction runs. Replaces the agy-only file pasting and the claude/codex folder reads of DECISION-d65d2a60, and the 'never sent: learner files' rule of DECISION-5d1312c7.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:52.014Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-2f95e553"
+    },
+    {
+      "id": "DECISION-6814ac42",
+      "title": "Probe length up to 15",
+      "text": "The probe writes 5 to 10 MCQ questions for most goals and up to 15 when a big goal needs more (owner: 15 is sufficient, not 20). N is fixed once the batch is written.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:52.252Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-f8746417"
+    },
+    {
+      "id": "DECISION-fd502795",
+      "title": "Final challenge adds approach questions",
+      "text": "The final challenge is case studies (predict, decide, diagnose, judge), then approach questions ('Outline how you would approach X in your real situation': one concrete part of the learner's real goal in their own setting, no invented case, two or three concepts), then the whole-goal question last. The app sets the counts: case studies one per three plan concepts, 2 or 3; approach questions 1, or 2 when the plan has more than 8 concepts; so 4 to 6 questions. Feedback on an approach or goal answer judges the outline's steps, their order and each concept's use. Not-yet and almost reports only list concepts to revisit; retakes give a fresh set and keep earlier attempts.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:52.484Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-fa997a67"
+    },
+    {
+      "id": "DECISION-42c0fca4",
+      "title": "Visuals in teaching, v2",
+      "text": "The reply that first teaches a concept includes one visual unless the idea has no shape to draw; later replies add one only when it helps; at most one per reply and the text stands without it. Kinds: Mermaid diagrams; data charts as Mermaid xychart-beta or pie; SVG drawings in the app's colours; a web image the tutor found on a page it read (https PNG/JPG/GIF/WebP, about 5 MB cap, saved once by the app); formulas in LaTeX rendered with KaTeX; and a small interactive explorable (model-written HTML and JavaScript, no network or external files) in a sandboxed frame, at most one per concept. No 3D. A visual that fails is left out. Owner did not choose a 'Show me' button.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:52.709Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-b4cf24df"
+    },
+    {
+      "id": "DECISION-fdfca0d7",
+      "title": "Streaming replies",
+      "text": "Proven live 2026-12-10: claude -p --output-format stream-json --include-partial-messages --verbose emits text_delta events; agy stream-json emits step_update text_delta events; codex exec --json emits only item.completed for the agent message, so codex cannot stream headless (its app-server is experimental and out of scope). The app streams claude and agy replies to the window as they arrive; JSON and Markdown outputs (questions, plan, challenge) are not shown while written.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:52.935Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-0240f5b5",
+      "title": "Generated text in boxes; probe stays in the chat",
+      "text": "Owner: all generated text, questions included, sits in rounded boxes slightly darker than the page, so it stands apart from the background (replaces the 'tutor text has no bubble' point of DECISION-5dd7d61a). Probe questions stay in the scrollable conversation once answered, with the learner's choice, the right answer, confidence and reasoning. Teaching type gets more structure in the agreed fonts: a drop-cap story opening, quotes from the learner's files as pull-quotes, the question set apart under a YOUR TURN kicker, sources as a footnote, styled headings, lists and tables.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:53.181Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-92cf5c46",
+      "title": "App icon: a path that spells M",
+      "text": "Owner chose logo B: five plan dots joined into an M, three done in ink, the current one ringed in terracotta and the goal still open, on the page cream. It is the macOS and Windows app icon (replacing Electron's default) and a small mark beside the sidebar wordmark.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:53.410Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-c3fe8619",
+      "title": "README with real screenshots",
+      "text": "Owner: make the README better and include proof screenshots of the probe, teaching and final challenge. Screenshots come from a real run through the learner CLI on a sample goal, captured from the real app window.",
+      "status": "accepted",
+      "source": "owner, 2026-12-10 session",
+      "recorded_at": "2026-12-09T19:05:53.636Z",
       "paths": [],
       "tags": []
     }
@@ -945,9 +1041,9 @@
           "status": "pass",
           "evidence": {
             "human": "Jagjot Singh",
-            "reason": "Re-approved after owner-approved T5 scope widening (DECISION-24190d1f); SPEC.md unchanged since approval DECISION-f76beac6",
-            "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac",
-            "observed_at": "2026-12-09T15:35:16.578Z"
+            "reason": "Owner approved v0.2 spec changes in chat 2026-12-10 (FR-4/5/10/13/14, AC-5/8/9 reworded; NFR-7, NFR-8, AC-11, AC-12 added) after reviewing the SPEC.md diff",
+            "source_hash": "06d8795c24eedd93a62be676cbb73c7b7fd45ca41be13808bdf0abde0dfe192e",
+            "observed_at": "2026-12-09T19:08:34.544Z"
           },
           "kind": "review"
         }
@@ -958,7 +1054,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-09T15:35:16.578Z"
+      "updated_at": "2026-12-09T19:08:34.544Z"
     },
     {
       "id": "T1-CLI",
@@ -1527,7 +1623,7 @@
     {
       "id": "T7-MODELS",
       "outcome": "When the learner connects the app, the agent asks for default models and thinking level (recommending a lighter model for light jobs such as reading files); the choice is saved to settings.json and every CLI call uses it.",
-      "state": "active",
+      "state": "paused",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1608,6 +1704,199 @@
         "test/teach.test.ts": "3d56f4a4c8b3f77ae8e13006c0e7fb77fc81b3159c3c52fb26ad4ccb3024a727",
         "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
       }
+    },
+    {
+      "id": "T8-CONTENT",
+      "outcome": "Prompts v2, agreed with the owner, and the content they need: the app extracts learner files in the background and gives the probe, plan and every teaching call the matching passages, the same for all three CLIs, with no CLI file reading; the probe asks 5 to 10 questions and up to 15 for a big goal; the final challenge adds approach questions (4 to 6 questions in all); teaching includes a visual by default and may use charts, formulas and explorables.",
+      "state": "active",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "src/main",
+        "prompts",
+        "test",
+        "SPEC.md"
+      ],
+      "dependencies": [],
+      "requirements": [
+        "FR-4",
+        "FR-6",
+        "FR-10",
+        "FR-13",
+        "FR-14",
+        "AC-5",
+        "AC-7",
+        "AC-9",
+        "NFR-5"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "content-tests",
+          "kind": "command",
+          "command": "node --test test/docs.test.ts test/probe.test.ts test/plan.test.ts test/teach.test.ts test/final.test.ts test/cli.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-09T19:08:34.779Z",
+      "updated_at": "2026-12-09T19:08:34.779Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "INSTALL.md": "bd8397c9ea0056eb1fdb7778fda42a7d0db9af68d2a132fd68bab004d2ad942d",
+        "README.md": "3040418b1ff72c12f9b7ac671f05f1be8b14c602062ecc15be0f7cf6a10c1113",
+        "SPEC.md": "49c641c60978f8fa5d03d6488e713e5f39303878bb61bdc9c87f9a900d057c5f",
+        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "4adba7baeda4ca934c94d547aaac3362352508f5ca936b2a467e5854125423e7",
+        "package.json": "3324a52ef03a8b79b10903ab764123697f7f9e9f550eb61cd3df8a2584bdf27b",
+        "prompts/final.md": "95c6eb28acaa63a3b28eeb3de8cb5a2c3ece04591d3881b330c90df0cb6059a3",
+        "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
+        "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
+        "prompts/teach.md": "30e2ff394fbf329bfb0db2ed44de12ebe78882a3cf82b0e448f19f2951e2892a",
+        "scripts/release.mjs": "fa8839e79ead2ee60db61230759d6f194e098b543cc8a561b52724d255140bfc",
+        "src/main/cli/index.ts": "4e43d9cd150113d355261c5354c2b2af7219cacc8daea5944aad8b17a234ed6a",
+        "src/main/final/index.ts": "49f2d4531ee000f2449c84f9bcf9cd202868be12e0fe4b3039a6fc74b54c3d27",
+        "src/main/index.ts": "92c059f44b512e0893b0a90fc993e4a6bf04d47377cae774b1a1929ffdb0b30e",
+        "src/main/plan/index.ts": "55d5adf649b501a9b68d95698f9515d72dedc8a14284bdabda98b026e1399d3a",
+        "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
+        "src/main/storage/index.ts": "b54479369d777d2071c8b4202d88a327c8f3281d3e15188f6beda3ee48595d09",
+        "src/main/teach/index.ts": "c4d4164a65125182cc78c1b1c8c765549103f99b2b2eb6b33998bbe5a09a85bf",
+        "src/preload/index.ts": "d896a2e18b1bb3501050572e033577125033fbe727183d9acb01d4041661b207",
+        "src/renderer/index.html": "32cd1aaaab5be211b2a398ff8492e53ba954b02434641c907b77004f443e6545",
+        "src/renderer/src/main.tsx": "32aab075430f6beb6155702ce341f3b7e97d7174ef0712ad30f94ed0f102ae90",
+        "src/renderer/src/rich.tsx": "37866d15308a977fdf3121e84cd997fe6ed49e89c9cdd1e0ea974454723a8a2a",
+        "src/renderer/src/styles.css": "67fcdc065b3d281e610132dde39c4dc90a8b658a4ca83433ff06ac9e0a91bdb8",
+        "test/cli.test.ts": "bf74c4264df3637854bf309b4f409bf7afcf829791f2e2d2223a4c386e368aee",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/fake.ts": "3b96af9613726e76d60ff7cfe4738efc7120a7d37c8a82e59ad88dde68b6a944",
+        "test/final.test.ts": "35a616d791f4021d1af9f25e51a7fb99449c326e02078d0bcfed56b0be9bf25d",
+        "test/install.test.ts": "40fa466816b2fe53a162e7707a40310e33968db3a8b191e433109150bf4d2e90",
+        "test/plan.test.ts": "63735a9c794eb3e17a4ad45fb6e55cf3700bc53265bf722151d3feaa54b9a636",
+        "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "3d56f4a4c8b3f77ae8e13006c0e7fb77fc81b3159c3c52fb26ad4ccb3024a727",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
+    },
+    {
+      "id": "T9-SCREEN",
+      "outcome": "Claude Code and Antigravity replies stream into the window word by word; every generated text, questions included, sits in a rounded box slightly darker than the page; answered probe questions stay in the scrollable chat; teaching type gets a drop cap, pull-quotes from the learner's files, a set-apart question and footnoted sources; final questions, feedback and report are styled; formulas render with KaTeX and charts with Mermaid; the app icon is the path that spells M; the README is rewritten with screenshots of the probe, teaching and final challenge from a real run.",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "src",
+        "test",
+        "docs",
+        "README.md",
+        "scripts",
+        "build",
+        "package.json",
+        "package-lock.json"
+      ],
+      "dependencies": [
+        "T8-CONTENT"
+      ],
+      "requirements": [
+        "FR-5",
+        "FR-10",
+        "NFR-7",
+        "AC-2",
+        "AC-8",
+        "AC-11"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "screen-tests",
+          "kind": "command",
+          "command": "node --test test/cli.test.ts test/screen.test.ts test/design.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Build streaming, boxed tutor text, probe history, typography, KaTeX and the icon; capture screenshots from a live run; rewrite the README.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-09T19:08:35.011Z",
+      "updated_at": "2026-12-09T19:08:35.012Z"
+    },
+    {
+      "id": "T10-EXPLORE",
+      "outcome": "A teaching reply may include one interactive explorable (model-written HTML and JavaScript) that the app saves into the goal folder and shows in a sandboxed frame with no network, no navigation and no access to the app or the learner's files.",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "src",
+        "test"
+      ],
+      "dependencies": [
+        "T9-SCREEN"
+      ],
+      "requirements": [
+        "FR-10",
+        "NFR-8",
+        "AC-12"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "explore-tests",
+          "kind": "command",
+          "command": "node --test test/explore.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Build the ma-explore protocol, the sandboxed frame and the frame-navigation block; prove with explore-tests and a live explorable.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-09T19:08:35.238Z",
+      "updated_at": "2026-12-09T19:08:35.238Z"
     }
   ],
   "learning_proposals": [],
@@ -1791,6 +2080,15 @@
       "task": "T6-INSTALL",
       "human": "Jagjot Singh",
       "reason": "Owner closed T6 without a separate review; accepted the install-tests gate, macOS install test with all three CLIs, and v0.1.1 (DECISION-2ddefb2e)",
+      "revision": null
+    },
+    {
+      "id": "8613bdb8-dc98-4108-b9b5-9bf3fde39ad5",
+      "at": "2026-12-09T19:08:44.569Z",
+      "action": "pause",
+      "task": "T7-MODELS",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
