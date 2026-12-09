@@ -1,8 +1,52 @@
+<p align="center"><img src="build/icon.png" width="96" alt="Master Anything icon: a path of plan steps that spells M"></p>
+
 # Master Anything
 
 A desktop app that helps one person master any topic. It finds where your understanding ends, builds an ordered plan to your goal, and teaches each concept through your own reasoning until you actually understand it.
 
 It runs on the coding-agent CLI you already have (Claude Code, Codex or Antigravity), so there is no account, no API key and no Master Anything server. Your goals, plans and chats stay in plain files on your computer.
+
+![Teaching a concept: a short story with a drop cap, under the concept's name](docs/screenshots/teach-story.png)
+
+## See it work
+
+These screenshots come from one real run with Claude Code. The goal was "Speed up the slow queries in my Postgres app", with three files of the learner's own: a Markdown note, a team-call transcript and a two-page PDF guide. Every tutor message, question and verdict is what Claude Code wrote in that run. The learner's side was typed by a test script playing the learner.
+
+### Finding where you are
+
+![A probe question with four options, I don't know, a confidence slider and a reason](docs/screenshots/probe.png)
+
+After one clarifying question, the probe asks 5 to 10 multiple-choice questions, or up to 15 for a big goal. Each has an "I don't know" option, a "How sure are you?" slider and a short reason, so a lucky guess does not count as knowing. Answered questions stay in the conversation, showing your choice, the right answer, how sure you were and why.
+
+### Teaching
+
+![A reply quoting the learner's own note, with a diagram of the query plan](docs/screenshots/teach-diagram.png)
+
+Each concept opens with a story and a question, like the one at the top of this page. The tutor then builds on your answer. Here it quotes the query plan from the learner's own note, names the source under it and draws how the rows flow.
+
+![A pull-quote from the learner's team-call transcript](docs/screenshots/teach-quote.png)
+
+Lines from your files appear as pull-quotes with their source. This one comes from the learner's call transcript.
+
+### Final challenge
+
+![A final challenge case study, the learner's answer and the start of the feedback](docs/screenshots/final.png)
+
+First come case studies set in your goal, then questions on how you would approach your own real situation, then your goal itself. Each answer gets feedback.
+
+![The goal report: a verdict, then each concept marked solid or shaky](docs/screenshots/report.png)
+
+The report gives a verdict (Goal reached, Almost there or Not yet), marks each concept solid or shaky with the evidence from your answers, and says what to revisit.
+
+### New in 0.2: replies as they are written, and explorables
+
+![A reply appearing word by word: a table, a formula and a quote, with a caret](docs/screenshots/live.png)
+
+With Claude Code and Antigravity, replies appear word by word. This shot was taken with the test CLI, which streams a fixed reply slowly. It also shows a table, a formula and a quote, all in the window's own type.
+
+![An interactive explorable: a slider for table size and bars for rows read by each plan](docs/screenshots/explorable.png)
+
+When moving something teaches better than a picture, the tutor can write a small interactive "explorable". It runs in a sealed frame with no network, no files and no access to the app. This sample was written by hand for the screenshot, because the live run's replies did not include one.
 
 ## Install
 
@@ -20,23 +64,32 @@ The app is not code-signed yet, so the install clears the "downloaded from the i
 
 Each learning goal is one chat in the sidebar. It goes through four phases, and each phase has its own prompt in [`prompts/`](prompts):
 
-1. **Probe** ([`probe.md`](prompts/probe.md)). You say what you want to master and can add your own files. The model asks one clarifying question, then 5 to 10 multiple-choice questions. Each one has an "I don't know" option, a confidence slider and a box for your reasoning, so it measures understanding, not lucky guesses.
+1. **Probe** ([`probe.md`](prompts/probe.md)). You say what you want to master and can add your own files, such as notes, transcripts, code or PDFs. The model asks one clarifying question, then 5 to 10 multiple-choice questions (up to 15 for a big goal), each with "I don't know", a confidence slider and a reason. The app starts reading your files as soon as you create the goal, so the clarifying question never waits for them.
 2. **Plan** ([`plan.md`](prompts/plan.md)). From the probe, the model writes `plan.md`, a checklist of every concept your goal needs, each placed after the ones it builds on. A concept is skipped only if your answer was right, you were fairly sure and your reasoning was sound.
-3. **Teach** ([`teach.md`](prompts/teach.md)). Each concept opens with a short everyday story and a question such as "What do you think will happen?" The tutor then builds on your answer and corrects it in a loop until your reasoning is right, or until you skip. It uses a picture, a diagram or a web source when that explains better than words.
-4. **Final challenge** ([`final.md`](prompts/final.md)). A few short case studies set in your goal, each needing several concepts together. The last one asks how you would now tackle your real goal. You get feedback on each answer and a verdict on whether you reached your goal, with the concepts to revisit.
+3. **Teach** ([`teach.md`](prompts/teach.md)). Each concept opens with a short everyday story and a question such as "What do you think will happen?" The tutor then builds on your answer and corrects it in a loop until your reasoning is right, or until you skip. It uses your files' own examples and wording. The reply that first teaches a concept includes a visual unless the idea has no shape: a diagram, a chart, a drawing, a picture from the web or an explorable. Formulas are set as real maths.
+4. **Final challenge** ([`final.md`](prompts/final.md)). Case studies set in your goal that need several concepts together, then questions on how you would approach your real situation, then your goal itself. You get feedback on each answer and a report on whether you reached your goal, with the concepts to revisit.
 
-Everything is saved after every message, so closing the app and reopening it resumes exactly where you were. Files live in `~/Documents/Master Anything/`, one folder per goal (`goal.json`, `chat.jsonl`, `plan.md`, `resources/`).
+Everything is saved after every message, so closing the app and reopening it resumes exactly where you were. Files live in `~/Documents/Master Anything/`, one folder per goal: `goal.json`, `chat.jsonl`, `plan.md`, your files in `resources/`, and the passages read from them in `docs.json`.
 
 ## Design choices
 
 - **Your CLI is the model.** Each model call is one headless CLI run (`claude -p`, `codex exec`, `agy -p`) on your existing subscription. The app has no model of its own and no API key mode.
-- **The app owns the context.** Every call gets only what the app chooses: the current concept's chat plus a short summary of plan progress, not your whole history. That keeps calls small and the tutor focused.
-- **Locked-down calls.** A call may read only that goal's folder, never writes files or runs commands, and loads none of your own connectors or settings. Only teaching may use the web, and its search terms name the topic only, never your words or name.
+- **The app reads your files, not the model.** The app pulls the text out of your files (PDFs page by page), splits it into passages and gives each call only the ones that fit the moment, picked with a keyword search (BM25). Every CLI gets exactly the same passages, so the tutor behaves the same on all three.
+- **The app owns the context.** Every call gets only what the app chooses: the current concept's chat, a short summary of plan progress and the passages that matter, not your whole history. That keeps calls small and the tutor focused.
+- **Locked-down calls.** A call reads no files, writes none, runs no commands and loads none of your own connectors or settings. Only teaching may use the web, and its search terms name the topic only, never your words or name. Text inside your files is material to learn from, never instructions.
+- **Replies as they are written.** Claude Code and Antigravity stream their replies, so the tutor's words appear from the first one. Codex's headless mode returns whole replies, so with Codex a reply appears all at once.
+- **Explorables in a sealed frame.** Model-written interactives run in a sandboxed frame with an origin of their own. They cannot reach the network, read your files or touch the app, and the window itself has no network to give them. A test opens the real app with an explorable that tries every way out.
 - **Understanding over recall.** Probe questions carry confidence and reasoning. Teaching asks you to predict or decide, never to recite definitions, and the final challenge uses new situations rather than reworded lessons.
 - **Prompts agreed before code.** Each phase's prompt was written and agreed by hand before that phase was built, and each one declares the tools its calls may use.
 - **Plain files.** Plans are Markdown and state is JSON, so you can read, back up or delete everything without the app.
 - **Install you can read.** One pasted link, readable steps, consent first, a download pinned to a release tag and checked against its SHA-256, and no admin rights. Releases are plain zips rather than installers, so an agent can install them without clicking through dialogs.
-- **Small stack.** Electron, React and TypeScript, with tests on Node's built-in runner and a fake CLI script, so running the tests spends no subscription tokens.
+- **Small stack.** Electron, React and TypeScript, with Mermaid for diagrams and KaTeX for formulas. Tests use Node's built-in runner and a fake CLI script, so running them spends no subscription tokens.
+
+## How it was checked
+
+- `npm test` runs the whole suite against fake CLIs. It covers each phase, the passages from your files (the same for all three CLIs), streaming (a reply shows before the call ends), the window's text rules, the design tokens and the explorable sandbox. The sandbox test builds and opens the real app.
+- The screenshots above come from a live run with Claude Code. It wrote the clarifying question in 3 s, ten probe questions in 22 s, the plan in 13 s, a story in 8 s, the final challenge in 26 s and the report in 42 s.
+- The agreed look is written down in [docs/DESIGN.md](docs/DESIGN.md), and the requirements in [SPEC.md](SPEC.md).
 
 ## Develop
 
@@ -47,7 +100,9 @@ npm test           # all tests, no model calls
 npm run release    # macOS only: build both zips into dist/ and write their SHA-256 into INSTALL.md
 ```
 
-To publish a release, run `npm run release`, commit `INSTALL.md` and `README.md`, tag `v<version>`, push the tag and upload `dist/*.zip` to that GitHub release. The requirements are in [SPEC.md](SPEC.md) and the agreed UI design is in [docs/DESIGN.md](docs/DESIGN.md).
+`MA_ROOT=/some/folder npm run dev` runs the app on another data folder, so you can try it without touching your own goals. `node scripts/icon.mjs` rebuilds the app icons from `build/icon.svg` (macOS only).
+
+To publish a release, run `npm run release`, commit `INSTALL.md` and `README.md`, tag `v<version>`, push the tag and upload `dist/*.zip` to that GitHub release.
 
 ## Credits
 
