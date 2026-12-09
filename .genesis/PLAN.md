@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: Jagjot Singh at 2026-12-09T11:58:34.397Z
+- plan approval: Jagjot Singh at 2026-12-09T15:25:18.383Z
 
 ## Tasks
 
@@ -46,7 +46,7 @@
 - requirements: FR-13, AC-7
 - scope: src, prompts, test
 - gates: final-tests: node --test test/final.test.ts, independent-review: pending
-- next: Agree the final-project prompt with the owner.
+- next: Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts.
 
 ### T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 

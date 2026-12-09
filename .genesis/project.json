@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T11:59:58.054Z"
+    "updated_at": "2026-12-09T15:25:25.628Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,15 +27,15 @@
     "status": "active",
     "active_task": "T5-FINAL",
     "blocker": null,
-    "next_action": "Agree the final-project prompt with the owner."
+    "next_action": "Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-08T17:06:11.616Z",
     "spec_check": {
-      "at": "2026-12-09T08:58:15.155Z",
-      "source_hash": "88614e8893f1e2f222fd7e0ca15cf43d12b4c1109b12885fc9cdbc49fe9d1a80",
+      "at": "2026-12-09T13:10:08.839Z",
+      "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -74,13 +74,13 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-09T11:58:33.376Z",
+      "at": "2026-12-09T15:24:52.908Z",
       "source_hash": "7eb6b5d2ac55d0f1689d92406ca0cb20fca11087048ca51795dc1fee336cb198"
     },
     "plan_approval": {
       "human": "Jagjot Singh",
-      "reason": "Re-approved after widening T4-TEACH scope to SPEC.md, package.json, package-lock.json",
-      "at": "2026-12-09T11:58:34.397Z",
+      "reason": "Owner re-approved unchanged plan after FR-13/AC-7 rewording to final challenge; resume T5-FINAL",
+      "at": "2026-12-09T15:25:18.383Z",
       "source_hash": "7eb6b5d2ac55d0f1689d92406ca0cb20fca11087048ca51795dc1fee336cb198"
     }
   },
@@ -126,12 +126,12 @@
         "NFR-5",
         "NFR-6"
       ],
-      "source_hash": "88614e8893f1e2f222fd7e0ca15cf43d12b4c1109b12885fc9cdbc49fe9d1a80",
+      "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a",
       "approval": {
         "human": "Jagjot Singh",
-        "reason": "Approved NFR-1 topic-only web search sentence in the T4 design session",
-        "at": "2026-12-09T11:58:26.620Z",
-        "source_hash": "88614e8893f1e2f222fd7e0ca15cf43d12b4c1109b12885fc9cdbc49fe9d1a80"
+        "reason": "Owner approved FR-13, AC-7 and FR-15 rewording from final goal project to final challenge (DECISION-17714b24, DECISION-cc4896da) in T5 design session",
+        "at": "2026-12-09T15:24:48.433Z",
+        "source_hash": "2745e5259f29efd112049f270c493f751a6ac3db684fda3b0cbf4cb145625d7a"
       }
     }
   ],
@@ -719,6 +719,56 @@
       "recorded_at": "2026-12-09T09:22:21.721Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-17714b24",
+      "title": "Final stage is a final challenge, not a project",
+      "text": "Owner chose a 'Final challenge' over a build project or a per-topic exam: a few scenario questions set in the learner's goal and setting, each needing two or more concepts together; the last asks how they would now tackle their real goal; feedback after each answer (right parts, wrong steps fixed, concept named); ends with a goal report (each concept solid/shaky, verdict reached/almost/not yet, concepts to revisit); skipped concepts are still tested and flagged; offline calls. Basis: cumulative and transfer-style testing research discussed with owner. FR-13 and AC-7 need rewording from 'final goal project'. Details (question count, not-yet behaviour, retake) still to settle.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:08:21.378Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fa997a67",
+      "title": "Final challenge details",
+      "text": "Question count scales with the plan (about one per 2-3 concepts, 3 to 5); the last question always asks how the learner would now tackle their real goal. A 'not yet' or 'almost' report only lists concepts to revisit and how; no re-teach flow. The learner can retake with a fresh set of questions; earlier attempts and reports stay saved in the goal folder.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:09:55.216Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-3094ee1a",
+      "title": "Final challenge question design",
+      "text": "Questions are new situations from the learner's goal and clarifying answer, never teach stories reworded. Each needs 2-3 concepts together. Kinds mixed across the set: predict, decide, diagnose, judge a claim. Never recall or definitions. Every plan concept (taught, skipped, already known) appears at least once; skipped concepts and concepts that needed corrections in teach appear more often (the app passes status and a corrections flag, not chats). Difficulty matches what the real situation demands (owner: 'difficulties should match a real scenario'), not simplified. Set goes from simpler combinations to the goal question last; written all at once and shown one at a time; a retake writes a different set.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:23:09.583Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-cc4896da",
+      "title": "Final challenge questions are short case studies",
+      "text": "Each challenge question is its own short case study in a different situation from the learner's goal and setting, followed by one predict/decide/diagnose/judge question; the last question is always the learner's own real goal. Difficulty matches real-world conditions: real constraints, trade-offs, realistic numbers and details, not simplified textbook cases.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T13:24:35.692Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f76beac6",
+      "title": "final.md agreed",
+      "text": "Owner agreed prompts/final.md version 1: short case-study questions (80-150 words, real-world conditions), 3-5 by plan size with the goal question last, every concept covered with weak ones weighted, one feedback round per question with Mark lines, app-owned results and verdict (reached: none shaky; almost: shaky at most a quarter of the plan rounded up; not yet: more), goal report, New challenge retake, offline calls, attempt-N.json and report-N.md under final/.",
+      "status": "accepted",
+      "source": "owner, T5 design session 2026-12-09",
+      "recorded_at": "2026-12-09T15:24:48.648Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -807,9 +857,9 @@
           "status": "pass",
           "evidence": {
             "human": "Jagjot Singh",
-            "reason": "Approved NFR-1 topic-only web search sentence in the T4 design session",
-            "source_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
-            "observed_at": "2026-12-09T11:58:26.620Z"
+            "reason": "Owner approved FR-13, AC-7 and FR-15 rewording from final goal project to final challenge (DECISION-17714b24, DECISION-cc4896da) in T5 design session",
+            "source_hash": "3dfc2bbef70d54f71c0ece16c9f91b5d90383ed060a71c284186b43777f7ece3",
+            "observed_at": "2026-12-09T15:24:48.433Z"
           },
           "kind": "review"
         }
@@ -820,7 +870,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-09T11:58:26.620Z"
+      "updated_at": "2026-12-09T15:24:48.433Z"
     },
     {
       "id": "T1-CLI",
@@ -1178,13 +1228,15 @@
           "evidence": null
         }
       ],
-      "next_action": "Agree the final-project prompt with the owner.",
+      "next_action": "Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts.",
       "blocker": null,
-      "notes": [],
+      "notes": [
+        "Outcome wording 'final goal project' is superseded by the approved final challenge (FR-13, AC-7; DECISION-17714b24, DECISION-cc4896da, DECISION-f76beac6)."
+      ],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:38:00.099Z",
-      "updated_at": "2026-12-08T17:38:00.099Z",
+      "updated_at": "2026-12-09T15:25:12.642Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "af63b7ae490a616991fa361c15d7dcc6b9c0db9b13f94922a3eded2baebd3459",
@@ -1495,6 +1547,15 @@
       "task": "T4-TEACH",
       "human": "Jagjot Singh",
       "reason": "Reviewed T4 commits and independent review findings",
+      "revision": null
+    },
+    {
+      "id": "de7500d2-9024-4531-ae64-3ccf59352da3",
+      "at": "2026-12-09T15:25:20.943Z",
+      "action": "resume",
+      "task": "T5-FINAL",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -1817,14 +1878,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T08:09:10.391Z",
+    "at": "2026-12-09T15:25:25.606Z",
     "revision": {
-      "commit": "ccbb7e26508941218f43a0852126d24f03a35bc4",
+      "commit": "eb89dd8b8c875f3e2e8a110bc2c7cbaf38247e43",
       "dirty": true,
-      "source_hash": "51df6c35f89f64167a528da159d8945dbda0183d601dda39d317dcd391fc2394"
+      "source_hash": "3dfc2bbef70d54f71c0ece16c9f91b5d90383ed060a71c284186b43777f7ece3"
     },
-    "active_task": "T4-TEACH",
-    "next_action": "Run the teaching design session with the owner."
+    "active_task": "T5-FINAL",
+    "next_action": "Build to agreed prompts/final.md: challenge, feedback and report calls, app-owned verdict, final/ storage, New challenge retake; prove with test/final.test.ts."
   },
   "legacy": null
 }
