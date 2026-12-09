@@ -71,7 +71,8 @@ let mermaidReady: Promise<typeof import('mermaid').default> | undefined;
 const loadMermaid = () => (mermaidReady ??= import('mermaid').then(({ default: mermaid }) => { // large: loaded only when a diagram appears
   mermaid.initialize({
     startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme: 'base',
-    themeVariables: { fontFamily: 'Inter Variable, system-ui, sans-serif', fontSize: '14px', primaryColor: '#F3EFE6',
+    themeVariables: { dropShadow: 'none', useGradient: false, // the design has no shadows or gradients
+      fontFamily: 'Inter Variable, system-ui, sans-serif', fontSize: '14px', primaryColor: '#F3EFE6',
       primaryBorderColor: '#CFC9BB', primaryTextColor: '#1C1B19', lineColor: '#8A857A', secondaryColor: '#FFFFFF', tertiaryColor: '#FFFEFB',
       ...Object.fromEntries(palette.map((c, i) => [`pie${i + 1}`, c])), pieStrokeColor: '#FFFFFF', pieOuterStrokeColor: '#CFC9BB',
       pieSectionTextColor: '#FFFFFF', pieTitleTextColor: '#1C1B19', pieLegendTextColor: '#33302B',

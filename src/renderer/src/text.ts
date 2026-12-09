@@ -32,6 +32,8 @@ export function tidy(md: string): string {
     else out.push(line);
     open = -1;
   }
+  // While a reply streams, a quote's fence is open until its last line arrives.
+  if (open >= 0 && /^[ \t]*```[ \t]*$/.test(out[open]) && out.slice(open + 1).every((l) => /^[ \t]*>/.test(l))) out.splice(open, 1);
   return out.join('\n').replace(/^(```mermaid[ \t]*\n[ \t]*(?:flowchart|graph)[ \t]+)(TB|TD|BT|RL|LR)[A-Za-z]+[ \t]*$/gm, '$1$2');
 }
 

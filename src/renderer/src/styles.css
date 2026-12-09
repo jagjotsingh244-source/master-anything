@@ -193,7 +193,8 @@ textarea::placeholder { color: var(--placeholder); }
 .rich .sources { font: 12.5px/1.5 var(--ui); color: var(--muted); border-top: .5px solid var(--line); padding-top: 10px; margin-top: 18px; }
 .formula { margin: 8px 0 16px; padding: 14px 16px; background: var(--surface); border: .5px solid var(--line); border-radius: 12px; overflow-x: auto; }
 /* While a reply is written: a caret after the last line; diagrams draw when it is done */
-.live > :last-child::after { content: ''; display: inline-block; width: .45em; height: 1em; margin-left: 3px; vertical-align: -.12em;
+.live > :last-child:not(ul, ol, blockquote, table, pre, figure)::after, .live > :is(ul, ol, blockquote):last-child > :last-child::after {
+  content: ''; display: inline-block; width: .45em; height: 1em; margin-left: 3px; vertical-align: -.12em;
   background: var(--accent); opacity: .65; animation: caret 1s steps(2, start) infinite; }
 @keyframes caret { to { visibility: hidden; } }
 .visual.explore { padding: 0; overflow: hidden; }

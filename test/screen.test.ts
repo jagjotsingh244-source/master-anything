@@ -19,6 +19,8 @@ test('a fenced quote is unwrapped into a real quote; other code blocks stay', ()
   const fenced = 'Priya put it well:\n\n```\n> Think of a phone book.\n> — team-call.vtt\n```\n\nSo…';
   assert.equal(tidy(fenced), 'Priya put it well:\n\n> Think of a phone book.\n> — team-call.vtt\n\n\nSo…');
   assert.equal(tidy('```\n> A quote\n```\nSo…'), '> A quote\n\nSo…', 'the next line never joins the quote');
+  assert.equal(tidy('Priya said:\n\n```\n> The scan'), 'Priya said:\n\n> The scan', 'a quote still being written');
+  assert.equal(tidy('Look:\n\n```sql\nSELECT'), 'Look:\n\n```sql\nSELECT', 'code still being written stays code');
   const code = '```sql\nSELECT 1;\n```';
   assert.equal(tidy(code), code);
   assert.equal(tidy('```\nLimit (rows=20)\n  -> Sort\n— slow-queries.md, The orders page\n```\n\nNext'),
