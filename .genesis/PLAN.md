@@ -54,7 +54,7 @@
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
 - scope: INSTALL.md, README.md, scripts, test, package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts
 - gates: install-tests: node --test test/install.test.ts, independent-review: pending
-- next: install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review.
+- next: v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete.
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
 

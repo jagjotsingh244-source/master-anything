@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T16:45:20.230Z"
+    "updated_at": "2026-12-09T16:53:36.155Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review."
+    "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete."
   },
   "commands": {},
   "workflow": {
@@ -865,6 +865,15 @@
       "tags": [],
       "recorded_at": "2026-12-09T07:36:57.253Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-df6d5969",
+      "title": "v0.1.0 published (2026-12-09)",
+      "text": "Owner approved publishing. GitHub release v0.1.0, tag at 29e57f1 (t2-shell), not draft, not prerelease. Assets: Master-Anything-0.1.0-mac.zip sha256 99c44d6c33b35607d0bbffe2ea4abfce049a4af3753ffefa14c967806a709f93 (macOS universal); Master-Anything-0.1.0-win.zip sha256 962298873c427fc3efc14b991f2d6d0fc5bbd326f1ec9222802135b04a24a8dc (Windows x64). GitHub's stored asset digests match INSTALL.md, and raw.githubusercontent.com serves INSTALL.md at v0.1.0 identical to the committed file. Built on the owner's Apple-silicon Mac; Intel slice and Windows build not run on real machines.",
+      "source": "T6 build session 2026-12-09, gh release view v0.1.0",
+      "tags": [],
+      "recorded_at": "2026-12-09T16:53:35.567Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -1364,7 +1373,7 @@
           "evidence": null
         }
       ],
-      "next_action": "install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review.",
+      "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete.",
       "blocker": null,
       "notes": [],
       "failures": [],
@@ -1372,7 +1381,7 @@
         "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
       ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-09T16:45:19.967Z",
+      "updated_at": "2026-12-09T16:53:35.869Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -2074,14 +2083,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T16:45:20.208Z",
+    "at": "2026-12-09T16:53:36.126Z",
     "revision": {
-      "commit": "0dbc2a0cd5754e41e4f75311b329255d6eba01f8",
+      "commit": "29e57f1bd17dfbf86d6ab0d0b1065616e593f537",
       "dirty": true,
       "source_hash": "985c52609cb0365c839adfd8f1a5a68f0015a8869bcd5c842e95e9badac416ef"
     },
     "active_task": "T6-INSTALL",
-    "next_action": "install-tests gate passed (plan re-approved by owner). Owner publishes v0.1.0: tag v0.1.0 and upload the two dist/*.zip files that match the hashes in INSTALL.md (or rerun npm run release and commit INSTALL.md first). Then run AC-1 on macOS with claude, codex and agy; then the owner records independent-review."
+    "next_action": "v0.1.0 is published (KNOWLEDGE record, tag at 29e57f1). Run AC-1: paste the install link from README into claude, codex and agy on macOS and confirm each installs and connects after consent; Windows needs a machine. Then the owner records independent-review and runs genesis task complete."
   },
   "legacy": null
 }
