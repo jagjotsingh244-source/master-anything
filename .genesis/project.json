@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T09:22:21.721Z"
+    "updated_at": "2026-12-09T11:59:58.054Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "specification",
+    "phase": "build",
     "status": "active",
-    "active_task": "SPEC-1",
+    "active_task": "T5-FINAL",
     "blocker": null,
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "next_action": "Agree the final-project prompt with the owner."
   },
   "commands": {},
   "workflow": {
@@ -74,17 +74,22 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-09T08:08:42.806Z",
-      "source_hash": "c42167b048b374e77a5b06d839767965f5dfb2d8fd1a36c627e16da614770b47"
+      "at": "2026-12-09T11:58:33.376Z",
+      "source_hash": "7eb6b5d2ac55d0f1689d92406ca0cb20fca11087048ca51795dc1fee336cb198"
     },
-    "plan_approval": null
+    "plan_approval": {
+      "human": "Jagjot Singh",
+      "reason": "Re-approved after widening T4-TEACH scope to SPEC.md, package.json, package-lock.json",
+      "at": "2026-12-09T11:58:34.397Z",
+      "source_hash": "7eb6b5d2ac55d0f1689d92406ca0cb20fca11087048ca51795dc1fee336cb198"
+    }
   },
   "artifacts": [
     {
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "checked",
+      "status": "approved",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -122,7 +127,12 @@
         "NFR-6"
       ],
       "source_hash": "88614e8893f1e2f222fd7e0ca15cf43d12b4c1109b12885fc9cdbc49fe9d1a80",
-      "approval": null
+      "approval": {
+        "human": "Jagjot Singh",
+        "reason": "Approved NFR-1 topic-only web search sentence in the T4 design session",
+        "at": "2026-12-09T11:58:26.620Z",
+        "source_hash": "88614e8893f1e2f222fd7e0ca15cf43d12b4c1109b12885fc9cdbc49fe9d1a80"
+      }
     }
   ],
   "assumptions": [
@@ -781,7 +791,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -794,8 +804,13 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null,
+          "status": "pass",
+          "evidence": {
+            "human": "Jagjot Singh",
+            "reason": "Approved NFR-1 topic-only web search sentence in the T4 design session",
+            "source_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+            "observed_at": "2026-12-09T11:58:26.620Z"
+          },
           "kind": "review"
         }
       ],
@@ -805,7 +820,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-09T08:58:15.156Z"
+      "updated_at": "2026-12-09T11:58:26.620Z"
     },
     {
       "id": "T1-CLI",
@@ -1034,13 +1049,16 @@
     {
       "id": "T4-TEACH",
       "outcome": "After a design session with the owner fixes the teaching method, visuals and teach prompt.md, each concept runs story -> free-text prediction -> explanation from the learner's reasoning -> correction loop until right or skipped, with bounded per-concept context.",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
         "src",
         "prompts",
-        "test"
+        "test",
+        "SPEC.md",
+        "package.json",
+        "package-lock.json"
       ],
       "dependencies": [
         "T3-PROBE-PLAN"
@@ -1063,25 +1081,37 @@
           "kind": "command",
           "command": "node --test test/teach.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T4-TEACH-teach-tests-f87d43ae-85ed-4699-8570-618e8095ec89.json",
+            "hash": "f0bfc509ab3c75928993ac4a2222824b146f05cfd353209ff50dcafa5929cded",
+            "source_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+            "config_hash": "27c1e0a4e3fb21e3db65e86fb4a0db29143b13de8c730b7c96f78021f713e3f6",
+            "observed_at": "2026-12-09T11:58:48.480Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T4-TEACH-independent-review-25fbe4a8-570c-4f3b-acce-64505e83e1c2.json",
+            "hash": "a557c860dd3a3457ef0b963aeb21f0bcddf3f73bb6858fb646a44200a04b6adb",
+            "source_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+            "config_hash": "27c1e0a4e3fb21e3db65e86fb4a0db29143b13de8c730b7c96f78021f713e3f6",
+            "observed_at": "2026-12-09T11:59:52.176Z"
+          }
         }
       ],
-      "next_action": "Run the teaching design session with the owner.",
+      "next_action": "Owner: re-approve spec (NFR-1 sentence), widen T4 scope to SPEC.md, package.json, package-lock.json and re-approve plan, review commits 2d0c00c..15bdfc0 and a live run, then gate T4-TEACH and complete",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:37:59.924Z",
-      "updated_at": "2026-12-08T17:37:59.924Z",
+      "updated_at": "2026-12-09T11:59:58.046Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "44a42a5e12de53b5f8b669cbf6014d93fe85cd6b910b3b5d233d356ef9839235",
@@ -1112,7 +1142,7 @@
     {
       "id": "T5-FINAL",
       "outcome": "After the last concept, the learner gets a final goal project and feedback on their submission, driven by an owner-agreed prompt.md.",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1154,7 +1184,37 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:38:00.099Z",
-      "updated_at": "2026-12-08T17:38:00.099Z"
+      "updated_at": "2026-12-08T17:38:00.099Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "SPEC.md": "af63b7ae490a616991fa361c15d7dcc6b9c0db9b13f94922a3eded2baebd3459",
+        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "1d4dd0e38f88cc0e42fc8ad55ab2ff882326992db59bbb2554660f4b67853103",
+        "package.json": "8d9af476171a0fff9125c79a4fcb5aa0dc32afe819531cd0e1042f15f170b8a9",
+        "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
+        "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
+        "prompts/teach.md": "30e2ff394fbf329bfb0db2ed44de12ebe78882a3cf82b0e448f19f2951e2892a",
+        "src/main/cli/index.ts": "4e43d9cd150113d355261c5354c2b2af7219cacc8daea5944aad8b17a234ed6a",
+        "src/main/index.ts": "e27826f1e640d2718f6f1236efa71d0e8e6128e48e54ca52fb3d55e1d2ce3fee",
+        "src/main/plan/index.ts": "55d5adf649b501a9b68d95698f9515d72dedc8a14284bdabda98b026e1399d3a",
+        "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
+        "src/main/storage/index.ts": "ac7b11677b91d1c0a5aa884ba44a5058b86da791a127aedb4337f9aa3c28e26e",
+        "src/main/teach/index.ts": "73142ad5599575b9e95625071fd4fa076b6caee61c73b312fdca7a7bcde2629e",
+        "src/preload/index.ts": "4b24ee85333ca4b944f4f7717cbf7c4086a117c36f476be16b92c74333111b9f",
+        "src/renderer/index.html": "32cd1aaaab5be211b2a398ff8492e53ba954b02434641c907b77004f443e6545",
+        "src/renderer/src/main.tsx": "cc04649ba24d2e07e706cdc9f5fb20a201ec33b23447595510c3c840be537b35",
+        "src/renderer/src/rich.tsx": "37866d15308a977fdf3121e84cd997fe6ed49e89c9cdd1e0ea974454723a8a2a",
+        "src/renderer/src/styles.css": "67fcdc065b3d281e610132dde39c4dc90a8b658a4ca83433ff06ac9e0a91bdb8",
+        "test/cli.test.ts": "bf74c4264df3637854bf309b4f409bf7afcf829791f2e2d2223a4c386e368aee",
+        "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
+        "test/fake.ts": "19846ebbcaafb7064cc58382703024095851c96f92328551aa37a456feae5481",
+        "test/plan.test.ts": "63735a9c794eb3e17a4ad45fb6e55cf3700bc53265bf722151d3feaa54b9a636",
+        "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "c0e5c15bc42b578642a5e360ceda692da8d41adec6cdb5e18efc89ddde7902f1",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T6-INSTALL",
@@ -1417,6 +1477,24 @@
       "task": "T3-PROBE-PLAN",
       "human": "Jagjot Singh",
       "reason": "Re-approved after scope widening; code unchanged since reviewed commit ccbb7e2. Open: native file picker/drag-drop in the real window, Windows, codex PDF reading",
+      "revision": null
+    },
+    {
+      "id": "8ee63600-4e5e-48ee-8366-e2835d64aba5",
+      "at": "2026-12-09T11:58:42.581Z",
+      "action": "resume",
+      "task": "T4-TEACH",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "25fbe4a8-570c-4f3b-acce-64505e83e1c2",
+      "at": "2026-12-09T11:59:52.176Z",
+      "action": "approve",
+      "task": "T4-TEACH",
+      "human": "Jagjot Singh",
+      "reason": "Reviewed T4 commits and independent review findings",
       "revision": null
     }
   ],
@@ -1708,6 +1786,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T08:08:50.231Z"
+    },
+    {
+      "id": "f87d43ae-85ed-4699-8570-618e8095ec89",
+      "task": "T4-TEACH",
+      "kind": "gate",
+      "command": "node --test test/teach.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 8547,
+      "child_pid": 8585,
+      "started_at": "2026-12-09T11:58:46.215Z",
+      "status": "passed",
+      "before_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+      "config_hash": "27c1e0a4e3fb21e3db65e86fb4a0db29143b13de8c730b7c96f78021f713e3f6",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T11:58:48.480Z"
     }
   ],
   "authorizations": [],

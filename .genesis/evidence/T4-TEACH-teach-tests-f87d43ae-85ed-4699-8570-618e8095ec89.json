@@ -1,0 +1,30 @@
+{
+  "task": "T4-TEACH",
+  "gate": "teach-tests",
+  "kind": "command",
+  "attempt": "f87d43ae-85ed-4699-8570-618e8095ec89",
+  "command": "node --test test/teach.test.ts",
+  "started_at": "2026-12-09T11:58:46.215Z",
+  "observed_at": "2026-12-09T11:58:48.480Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:8619) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/teach.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ the teach prompt is the agreed teach.md, with Open and Reply sections (0.41725ms)\n✔ plan.md keeps a (skipped) tag next to (already known) (0.772875ms)\n✔ the hidden last lines are read and removed, even inside a code fence (0.208209ms)\n✔ a side question before answering the story does not count as the story answer (684.779458ms)\n✔ AC-4: story and question, a wrong answer is corrected and asked again, a right check answer finishes the concept (478.765875ms)\n✔ AC-4: skip moves on, by button or by asking in chat, and ticks (skipped) (318.768084ms)\n✔ AC-5: each call gets only this concept's chat plus plan progress, quiz answer and preferences, with web on (401.10775ms)\n✔ web images: only real https PNG/JPG/GIF/WebP up to 5 MB, saved once into the goal folder (19.494875ms)\n✔ web images: never from the learner's own machine or network (2.890834ms)\n✔ web images: the reply points at the saved copy with its source; a failed image is left out (2.075125ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2058.06375\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "15bdfc009621735fa29f2063237c01190740ee18",
+    "dirty": true
+  },
+  "source_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+  "before_hash": "162064a358b7b4fbe4bb72b7f3ff6bf098afdfd567defd59ab8cd32664f4dd06",
+  "config_hash": "27c1e0a4e3fb21e3db65e86fb4a0db29143b13de8c730b7c96f78021f713e3f6",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "f0bfc509ab3c75928993ac4a2222824b146f05cfd353209ff50dcafa5929cded"
+}
