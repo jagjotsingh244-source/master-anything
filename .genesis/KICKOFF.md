@@ -8,7 +8,7 @@
 - blocker: none
 - next action: Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: content-tests:pending, independent-review:pending
+- gates: content-tests:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,8 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: b48a2ef7de774d58b7d999c291f25c3c75bbe20c8d45fefb41bfe757fedc387d. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-b4885a05: probe.md concept map includes beyond files
+Context fingerprint: 1ec913005a065484c8dc6b08bf7ddb6bd715ee2c1c5b6b415852914f691d63ea. Use --since only after receiving that full packet; kickoff is not the packet.
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

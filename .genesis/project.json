@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T19:08:44.570Z"
+    "updated_at": "2026-12-09T19:24:20.751Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1019,6 +1019,15 @@
       "tags": [],
       "recorded_at": "2026-12-09T18:14:50.800Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-0ba756a7",
+      "title": "T8 live run with Claude Code, 2026-12-10",
+      "text": "Goal 'Speed up the slow queries in my Postgres app' with a Markdown note, a WebVTT transcript and a 2-page PDF. docs.json: 7 passages from all 3 files, none empty. Clarify 3 s (goal and file names only). Questions 22 s: 10 questions, each file used (the transcript's phone-book analogy, lower(email) from the note, CREATE INDEX CONCURRENTLY from the PDF). Plan 13 s, 10 concepts, 4 known. Teach Open 8 s aimed at the probe's mistaken idea; Reply 28 s quoted the transcript and the note, drew a Mermaid flowchart (the model wrote 'flowchart BTW', a typo for BT) and corrected the note; check answer right 12 s ticked the concept. Final: 6 questions (3 case studies, 2 approach questions with no case, goal), parsed first time, 26 s; feedback 13-17 s each, judged outline steps and order; report 42 s, verdict Not yet (4 of 10 shaky). Finding for T9: the model copied teach.md's quote example together with its code fence, so quotes arrive fenced; the renderer should unwrap a fence holding only '>' lines rather than change the agreed prompt.",
+      "source": "live run, scratch root (not the learner's data folder), claude -p via the app's own phase modules",
+      "tags": [],
+      "recorded_at": "2026-12-09T19:24:20.489Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -1738,8 +1747,14 @@
           "kind": "command",
           "command": "node --test test/docs.test.ts test/probe.test.ts test/plan.test.ts test/teach.test.ts test/final.test.ts test/cli.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T8-CONTENT-content-tests-ce97114e-93c8-4cbb-aa08-4e35ba22da5e.json",
+            "hash": "4aa3a30eb7a40dce13b5019ad9a10189de76f114f51b21a7e6f479e23d260de4",
+            "source_hash": "c1e8459585c450259b07b25ad2e9e9cc93431c69544bc503f6d96f55d5d57e2c",
+            "config_hash": "b099455408b78db6342d4e224e1a74863bcf9b0f819015aa505772fb7494c276",
+            "observed_at": "2026-12-09T19:24:13.196Z"
+          }
         },
         {
           "id": "independent-review",
@@ -2500,6 +2515,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T17:37:55.127Z"
+    },
+    {
+      "id": "ce97114e-93c8-4cbb-aa08-4e35ba22da5e",
+      "task": "T8-CONTENT",
+      "kind": "gate",
+      "command": "node --test test/docs.test.ts test/probe.test.ts test/plan.test.ts test/teach.test.ts test/final.test.ts test/cli.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 32060,
+      "child_pid": 32125,
+      "started_at": "2026-12-09T19:24:10.509Z",
+      "status": "passed",
+      "before_hash": "c1e8459585c450259b07b25ad2e9e9cc93431c69544bc503f6d96f55d5d57e2c",
+      "config_hash": "b099455408b78db6342d4e224e1a74863bcf9b0f819015aa505772fb7494c276",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-09T19:24:13.196Z"
     }
   ],
   "authorizations": [],
@@ -2507,14 +2546,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T19:03:04.537Z",
+    "at": "2026-12-09T19:24:20.730Z",
     "revision": {
-      "commit": "dad1743ecc8c8d34e770d26880dc54cdbdea2257",
+      "commit": "f309b9dd194d7960f61a5d15209515207b4d4357",
       "dirty": true,
-      "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a"
+      "source_hash": "c1e8459585c450259b07b25ad2e9e9cc93431c69544bc503f6d96f55d5d57e2c"
     },
-    "active_task": "T7-MODELS",
-    "next_action": "Owner decided one model and thinking level, recommended per CLI (DECISION-67de5412: opus/medium, gpt-6-luna/medium, gemini-4-hydrogen-medium). When T7 starts: agree with the owner where the choice is stored (the INSTALL.md connect step already writes cli to app.json, which may beat a new settings.json and would add INSTALL.md and src/main/storage to scope), reword FR-18, AC-10 and this outcome, get owner spec and plan re-approval, then build and prove with model-tests."
+    "active_task": "T8-CONTENT",
+    "next_action": "Build docs extraction and passages, probe 15, approach questions with prompts v2; prove with content-tests and a live run."
   },
   "legacy": null
 }
