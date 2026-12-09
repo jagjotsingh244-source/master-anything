@@ -113,6 +113,13 @@ export function docs(g: G): Promise<Docs> {
 }
 export const reading = (g: G) => running.has(join(g.root, g.slug));
 
+// For the window: the goal's files, those with no text to use, and whether they are still being read.
+export function filesNow(g: G): { names: string[]; empty: string[]; reading: boolean } {
+  const names = fileNames(g);
+  const d: Docs | undefined = existsSync(docsFile(g)) ? readJson(docsFile(g)) : undefined;
+  return { names, empty: d?.empty.filter((f) => names.includes(f)) ?? [], reading: reading(g) };
+}
+
 // ---- picking passages ----
 // ponytail: a trailing "s" is the only stemming (pods = pod); add a real stemmer if matches miss.
 const words = (s: string) => (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])

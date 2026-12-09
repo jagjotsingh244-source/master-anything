@@ -1,32 +1,60 @@
-// A tutor reply in teaching: Markdown, plus at most one visual (DECISION-b4cf24df):
-// a ```mermaid diagram, an ```svg drawing (cleaned before display), or a web
-// image the app saved into the goal folder. A visual that fails is left out.
-import { useEffect, useRef } from 'react';
-import { Marked } from 'marked';
+// A tutor reply: Markdown, plus at most one visual (DECISION-42c0fca4): a
+// ```mermaid diagram or chart, an ```svg drawing (cleaned before display), a web
+// image the app saved into the goal folder, or a formula (KaTeX). A visual that
+// fails is left out. Editorial touches (docs/DESIGN.md): quotes from the
+// learner's files become pull-quotes with their source, the question to answer
+// is set apart, Sources become a footnote.
+import { useEffect, useMemo, useRef } from 'react';
+import { Marked, type TokenizerAndRendererExtension } from 'marked';
 import DOMPurify from 'dompurify';
+import katex from 'katex';
+import { blockMath, inlineMath, tidy } from './text.ts';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const svgOnly = { USE_PROFILES: { svg: true, svgFilters: true } };
 
-function html(text: string, slug: string): string {
-  const md = new Marked({
-    renderer: {
-      code({ text: src, lang }) {
-        // Encoded: DOMPurify drops attributes containing "-->", and every Mermaid arrow does.
-        if (lang === 'mermaid') return `<figure class="visual mermaid" data-src="${encodeURIComponent(src)}"></figure>`;
-        if (lang === 'svg') return `<figure class="visual">${DOMPurify.sanitize(src, svgOnly)}</figure>`;
-        return false; // ordinary code block
-      },
-      image({ href, title, text: caption }) {
-        const file = href.match(/^images\/([0-9a-f]{16}\.(?:png|jpg|gif|webp))$/)?.[1];
-        if (!file) return ''; // only images the app saved; never a remote address
-        const source = title && /^https:\/\//i.test(title) ? ` · <a href="${esc(title)}">Source</a>` : '';
-        return `<figure class="visual photo"><img src="ma-image://goal/${encodeURIComponent(slug)}/${file}" alt="${esc(caption)}">` +
-          `<figcaption>${esc(caption)}${source}</figcaption></figure>`;
-      },
+// A formula that fails to parse shows as its source, never as an error.
+function tex(src: string, displayMode: boolean): string {
+  try { return katex.renderToString(src, { displayMode, output: 'html', throwOnError: true }); } catch { return `<code>${esc(src)}</code>`; }
+}
+const math: TokenizerAndRendererExtension[] = [
+  { name: 'blockMath', level: 'block', start: (s) => s.match(/^\$\$/m)?.index,
+    tokenizer(s) { const m = s.match(blockMath); if (m) return { type: 'blockMath', raw: m[0], text: m[1] }; },
+    renderer: (t) => `<div class="formula">${tex(t.text, true)}</div>` },
+  { name: 'inlineMath', level: 'inline', start: (s) => { const i = s.indexOf('$'); return i < 0 ? undefined : i; },
+    tokenizer(s) { const m = s.match(inlineMath); if (m) return { type: 'inlineMath', raw: m[0], text: m[1] ?? m[2], display: m[1] !== undefined }; },
+    renderer: (t) => tex(t.text, t.display) },
+];
+
+const md = (slug: string) => new Marked({
+  extensions: math,
+  renderer: {
+    code({ text: src, lang }) {
+      // Encoded: DOMPurify drops attributes containing "-->", and every Mermaid arrow does.
+      if (lang === 'mermaid') return `<figure class="visual mermaid" data-src="${encodeURIComponent(src)}"></figure>`;
+      if (lang === 'svg') return `<figure class="visual">${DOMPurify.sanitize(src, svgOnly)}</figure>`;
+      return false; // ordinary code block
     },
-  });
-  return DOMPurify.sanitize(md.parse(text, { async: false }), {
+    image({ href, title, text: caption }) {
+      const file = href.match(/^images\/([0-9a-f]{16}\.(?:png|jpg|gif|webp))$/)?.[1];
+      if (!file) return ''; // only images the app saved; never a remote address
+      const source = title && /^https:\/\//i.test(title) ? ` · <a href="${esc(title)}">Source</a>` : '';
+      return `<figure class="visual photo"><img src="ma-image://goal/${encodeURIComponent(slug)}/${file}" alt="${esc(caption)}">` +
+        `<figcaption>${esc(caption)}${source}</figcaption></figure>`;
+    },
+    // "> quote\n> — notes.md, page 2": the last "— source" line becomes the caption.
+    blockquote({ tokens }) {
+      const body = this.parser.parse(tokens);
+      const m = body.match(/(<p>|\n|<br>)\s*(?:—|–|--)\s*([^<\n]+?)\s*<\/p>\s*$/);
+      if (!m) return `<blockquote>${body}</blockquote>`;
+      const quote = body.slice(0, m.index) + (m[1] === '<p>' ? '' : '</p>');
+      return `<figure class="quote"><blockquote>${quote}</blockquote><figcaption>${m[2]}</figcaption></figure>`;
+    },
+  },
+});
+
+function html(text: string, slug: string): string {
+  return DOMPurify.sanitize(md(slug).parse(tidy(text), { async: false }), {
     USE_PROFILES: { html: true, svg: true, svgFilters: true },
     // DOMPurify's default, with https: and ma-image: as the only schemes. The page's CSP
     // (img-src 'self' data: ma-image:) still stops any remote image.
@@ -35,24 +63,70 @@ function html(text: string, slug: string): string {
 }
 DOMPurify.addHook('afterSanitizeAttributes', (n) => { if (n.tagName === 'A') n.setAttribute('target', '_blank'); });
 
-let n = 0;
-async function draw(fig: HTMLElement) {
-  const { default: mermaid } = await import('mermaid'); // large: loaded only when a diagram appears
+// Diagrams and charts in the app's colours (docs/DESIGN.md tokens).
+const palette = ['#A4502E', '#5E7D6A', '#6A6A8E', '#8A6A3E', '#7A5C7A', '#B9B2A3'];
+let mermaidReady: Promise<typeof import('mermaid').default> | undefined;
+const loadMermaid = () => (mermaidReady ??= import('mermaid').then(({ default: mermaid }) => { // large: loaded only when a diagram appears
   mermaid.initialize({
     startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme: 'base',
     themeVariables: { fontFamily: 'Inter Variable, system-ui, sans-serif', fontSize: '14px', primaryColor: '#F3EFE6',
-      primaryBorderColor: '#CFC9BB', primaryTextColor: '#1C1B19', lineColor: '#8A857A', secondaryColor: '#FFFFFF', tertiaryColor: '#FFFEFB' },
+      primaryBorderColor: '#CFC9BB', primaryTextColor: '#1C1B19', lineColor: '#8A857A', secondaryColor: '#FFFFFF', tertiaryColor: '#FFFEFB',
+      ...Object.fromEntries(palette.map((c, i) => [`pie${i + 1}`, c])), pieStrokeColor: '#FFFFFF', pieOuterStrokeColor: '#CFC9BB',
+      pieSectionTextColor: '#FFFFFF', pieTitleTextColor: '#1C1B19', pieLegendTextColor: '#33302B',
+      xyChart: { backgroundColor: '#FFFFFF', plotColorPalette: palette.join(', '), titleColor: '#1C1B19',
+        xAxisLabelColor: '#5F5B52', yAxisLabelColor: '#5F5B52', xAxisTitleColor: '#5F5B52', yAxisTitleColor: '#5F5B52',
+        xAxisLineColor: '#CFC9BB', yAxisLineColor: '#CFC9BB', xAxisTickColor: '#CFC9BB', yAxisTickColor: '#CFC9BB' } },
   });
+  return mermaid;
+}));
+
+let n = 0;
+async function draw(fig: HTMLElement) {
+  const mermaid = await loadMermaid();
   try { fig.innerHTML = (await mermaid.render(`mermaid-${++n}`, decodeURIComponent(fig.dataset.src ?? ''))).svg; } catch { fig.remove(); }
 }
 
-export function Rich({ text, slug, className }: { text: string; slug: string; className: string }) {
+// Editorial touches on the rendered reply: a bold-only paragraph reads as a
+// heading, "Question 2 of 6" as a kicker, Sources as a footnote; the question
+// to answer (the last paragraph with a "?", among the last two blocks) is set
+// apart, under YOUR TURN when it is the learner's turn now; report marks
+// "(solid)" and "(shaky)" become tags.
+function shape(el: HTMLElement, turn: boolean) {
+  el.querySelectorAll(':scope > .turn').forEach((k) => k.remove()); // from an earlier pass, when it was the learner's turn
+  const blocks = [...el.children] as HTMLElement[];
+  const text = (b: Element) => (b.textContent ?? '').trim();
+  const boldOnly = (p: Element) => p.children.length === 1 && p.firstElementChild!.tagName === 'STRONG' && text(p.firstElementChild!) === text(p);
+  const short = (p: Element) => text(p).length < 80; // a bold heading, not a bold question
+  for (const p of blocks.filter((b) => b.tagName === 'P')) {
+    if (/^Sources?:/.test(text(p))) p.classList.add('sources');
+    else if (/^[—–] /.test(text(p)) && p.previousElementSibling?.tagName === 'PRE') p.classList.add('caption');
+    else if (boldOnly(p) && /^Question \d+ of \d+$/.test(text(p))) p.classList.add('kicker', 'qnum');
+  }
+  const ask = blocks.length > 1 ? blocks.slice(-2).reverse()
+    .find((b) => b.tagName === 'P' && !b.classList.contains('sources') && !b.classList.contains('qnum') && text(b).includes('?')) : undefined;
+  if (ask) {
+    ask.classList.add('ask');
+    if (turn) ask.insertAdjacentHTML('beforebegin', '<p class="kicker turn">YOUR TURN</p>');
+  }
+  for (const p of blocks) if (p.tagName === 'P' && p !== ask && boldOnly(p) && short(p) && !p.classList.contains('qnum')) p.classList.add('lead');
+  if (!el.classList.contains('report')) return;
+  const verdict = el.querySelector(':scope > h2:first-child');
+  if (verdict) verdict.className = 'verdict-head' + (text(verdict) === 'Goal reached' ? ' ok' : '');
+  for (const s of el.querySelectorAll('strong')) {
+    const m = text(s).match(/^(.*?)\s*\((solid|shaky)\):?$/);
+    if (m) s.outerHTML = `<strong>${esc(m[1])}</strong> <span class="mark-tag ${m[2]}">${m[2]}</span>`;
+  }
+}
+
+export function Rich({ text, slug, className, live, turn }: { text: string; slug: string; className: string; live?: boolean; turn?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const __html = useMemo(() => html(text, slug), [text, slug]); // not re-parsed on every keystroke in the composer
   useEffect(() => {
     const el = ref.current!;
-    el.querySelectorAll<HTMLElement>('figure.mermaid').forEach(draw);
+    if (!live) el.querySelectorAll<HTMLElement>('figure.mermaid').forEach(draw); // a half-written diagram waits
     el.querySelectorAll('img').forEach((img) => img.addEventListener('error', () => img.closest('figure')?.remove()));
     el.querySelectorAll('figure.visual:not(.mermaid):not(.photo)').forEach((f) => { if (!f.querySelector('svg')) f.remove(); });
-  }, [text]);
-  return <div ref={ref} className={className} dangerouslySetInnerHTML={{ __html: html(text, slug) }} />;
+    shape(el, !!turn && !live);
+  }, [text, live, turn]);
+  return <div ref={ref} className={className + (live ? ' live' : '')} dangerouslySetInnerHTML={{ __html }} />;
 }

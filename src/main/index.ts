@@ -6,7 +6,7 @@ import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
-import { docs, readable } from './docs/index.ts';
+import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, readPlan } from './plan/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
@@ -30,6 +30,7 @@ function state(current = lastGoal(root)) {
     plan: current ? readPlan({ root, slug: current }) : undefined,
     teach: current ? { concept: conceptNow(current), waiting: waiting({ root, slug: current }) } : undefined,
     final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
+    files: current ? filesNow({ root, slug: current }) : undefined,
   };
 }
 const conceptNow = (slug: string) => current(readPlan({ root, slug }));

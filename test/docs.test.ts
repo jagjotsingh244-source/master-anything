@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMessage, createGoal, writeJson } from '../src/main/storage/index.ts';
-import { best, docs, pack, readable, reading, spread, type Passage } from '../src/main/docs/index.ts';
+import { best, docs, filesNow, pack, readable, reading, spread, type Passage } from '../src/main/docs/index.ts';
 import { recordAnswer } from '../src/main/probe/index.ts';
 import { advance } from '../src/main/plan/index.ts';
 import { start, teach } from '../src/main/teach/index.ts';
@@ -55,8 +55,10 @@ test("a goal's files are read once into docs.json, in the background, by page, h
   const run = docs(g);
   assert.equal(docs(g), run, 'a second caller waits on the same run');
   assert.ok(reading(g));
+  assert.deepEqual(filesNow(g), { names: ['notes.md', 'scan.pdf', 'slides.pdf', 'talk.vtt'], empty: [], reading: true });
   const d = await run;
   assert.equal(reading(g), false);
+  assert.deepEqual(filesNow(g).empty, ['scan.pdf'], 'the window can say which file had no text');
   assert.deepEqual(d.files, ['notes.md', 'scan.pdf', 'slides.pdf', 'talk.vtt']);
   assert.deepEqual(d.empty, ['scan.pdf'], 'a file with no text is reported');
   assert.deepEqual(d.passages.map((p) => [p.file, p.where]),
