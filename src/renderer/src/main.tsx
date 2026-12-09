@@ -1,5 +1,5 @@
 // The app window: goal list, one conversation per goal, the probe card, the
-// plan panel and the teach chat. Matches the agreed Editorial design (docs/DESIGN.md).
+// plan panel, the teach chat and the final challenge. Matches the agreed Editorial design (docs/DESIGN.md).
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPlus, IconX } from '@tabler/icons-react';
@@ -19,6 +19,7 @@ interface State {
   goals: { slug: string; goal: Goal }[]; current?: string; goal?: Goal; chat?: Message[];
   probe?: { total: number; answers: Answer[]; questions: Shown[] }; plan?: Plan;
   teach?: { concept: number; waiting: boolean }; // concept: plan index being taught, -1 when none
+  final?: { question: number; total: number; attempt: number; reported: boolean; waiting: boolean }; // question -1: none open
 }
 declare global {
   interface Window { api: {
@@ -26,12 +27,12 @@ declare global {
     create(title: string, files: string[]): Promise<State>; open(slug: string): Promise<State>;
     send(slug: string, text: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
-    start(slug: string): Promise<State>; skip(slug: string): Promise<State>;
+    start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
   } }
 }
 
 const phaseLabel: Record<Phase, string> = {
-  probe: 'Finding where you are', plan: 'Your plan', teach: 'Learning', final: 'Final project',
+  probe: 'Finding where you are', plan: 'Your plan', teach: 'Learning', final: 'Final challenge',
 };
 const letters = ['A', 'B', 'C', 'D'] as const;
 const confidences = ['Guessing', 'Unsure', 'Fairly sure', 'Certain'];
@@ -61,9 +62,10 @@ function App() {
   const chat = s?.chat ?? [];
   const probe = s?.probe;
   const teaching = s?.goal?.phase === 'teach';
+  const finale = s?.goal?.phase === 'final';
   const waiting = !!s?.current && ((s.goal?.phase === 'probe' && (
     !chat.some((m) => m.role === 'tutor') || (!probe && clarified(chat)) ||
-    (!!probe && probe.answers.length === probe.total && shown === undefined))) || (teaching && !!s.teach?.waiting));
+    (!!probe && probe.answers.length === probe.total && shown === undefined))) || (teaching && !!s.teach?.waiting) || (finale && !!s.final?.waiting));
   useEffect(() => {
     if (!waiting || working || error) return;
     const slug = s!.current!;
@@ -91,7 +93,7 @@ function App() {
       if (!s.current) { setS(await window.api.create(text, files)); setFiles([]); setDraft(''); return; }
       setDraft('');
       const m = await window.api.send(s.current, text);
-      setS(teaching ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // teaching: the reply is now due
+      setS(teaching || finale ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // the reply is now due
     } catch (e) { fail(e); }
   };
   const keys = (e: React.KeyboardEvent) => {
@@ -104,14 +106,17 @@ function App() {
   const progress = plan ? done / plan.concepts.length : probe ? probe.answers.length / probe.total : 0;
   const concept = s.teach?.concept ?? -1;
   const composer = (s.goal?.phase === 'probe' && chat.some((m) => m.role === 'tutor') && !clarified(chat)) ||
-    (teaching && concept >= 0 && !s.teach!.waiting);
-  const thinking = teaching ? (chat.some((m) => m.phase === 'teach' && m.concept === concept) ? 'Thinking…' : 'Writing your story…')
+    (teaching && concept >= 0 && !s.teach!.waiting) || (finale && s.final!.question >= 0 && !s.final!.waiting);
+  const thinking = finale ? (!s.final!.total || s.final!.reported ? 'Writing your challenge…'
+      : s.final!.question < 0 ? 'Writing your report…' : 'Reading your answer…')
+    : teaching ? (chat.some((m) => m.phase === 'teach' && m.concept === concept) ? 'Thinking…' : 'Writing your story…')
     : !chat.some((m) => m.role === 'tutor') ? 'Thinking…' : !probe ? 'Writing your questions…' : 'Building your plan…';
   const act = (f: (slug: string) => Promise<State>) => async () => {
     setError(undefined); setPlanOpen(false);
     try { setS(await f(s.current!)); } catch (e) { fail(e); }
   };
   const startLearning = act(window.api.start);
+  const newChallenge = async () => { setWorking(true); await act(window.api.retake)(); setWorking(false); };
 
   return (
     <div className="app">
@@ -153,7 +158,8 @@ function App() {
         <main className="page">
           <header className="top">
             <span>{s.goal!.title}<span className="slash">/</span>
-              {teaching && plan && concept >= 0 ? `${concept + 1} of ${plan.concepts.length}` : phaseLabel[s.goal!.phase]}</span>
+              {teaching && plan && concept >= 0 ? `${concept + 1} of ${plan.concepts.length}`
+                : finale && s.final!.question >= 0 ? `Final challenge, ${s.final!.question + 1} of ${s.final!.total}` : phaseLabel[s.goal!.phase]}</span>
             <span className="actions">
               {teaching && concept >= 0 && !working && <button className="quiet" onClick={act(window.api.skip)}>Skip concept</button>}
               {plan && <button className="secondary" onClick={() => setPlanOpen(true)}>Plan</button>}
@@ -171,6 +177,8 @@ function App() {
             ) : (<>
               <p className="learner">{s.goal!.title}</p>
               {chat.map((m, i) => {
+                if (m.phase === 'final') return m.role === 'tutor'
+                  ? <Rich key={i} text={m.text} slug={s.current!} className="tutor rich" /> : <p key={i} className="learner">{m.text}</p>;
                 if (m.phase !== 'teach') return <p key={i} className={m.role}>{m.text}</p>;
                 const first = m.concept !== undefined && chat.findIndex((x) => x.phase === 'teach' && x.concept === m.concept) === i;
                 return (<div key={i} className="turn">
@@ -181,6 +189,7 @@ function App() {
                 </div>);
               })}
               {s.goal!.phase === 'plan' && !working && <div className="row start"><button className="primary" onClick={startLearning}>Start learning</button></div>}
+              {finale && s.final!.reported && !working && <div className="row start"><button className="primary" onClick={newChallenge}>New challenge</button></div>}
             </>)}
             {working && <p className="tutor thinking">{thinking}</p>}
             {error && <p className="error">{error} <button className="link" onClick={() => setError(undefined)}>Try again</button></p>}

@@ -12,6 +12,7 @@ const api = {
   advance: (slug: string) => ipcRenderer.invoke('advance', slug),
   start: (slug: string) => ipcRenderer.invoke('start', slug),
   skip: (slug: string) => ipcRenderer.invoke('skip', slug),
+  retake: (slug: string) => ipcRenderer.invoke('retake', slug),
 };
 contextBridge.exposeInMainWorld('api', api);
 export type Api = typeof api;

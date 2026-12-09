@@ -140,7 +140,7 @@ test('AC-4: skip moves on, by button or by asking in chat, and ticks (skipped)',
   await teach(g);
   assert.match(readFileSync(join(g.root, g.slug, 'plan.md'), 'utf8'), /- \[x\] Recursive case: .* \(skipped\)/);
   const { goal: done, chat } = openGoal(g.root, g.slug);
-  assert.equal(done.phase, 'final', 'after the last concept the final project is next');
+  assert.equal(done.phase, 'final', 'after the last concept the final challenge is next');
   assert.match(chat.at(-1)!.text, /every concept in your plan/);
 });
 

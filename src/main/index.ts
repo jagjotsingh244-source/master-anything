@@ -1,13 +1,14 @@
 // Electron main process: one window, and IPC over the goal-folder storage
-// and the probe, plan and teach phases.
+// and the probe, plan, teach and final phases.
 import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron';
 import { copyFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { addMessage, appCli, createGoal, lastGoal, listGoals, openGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
-import { readProbe, readable, recordAnswer } from './probe/index.ts';
+import { type Call, readProbe, readable, recordAnswer } from './probe/index.ts';
 import { advance, readPlan } from './plan/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
+import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
 
 // ponytail: prompts/ is read from the repo next to out/; T6 packaging must ship it beside the app.
 const prompts = join(__dirname, '../../prompts');
@@ -24,6 +25,7 @@ function state(current = lastGoal(root)) {
       questions: probe.questions.map((q, i) => (i < probe.answers.length ? q : { ...q, answer: undefined })) },
     plan: current ? readPlan({ root, slug: current }) : undefined,
     teach: current ? { concept: conceptNow(current), waiting: waiting({ root, slug: current }) } : undefined,
+    final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
   };
 }
 const conceptNow = (slug: string) => current(readPlan({ root, slug }));
@@ -38,24 +40,30 @@ ipcMain.handle('create', (_e, title: string, files: string[] = []) => {
   return state(slug);
 });
 ipcMain.handle('open', (_e, slug: string) => { setLastGoal(root, slug); return state(slug); });
-// A learner message in teaching belongs to the concept being taught (FR-14).
+// A learner message in teaching belongs to the concept being taught (FR-14),
+// and in the final challenge to the question being answered.
 ipcMain.handle('send', (_e, slug: string, text: string) => {
+  const g = { root, slug };
+  if (openGoal(root, slug).goal.phase === 'final') {
+    const q = now(g).question;
+    return addMessage(root, slug, 'learner', String(text), q >= 0 ? q : undefined, undefined, attempts(g));
+  }
   const i = openGoal(root, slug).goal.phase === 'teach' ? conceptNow(slug) : -1;
   return addMessage(root, slug, 'learner', String(text), i >= 0 ? i : undefined);
 });
 ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return state(slug); });
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
-ipcMain.handle('advance', async (_e, slug: string) => {
-  if (busy.has(slug)) return state(slug);
-  busy.add(slug);
-  try {
-    const c = { root, slug, cli: appCli(root), prompts };
-    await advance(c);
-    await teach(c);
-  } finally { busy.delete(slug); }
-  return state(slug);
-});
+// One model call at a time per goal: whichever the goal waits on, or a New challenge.
+const call = (run: (c: Call) => Promise<void>) =>
+  async (_e: unknown, slug: string) => {
+    if (busy.has(slug)) return state(slug);
+    busy.add(slug);
+    try { await run({ root, slug, cli: appCli(root), prompts }); } finally { busy.delete(slug); }
+    return state(slug);
+  };
+ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));
+ipcMain.handle('retake', call(retake));
 
 // Saved web images: ma-image://goal/<goal>/<file>, served only from that goal's images/ folder.
 // (A fixed host: Chromium would rewrite an all-digit goal name used as the host into an IP.)

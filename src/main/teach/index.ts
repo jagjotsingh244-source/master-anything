@@ -194,8 +194,8 @@ export function skip(g: G): void {
 function finishIfDone(g: G) {
   if (current(readPlan(g)) >= 0) return;
   const { goal } = openGoal(g.root, g.slug);
-  saveGoal(g.root, g.slug, { ...goal, phase: 'final' }); // T5 takes it from here
-  addMessage(g.root, g.slug, 'tutor', "That's every concept in your plan. Your final project comes next.");
+  saveGoal(g.root, g.slug, { ...goal, phase: 'final' }); // src/main/final takes it from here
+  addMessage(g.root, g.slug, 'tutor', "That's every concept in your plan. Now a final challenge: a few real situations that use them together.");
 }
 
 // Runs the teach call the goal is waiting on, if any: Open or one Reply.
