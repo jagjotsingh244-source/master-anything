@@ -23,6 +23,8 @@ test('a fenced quote is unwrapped into a real quote; other code blocks stay', ()
   assert.equal(tidy(code), code);
   assert.equal(tidy('```\nLimit (rows=20)\n  -> Sort\n— slow-queries.md, The orders page\n```\n\nNext'),
     '```\nLimit (rows=20)\n  -> Sort\n```\n\n— slow-queries.md, The orders page\n\nNext', 'the source line becomes a caption');
+  const explore = '```explore\n<p>Drag the slider</p>\n— still the explorable\n```';
+  assert.equal(tidy(explore), explore, 'never inside a visual');
   assert.equal(tidy('```\na\n```\ntext\n— not a caption\n```\nb\n```'), '```\na\n```\ntext\n— not a caption\n```\nb\n```', 'never across fences');
   assert.equal(tidy('```mermaid\nflowchart BTW\n    A --> B\n```'), '```mermaid\nflowchart BT\n    A --> B\n```');
   assert.equal(tidy('```mermaid\nflowchart LR\n    A --> B\n```'), '```mermaid\nflowchart LR\n    A --> B\n```');

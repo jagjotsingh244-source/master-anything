@@ -196,6 +196,10 @@ textarea::placeholder { color: var(--placeholder); }
 .live > :last-child::after { content: ''; display: inline-block; width: .45em; height: 1em; margin-left: 3px; vertical-align: -.12em;
   background: var(--accent); opacity: .65; animation: caret 1s steps(2, start) infinite; }
 @keyframes caret { to { visibility: hidden; } }
+.visual.explore { padding: 0; overflow: hidden; }
+.visual.explore iframe { display: block; width: 100%; height: 440px; border: 0; background: #fff; }
+.live figure.explore:empty { padding: 14px 16px; }
+.live figure.explore:empty::before { content: 'Building the explorable…'; font: italic 14px var(--read); color: var(--muted); }
 .live figure.mermaid:empty::before { content: 'Drawing…'; font: italic 14px var(--read); color: var(--muted); }
 /* Final challenge and goal report */
 .report::before { content: 'GOAL REPORT'; display: block; font: 10.5px/1.4 var(--ui); letter-spacing: .1em; color: var(--accent); margin-bottom: 6px; }

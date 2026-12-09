@@ -26,7 +26,9 @@ export function tidy(md: string): string {
     if (!/^[ \t]*```[ \t]*$/.test(line)) { out.push(line); continue; }
     const body = out.slice(open + 1);
     if (body.length && body.every((l) => /^[ \t]*>/.test(l))) { out.splice(open, 1); out.push(''); } // a quote, ended by a blank line
-    else if (body.length > 1 && /^[ \t]*[—–] \S/.test(body.at(-1)!)) { const source = out.pop()!.trim(); out.push(line, '', source); }
+    else if (body.length > 1 && /^[ \t]*[—–] \S/.test(body.at(-1)!) && !/```[ \t]*(explore|mermaid|svg)\b/.test(out[open])) {
+      const source = out.pop()!.trim(); out.push(line, '', source); // never inside a visual: src/main reads explorables as written
+    }
     else out.push(line);
     open = -1;
   }

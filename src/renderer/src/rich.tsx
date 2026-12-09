@@ -1,6 +1,7 @@
 // A tutor reply: Markdown, plus at most one visual (DECISION-42c0fca4): a
 // ```mermaid diagram or chart, an ```svg drawing (cleaned before display), a web
-// image the app saved into the goal folder, or a formula (KaTeX). A visual that
+// image the app saved into the goal folder, a formula (KaTeX), or an ```explore
+// interactive in a sandboxed frame (NFR-8; served by src/main). A visual that
 // fails is left out. Editorial touches (docs/DESIGN.md): quotes from the
 // learner's files become pull-quotes with their source, the question to answer
 // is set apart, Sources become a footnote.
@@ -26,10 +27,11 @@ const math: TokenizerAndRendererExtension[] = [
     renderer: (t) => tex(t.text, t.display) },
 ];
 
-const md = (slug: string) => new Marked({
+const md = (slug: string, explorables = 0) => new Marked({
   extensions: math,
   renderer: {
     code({ text: src, lang }) {
+      if (lang === 'explore') return explorables++ ? '' : '<figure class="visual explore"></figure>'; // the first one only, as src/main serves
       // Encoded: DOMPurify drops attributes containing "-->", and every Mermaid arrow does.
       if (lang === 'mermaid') return `<figure class="visual mermaid" data-src="${encodeURIComponent(src)}"></figure>`;
       if (lang === 'svg') return `<figure class="visual">${DOMPurify.sanitize(src, svgOnly)}</figure>`;
@@ -118,15 +120,25 @@ function shape(el: HTMLElement, turn: boolean) {
   }
 }
 
-export function Rich({ text, slug, className, live, turn }: { text: string; slug: string; className: string; live?: boolean; turn?: boolean }) {
+// at: the message's place in the chat, which names its explorable (ma-explore://goal/<goal>/<at>).
+export function Rich({ text, slug, className, live, turn, at }: { text: string; slug: string; className: string; live?: boolean; turn?: boolean; at?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const __html = useMemo(() => html(text, slug), [text, slug]); // not re-parsed on every keystroke in the composer
   useEffect(() => {
     const el = ref.current!;
     if (!live) el.querySelectorAll<HTMLElement>('figure.mermaid').forEach(draw); // a half-written diagram waits
     el.querySelectorAll('img').forEach((img) => img.addEventListener('error', () => img.closest('figure')?.remove()));
-    el.querySelectorAll('figure.visual:not(.mermaid):not(.photo)').forEach((f) => { if (!f.querySelector('svg')) f.remove(); });
+    el.querySelectorAll('figure.visual:not(.mermaid):not(.photo):not(.explore)').forEach((f) => { if (!f.querySelector('svg')) f.remove(); });
+    // An explorable runs once its reply is saved, in a frame sandboxed to a unique origin.
+    if (!live) el.querySelectorAll('figure.explore:empty').forEach((f) => {
+      if (at === undefined) return f.remove();
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.title = 'Interactive explorable';
+      frame.src = `ma-explore://goal/${encodeURIComponent(slug)}/${at}`;
+      f.append(frame);
+    });
     shape(el, !!turn && !live);
-  }, [text, live, turn]);
+  }, [text, live, turn, at, slug]);
   return <div ref={ref} className={className + (live ? ' live' : '')} dangerouslySetInnerHTML={{ __html }} />;
 }
