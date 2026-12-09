@@ -54,7 +54,7 @@
 - requirements: FR-1, NFR-3, NFR-6, AC-1, AC-8
 - scope: INSTALL.md, README.md, scripts, test, package.json, package-lock.json, src/main/index.ts, src/main/storage/index.ts
 - gates: install-tests: node --test test/install.test.ts, independent-review: pending
-- next: v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete.
+- next: v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete.
 
 ### T1B-UI-DESIGN — In a design session with the owner, agree the look and flow of every screen (goal and file input, probe question, plan view, teach chat with visuals, final project, CLI connection status) and write it to docs/DESIGN.md: layout per screen, colours, type, components. No product code.
 

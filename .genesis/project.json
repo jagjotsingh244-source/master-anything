@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T17:37:55.720Z"
+    "updated_at": "2026-12-09T18:14:51.333Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete."
+    "next_action": "v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete."
   },
   "commands": {},
   "workflow": {
@@ -904,6 +904,15 @@
       "tags": [],
       "recorded_at": "2026-12-09T17:37:54.433Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-77851676",
+      "title": "v0.1.1 published (2026-12-09)",
+      "text": "Owner approved. GitHub release v0.1.1 (Latest), tag at 0bde047. Assets: Master-Anything-0.1.1-mac.zip sha256 7a0b8cb3f2da629d7f958a22d80fdf5ffd92f33490ca4d2d70e0b5dec19c9619 (macOS universal, sealed ad-hoc); Master-Anything-0.1.1-win.zip sha256 3bf86445e7a3495a33dc306bd186088eb31f8d98a984d608d1e60017600b011a (Windows x64). GitHub asset digests match INSTALL.md; raw.githubusercontent.com serves INSTALL.md at v0.1.1 identical to the committed file. v0.1.0 stays published but is superseded (repeated Documents prompts).",
+      "source": "gh release view v0.1.1, 2026-12-09",
+      "tags": [],
+      "recorded_at": "2026-12-09T18:14:50.800Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -1403,7 +1412,7 @@
           "evidence": null
         }
       ],
-      "next_action": "v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete.",
+      "next_action": "v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete.",
       "blocker": null,
       "notes": [],
       "failures": [],
@@ -1411,7 +1420,7 @@
         "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
       ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-09T17:37:55.433Z",
+      "updated_at": "2026-12-09T18:14:51.061Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -2137,14 +2146,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T17:37:55.695Z",
+    "at": "2026-12-09T18:14:51.307Z",
     "revision": {
-      "commit": "427375af6e39ff9e5adf5ef68b0b06592839cc0a",
+      "commit": "0bde0470d99b81a4cbbbde3a52f35d1d41155760",
       "dirty": true,
       "source_hash": "8f8152d472e80cc2a4b6815078382259e64c165685a56bafec683edfe341162a"
     },
     "active_task": "T6-INSTALL",
-    "next_action": "v0.1.1 built and verified on macOS (sealed bundle, Documents asked once). Owner decides: publish v0.1.1 (tag + upload dist/*.zip, which match INSTALL.md) and merge t2-shell into main locally with the no-reply identity. Then Windows when a machine is available, then independent review and task complete."
+    "next_action": "v0.1.1 published and on main. Remaining for T6: run the Windows install steps on a real Windows machine (untested), then the owner records independent-review and runs genesis task complete."
   },
   "legacy": null
 }
