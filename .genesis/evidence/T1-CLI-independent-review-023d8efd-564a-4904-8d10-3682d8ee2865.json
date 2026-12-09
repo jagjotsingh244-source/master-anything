@@ -1,0 +1,13 @@
+{
+  "task": "T1-CLI",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "023d8efd-564a-4904-8d10-3682d8ee2865",
+  "human": "Jagjot Singh",
+  "reason": "Reviewed PR #1 diff and live proof",
+  "observed_at": "2026-12-09T03:24:37.126Z",
+  "source_hash": "f9720e46200180be6a1c3bf299e8f64a7655eba167f2562c33cd8545ff2f19ac",
+  "config_hash": "509f9103fc847b0fd4b3bdd405566962a155ca06df9ad9ad54952162e0f300ca",
+  "reviewed_proofs": "49f3df02d6cd12dfca91a5a6506e31088d499b9549a6a77ac336d425349e72f3",
+  "hash": "1cf06b2edca6d1914283528c99236784d3ee99cfe18eb3d44185d199d8a33cd4"
+}
