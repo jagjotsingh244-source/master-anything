@@ -6,7 +6,7 @@
 - phase/status: build/active
 - active task: T6-INSTALL — One pasted link makes Claude Code, Codex or Antigravity show readable install steps, ask consent, download the unsigned macOS/Windows release, install it and connect it to that CLI; README documents install, workflow and design choices; no AGPL-derived code or prompts.
 - blocker: none
-- next action: Draft INSTALL.md with the owner.
+- next action: Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
 - gates: install-tests:pending, independent-review:pending
 - recent failures: none
@@ -19,10 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 200d41d5a11ae1a69b0b3f1676aa86ab27c1584a3f2f8f7575f36ac6d3725452. Use --since only after receiving that full packet; kickoff is not the packet.
-- KNOWLEDGE-ec33045c: T3 live probe/plan proof (macOS, 2026-12-09)
-- DECISION-027c064a: Stack
-- DECISION-a59fb3b1: Release-1 targets
+Context fingerprint: fe90bd6c81b6c4b95cdbcefe44e688c358752134479ad3d3598a1c30c652ef34. Use --since only after receiving that full packet; kickoff is not the packet.
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

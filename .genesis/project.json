@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T15:35:27.306Z"
+    "updated_at": "2026-12-09T15:53:17.783Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T6-INSTALL",
     "blocker": null,
-    "next_action": "Draft INSTALL.md with the owner."
+    "next_action": "Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review."
   },
   "commands": {},
   "workflow": {
@@ -779,6 +779,26 @@
       "recorded_at": "2026-12-09T15:35:09.709Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-b1e03634",
+      "title": "T6 scope widened",
+      "text": "With owner approval (2026-12-09, question A of the T6 brief), T6-INSTALL's scope was widened by hand in project.json to add package.json and package-lock.json (@electron/packager dev dependency, npm run release) and src/main/index.ts plus src/main/storage/index.ts (read cliPath from app.json and put the CLI's folder first on PATH, because a macOS app opened from the Dock gets a bare PATH). Genesis has no command to widen an active task's scope (papercut recorded in T3).",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T15:45:41.484Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-688b9f86",
+      "title": "Install by pinned zip",
+      "text": "Owner approved (2026-12-09): releases are plain zips made by @electron/packager (macOS universal, Windows x64) with scripts/release.mjs on the owner's Mac, which writes the zips' SHA-256 and version into INSTALL.md and README.md. The pasted link is INSTALL.md at the v<version> tag on raw.githubusercontent.com. INSTALL.md: show steps, ask yes/no before any command, curl the release, check SHA-256, install per user with no admin (macOS ~/Applications, Windows %LOCALAPPDATA%\\Programs + Start menu shortcut), clear the download mark (xattr / Unblock-File), write cli (and on macOS cliPath) into ~/Documents/Master Anything/app.json keeping other keys, open the app. Chosen over electron-builder installers (dmg/exe need clicks an agent cannot make) and over CI-built releases (not needed yet). Publishing a release stays a manual owner step.",
+      "status": "accepted",
+      "source": "owner 2026-12-09",
+      "recorded_at": "2026-12-09T15:45:41.721Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -1301,7 +1321,11 @@
         "INSTALL.md",
         "README.md",
         "scripts",
-        "test"
+        "test",
+        "package.json",
+        "package-lock.json",
+        "src/main/index.ts",
+        "src/main/storage/index.ts"
       ],
       "dependencies": [
         "T5-FINAL"
@@ -1334,13 +1358,15 @@
           "evidence": null
         }
       ],
-      "next_action": "Draft INSTALL.md with the owner.",
+      "next_action": "Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review.",
       "blocker": null,
       "notes": [],
       "failures": [],
-      "limitations": [],
+      "limitations": [
+        "Windows PowerShell blocks and the Intel slice of the universal macOS app are untested (no Windows machine, no Rosetta on the build Mac). AC-1 needs the published v0.1.0 release."
+      ],
       "created_at": "2026-12-08T17:38:00.275Z",
-      "updated_at": "2026-12-08T17:38:00.275Z",
+      "updated_at": "2026-12-09T15:53:17.547Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "SPEC.md": "46d98eb441a2fc42f46f2a51eaadba497256a10baffc73c09c8fb79f7e81cfcf",
@@ -2009,14 +2035,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T15:35:27.284Z",
+    "at": "2026-12-09T15:53:17.760Z",
     "revision": {
-      "commit": "58ae63d8f3bb48cda6f4bfe74a65fc04340e498c",
+      "commit": "71284b2cdd590c984132096a32b03418af529ebd",
       "dirty": true,
-      "source_hash": "03758be75712fa04bca5b3bdeb49c9cf3d1928a57e75de5b7fa15a448511d9ac"
+      "source_hash": "639080c48ec2edc6e04cac15fd08e4010c3237186e6d83f9235bc3a8d8fae9fc"
     },
     "active_task": "T6-INSTALL",
-    "next_action": "Draft INSTALL.md with the owner."
+    "next_action": "Owner re-approves the plan (stale after the T6 scope widening, DECISION-b1e03634), then run: genesis gate . T6-INSTALL. Owner publishes v0.1.0 (commit INSTALL.md hashes from npm run release, tag v0.1.0, upload dist/*.zip) and AC-1 is run on macOS with claude, codex and agy; then independent review."
   },
   "legacy": null
 }

@@ -1,7 +1,7 @@
 // One local folder per learning goal (FR-16, DECISION-2a74db7c). Every learner
 // message is appended to chat.jsonl the moment it is sent, and app.json names
 // the open goal, so reopening resumes exactly there (FR-17, NFR-2, AC-6).
-//   <root>/app.json                { lastGoal, cli }
+//   <root>/app.json                { lastGoal, cli, cliPath }
 //   <root>/<slug>/goal.json         { title, color, phase, createdAt }
 //   <root>/<slug>/chat.jsonl        one Message per line
 //   <root>/<slug>/resources/        learner files; the only path a CLI may read
@@ -90,3 +90,5 @@ export function setLastGoal(root: string, slug: string): void {
 
 // The CLI the install connected (FR-2, written by T6); Claude Code until then.
 export const appCli = (root: string): Cli => app(root).cli ?? 'claude';
+// macOS only: the CLI's full path, since an app opened from the Dock gets a bare PATH (INSTALL.md).
+export const appCliPath = (root: string): string | undefined => app(root).cliPath || undefined;

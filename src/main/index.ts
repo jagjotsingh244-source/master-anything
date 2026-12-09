@@ -2,17 +2,20 @@
 // and the probe, plan, teach and final phases.
 import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron';
 import { copyFileSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { basename, delimiter, dirname, extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { addMessage, appCli, createGoal, lastGoal, listGoals, openGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
+import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
 import { type Call, readProbe, readable, recordAnswer } from './probe/index.ts';
 import { advance, readPlan } from './plan/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
 
-// ponytail: prompts/ is read from the repo next to out/; T6 packaging must ship it beside the app.
+// prompts/ ships inside the packaged app beside out/ (scripts/release.mjs).
 const prompts = join(__dirname, '../../prompts');
 const busy = new Set<string>(); // goals with a model call running
+// The CLI's folder goes first on PATH; it usually holds node too, which npm-installed CLIs need.
+const cliPath = appCliPath(root);
+if (cliPath) process.env.PATH = dirname(cliPath) + delimiter + process.env.PATH;
 
 // Everything the window needs to draw itself; `current` undefined = "new goal" screen.
 // The probe's correct answers are sent only for questions already answered.
