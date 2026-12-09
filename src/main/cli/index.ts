@@ -1,7 +1,8 @@
 // One headless call to the learner's coding-agent CLI (FR-2, NFR-5).
 // Context and prompt go through stdin, so long contexts dodge the Windows
-// command-line limit. Default is text only; `folder` grants read-only access
-// to that goal folder so the CLI itself can read the learner's files.
+// command-line limit. Default is text only; `folder` lets claude and codex
+// read that goal folder and nothing else, so they read the learner's files
+// themselves. agy never reads files. No CLI may write or reach the network.
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
@@ -21,17 +22,23 @@ export function args(cli: Cli, folder?: string): string[] {
       '--tools', folder ? 'Read' : '', ...(folder ? ['--add-dir', folder] : [])];
   }
   if (cli === 'codex') {
-    // ponytail: codex has no "no tools" switch; read-only sandbox is the floor.
-    return ['exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--ephemeral',
-      ...(folder ? ['-C', folder] : []), '-'];
+    // A permission profile: read only system paths (:minimal) and the folder,
+    // write nothing. TOML literal strings keep Windows backslashes as-is.
+    // ponytail: a sandbox_mode in the learner's ~/.codex/config.toml overrides
+    // profiles; detect it if learners hit it.
+    const fs = [':minimal', ...(folder ? [folder] : [])]
+      .map((p) => `${p.includes("'") ? JSON.stringify(p) : `'${p}'`}='read'`).join(',');
+    return ['exec', '--skip-git-repo-check', '--ephemeral', '-c', "default_permissions='goal'",
+      '-c', `permissions.goal.filesystem={${fs}}`, ...(folder ? ['-C', folder] : []), '-'];
   }
   // agy does not read a plain prompt from stdin, only stream-json; '-p=' keeps
-  // -p from swallowing the next flag. The learner's own agy settings may
-  // auto-approve writes (proven live), so deny rules are set per call.
-  const deny = ['write_file(*)', 'command(*)', 'mcp(*)', 'read_url(*)', ...(folder ? [] : ['read_file(*)'])];
+  // -p from swallowing the next flag. Deny rules are set per call because the
+  // learner's agy settings may auto-approve writes (proven live). agy stays text
+  // only even with a folder: its deny/ask rules beat allow, so reads cannot be
+  // limited to one folder (DECISION in Genesis).
+  const deny = ['read_file(*)', 'write_file(*)', 'command(*)', 'mcp(*)', 'read_url(*)'];
   return ['--disable-slash-commands', '--sandbox', '--settings', JSON.stringify({ permissions: { deny } }),
-    '--input-format', 'stream-json',
-    '--output-format', 'stream-json', ...(folder ? ['--add-dir', folder] : []), '-p='];
+    '--input-format', 'stream-json', '--output-format', 'stream-json', '-p='];
 }
 
 function stdin(cli: Cli, text: string): string {

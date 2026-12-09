@@ -34,9 +34,10 @@ test('claude: text only, prompt and context on stdin', async () => {
   assert.equal(r.input, 'CTX\n\nQ');
 });
 
-test('codex: read-only sandbox, prompt from stdin', async () => {
+test('codex: reads system paths only, prompt from stdin', async () => {
   const r = await call({ cli: 'codex', prompt: 'Q' });
-  assert.deepEqual(r.argv, ['exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--ephemeral', '-']);
+  assert.deepEqual(r.argv, ['exec', '--skip-git-repo-check', '--ephemeral', '-c', "default_permissions='goal'",
+    '-c', "permissions.goal.filesystem={':minimal'='read'}", '-']);
   assert.equal(r.input, 'Q');
 });
 
@@ -48,16 +49,16 @@ test('agy: stream-json in, result event parsed out', async () => {
   assert.deepEqual(JSON.parse(r.input), { event: 'user', message: { role: 'user', content: 'CTX\n\nQ' } });
 });
 
-test('folder grants read-only access and is the cwd', async () => {
+test('folder: claude and codex may read only it; agy stays text only', async () => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'goal-')));
   const c = await call({ cli: 'claude', prompt: 'Q', folder: dir });
   assert.deepEqual(c.argv.slice(4), ['--tools', 'Read', '--add-dir', dir]);
   assert.equal(c.cwd, dir);
   const x = await call({ cli: 'codex', prompt: 'Q', folder: dir });
-  assert.deepEqual(x.argv.slice(-3), ['-C', dir, '-']);
+  assert.deepEqual(x.argv.slice(-4), [`permissions.goal.filesystem={':minimal'='read','${dir}'='read'}`, '-C', dir, '-']);
   const a = await call({ cli: 'agy', prompt: 'Q', folder: dir });
-  assert.deepEqual(a.argv.slice(-3), ['--add-dir', dir, '-p=']);
-  assert.ok(!a.argv.join(' ').includes('read_file'), 'agy may read when given a folder');
+  assert.ok(a.argv.join(' ').includes('read_file(*)') && !a.argv.includes(dir), 'agy never reads files');
+  assert.equal(a.cwd, dir);
 });
 
 test('non-zero exit rejects with stderr', async () => {
