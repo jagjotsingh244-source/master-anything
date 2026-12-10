@@ -1,11 +1,10 @@
 // The app window: goal list (rename and delete on right-click or double-click),
 // one conversation per goal (probe questions and the plan stay in it), the plan
-// panel, the teach chat, the final challenge and the knowledge graph. Matches the
+// panel, the teach chat, the final challenge and Second Brain (brain.tsx). Matches the
 // Editorial design (docs/DESIGN.md).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconAffiliate, IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconSearch, IconSettings, IconTrash, IconX, IconZoomIn, IconZoomOut, IconZoomReset } from '@tabler/icons-react';
-import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force';
+import { IconArrowUp, IconBrain, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconSettings, IconTrash, IconX } from '@tabler/icons-react';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/newsreader';
@@ -15,7 +14,8 @@ import 'katex/dist/katex.min.css';
 import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Concept, Plan } from '../../main/plan/index.ts';
-import type { Idea, Knowledge } from '../../main/knowledge/index.ts';
+import type { Answer as BrainAnswer, Knowledge } from '../../main/knowledge/index.ts';
+import { SecondBrain } from './brain.tsx';
 import { Rich } from './rich.tsx';
 import { streaming } from './text.ts';
 import './styles.css';
@@ -36,7 +36,8 @@ declare global {
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
-    forget(id: string): Promise<Knowledge>; addIdeas(): Promise<Knowledge>; onGraph(f: () => void): () => void;
+    forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; ask(q: string): Promise<BrainAnswer>;
+    note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
     onPartial(f: (slug: string, text: string) => void): () => void;
     models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string }): Promise<State>;
   } }
@@ -118,6 +119,13 @@ function App() {
     else if (planNew && planCard.current) planCard.current.scrollIntoView({ block: 'start' });
     else end.current?.scrollIntoView();
   }, [chat.length, s?.current, working, asking, shown, probe?.answers.length, planNew, view]);
+  // Where I learned it (Second Brain) opens a chat at the start of that lesson.
+  const [jump, setJump] = useState<number>();
+  useEffect(() => {
+    if (jump === undefined || view !== 'goal') return;
+    document.getElementById(`concept-${jump}`)?.scrollIntoView({ block: 'start' });
+    setJump(undefined);
+  }, [jump, chat.length, s?.current, view]);
   // While a reply is written, follow it only if the learner has not scrolled up to read.
   useEffect(() => {
     const box = end.current?.parentElement;
@@ -178,7 +186,7 @@ function App() {
   const startLearning = act(window.api.start);
   const newChallenge = async () => { setWorking(true); await act(window.api.retake)(); setWorking(false); };
   const lastTutor = chat.findLastIndex((m) => m.role === 'tutor');
-  const head = (i: number) => plan && <p className="concept-head"><span className="kicker">CONCEPT {i + 1} OF {plan.concepts.length}</span>
+  const head = (i: number) => plan && <p className="concept-head" id={`concept-${i}`}><span className="kicker">CONCEPT {i + 1} OF {plan.concepts.length}</span>
     <span className="concept-name">{plan.concepts[i]?.name}</span></p>;
 
   // One saved message. Every tutor message sits in a box (owner, DECISION-0240f5b5).
@@ -206,7 +214,7 @@ function App() {
           <IconPlus size={16} stroke={1.75} />New goal
         </button>
         <button className={'item new' + (view === 'knowledge' ? ' selected' : '')} onClick={() => setView('knowledge')}>
-          <IconAffiliate size={16} stroke={1.75} />Knowledge graph
+          <IconBrain size={16} stroke={1.75} />Second Brain
         </button>
         {s.goals.length > 0 && <div className="label">GOALS</div>}
         {s.goals.map(({ slug, goal }) => renaming?.slug === slug ? (
@@ -237,7 +245,9 @@ function App() {
           try { stay(await window.api.remove(menu.slug, keep)); } catch (e) { fail(e); }
         }} />}
 
-      {view === 'knowledge' ? <KnowledgeView goals={s.goals.map((g) => g.slug + g.goal.name).join()} onOpen={open} /> : !s.current ? (
+      {view === 'knowledge' ? <SecondBrain goals={s.goals.map((g) => g.slug + g.goal.name).join()} cli={providers.find(([id]) => id === s.cli)?.[1] ?? 'AI'}
+        onOpen={async (slug, concept) => { await open(slug); setJump(concept); }}
+        onLearn={async (text) => { await open(); setDraft(text); }} /> : !s.current ? (
         <main className="page hero" onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); addFiles([...e.dataTransfer.files].map(window.api.pathOf)); }}>
           <h1>What do you want to <i>master</i>?</h1>
@@ -492,7 +502,7 @@ function PlanCard({ plan, goal, now, anchor }: { plan: Plan; goal: string; now: 
 }
 
 // The goal menu (right-click or double-click a goal): rename, or delete after saying
-// where the goal goes, with the choice to drop its ideas from the knowledge graph.
+// where the goal goes, with the choice to drop its ideas from Second Brain.
 function GoalMenu({ at, name, onClose, onRename, onDelete }: {
   at: { slug: string; x: number; y: number }; name: string; onClose(): void; onRename(): void; onDelete(keep: boolean): void;
 }) {
@@ -516,7 +526,7 @@ function GoalMenu({ at, name, onClose, onRename, onDelete }: {
         <p className="q">Delete “{name}”?</p>
         <p className="d">Its chat, plan and files move to the {bin}.</p>
         {count > 0 && <label className="check"><input type="checkbox" checked={drop} onChange={(e) => setDrop(e.target.checked)} />
-          <span>Also remove its {count} {count === 1 ? 'idea' : 'ideas'} from your knowledge graph</span></label>}
+          <span>Also remove its {count} {count === 1 ? 'idea' : 'ideas'} from your Second Brain</span></label>}
         <div className="row">
           <button className="secondary" autoFocus onClick={onClose}>Cancel</button>
           <button className="primary danger" onClick={() => onDelete(!drop)}>Move to {bin}</button>
@@ -527,252 +537,5 @@ function GoalMenu({ at, name, onClose, onRename, onDelete }: {
 }
 
 const bin = navigator.platform.startsWith('Win') ? 'Recycle Bin' : 'Trash';
-
-type GNode = SimulationNodeDatum & { id: string; cluster: string; idea?: Idea };
-type GEdge = { source: GNode; target: GNode; arrow: boolean; chain: number };
-type View = { k: number; x: number; y: number }; // screen = world × k + (x, y)
-
-// Learnharness's force set, at its defaults: links 40 long (20 into a junction), charge −240,
-// a pull of 0.12 to the middle and of 0.15 to the middle of each goal's own ideas. Ideas start
-// in a sunflower spiral around their goal's spot, so the same graph lays out the same way.
-function layout(k: Knowledge) {
-  const clusters = k.sources.map((s) => s.id).filter((id) => k.ideas.some((n) => n.from[0] === id));
-  const placed = new Map<string, number>();
-  const nodes: GNode[] = k.ideas.map((idea) => {
-    const c = clusters.indexOf(idea.from[0]), j = placed.get(idea.from[0]) ?? 0;
-    placed.set(idea.from[0], j + 1);
-    const t = (2 * Math.PI * c) / clusters.length, r = clusters.length > 1 ? 150 : 0;
-    return { id: idea.id, cluster: idea.from[0], idea,
-      x: Math.cos(t) * r + 14 * Math.sqrt(j) * Math.cos(j * 2.4), y: Math.sin(t) * r + 14 * Math.sqrt(j) * Math.sin(j * 2.4) };
-  });
-  const at = new Map(nodes.map((n) => [n.id, n]));
-  const edges: { source: string; target: string; arrow: boolean; chain: number }[] = [];
-  k.chains.forEach((c, i) => {
-    const to = at.get(c.conclusion);
-    if (!to || c.premises.some((p) => !at.has(p))) return;
-    if (c.premises.length === 1) { edges.push({ source: c.premises[0], target: c.conclusion, arrow: true, chain: i }); return; }
-    // Premises that only give the conclusion together meet at a junction dot first.
-    const ps = c.premises.map((p) => at.get(p)!);
-    const j: GNode = { id: 'j' + i, cluster: to.cluster,
-      x: (to.x! + ps.reduce((s, p) => s + p.x!, 0) / ps.length) / 2 + 3, y: (to.y! + ps.reduce((s, p) => s + p.y!, 0) / ps.length) / 2 + 3 };
-    nodes.push(j);
-    for (const p of c.premises) edges.push({ source: p, target: j.id, arrow: false, chain: i });
-    edges.push({ source: j.id, target: c.conclusion, arrow: true, chain: i });
-  });
-  const pull = (alpha: number) => {
-    const mid = new Map<string, { x: number; y: number; n: number }>();
-    for (const n of nodes) { const m = mid.get(n.cluster) ?? { x: 0, y: 0, n: 0 }; m.x += n.x!; m.y += n.y!; m.n++; mid.set(n.cluster, m); }
-    for (const n of nodes) {
-      const m = mid.get(n.cluster)!;
-      if (m.n > 1) { n.vx! += (m.x / m.n - n.x!) * 0.15 * alpha; n.vy! += (m.y / m.n - n.y!) * 0.15 * alpha; }
-    }
-  };
-  forceSimulation(nodes)
-    .force('link', forceLink<GNode, SimulationLinkDatum<GNode>>(edges).id((d) => d.id)
-      .distance((l) => ((l.source as GNode).idea && (l.target as GNode).idea ? 40 : 20)))
-    .force('charge', forceManyBody().strength(-240))
-    .force('x', forceX(0).strength(0.12)).force('y', forceY(0).strength(0.12))
-    .force('cluster', pull)
-    .stop().tick(300);
-  const xs = nodes.map((n) => n.x!), ys = nodes.map((n) => n.y!);
-  const box = { x: Math.min(...xs) - 30, y: Math.min(...ys) - 12, w: Math.max(...xs) - Math.min(...xs) + 60, h: Math.max(...ys) - Math.min(...ys) + 30 };
-  return { nodes, edges: edges as unknown as GEdge[], clusters, box };
-}
-
-// A label in at most two short lines.
-function lines(text: string, max: number): string[] {
-  const out = [''];
-  for (const w of text.split(' ')) {
-    if (out.at(-1)!.length + w.length + 1 <= max || !out.at(-1)) out[out.length - 1] = (out.at(-1) + ' ' + w).trim();
-    else if (out.length < 2) out.push(w);
-    else { out[1] = out[1].replace(/[\s,.;:]*$/, '') + '…'; break; }
-  }
-  return out.map((l) => (l.length > max + 2 ? l.slice(0, max) + '…' : l));
-}
-
-// Learnharness's viewport rule: fully zoomed out is the fit, and there the view is centred,
-// below the controls that float over the top of the canvas.
-const fitView = (b: { x: number; y: number; w: number; h: number }, w: number, h: number): View => {
-  const k = Math.min((w - 40) / b.w, (h - 110) / b.h, 6);
-  return { k, x: (w - b.w * k) / 2 - b.x * k, y: 70 + (h - 110 - b.h * k) / 2 - b.y * k };
-};
-const LABEL = 3.2; // world units; labels fade in from 7 to 9px on screen, and goal names fade out
-
-// The ideas every goal taught and the reasoning between them (src/main/knowledge), drawn the
-// way learnharness draws its graph: each goal a soft cloud in its colour, an arrow from what
-// an idea follows from, joint reasons meeting at a dot. Wheel or pinch to zoom, drag to move.
-function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string): void }) {
-  const [k, setK] = useState<Knowledge>();
-  const [pick, setPick] = useState<string>();
-  const [sure, setSure] = useState(false); // removing a deleted goal's ideas asks once more
-  const [query, setQuery] = useState(''); // learnharness's node search: only ideas that match stay
-  const [size, setSize] = useState<{ w: number; h: number }>();
-  const [view, setView] = useState<View>();
-  const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ x: number; y: number; moved: boolean }>(undefined);
-  const watch = useRef<ResizeObserver>(undefined);
-  useEffect(() => {
-    const load = () => window.api.knowledge().then(setK);
-    load();
-    setPick(undefined);
-    return window.api.onGraph(load); // ideas arrive while the learner is taught
-  }, [goals]);
-  useEffect(() => setSure(false), [pick]);
-  const g = useMemo(() => (k?.ideas.length ? layout(k) : undefined), [k]);
-  const fit = g && size ? fitView(g.box, size.w, size.h) : undefined;
-  useEffect(() => setView(fit), [fit?.k, fit?.x, fit?.y]); // a new graph or window size starts at the fit
-  const measure = useCallback((el: HTMLDivElement | null) => {
-    watch.current?.disconnect();
-    if (!el) return;
-    watch.current = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
-    watch.current.observe(el);
-  }, []);
-  const zoom = useCallback((factor: number, at?: { x: number; y: number }) => setView((v) => {
-    if (!v || !fit) return v;
-    const z = Math.min(Math.max(v.k * factor, fit.k), fit.k * 8);
-    if (z <= fit.k) return fit;
-    const p = at ?? { x: size!.w / 2, y: size!.h / 2 };
-    return { k: z, x: p.x - (p.x - v.x) * (z / v.k), y: p.y - (p.y - v.y) * (z / v.k) };
-  }), [fit?.k, fit?.x, fit?.y, size?.w, size?.h]);
-  useEffect(() => { // a wheel listener that may cancel scrolling (React's is passive)
-    const el = svg.current;
-    if (!el) return;
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const r = el.getBoundingClientRect();
-      zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), { x: e.clientX - r.left, y: e.clientY - r.top });
-    };
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => el.removeEventListener('wheel', wheel);
-  }, [zoom, g]);
-  if (!k) return <main className="page" />;
-  const source = (id: string) => k.sources.find((x) => x.id === id) ?? { id, name: 'A deleted goal', color: '#8A857A', deleted: true };
-  const shown = k.sources.filter((s) => k.ideas.some((n) => n.from.includes(s.id)));
-  const count = (id: string) => k.ideas.filter((n) => n.from.includes(id)).length;
-  const only = (id: string) => k.ideas.filter((n) => n.from.length === 1 && n.from[0] === id).length;
-  const status = k.adding ? <span className="adding">Adding ideas from “{k.adding}”…</span>
-    : k.pending > 0 ? <span className="adding">{k.pending} taught {k.pending === 1 ? 'concept isn’t' : 'concepts aren’t'} in the graph yet
-      <button className="link" onClick={async () => setK(await window.api.addIdeas())}>Add {k.pending === 1 ? 'it' : 'them'}</button></span> : null;
-  const v = view ?? fit;
-  // What the picked idea follows from and leads to: its chains, their ideas and junctions.
-  const chains = pick ? k.chains.flatMap((c, i) => (c.conclusion === pick || c.premises.includes(pick) ? [i] : [])) : [];
-  const near = new Set(pick ? [pick, ...chains.flatMap((i) => [k.chains[i].conclusion, ...k.chains[i].premises, 'j' + i])] : []);
-  const chosen = k.ideas.find((n) => n.id === pick);
-  const name = (id: string) => k.ideas.find((n) => n.id === id)?.name ?? '';
-  const shownLabels = v ? Math.min(Math.max((LABEL * v.k - 7) / 2, 0), 1) : 1;
-  const tap = (f: () => void) => () => { if (!drag.current?.moved) f(); };
-  const q = query.trim().toLowerCase();
-  const seen = (n: GNode): boolean => !q || (n.idea ? (n.idea.name + ' ' + n.idea.statement).toLowerCase().includes(q)
-    : g!.edges.every((e) => (e.target !== n || seen(e.source)) && (e.source !== n || seen(e.target))));
-  const matches = q && g ? g.nodes.filter((n) => n.idea && seen(n)).length : 0;
-  return (
-    <main className="page knowledge">
-      <header className="top"><span>Knowledge graph</span>
-        <span>{status}
-          {g && <span className="pill search"><IconSearch size={13} stroke={1.75} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search ideas…" aria-label="Search ideas" spellCheck={false} />
-            {q && <span className="n">{matches ? matches : 'No matching ideas'}</span>}</span>}
-          <span className="pill">{k.ideas.length} {k.ideas.length === 1 ? 'idea' : 'ideas'} from {shown.length} {shown.length === 1 ? 'goal' : 'goals'}</span></span></header>
-      {!g ? (
-        <div className="empty"><h1>Nothing here <i>yet</i></h1>
-          <p>Each time you finish a concept, the ideas it taught appear here, with arrows for the reasoning that links them, across all your goals.</p></div>
-      ) : (
-        <div className="graph" ref={measure}>
-          {v && <svg ref={svg} aria-label="Your knowledge graph" className={fit && v.k > fit.k ? 'zoomed' : ''}
-            onPointerDown={(e) => { if (e.button === 0) drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
-            onPointerMove={(e) => {
-              const d = drag.current;
-              if (!d || !(e.buttons & 1) || !fit || v.k <= fit.k) return; // at the fit there is nothing to move
-              if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
-              if (!d.moved) svg.current?.setPointerCapture(e.pointerId);
-              d.moved = true;
-              const dx = e.clientX - d.x, dy = e.clientY - d.y;
-              setView((w) => w && { ...w, x: w.x + dx, y: w.y + dy });
-              d.x = e.clientX; d.y = e.clientY;
-            }}
-            onPointerUp={() => setTimeout(() => (drag.current = undefined))}
-            onClick={tap(() => setPick(undefined))}>
-            <defs>
-              <filter id="cloud" filterUnits="userSpaceOnUse" x={g.box.x - 200} y={g.box.y - 200} width={g.box.w + 400} height={g.box.h + 400}>
-                <feGaussianBlur stdDeviation="16" />
-              </filter>
-            </defs>
-            <g transform={`translate(${v.x},${v.y}) scale(${v.k})`}>
-              <g className="clouds">{g.clusters.map((c) => (
-                <g key={c} filter="url(#cloud)" fill={source(c).color} stroke={source(c).color}>
-                  {g.nodes.filter((n) => n.cluster === c).map((n) => <circle key={n.id} cx={n.x} cy={n.y} r={20} />)}
-                  {g.edges.filter((e) => e.source.cluster === c && e.target.cluster === c).map((e, i) =>
-                    <line key={i} x1={e.source.x} y1={e.source.y} x2={e.target.x} y2={e.target.y} strokeWidth={40} strokeLinecap="round" />)}
-                </g>))}
-              </g>
-              {g.edges.map((e, i) => {
-                const faint = (pick && !chains.includes(e.chain) ? ' faint' : '') + (!seen(e.source) || !seen(e.target) ? ' hidden' : '');
-                const dx = e.target.x! - e.source.x!, dy = e.target.y! - e.source.y!, len = Math.hypot(dx, dy) || 1;
-                const ux = dx / len, uy = dy / len, r = e.target.idea ? (e.target.idea.from.length > 1 ? 3.6 : 2) : 0.9;
-                const tx = e.target.x! - ux * (r + 0.4), ty = e.target.y! - uy * (r + 0.4);
-                return (<g key={i} className={'reason' + faint}>
-                  <line x1={e.source.x} y1={e.source.y} x2={e.arrow ? tx - ux * 2 : e.target.x} y2={e.arrow ? ty - uy * 2 : e.target.y} />
-                  {e.arrow && <path d={`M${tx},${ty}L${tx - ux * 2.6 - uy * 1.2},${ty - uy * 2.6 + ux * 1.2}L${tx - ux * 2.6 + uy * 1.2},${ty - uy * 2.6 - ux * 1.2}Z`} />}
-                </g>);
-              })}
-              {g.nodes.map((n) => !n.idea ? <circle key={n.id} className={'junction' + (pick && !near.has(n.id) ? ' faint' : '') + (seen(n) ? '' : ' hidden')} cx={n.x} cy={n.y} r={0.9} /> : (
-                <g key={n.id} className={'idea' + (pick && !near.has(n.id) ? ' faint' : '') + (pick === n.id ? ' picked' : '') + (n.idea.from.length > 1 ? ' shared' : '') + (seen(n) ? '' : ' hidden')}
-                  transform={`translate(${n.x},${n.y})`} data-goal={n.cluster}
-                  onClick={(e) => { e.stopPropagation(); tap(() => setPick(n.id))(); }}
-                  tabIndex={0} role="button" aria-label={n.idea.name}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(n.id); } }}>
-                  <title>{n.idea.name}</title>
-                  {n.idea.from.length > 1 && <circle className="ring" r={3.6} />}
-                  <circle r={n.idea.from.length > 1 ? 2.4 : 2} />
-                  <text y={n.idea.from.length > 1 ? 7.6 : 6.2} className="ilabel" style={{ fontSize: LABEL, opacity: shownLabels }}>
-                    {lines(n.idea.name, 18).map((t, i) => <tspan key={i} x={0} dy={i ? '1.15em' : 0}>{t}</tspan>)}
-                  </text>
-                </g>))}
-              <g className="names" style={{ opacity: 1 - shownLabels }}>{g.clusters.map((c) => {
-                const mine = g.nodes.filter((n) => n.cluster === c);
-                return <text key={c} fill={source(c).color} x={mine.reduce((s, n) => s + n.x!, 0) / mine.length} y={mine.reduce((s, n) => s + n.y!, 0) / mine.length}
-                  style={{ fontSize: 15 / v.k, strokeWidth: 4 / v.k }}>{source(c).name}</text>;
-              })}</g>
-            </g>
-          </svg>}
-          <ul className="legend">
-            {shown.map((x) => (<li key={x.id}><span className="dot" style={{ background: x.color }} />{x.name}
-              <span className="n">{count(x.id)}{x.deleted ? ' · deleted goal' : ''}</span></li>))}
-            <li className="key"><span><span className="k arrow" />follows from</span><span><span className="k junction" />reasons together</span>
-              <span><span className="k shared" />taught by 2+ goals</span></li>
-          </ul>
-          <div className="zoom">
-            <button aria-label="Zoom in" onClick={() => zoom(1.5)}><IconZoomIn size={16} stroke={1.75} /></button>
-            <button aria-label="Zoom out" onClick={() => zoom(1 / 1.5)}><IconZoomOut size={16} stroke={1.75} /></button>
-            <button aria-label="Fit the graph" onClick={() => setView(fit)}><IconZoomReset size={16} stroke={1.75} /></button>
-          </div>
-          {chosen && (() => {
-            const home = chosen.from.map(source);
-            const live = home.find((s) => !s.deleted);
-            const from = k.chains.filter((c) => c.conclusion === chosen.id);
-            const to = [...new Set(k.chains.filter((c) => c.premises.includes(chosen.id)).map((c) => c.conclusion))];
-            const go = (id: string) => <button className="link" onClick={() => setPick(id)}>{name(id)}</button>;
-            return (
-              <aside className="detail">
-                <span className="from">{home.map((s) => <span key={s.id}><span className="dot" style={{ background: s.color }} />{s.name}{s.deleted ? ' · deleted goal' : ''}</span>)}</span>
-                <h3>{chosen.name}</h3>
-                <p className="statement">{chosen.statement}</p>
-                {from.length > 0 && <p className="linked">Follows from {from.map((c, i) => <span key={i}>{i ? '; or from ' : ''}
-                  {c.premises.map((p, j) => <span key={p}>{j ? ' and ' : ''}{go(p)}</span>)}</span>)}.</p>}
-                {to.length > 0 && <p className="linked">Leads to {to.map((id, i) => <span key={id}>{i ? ', ' : ''}{go(id)}</span>)}.</p>}
-                {live ? <button className="secondary" onClick={() => onOpen(live.id)}>Open goal</button>
-                  : !sure ? <button className="secondary" onClick={() => setSure(true)}>Remove from graph…</button>
-                  : <div className="row"><p className="ask">Remove the {only(home[0].id)} ideas only “{home[0].name}” taught from your graph?</p>
-                    <button className="secondary" autoFocus onClick={() => setSure(false)}>Cancel</button>
-                    <button className="primary danger" onClick={async () => { setK(await window.api.forget(home[0].id)); setPick(undefined); }}>Remove</button>
-                  </div>}
-              </aside>
-            );
-          })()}
-        </div>
-      )}
-    </main>
-  );
-}
 
 createRoot(document.getElementById('root')!).render(<App />);

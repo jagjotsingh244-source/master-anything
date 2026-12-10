@@ -2,7 +2,7 @@
 // and the probe, plan, teach and final phases.
 import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron';
 import { execFile } from 'node:child_process';
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
@@ -11,7 +11,7 @@ import { addMessage, appChoice, appCli, appCliPath, createGoal, saveSettings, la
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, evidence, readPlan } from './plan/index.ts';
-import { build, forget, knowledge, removeGoal } from './knowledge/index.ts';
+import { forget, knowledge, lookup, markdown, removeGoal, update } from './knowledge/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
 
@@ -102,9 +102,20 @@ ipcMain.handle('remove', async (_e, slug: string, keep: boolean) => {
 });
 ipcMain.handle('knowledge', () => knowledge(root));
 ipcMain.handle('forget', (_e, id: string) => { forget(root, String(id)); return knowledge(root); });
-// The graph fills in beside the teaching (src/main/knowledge): the window hears when it changes.
+// Second Brain (src/main/knowledge) changes only when the learner presses Update (FR-25):
+// the window hears as each lesson goes in.
 const changed = () => { for (const w of BrowserWindow.getAllWindows()) w.webContents.send('graph'); };
-ipcMain.handle('add-ideas', () => { build({ root, cli: appCli(root), prompts }, undefined, changed); return knowledge(root); });
+ipcMain.handle('update', () => { update({ root, cli: appCli(root), prompts }, changed); return knowledge(root); });
+ipcMain.handle('ask', (_e, q: string) => lookup({ root, cli: appCli(root), prompts }, String(q)));
+// Notes are made from graph.json when asked (DECISION-SB-P05): one idea's, or all of them.
+ipcMain.handle('note', (_e, id: string) => markdown(root, String(id)));
+ipcMain.handle('save-note', async (e, id?: string, name?: string) => {
+  const w = BrowserWindow.fromWebContents(e.sender)!;
+  const file = (String(name ?? 'Second Brain').replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Note') + '.md';
+  const r = await dialog.showSaveDialog(w, { defaultPath: join(app.getPath('downloads'), file), filters: [{ name: 'Markdown', extensions: ['md'] }] });
+  if (!r.canceled && r.filePath) writeFileSync(r.filePath, markdown(root, id === undefined ? undefined : String(id)));
+  return !r.canceled;
+});
 // One model call at a time per goal: whichever the goal waits on, or a New challenge.
 // The reply so far goes to the window as it is written (NFR-7).
 const call = (run: (c: Call) => Promise<void>) =>
@@ -115,7 +126,7 @@ const call = (run: (c: Call) => Promise<void>) =>
     try { await run({ root, slug, cli: appCli(root), prompts, onText }); } finally { busy.delete(slug); }
     return state(slug);
   };
-ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); build(c, c.slug, changed); await final(c); }));
+ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));
 ipcMain.handle('retake', call(retake));
 
 // Saved web images: ma-image://goal/<goal>/<file>, served only from that goal's images/ folder.
