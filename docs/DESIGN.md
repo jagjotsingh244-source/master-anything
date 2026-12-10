@@ -4,7 +4,7 @@ Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Edi
 
 ## Layout
 
-Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph.
+Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph. v0.4 (2026-12-10) rebuilt the knowledge graph on learnharness's mechanism and look, used with its authors' permission (DECISION-619e3889).
 
 ```
 +-------------+-------------------------------------------+
@@ -13,6 +13,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 |             |                                           |
 | + New goal  |  chat column (max ~760px, centred)        |
 | ∴ Knowledge |                                           |
+|   graph     |                                           |
 | GOALS       |                                           |
 | ● Goal one  |                                           |
 | ● Goal two  |                                           |
@@ -21,7 +22,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 +-------------+-------------------------------------------+
 ```
 
-- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). The CLI status sits at the bottom.
+- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge graph", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). The CLI status sits at the bottom.
 - **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
 - Light theme only. There is no dark mode and no theme toggle.
@@ -47,6 +48,11 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 | `ok` | `#5E7D6A` | CLI connected, success |
 | `warn` | `#BA7517` | CLI reconnecting |
 | `error` | `#A32D2D` | CLI failed |
+| `night` | `#141414` | knowledge graph canvas (after learnharness) |
+| `night-card` | `#1C1C1C` | cards floating over the graph |
+| `night-ink` | `#E6E6E6` | ideas, and text on the graph |
+| `night-muted` | `#8D8D8D` | reasons (lines), and quiet text on the graph |
+| `night-line` | `#434343` | borders of the graph's cards |
 
 Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`.
 
@@ -138,16 +144,19 @@ Clicking it opens a small card with the CLI name, version, status and a **Try ag
 ### 7. Goal menu (v0.3)
 Right-clicking or double-clicking a goal in the sidebar opens a menu at the pointer: **Rename** (pencil icon) and **Delete…** (trash icon, in `error`).
 - Rename turns the goal's row into a field with the name selected. Enter or clicking away saves, and Escape cancels. The name is only the label in the window. Every model call still gets the goal as first written, and hovering a renamed goal shows it.
-- Delete… turns the menu into a card: "Delete “Goal”?" in Instrument Serif at 19px, then "Its chat, plan and files move to the Trash." If the goal has concepts in the knowledge graph, a checkbox says "Also remove its 5 concepts from your knowledge graph", unticked by default. **Cancel** is secondary, and **Move to Trash** is primary in `error`. On Windows it says Recycle Bin.
+- Delete… turns the menu into a card: "Delete “Goal”?" in Instrument Serif at 19px, then "Its chat, plan and files move to the Trash." If the goal taught ideas no other goal did, a checkbox says "Also remove its 9 ideas from your knowledge graph", unticked by default. **Cancel** is secondary, and **Move to Trash** is primary in `error`. On Windows it says Recycle Bin.
 
-### 8. Knowledge graph (v0.3)
-**Knowledge** in the sidebar shows every concept the learner learned, or showed they already knew, across all goals. The top bar says `20 concepts from 3 goals`.
-- Each concept is a dot in its goal's colour: filled when learned, a ring when already known. Labels are 11.5px Inter, two lines at most, with the full name on hover.
-- Each goal is a larger ring at the end of its chain of concepts, labelled in Instrument Serif. A deleted goal whose concepts were kept has a dashed ring.
-- Concepts link in their plan's order, in the goal's colour. A dashed grey line links concepts from any goal whose names share key words. A dotted line joins each chain to its goal.
-- A legend card at the top right lists the goals with their counts and explains the marks.
-- Clicking a concept dims everything it does not touch and opens a box card at the bottom left: its goal, its name, whether it was learned or already known, its line from the plan, what it connects to, and **Open goal**. For a deleted goal the card offers **Remove from graph…** instead, which asks once more ("Remove this goal's 5 concepts from your graph?", **Cancel**, and **Remove** in `error`).
-- With nothing learned yet: "Nothing here *yet*" and one line on what will appear.
+### 8. Knowledge graph (v0.4, after learnharness)
+**Knowledge graph** in the sidebar shows the ideas the tutor taught and the reasoning between them, across all goals. It looks like learnharness's graph, used with its authors' permission: a dark `night` canvas that fills the pane, with the controls floating over it in small cards (`night-card` at 85%, a `night-line` border, 12px corners, a soft shadow and a blur behind). The rest of the window keeps its light theme.
+- At the top: "Knowledge graph" on the left; on the right a search card, "Search ideas…", and a card saying `33 ideas from 2 goals`. While ideas are added a line before them says `Adding ideas from “Concept”…`, and concepts finished before 0.4 show `2 taught concepts aren’t in the graph yet` with an **Add them** link.
+- Searching keeps only the ideas whose name or statement holds the words, with the reasons between them; the card counts them, or says "No matching ideas".
+- Every idea is the same small `night-ink` dot. Each goal is a soft blurred cloud in its goal colour (brightened, at 20%) that follows its ideas and reasons. An idea taught by two or more goals has a thin ring around it.
+- An arrow, in `night-muted`, means an idea follows from another. Ideas that only give a conclusion together meet at a small junction dot, with one arrow on to the conclusion.
+- Idea names are small Inter 500 with a `night` halo and fade in as you zoom (from 7 to 9px on screen). Goal names, in Inter 500 in a light shade of the goal colour at the centre of each cloud, fade out as they do. The fit leaves room for the top cards.
+- The wheel or the buttons at the bottom right zoom from the fit to eight times it; dragging pans once zoomed, and **Fit the graph** goes back.
+- Hovering an idea gives it a soft white glow. Clicking one fades everything it does not touch and opens a card at the bottom left: the goals that taught it, its name in Inter 500 at 17px, its statement, "Follows from A and B; or from C." and "Leads to X, Y.", each name a link that picks that idea, and **Open goal**. For a deleted goal's idea the card offers **Remove from graph…**, which asks once more ("Remove the 9 ideas only “Goal” taught from your graph?", **Cancel**, and **Remove** in `error`).
+- A legend card at the top right, below the top cards, lists the goals with their counts (a deleted one says so) and explains the marks: follows from, reasons together, taught by 2+ goals.
+- With nothing taught yet: "Nothing here *yet*" on the dark canvas and one line on what will appear.
 
 ## Voice
 

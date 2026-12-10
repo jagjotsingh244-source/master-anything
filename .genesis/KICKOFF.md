@@ -17,10 +17,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 4089e4a73269ad428f650e1cad512d21d111a6ab860f5855b6a1df6a440a6dd4. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 78b34a6861f17bb261bd4aec8130f4143763c3859b56b84cde47bb28a0b2b385. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-8cd3ce84: Owner answers for the v0.4 graph and screenshots
+- DECISION-619e3889: Knowledge graph follows learnharness's mechanism, with credit
 - DECISION-4dec26ae: Owner reviews T8, T9 and T10 together at the end
-- DECISION-c3fe8619: README with real screenshots
-- DECISION-92cf5c46: App icon: a path that spells M
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

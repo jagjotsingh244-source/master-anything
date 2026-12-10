@@ -2,67 +2,75 @@
 
 # Master Anything
 
-A desktop app that helps one person master any topic. It finds where your understanding ends, builds an ordered plan to your goal, and teaches each concept through your own reasoning until you actually understand it. A knowledge graph keeps every concept you learn, across all your goals.
+A desktop app that teaches you any topic properly, through the coding agent you already have. It finds where your understanding stops, plans a path from there to your goal, and teaches one concept at a time through your own reasoning, with your own files as the examples. A final challenge then checks you can use what you learned on problems you haven't seen. Every idea you're taught joins a knowledge graph that grows across all your goals.
 
-It runs on the coding-agent CLI you already have (Claude Code, Codex or Antigravity), so there is no account, no API key and no Master Anything server. Your goals, plans and chats stay in plain files on your computer.
+It runs on Claude Code, Codex or Antigravity, so there's no account, no API key and no Master Anything server. Your goals, plans and chats stay in plain files on your computer.
 
-![Teaching a concept: a short story with a drop cap, under the concept's name](docs/screenshots/teach-story.png)
+![A teaching story under the concept "Why some languages need more tokens": a sign shop whose stamp box has whole-word stamps for English but single letters for Gurmukhi, so the same sign costs three times more in Punjabi](docs/screenshots/teach-story.png)
 
 ## See it work
 
-These screenshots come from one real run with Claude Code. The goal was "Speed up the slow queries in my Postgres app", with three files of the learner's own: a Markdown note, a team-call transcript and a two-page PDF guide. Every tutor message, question and verdict is what Claude Code wrote in that run. The learner's side was typed by a test script playing the learner.
+Every screenshot here comes from one real run with Claude Code. The learner is a developer whose customer-support bot forgets order numbers, costs about three times more in Punjabi and Hindi, and sometimes makes up refund policies. Their goal was "Understand how LLMs like ChatGPT and Claude work", and they added two files of their own: an exported team thread about the bot, and their notes on attention from a transformer explainer.
+
+Everything the tutor says in these shots is what Claude Code wrote in that run. The learner's side was typed by a script playing the learner. Two shots differ, and say so below: the streaming shot is a replay, and the knowledge graph is sample data.
 
 ### Finding where you are
 
-![A probe question with four options, I don't know, a confidence slider and a reason](docs/screenshots/probe.png)
+![Probe question 3 of 13: what attention does when the model links "it" to "animal", with four options, I don't know, a confidence slider set to Unsure and the learner's reason](docs/screenshots/probe.png)
 
-After one clarifying question, the probe asks 5 to 10 multiple-choice questions, or up to 15 for a big goal. Each has an "I don't know" option, a "How sure are you?" slider and a short reason, so a lucky guess does not count as knowing. Answered questions stay in the conversation, showing your choice, the right answer, how sure you were and why.
+After one clarifying question (here: is this for fixing the bot in the thread, or out of interest?), the probe asks 5 to 10 multiple-choice questions, or up to 15 for a big goal. This one asked 13. Each comes with "I don't know", a "How sure are you?" slider and a one-line reason, so a lucky guess doesn't count as knowing. Answered questions stay in the conversation with your choice, the right answer, how sure you were and why.
 
 ### Your plan
 
-![The plan in the chat: the concepts to learn on a path to the goal, the known ones branching off, each with what the probe showed](docs/screenshots/plan.png)
+![The plan in the chat: 9 concepts to learn and 6 already known, each with how it serves the goal and what the probe showed](docs/screenshots/plan.png)
 
-When the probe ends, the plan appears in the chat as a path to your goal. The concepts to learn sit on it in order, and what you already know branches off it. Under each concept is the plan's line on how it serves your goal, then, in italics, what your probe answer on it showed. So you can see why each concept is in or left out: only a right answer, given fairly sure or certain, with reasoning that shows why, counts as known. The Plan button shows the same path at any time.
+The plan appears in the chat as a path to your goal: the concepts to learn, each after the ones it builds on, with what you already know branching off. Under each concept is how it serves your goal and, in italics, what your probe answer showed. A concept counts as known only when your answer was right, you were fairly sure or certain, and your reasoning showed why. Here "Tokens and tokenization" is known. "Sampling and temperature" stays on the path, because the learner picked the right answer but wasn't sure.
 
 ### Teaching
 
-![A reply quoting the learner's own note, with a diagram of the query plan](docs/screenshots/teach-diagram.png)
+Each concept opens with a short story and a question. The one at the top of this page is about a sign shop whose stamp box has whole-word stamps for English but single letters for Gurmukhi, so the same sign costs three times more in Punjabi. That is why the learner's Punjabi tickets cost more, told before any jargon. The tutor then builds on your answer and corrects it until your reasoning holds.
 
-Each concept opens with a story and a question, like the one at the top of this page. The tutor then builds on your answer. Here it quotes the query plan from the learner's own note, names the source under it and draws how the rows flow.
+![The tutor explains embeddings with latitude and longitude, then draws a pretend map of meaning where the customer's "send them back and get my money" lands next to the refund policy](docs/screenshots/teach-diagram.png)
 
-![A pull-quote from the learner's team-call transcript](docs/screenshots/teach-quote.png)
+When an idea has a shape, the reply that teaches it draws it: a diagram, a chart, a drawing, a picture from the web or something to play with. Here the learner guessed that the bot's new search compares meanings rather than words, but couldn't see how numbers hold meaning. The tutor starts from latitude and longitude, then draws a pretend map of meaning where "Can I send them back and get my money?" lands next to the refund policy, though the two share no words.
 
-Lines from your files appear as pull-quotes with their source. This one comes from the learner's call transcript.
+![A bar chart of tokens for one sentence in English, Hindi and Punjabi, then a pull-quote from the learner's team thread and what it means for their bot](docs/screenshots/teach-quote.png)
+
+Your files are the examples. This reply quotes the learner's own team thread, "We cap each request at 8,000 tokens and drop the oldest messages first", and works out what it means for them: a Punjabi chat fills those 8,000 tokens about three times faster, so a Punjabi customer's order number is dropped about three times sooner.
+
+### Something to play with
+
+![An explorable the tutor wrote: a temperature dial over the odds of "14", "7" and "60" days, with how many of 2,000 customers would hear "60 days"](docs/screenshots/explorable.png)
+
+When moving something teaches better than a picture, the tutor writes a small interactive, an "explorable". Teaching temperature, it wrote this dial over the odds of the bot saying refunds take "14", "7" or "60" days, with how many of 2,000 customers would hear "60 days". It runs in a sealed frame with no network, no files and no access to the app.
+
+### Replies as they are written
+
+![A reply being written: the softmax formula with temperature, a list explaining each symbol, and a caret where the text stops](docs/screenshots/live.png)
+
+With Claude Code and Antigravity, replies appear word by word from the first one, formulas included. This shot replays the run's own reply about temperature through the test CLI, slowly, to catch it mid-sentence.
 
 ### Final challenge
 
-![A final challenge case study, the learner's answer and the start of the feedback](docs/screenshots/final.png)
+![Question 1 of 6: the team lead wants temperature 0 to stop the bot inventing policies; the learner's answer and the start of the feedback](docs/screenshots/final.png)
 
-First come case studies set in your goal, then questions on how you would approach your own real situation, then your goal itself. Each answer gets feedback.
+The final challenge puts several concepts to work at once: first case studies set in your world, then how you would approach your own situation, then your goal itself. In this case the team lead wants to set temperature to 0 so the bot stops inventing policies, and the learner explains why that would only make the wrong answer consistent. Each answer gets feedback.
 
-![The goal report: a verdict, then each concept marked solid or shaky](docs/screenshots/report.png)
+![The goal report: Almost there, a summary, then each concept marked solid or shaky with the evidence](docs/screenshots/report.png)
 
-The report gives a verdict (Goal reached, Almost there or Not yet), marks each concept solid or shaky with the evidence from your answers, and says what to revisit.
+The report gives a verdict (Goal reached, Almost there or Not yet), marks each concept solid or shaky with the evidence from your answers, and says what to revisit, with a small task to try. This learner was almost there: shaky on how a reply is generated one token at a time, and on multi-head attention.
 
-### New in 0.2: replies as they are written, and explorables
+### Knowledge graph (new in 0.4)
 
-![A reply appearing word by word: a table, a formula and a quote, with a caret](docs/screenshots/live.png)
+![The knowledge graph on its dark canvas, zoomed in: white dots for ideas over a rust cloud for how LLMs work and a green cloud for building an agent, grey arrows for the reasoning between them, and ringed ideas that both goals taught](docs/screenshots/knowledge.png)
 
-With Claude Code and Antigravity, replies appear word by word. This shot was taken with the test CLI, which streams a fixed reply slowly. It also shows a table, a formula and a quote, all in the window's own type.
+Each time you finish a concept, the app pulls the ideas it taught, and the reasoning between them, into one graph across all your goals. Open **Knowledge graph** in the sidebar to see it. Every idea is a white dot, and each goal is a soft cloud in its own colour. An arrow means one idea follows from another, and a small dot joins ideas that only lead somewhere together. Ideas taught by more than one goal have a ring, and that's where your goals meet: here "Context window", "Next-token prediction" and "Hallucination" join how LLMs work to building an agent. Names come in as you zoom, the search box keeps only the ideas that mention your words, and clicking an idea shows what it says, what it follows from and what it leads to.
 
-![An interactive explorable: a slider for table size and bars for rows read by each plan](docs/screenshots/explorable.png)
+The graph in this shot is sample data, made by hand to show two goals. A screenshot of a real one will replace it. The graph's mechanism and its look, down to the dark canvas, come from [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission.
 
-When moving something teaches better than a picture, the tutor can write a small interactive "explorable". It runs in a sealed frame with no network, no files and no access to the app. This sample was written by hand for the screenshot, because the live run's replies did not include one.
+![Deleting a goal from the sidebar, over the whole graph: its files move to the Trash, with a box to also remove its 9 ideas from the knowledge graph](docs/screenshots/goal-delete.png)
 
-### New in 0.3: a knowledge graph, and goals you can rename and delete
-
-![The knowledge graph: concepts from three goals, linked in plan order and by shared words, each chain ending at its goal](docs/screenshots/knowledge.png)
-
-**Knowledge** in the sidebar shows every concept you learned, or showed you already knew, across all your goals. Each goal's concepts link in plan order and end at the goal they came from. A dashed line joins concepts from any goals whose names share key words. Click a concept to see its goal, why it was in the plan and what it connects to. The Postgres goal here is the live run above. The other two goals were written by hand for this shot, so the graph has more than one goal to connect.
-
-![Deleting a goal from the sidebar: it moves to the Trash, with a box to also remove its concepts from the graph](docs/screenshots/goal-delete.png)
-
-Right-click or double-click a goal to rename or delete it. A new name is only a label in the window: the model still gets the goal as you first wrote it. Delete moves the goal's folder to the Trash, and its concepts stay in your knowledge graph unless you tick the box. You can still remove them later from the deleted goal's card in the graph.
+Right-click or double-click a goal to rename or delete it. A new name is only a label in the window: the model still gets the goal as you first wrote it. Deleting moves the goal's folder to the Trash. Its ideas stay in your graph unless you tick the box, and you can still remove them later from the graph.
 
 ## Install
 
@@ -80,12 +88,14 @@ The app is not code-signed yet, so the install clears the "downloaded from the i
 
 Each learning goal is one chat in the sidebar. It goes through four phases, and each phase has its own prompt in [`prompts/`](prompts):
 
-1. **Probe** ([`probe.md`](prompts/probe.md)). You say what you want to master and can add your own files, such as notes, transcripts, code or PDFs. The model asks one clarifying question, then 5 to 10 multiple-choice questions (up to 15 for a big goal), each with "I don't know", a confidence slider and a reason. The app starts reading your files as soon as you create the goal, so the clarifying question never waits for them.
-2. **Plan** ([`plan.md`](prompts/plan.md)). From the probe, the model writes `plan.md`, a checklist of every concept your goal needs, each placed after the ones it builds on. A concept is skipped only if your answer was right, you were fairly sure and your reasoning was sound. When the plan is ready, it shows in the chat as a path to your goal, with what you already know branching off it.
-3. **Teach** ([`teach.md`](prompts/teach.md)). Each concept opens with a short everyday story and a question such as "What do you think will happen?" The tutor then builds on your answer and corrects it in a loop until your reasoning is right, or until you skip. It uses your files' own examples and wording. The reply that first teaches a concept includes a visual unless the idea has no shape: a diagram, a chart, a drawing, a picture from the web or an explorable. Formulas are set as real maths.
+1. **Probe** ([`probe.md`](prompts/probe.md)). You say what you want to master and can add your own files, such as notes, transcripts, code or PDFs. The model asks one clarifying question, then 5 to 10 multiple-choice questions (up to 15 for a big goal), each with "I don't know", a confidence slider and a reason. The app starts reading your files as soon as you create the goal, so the first question never waits for them.
+2. **Plan** ([`plan.md`](prompts/plan.md)). From the probe, the model writes `plan.md`: every concept your goal needs, each after the ones it builds on. A concept is skipped only if your answer was right, you were fairly sure and your reasoning was sound. The plan shows in the chat as a path to your goal, with what you already know branching off it.
+3. **Teach** ([`teach.md`](prompts/teach.md)). Each concept opens with a short everyday story and a question such as "What do you think will happen?" The tutor builds on your answer and corrects it in a loop until your reasoning is right, or until you skip. It uses your files' own examples and wording. The reply that first teaches a concept includes a visual unless the idea has no shape: a diagram, a chart, a drawing, a picture from the web or an explorable. Formulas are set as real maths.
 4. **Final challenge** ([`final.md`](prompts/final.md)). Case studies set in your goal that need several concepts together, then questions on how you would approach your real situation, then your goal itself. You get feedback on each answer and a report on whether you reached your goal, with the concepts to revisit.
 
-Everything is saved after every message, so closing the app and reopening it resumes exactly where you were. Files live in `~/Documents/Master Anything/`, one folder per goal: `goal.json`, `chat.jsonl`, the probe questions and your answers in `probe.json`, `plan.md`, your files in `resources/`, and the passages read from them in `docs.json`. Concepts you kept from deleted goals are in `knowledge.json`, so they stay in your knowledge graph.
+The knowledge graph has a prompt of its own, [`graph.md`](prompts/graph.md). After each concept you finish, two small calls run in the background. **Extract** reads the tutor's teaching of that concept and lists its core ideas and the chains of reasoning between them. **Match** runs only when your other goals hold similar ideas, found with a keyword search, and says which of the new ideas the graph already has. Plain code then merges them in and drops any chain that a shorter one already gives. Goals finished before 0.4 get an **Add them** link in the graph.
+
+Everything is saved after every message, so closing the app and reopening it resumes exactly where you were. Files live in `~/Documents/Master Anything/`, one folder per goal: `goal.json`, `chat.jsonl`, the probe questions and your answers in `probe.json`, `plan.md`, your files in `resources/`, and the passages read from them in `docs.json`. The knowledge graph is `graph.json`, beside the goal folders. A 0.3 `knowledge.json` is carried into it.
 
 ## Design choices
 
@@ -96,17 +106,18 @@ Everything is saved after every message, so closing the app and reopening it res
 - **Replies as they are written.** Claude Code and Antigravity stream their replies, so the tutor's words appear from the first one. Codex's headless mode returns whole replies, so with Codex a reply appears all at once.
 - **Explorables in a sealed frame.** Model-written interactives run in a sandboxed frame with an origin of their own. They cannot reach the network, read your files or touch the app, and the window itself has no network to give them. A test opens the real app with an explorable that tries every way out.
 - **Understanding over recall.** Probe questions carry confidence and reasoning. Teaching asks you to predict or decide, never to recite definitions, and the final challenge uses new situations rather than reworded lessons.
+- **A graph of ideas and reasons.** The graph holds what you were taught, not just topic names: each idea with a one-line statement, and arrows for the reasoning that links them. Its two calls get the tutor's teaching of one concept and the graph's own ideas, never your answers, and use no tools. The merge is plain code, so goals join only where Match says two ideas are the same.
 - **Prompts agreed before code.** Each phase's prompt was written and agreed by hand before that phase was built, and each one declares the tools its calls may use.
 - **Plain files.** Plans are Markdown and state is JSON, so you can read, back up or delete everything without the app.
-- **A graph without a model call.** The knowledge graph is drawn from your plans: concepts link in plan order and by shared key words. Opening it spends nothing and sends nothing anywhere.
 - **Install you can read.** One pasted link, readable steps, consent first, a download pinned to a release tag and checked against its SHA-256, and no admin rights. Releases are plain zips rather than installers, so an agent can install them without clicking through dialogs.
-- **Small stack.** Electron, React and TypeScript, with Mermaid for diagrams and KaTeX for formulas. Tests use Node's built-in runner and a fake CLI script, so running them spends no subscription tokens.
+- **Small stack.** Electron, React and TypeScript, with Mermaid for diagrams, KaTeX for formulas and d3-force for the graph's layout. Tests use Node's built-in runner and a fake CLI script, so running them spends no subscription tokens.
 
 ## How it was checked
 
-- `npm test` runs the whole suite against fake CLIs. It covers each phase, the passages from your files (the same for all three CLIs), streaming (a reply shows before the call ends), the window's text rules, the design tokens, the explorable sandbox, goal rename and delete, and the knowledge graph. The sandbox test builds and opens the real app.
-- The screenshots above come from a live run with Claude Code. It wrote the clarifying question in 3 s, ten probe questions in 22 s, the plan in 13 s, a story in 8 s, the final challenge in 26 s and the report in 42 s.
-- The 0.3 screenshots were taken in the built app with the test CLI. A script also drove that build with real mouse and key events through the plan in the chat, rename, delete (into the trash of a scratch disk image) and the knowledge graph: 42 checks passed, with no console errors.
+- `npm test` runs the whole suite against fake CLIs. It covers each phase, the passages from your files (the same for all three CLIs), streaming (a reply shows before the call ends), the window's text rules, the design tokens, the explorable sandbox, goal rename and delete, and the knowledge graph: Extract and Match, merging and simplifying chains, keeping or removing a deleted goal's ideas, and carrying over a 0.3 graph. The sandbox test builds and opens the real app.
+- The screenshots come from a live run with Claude Code. It wrote the clarifying question in 4 s, thirteen probe questions in 54 s, the plan in 17 s, a story in 11 s and a reply with its chart in 28 s. The final challenge took 34 s, and the last feedback with the report 39 s. To keep the run short, the script taught two concepts in full and marked the rest learned before the final challenge. A copy of the run then taught "Sampling and temperature" for the explorable.
+- The live run found a bug: a concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, so the final challenge was refused. It is fixed and has a test.
+- A script drove the built 0.4 app with real mouse and key events through the knowledge graph: adding a finished concept's ideas through the test CLI, searching, zooming, panning, picking ideas from the card and the keyboard, and deleting both goals, first keeping one goal's ideas and then removing them, into the trash of a scratch disk image. 53 checks passed, with no console errors. It also found that the window's drag strip swallowed clicks on the top part of the top-bar buttons, which is fixed.
 - The agreed look is written down in [docs/DESIGN.md](docs/DESIGN.md), and the requirements in [SPEC.md](SPEC.md).
 
 ## Develop
@@ -124,4 +135,4 @@ To publish a release, run `npm run release`, commit `INSTALL.md` and `README.md`
 
 ## Credits
 
-The idea of a learning harness that runs inside a coding agent was inspired by [learnharness](https://github.com/amosblomqvist/learnharness). That project is AGPL-licensed, so it was used for ideas only: no code or prompt text was copied from it.
+The knowledge graph follows [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission. Its mechanism comes from there: pulling ideas and the reasoning chains between them out of the teaching, matching them across goals and merging them. So does its look: the dark canvas with the controls floating over it, white dots for ideas and thin grey lines for reasons, the blurred cloud for each goal, the junction dots where ideas reason together, names that come in as you zoom, the node search and the glow on hover. learnharness also inspired the idea of a learning harness that runs inside a coding agent.

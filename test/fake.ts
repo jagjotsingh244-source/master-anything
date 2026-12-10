@@ -1,4 +1,4 @@
-// A fake claude/codex/agy on PATH for the probe, plan, teach and final tests, so they spend
+// A fake claude/codex/agy on PATH for the probe, plan, teach, final and graph tests, so they spend
 // no subscription tokens. It logs every call and answers by which prompt it got, in each
 // CLI's own format: claude and agy stream the reply in two parts, codex prints it whole.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,9 @@ process.stdin.on('data', (d) => (input += d)).on('end', () => {
   if (name === 'agy') input = JSON.parse(input).message.content;
   fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ name, argv: process.argv.slice(2), cwd: process.cwd(), input }) + '\\n');
   const r = JSON.parse(fs.readFileSync(process.env.FAKE_REPLIES, 'utf8'));
-  const out = input.includes('You are writing a final challenge') ? r.challenge
+  const out = input.includes('You are building a knowledge graph from a lesson') ? r.extract
+    : input.includes('You are merging new ideas into a knowledge graph') ? r.match
+    : input.includes('You are writing a final challenge') ? r.challenge
     : input.includes('You are giving feedback on one answer') ? r.feedback
     : input.includes('You are writing the goal report') ? r.report
     : input.includes('Ask them one question') ? r.clarify : input.includes('map the concepts') ? r.questions
@@ -35,7 +37,8 @@ export function fakeCli() {
   process.env.FAKE_LOG = join(dir, 'log.jsonl');
   process.env.FAKE_REPLIES = join(dir, 'replies.json');
   return {
-    replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; reply?: string; challenge?: string; feedback?: string; report?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
+    replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; reply?: string; challenge?: string; feedback?: string; report?: string;
+      extract?: string; match?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
     calls: (): { name: string; argv: string[]; cwd: string; input: string }[] =>
       readFileSync(process.env.FAKE_LOG!, 'utf8').trim().split('\n').map((l) => JSON.parse(l)),
     reset: () => writeFileSync(process.env.FAKE_LOG!, ''),

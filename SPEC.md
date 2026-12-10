@@ -52,7 +52,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - NFR-3: (install trust) Before running, the install instructions behind the link are plain, human-readable text that the agent shows the learner, and it asks for the learner's consent before installing anything.
 - NFR-4: (readability) Every phase prompt is human-readable Markdown, agreed with the owner before it is written, and published in the repo.
 - NFR-5: (portability) Runs on macOS and Windows, with each of Claude Code, Codex and Antigravity.
-- NFR-6: (originality) No code or prompt text is copied from AGPL-licensed learnharness; it is used for ideas only.
+- NFR-6: (originality and credit) learnharness's knowledge-graph mechanism and the graph's look are used with its authors' permission (owner, 2026-12-10, DECISION-619e3889) and credited in the README. Nothing else is copied from it; it inspired only the idea of a learning harness inside a coding agent.
 - NFR-7: (responsiveness) Tutor replies appear word by word as the model writes them wherever the learner's CLI can stream (Claude Code and Antigravity; Codex's headless mode returns whole replies). Reading the learner's files runs in the background and never delays the first question.
 - NFR-8: (sandbox) An interactive explorable written by the model runs in a sandboxed frame that cannot reach the network, the learner's files or the rest of the app.
 
