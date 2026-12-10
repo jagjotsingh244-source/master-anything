@@ -277,7 +277,8 @@ textarea::placeholder { color: var(--placeholder); }
 .gnode circle { fill: var(--page); stroke-width: 2.5; }
 .gnode.hub circle { stroke-width: 3.5; }
 .gnode.hub circle.deleted { stroke-dasharray: 4 3; }
-.gnode.picked circle { stroke-width: 4.5; }
+.gnode.picked circle, .gnode:focus-visible circle { stroke-width: 4.5; }
+.gnode:focus { outline: none; }
 .clabel { font: 11.5px var(--ui); fill: var(--ink-2); text-anchor: middle; }
 .glabel { font: 16px var(--display); fill: var(--ink); text-anchor: middle; }
 .clabel, .glabel { paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; } /* a halo, so lines never run through a label */

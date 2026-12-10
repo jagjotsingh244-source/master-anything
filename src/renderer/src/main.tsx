@@ -140,7 +140,11 @@ function App() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
   };
   const addFiles = (paths: string[]) => setFiles((f) => [...f, ...paths.filter((p) => p && !f.includes(p))]);
-  const showMenu = (e: React.MouseEvent, slug: string) => { e.preventDefault(); setMenu({ slug, x: e.clientX, y: e.clientY }); };
+  const showMenu = (e: React.MouseEvent, slug: string) => {
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect(); // the keyboard's menu key has no pointer: open under the goal
+    setMenu({ slug, x: e.clientX || r.left + 24, y: e.clientY || r.bottom });
+  };
   // After a rename or delete, stay where the learner is: the same goal, or the new goal screen.
   const stay = (n: State) => setS(n.current === s.current ? n : { goals: n.goals });
   const saveName = async () => {
@@ -531,7 +535,7 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
           <p>Every concept you learn, or show you already know, appears here with the goal it came from and the concepts it connects to.</p></div>
       ) : (
         <div className="graph">
-          <svg viewBox={box.join(' ')} onClick={() => setPick(undefined)} role="img" aria-label="Your knowledge graph">
+          <svg viewBox={box.join(' ')} onClick={() => setPick(undefined)} aria-label="Your knowledge graph">
             {g.links.map((l, i) => (
               <line key={i} className={'link ' + l.kind + (pick && !(near.has(l.source.id) && near.has(l.target.id)) ? ' faint' : '')}
                 x1={l.source.x} y1={l.source.y} x2={l.target.x} y2={l.target.y}
@@ -542,7 +546,8 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
               const c = n.concept === undefined ? undefined : k.concepts[n.concept];
               return (
                 <g key={n.id} className={'gnode' + (c ? ' concept' : ' hub') + (pick && !near.has(n.id) ? ' faint' : '') + (pick === n.id ? ' picked' : '')}
-                  transform={`translate(${n.x},${n.y})`} onClick={(e) => { e.stopPropagation(); setPick(n.id); }}>
+                  transform={`translate(${n.x},${n.y})`} onClick={(e) => { e.stopPropagation(); setPick(n.id); }}
+                  tabIndex={0} role="button" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(n.id); } }}>
                   <title>{c ? c.name : from.name}</title>
                   {c ? <circle r={7.5} style={c.known ? { stroke: from.color } : { fill: from.color, stroke: from.color }} className={c.known ? 'known' : ''} />
                     : <circle r={13} className={from.deleted ? 'deleted' : ''} style={{ stroke: from.color }} />}
