@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T02:40:00.230Z"
+    "updated_at": "2026-12-10T02:46:41.943Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1100,6 +1100,15 @@
       "source": "owner chat, 2026-12-10",
       "tags": [],
       "recorded_at": "2026-12-10T02:35:05.570Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-7e06654d",
+      "title": "Owner approved merging and releasing 0.3.0",
+      "text": "After reading the v0.3 summary (pull request 4: goal rename and delete, the plan in the chat, the knowledge graph), the owner chose 'Merge and release 0.3' on 2026-12-10. 0.3.0 was released the same way as 0.2.0: version bump, npm run release (zips, pins and SHA-256 in README and INSTALL.md), packaged-app check, merge, tag v0.3.0 on the merge commit, GitHub release with both zips. The features still have no FR or AC in SPEC.md (KNOWLEDGE-7102bcb9).",
+      "source": "owner chat, 2026-12-10: 'Merge and release 0.3'",
+      "tags": [],
+      "recorded_at": "2026-12-10T02:46:41.938Z",
       "paths": []
     }
   ],
