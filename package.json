@@ -17,6 +17,7 @@
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@tabler/icons-react": "^3.56.0",
+    "d3-force": "^3.0.1",
     "dompurify": "^3.5.1",
     "katex": "^0.16.47",
     "marked": "^18.4.1",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
+    "@types/d3-force": "^3.0.10",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

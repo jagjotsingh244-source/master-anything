@@ -1,9 +1,11 @@
-// The app window: goal list, one conversation per goal (probe questions stay
-// in it once answered), the plan panel, the teach chat and the final
-// challenge. Matches the agreed Editorial design (docs/DESIGN.md).
-import { useEffect, useRef, useState } from 'react';
+// The app window: goal list (rename and delete on right-click or double-click),
+// one conversation per goal (probe questions and the plan stay in it), the plan
+// panel, the teach chat, the final challenge and the knowledge graph. Matches the
+// Editorial design (docs/DESIGN.md).
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPlus, IconX } from '@tabler/icons-react';
+import { IconAffiliate, IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
+import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/newsreader';
@@ -12,7 +14,8 @@ import '@fontsource-variable/inter';
 import 'katex/dist/katex.min.css';
 import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
-import type { Plan } from '../../main/plan/index.ts';
+import type { Concept, Plan } from '../../main/plan/index.ts';
+import type { Knowledge } from '../../main/knowledge/index.ts';
 import { Rich } from './rich.tsx';
 import { streaming } from './text.ts';
 import './styles.css';
@@ -32,6 +35,7 @@ declare global {
     send(slug: string, text: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
+    rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
     onPartial(f: (slug: string, text: string) => void): () => void;
   } }
 }
@@ -74,12 +78,16 @@ function App() {
   const [working, setWorking] = useState(false);
   const [shown, setShown] = useState<number>(); // answered probe question whose result is on screen with Continue
   const [planOpen, setPlanOpen] = useState(false);
+  const [view, setView] = useState<'goal' | 'knowledge'>('goal');
+  const [menu, setMenu] = useState<{ slug: string; x: number; y: number }>(); // the goal menu, at the pointer
+  const [renaming, setRenaming] = useState<{ slug: string; text: string }>();
   const [live, setLive] = useState<{ slug: string; text: string }>(); // the reply being written (NFR-7)
   const end = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
+  const planCard = useRef<HTMLElement>(null);
   useEffect(() => { window.api.state().then(setS); }, []);
   useEffect(() => window.api.onPartial((slug, text) => setLive({ slug, text })), []);
-  useEffect(() => { setPlanOpen(s?.goal?.phase === 'plan'); }, [s?.current, s?.goal?.phase]);
+  useEffect(() => { setPlanOpen(false); }, [s?.current]); // the plan itself is in the chat
 
   // Run the model call the goal is waiting on, if any (see advance() in src/main/plan).
   const chat = s?.chat ?? [];
@@ -100,10 +108,13 @@ function App() {
   }, [waiting, working, error, s?.current]);
   const asking = !!probe && s?.goal?.phase === 'probe' && probe.answers.length < probe.total && shown === undefined;
   const liveText = working && live?.slug === s?.current ? streaming(live!.text) : '';
-  // The open probe question shows from its top; otherwise the newest message.
+  // The open probe question and a new plan show from their top; otherwise the newest message.
+  const planNew = s?.goal?.phase === 'plan' && !working;
   useEffect(() => {
-    if (asking || shown !== undefined) card.current?.scrollIntoView({ block: 'start' }); else end.current?.scrollIntoView();
-  }, [chat.length, s?.current, working, asking, shown, probe?.answers.length]);
+    if (asking || shown !== undefined) card.current?.scrollIntoView({ block: 'start' });
+    else if (planNew && planCard.current) planCard.current.scrollIntoView({ block: 'start' });
+    else end.current?.scrollIntoView();
+  }, [chat.length, s?.current, working, asking, shown, probe?.answers.length, planNew, view]);
   // While a reply is written, follow it only if the learner has not scrolled up to read.
   useEffect(() => {
     const box = end.current?.parentElement;
@@ -113,7 +124,7 @@ function App() {
 
   const fail = (e: unknown) => setError(message(e));
   const open = async (slug?: string) => {
-    setError(undefined); setShown(undefined); setDraft('');
+    setError(undefined); setShown(undefined); setDraft(''); setView('goal');
     setS(slug ? await window.api.open(slug) : { goals: s.goals });
   };
   const submit = async (text = draft.trim()) => {
@@ -129,6 +140,14 @@ function App() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
   };
   const addFiles = (paths: string[]) => setFiles((f) => [...f, ...paths.filter((p) => p && !f.includes(p))]);
+  const showMenu = (e: React.MouseEvent, slug: string) => { e.preventDefault(); setMenu({ slug, x: e.clientX, y: e.clientY }); };
+  // After a rename or delete, stay where the learner is: the same goal, or the new goal screen.
+  const stay = (n: State) => setS(n.current === s.current ? n : { goals: n.goals });
+  const saveName = async () => {
+    const r = renaming!;
+    setRenaming(undefined);
+    try { stay(await window.api.rename(r.slug, r.text)); } catch (e) { fail(e); }
+  };
 
   const plan = s.plan;
   const done = plan?.concepts.filter((k) => k.done).length ?? 0;
@@ -154,6 +173,7 @@ function App() {
   // One saved message. Every tutor message sits in a box (owner, DECISION-0240f5b5).
   const say = (m: Message, i: number) => {
     if (m.role === 'learner') return <p key={i} className="learner">{m.text}</p>;
+    if (m.phase === 'plan' && plan) return <PlanCard key={i} plan={plan} goal={s.goal!.title} now={teaching ? concept : -1} anchor={planCard} />;
     const turn = composer && !working && i === lastTutor;
     if (m.phase === 'final') {
       const kind = /^\*\*Question \d+ of \d+\*\*/.test(m.text) ? ' challenge' : /^## (Goal reached|Almost there|Not yet)\n/.test(m.text) ? ' report' : '';
@@ -171,18 +191,38 @@ function App() {
     <div className="app">
       <aside className="sidebar">
         <div className="logo"><Mark /><span>Master <i>Anything</i></span></div>
-        <button className={'item new' + (s.current ? '' : ' selected')} onClick={() => open()}>
+        <button className={'item new' + (!s.current && view === 'goal' ? ' selected' : '')} onClick={() => open()}>
           <IconPlus size={16} stroke={1.75} />New goal
         </button>
+        <button className={'item new' + (view === 'knowledge' ? ' selected' : '')} onClick={() => setView('knowledge')}>
+          <IconAffiliate size={16} stroke={1.75} />Knowledge
+        </button>
         {s.goals.length > 0 && <div className="label">GOALS</div>}
-        {s.goals.map(({ slug, goal }) => (
-          <button key={slug} className={'item' + (slug === s.current ? ' selected' : '')} onClick={() => open(slug)}>
-            <span className="dot" style={{ background: goal.color }} /><span className="name">{goal.title}</span>
+        {s.goals.map(({ slug, goal }) => renaming?.slug === slug ? (
+          <input key={slug} className="item rename" autoFocus value={renaming.text} aria-label="Goal name" maxLength={120}
+            onFocus={(e) => e.target.select()} onChange={(e) => setRenaming({ slug, text: e.target.value })}
+            onBlur={(e) => (e.currentTarget.dataset.cancel ? setRenaming(undefined) : saveName())}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') e.currentTarget.dataset.cancel = 'yes';
+              if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+            }} />
+        ) : (
+          <button key={slug} className={'item' + (view === 'goal' && slug === s.current ? ' selected' : '') + (menu?.slug === slug ? ' menu-open' : '')}
+            title={goal.name ? goal.title : undefined} onClick={() => open(slug)}
+            onContextMenu={(e) => showMenu(e, slug)} onDoubleClick={(e) => showMenu(e, slug)}>
+            <span className="dot" style={{ background: goal.color }} /><span className="name">{goal.name || goal.title}</span>
           </button>
         ))}
       </aside>
+      {menu && <GoalMenu at={menu} name={(({ goal }) => goal.name || goal.title)(s.goals.find((g) => g.slug === menu.slug)!)}
+        onClose={() => setMenu(undefined)}
+        onRename={() => { const g = s.goals.find((x) => x.slug === menu.slug)!; setRenaming({ slug: menu.slug, text: g.goal.name || g.goal.title }); setMenu(undefined); }}
+        onDelete={async (keep) => {
+          setMenu(undefined);
+          try { stay(await window.api.remove(menu.slug, keep)); } catch (e) { fail(e); }
+        }} />}
 
-      {!s.current ? (
+      {view === 'knowledge' ? <KnowledgeView goals={s.goals.map((g) => g.slug + g.goal.name).join()} onOpen={open} /> : !s.current ? (
         <main className="page hero" onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); addFiles([...e.dataTransfer.files].map(window.api.pathOf)); }}>
           <h1>What do you want to <i>master</i>?</h1>
@@ -206,7 +246,7 @@ function App() {
       ) : (
         <main className="page">
           <header className="top">
-            <span>{s.goal!.title}<span className="slash">/</span>
+            <span>{s.goal!.name || s.goal!.title}<span className="slash">/</span>
               {teaching && plan && concept >= 0 ? `${concept + 1} of ${plan.concepts.length}`
                 : finale && s.final!.question >= 0 ? `Final challenge, ${s.final!.question + 1} of ${s.final!.total}` : phaseLabel[s.goal!.phase]}</span>
             <span className="actions">
@@ -251,7 +291,7 @@ function App() {
               <button className="send" aria-label="Send" disabled={!draft.trim()}><IconArrowUp size={18} stroke={2} /></button>
             </form>
           )}
-          {plan && planOpen && <PlanPanel plan={plan} onClose={() => setPlanOpen(false)}
+          {plan && planOpen && <PlanPanel plan={plan} goal={s.goal!.title} now={teaching ? concept : -1} onClose={() => setPlanOpen(false)}
             onStart={s.goal!.phase === 'plan' ? startLearning : undefined} />}
         </main>
       )}
@@ -323,33 +363,221 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
   );
 }
 
-// The whole plan with done and remaining concepts (FR-8, AC-3).
-function PlanPanel({ plan, onClose, onStart }: { plan: Plan; onClose(): void; onStart?(): void }) {
+// The whole plan, from the Plan button (FR-8, AC-3).
+function PlanPanel({ plan, goal, now, onClose, onStart }: { plan: Plan; goal: string; now: number; onClose(): void; onStart?(): void }) {
   const done = plan.concepts.filter((k) => k.done).length;
-  const now = plan.concepts.findIndex((k) => !k.done);
   return (<>
     <div className="scrim" onClick={onClose} />
     <aside className="plan">
       <button className="close" aria-label="Close plan" onClick={onClose}><IconX size={16} /></button>
       <h2>Your plan</h2>
       <p className="summary">{done} done · {plan.concepts.length - done} to go</p>
-      <ol className="timeline">
-        {plan.concepts.map((k, i) => (
-          <li key={i} className={k.known || k.skipped ? 'known' : k.done ? 'done' : i === now ? 'now' : ''}>
-            <span className="mark">{k.done && !k.known && !k.skipped && <IconCheck size={9} stroke={3} />}</span>
-            <div>
-              <span className="cname">{k.name}</span>
-              {i === now && <span className="tag">now</span>}
-              {k.known && <span className="tag">already known</span>}
-              {k.skipped && <span className="tag">skipped</span>}
-              <p className="why">{k.why}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <PlanGraph plan={plan} goal={goal} now={now} />
       {onStart && <button className="primary wide" onClick={onStart}>Start learning</button>}
     </aside>
   </>);
+}
+
+// What the probe showed about a concept, in plain words. prompts/plan.md leaves a concept
+// out only when the answer was right, fairly sure or certain, and the reasoning showed why.
+function said(k: Concept): string | undefined {
+  const p = k.probe;
+  if (!p) return;
+  const c = p.confidence.toLowerCase();
+  const sure = p.confidence === 'Fairly sure' || p.confidence === 'Certain';
+  if (k.known) return p.right && sure ? `In the probe you were right and ${c}, and your reasoning showed why.` : undefined;
+  if (p.choice === 'idk') return 'In the probe you chose “I don’t know”.';
+  if (!p.right) return sure ? `In the probe your answer was not right, though you were ${c}.` : `In the probe your answer was not right, and you were ${c}.`;
+  return sure ? `In the probe you were right and ${c}, but your reasoning did not show why yet.` : `In the probe you picked the right answer but were ${c}.`;
+}
+
+// The plan as a path to the goal (owner, 2026-12-10): the concepts to learn in order on
+// the line, what the learner already knows branching off it, the goal at the end.
+function PlanGraph({ plan, goal, now }: { plan: Plan; goal: string; now: number }) {
+  return (
+    <ol className="pgraph">
+      {plan.concepts.map((k, i) => {
+        const state = k.known ? 'known' : k.skipped ? 'skipped' : k.done ? 'done' : i === now ? 'now' : 'todo';
+        const probe = said(k);
+        return (<li key={i} className={state}>
+          <span className="node">{state === 'done' && <IconCheck size={10} stroke={3} />}</span>
+          <div className="body">
+            <span className="cname">{k.name}</span>
+            {state === 'now' && <span className="tag">now</span>}
+            {k.known && <span className="tag">already known</span>}
+            {k.skipped && <span className="tag">skipped</span>}
+            <p className="why">{k.why}</p>
+            {probe && <p className="evidence">{probe}</p>}
+          </div>
+        </li>);
+      })}
+      <li className="goal"><span className="node" /><div className="body"><span className="kicker">YOUR GOAL</span><span className="cname">{goal}</span></div></li>
+    </ol>
+  );
+}
+
+// The plan in the chat, where it was made: what is on the path and why, and what is not.
+function PlanCard({ plan, goal, now, anchor }: { plan: Plan; goal: string; now: number; anchor: React.Ref<HTMLElement> }) {
+  const known = plan.concepts.filter((k) => k.known).length;
+  const learn = plan.concepts.length - known;
+  return (
+    <section className="tutor plan-card" ref={anchor}>
+      <span className="kicker">YOUR PLAN</span>
+      <h2>{learn} {learn === 1 ? 'concept' : 'concepts'} to learn{known > 0 && <span className="soft">, {known} you already know</span>}</h2>
+      <p>Your path has every concept your goal needs, each after the ones it builds on, and it ends at your goal.
+        {known > 0 && ' What you already know branches off it, so you skip it.'} A concept counts as known only when your probe
+        answer was right, you were fairly sure or certain, and your reasoning showed why. Anything else stays on the path, even a
+        right answer you were unsure of.</p>
+      <PlanGraph plan={plan} goal={goal} now={now} />
+    </section>
+  );
+}
+
+// The goal menu (right-click or double-click a goal): rename, or delete after saying
+// where the goal goes, with the choice to drop its concepts from the knowledge graph.
+function GoalMenu({ at, name, onClose, onRename, onDelete }: {
+  at: { slug: string; x: number; y: number }; name: string; onClose(): void; onRename(): void; onDelete(keep: boolean): void;
+}) {
+  const [count, setCount] = useState<number>(); // its concepts in the graph, once Delete is chosen
+  const [drop, setDrop] = useState(false);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [onClose]);
+  const confirm = async () => setCount((await window.api.knowledge()).concepts.filter((c) => c.goal === at.slug).length);
+  return (<>
+    <div className="menu-scrim" onClick={onClose} onContextMenu={(e) => { e.preventDefault(); onClose(); }} />
+    <div className={'menu' + (count === undefined ? '' : ' confirm')} role="menu"
+      style={{ left: Math.min(at.x, innerWidth - (count === undefined ? 180 : 320)), top: Math.min(at.y, innerHeight - (count === undefined ? 100 : 230)) }}>
+      {count === undefined ? (<>
+        <button role="menuitem" autoFocus onClick={onRename}><IconPencil size={15} stroke={1.75} />Rename</button>
+        <button role="menuitem" className="danger" onClick={confirm}><IconTrash size={15} stroke={1.75} />Delete…</button>
+      </>) : (<>
+        <p className="q">Delete “{name}”?</p>
+        <p className="d">Its chat, plan and files move to the {bin}.</p>
+        {count > 0 && <label className="check"><input type="checkbox" checked={drop} onChange={(e) => setDrop(e.target.checked)} />
+          <span>Also remove its {count} {count === 1 ? 'concept' : 'concepts'} from your knowledge graph</span></label>}
+        <div className="row">
+          <button className="secondary" autoFocus onClick={onClose}>Cancel</button>
+          <button className="primary danger" onClick={() => onDelete(!drop)}>Move to {bin}</button>
+        </div>
+      </>)}
+    </div>
+  </>);
+}
+
+const bin = navigator.platform.startsWith('Win') ? 'Recycle Bin' : 'Trash';
+
+type GNode = SimulationNodeDatum & { id: string; goal: string; concept?: number };
+type GLink = { source: string | GNode; target: string | GNode; kind: 'path' | 'shared' | 'goal' };
+
+// Lay the knowledge graph out once. Each goal starts as a spoke from the middle, its
+// concepts in plan order and the goal at the tip; links then pull related concepts
+// together and everything is pushed apart for the labels.
+function layout(k: Knowledge) {
+  const goals = k.goals.filter((g) => k.concepts.some((c) => c.goal === g.id));
+  const spoke = (goal: string, j: number) => {
+    const t = (2 * Math.PI * goals.findIndex((g) => g.id === goal)) / goals.length;
+    return { x: Math.cos(t) * (90 + j * 75), y: Math.sin(t) * (90 + j * 75) };
+  };
+  const step = new Map<string, number>(); // concepts placed so far, per goal
+  const nodes: GNode[] = [
+    ...k.concepts.map((c, i) => { const j = step.get(c.goal) ?? 0; step.set(c.goal, j + 1); return { id: 'c:' + i, goal: c.goal, concept: i, ...spoke(c.goal, j) }; }),
+    ...goals.map((g) => ({ id: 'g:' + g.id, goal: g.id, ...spoke(g.id, step.get(g.id)!) }))];
+  const links: GLink[] = [...k.links.map((l) => ({ source: 'c:' + l.a, target: 'c:' + l.b, kind: l.kind })),
+    ...goals.map((g) => ({ source: 'c:' + k.concepts.findLastIndex((c) => c.goal === g.id), target: 'g:' + g.id, kind: 'goal' as const }))];
+  forceSimulation(nodes)
+    .force('link', forceLink<GNode, GLink>(links).id((d) => d.id)
+      .distance((l) => (l.kind === 'shared' ? 150 : 95)).strength((l) => (l.kind === 'shared' ? 0.12 : 0.6)))
+    .force('charge', forceManyBody().strength(-480))
+    .force('x', forceX(0).strength(0.05)).force('y', forceY(0).strength(0.08))
+    .force('collide', forceCollide(54))
+    .stop().tick(500);
+  return { goals, nodes, links: links as { source: GNode; target: GNode; kind: GLink['kind'] }[] };
+}
+
+// A label in at most two short lines.
+function lines(text: string, max: number): string[] {
+  const out = [''];
+  for (const w of text.split(' ')) {
+    if (out.at(-1)!.length + w.length + 1 <= max || !out.at(-1)) out[out.length - 1] = (out.at(-1) + ' ' + w).trim();
+    else if (out.length < 2) out.push(w);
+    else { out[1] = out[1].replace(/[\s,.;:]*$/, '') + '…'; break; }
+  }
+  return out.map((l) => (l.length > max + 2 ? l.slice(0, max) + '…' : l));
+}
+
+// Every concept learned, or already known, across goals (owner, 2026-12-10). Ideas from
+// learnharness's knowledge graph; no code from it (AGPL).
+function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string): void }) {
+  const [k, setK] = useState<Knowledge>();
+  const [pick, setPick] = useState<string>();
+  useEffect(() => { window.api.knowledge().then(setK); setPick(undefined); }, [goals]);
+  const g = useMemo(() => k && layout(k), [k]);
+  if (!k || !g) return <main className="page" />;
+  const source = (id: string) => k.goals.find((x) => x.id === id)!;
+  const xs = g.nodes.map((n) => n.x!), ys = g.nodes.map((n) => n.y!);
+  const box = [Math.min(...xs) - 110, Math.min(...ys) - 50, Math.max(...xs) - Math.min(...xs) + 220, Math.max(...ys) - Math.min(...ys) + 110];
+  const near = new Set(pick ? [pick, ...g.links.flatMap((l) => (l.source.id === pick ? [l.target.id] : l.target.id === pick ? [l.source.id] : []))] : []);
+  const chosen = g.nodes.find((n) => n.id === pick);
+  const count = (id: string) => k.concepts.filter((c) => c.goal === id).length;
+  return (
+    <main className="page knowledge">
+      <header className="top"><span>Knowledge graph</span>
+        <span>{k.concepts.length} {k.concepts.length === 1 ? 'concept' : 'concepts'} from {g.goals.length} {g.goals.length === 1 ? 'goal' : 'goals'}</span></header>
+      {!k.concepts.length ? (
+        <div className="empty"><h1>Nothing here <i>yet</i></h1>
+          <p>Every concept you learn, or show you already know, appears here with the goal it came from and the concepts it connects to.</p></div>
+      ) : (
+        <div className="graph">
+          <svg viewBox={box.join(' ')} onClick={() => setPick(undefined)} role="img" aria-label="Your knowledge graph">
+            {g.links.map((l, i) => (
+              <line key={i} className={'link ' + l.kind + (pick && !(near.has(l.source.id) && near.has(l.target.id)) ? ' faint' : '')}
+                x1={l.source.x} y1={l.source.y} x2={l.target.x} y2={l.target.y}
+                style={l.kind === 'shared' ? undefined : { stroke: source(l.source.goal).color }} />
+            ))}
+            {g.nodes.map((n) => {
+              const from = source(n.goal);
+              const c = n.concept === undefined ? undefined : k.concepts[n.concept];
+              return (
+                <g key={n.id} className={'gnode' + (c ? ' concept' : ' hub') + (pick && !near.has(n.id) ? ' faint' : '') + (pick === n.id ? ' picked' : '')}
+                  transform={`translate(${n.x},${n.y})`} onClick={(e) => { e.stopPropagation(); setPick(n.id); }}>
+                  <title>{c ? c.name : from.name}</title>
+                  {c ? <circle r={7.5} style={c.known ? { stroke: from.color } : { fill: from.color, stroke: from.color }} className={c.known ? 'known' : ''} />
+                    : <circle r={13} className={from.deleted ? 'deleted' : ''} style={{ stroke: from.color }} />}
+                  <text y={c ? 22 : 32} className={c ? 'clabel' : 'glabel'}>
+                    {lines(c ? c.name : from.name, c ? 20 : 24).map((t, i) => <tspan key={i} x={0} dy={i ? '1.15em' : 0}>{t}</tspan>)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          <ul className="legend">
+            {g.goals.map((x) => (<li key={x.id}><span className="dot" style={{ background: x.color }} />{x.name}
+              <span className="n">{count(x.id)}{x.deleted ? ' · deleted goal' : ''}</span></li>))}
+            <li className="key"><span><span className="k learned" />learned</span><span><span className="k known" />already known</span>
+              <span><span className="k shared" />shared words</span></li>
+          </ul>
+          {chosen && (() => {
+            const from = source(chosen.goal);
+            const c = chosen.concept === undefined ? undefined : k.concepts[chosen.concept];
+            const linked = [...near].filter((id) => id !== chosen.id && id.startsWith('c:')).map((id) => k.concepts[+id.slice(2)].name);
+            return (
+              <aside className="detail">
+                <span className="from"><span className="dot" style={{ background: from.color }} />{c ? from.name : 'Goal'}{from.deleted ? ' · deleted goal' : ''}</span>
+                <h3>{c ? c.name : from.name}</h3>
+                {c ? <><p className="how">{c.known ? 'You already knew this: you showed it in the probe.' : 'You learned this in this goal.'}</p>
+                  <p className="why">{c.why}</p></> : <p className="how">{count(from.id)} {count(from.id) === 1 ? 'concept' : 'concepts'} in the graph.</p>}
+                {c && linked.length > 0 && <p className="linked">Connects to {list(linked)}.</p>}
+                {!from.deleted && <button className="secondary" onClick={() => onOpen(from.id)}>Open goal</button>}
+              </aside>
+            );
+          })()}
+        </div>
+      )}
+    </main>
+  );
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

@@ -128,7 +128,7 @@ textarea::placeholder { color: var(--placeholder); }
 
 /* Plan panel (DESIGN.md screen 3) */
 .scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 12%, transparent); z-index: 2; }
-.plan { position: absolute; inset: 0 0 0 auto; width: 280px; background: var(--surface); border-left: .5px solid var(--line);
+.plan { position: absolute; inset: 0 0 0 auto; width: 340px; background: var(--surface); border-left: .5px solid var(--line);
   padding: 48px 22px 22px; overflow-y: auto; z-index: 3; }
 .plan h2 { font: 400 26px/1.1 var(--display); margin: 0; }
 .close { position: absolute; top: 44px; right: 14px; border: 0; background: none; color: var(--muted); display: grid; }
@@ -217,3 +217,84 @@ textarea::placeholder { color: var(--placeholder); }
 .visual figcaption { align-self: stretch; font: 12.5px/1.4 var(--ui); color: var(--muted); padding: 9px 14px; border-top: .5px solid var(--line); }
 .start { justify-content: center; margin-top: 22px; }
 .primary.wide { width: 100%; margin-top: 8px; padding: 10px; }
+
+/* Goal menu: right-click or double-click a goal (owner, 2026-12-10). */
+.item.menu-open { background: color-mix(in srgb, var(--selected) 60%, transparent); }
+.item.rename { width: 100%; border: .5px solid var(--line-strong); background: var(--page); color: var(--ink); outline: none; font: inherit; }
+.menu-scrim { position: fixed; inset: 0; z-index: 9; }
+.menu { position: fixed; z-index: 10; min-width: 168px; padding: 5px; background: var(--surface); border: .5px solid var(--line-strong); border-radius: 10px; }
+.menu [role=menuitem] { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px;
+  background: none; font-size: 14px; text-align: left; color: var(--ink-2); }
+.menu [role=menuitem]:hover, .menu [role=menuitem]:focus-visible { background: var(--bubble); outline: none; }
+.menu .danger { color: var(--error); }
+.menu.confirm { width: 310px; padding: 14px 16px; }
+.menu .q { font: 400 19px/1.25 var(--display); margin: 0 0 4px; color: var(--ink); overflow-wrap: anywhere; }
+.menu .d { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.menu .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: var(--ink-2); margin: 0 0 14px; }
+.menu .check input { margin: 2px 0 0; accent-color: var(--accent); }
+.menu .row { display: flex; justify-content: flex-end; gap: 8px; margin: 0; }
+.menu .primary.danger { background: var(--error); color: var(--page); }
+
+/* Plan graph (owner, 2026-12-10): the path to the goal, what is already known branching off it. */
+.pgraph { list-style: none; margin: 0; padding: 0; }
+.pgraph li { position: relative; padding: 0 0 18px 34px; }
+.pgraph li::before { content: ''; position: absolute; left: 10px; top: 20px; bottom: -3px; width: 2px; background: var(--line-strong); }
+.pgraph li.done::before { background: var(--ink); }
+.pgraph li.goal { padding-bottom: 0; }
+.pgraph li.goal::before { display: none; }
+.pgraph .node { position: absolute; left: 2px; top: 3px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink-2);
+  background: var(--page); display: grid; place-items: center; color: var(--page); z-index: 1; }
+.pgraph .done .node { background: var(--ink); border-color: var(--ink); }
+.pgraph .now .node { border: 4px solid var(--accent); }
+.pgraph .skipped .node { border-style: dashed; border-color: var(--muted); }
+.pgraph .goal .node { left: 0; top: 2px; width: 22px; height: 22px; border: 3px solid var(--ink); }
+.pgraph li.known { padding-left: 62px; }
+.pgraph .known .node { left: 34px; top: 5px; width: 13px; height: 13px; border: 0; background: var(--placeholder); }
+.pgraph .known .node::before { content: ''; position: absolute; right: 100%; top: 5.5px; width: 22px; border-top: 2px dotted var(--placeholder); }
+.pgraph .body { min-width: 0; }
+.pgraph .cname { font: 500 14.5px/1.35 var(--ui); color: var(--ink); }
+.pgraph .done .cname, .pgraph .known .cname, .pgraph .skipped .cname { color: var(--muted); }
+.pgraph .known .tag, .pgraph .skipped .tag { color: var(--muted); }
+.pgraph .why { font: 13px/1.45 var(--ui); color: var(--muted); margin: 2px 0 0; }
+.pgraph .evidence { font: italic 13px/1.45 var(--read); color: var(--ink-2); margin: 3px 0 0; }
+.pgraph .goal .kicker { display: block; margin-bottom: 1px; }
+.pgraph .goal .cname { display: block; font: 400 19px/1.25 var(--display); color: var(--ink); }
+
+/* The plan in the chat, where it was made. */
+.plan-card .kicker { display: block; margin-bottom: 4px; }
+.plan-card h2 { font: 400 27px/1.15 var(--display); color: var(--ink); margin: 0 0 8px; }
+.plan-card h2 .soft { color: var(--muted); }
+.plan-card > p { margin: 0 0 18px; font-size: 16.5px; line-height: 1.55; }
+
+/* Knowledge graph (owner, 2026-12-10). */
+.knowledge .graph { flex: 1; min-height: 0; position: relative; margin: 8px 28px 22px; }
+.knowledge svg { width: 100%; height: 100%; display: block; }
+.link { stroke-width: 1.8; stroke-opacity: .5; }
+.link.goal { stroke-dasharray: 2 5; stroke-opacity: .7; }
+.link.shared { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 5; stroke-opacity: .8; }
+.link.faint, .gnode.faint { opacity: .16; }
+.gnode { cursor: pointer; }
+.gnode circle { fill: var(--page); stroke-width: 2.5; }
+.gnode.hub circle { stroke-width: 3.5; }
+.gnode.hub circle.deleted { stroke-dasharray: 4 3; }
+.gnode.picked circle { stroke-width: 4.5; }
+.clabel { font: 11.5px var(--ui); fill: var(--ink-2); text-anchor: middle; }
+.glabel { font: 16px var(--display); fill: var(--ink); text-anchor: middle; }
+.legend { position: absolute; top: 0; right: 0; list-style: none; margin: 0; padding: 12px 14px; max-width: 300px; font-size: 12.5px; color: var(--ink-2);
+  background: color-mix(in srgb, var(--page) 90%, transparent); border: .5px solid var(--line); border-radius: 12px; }
+.legend li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.legend .n { color: var(--muted); margin-left: auto; padding-left: 10px; white-space: nowrap; }
+.legend .key { color: var(--muted); font-size: 11.5px; margin-top: 9px; gap: 4px 12px; flex-wrap: wrap; }
+.legend .key > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend .k { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); }
+.legend .k.learned { background: var(--muted); }
+.legend .k.shared { width: 16px; height: 0; border-radius: 0; border: 0; border-top: 1.5px dashed var(--muted); }
+.detail { position: absolute; left: 0; bottom: 0; width: 310px; padding: 14px 16px; background: var(--box); border: .5px solid var(--box-line); border-radius: 14px; }
+.detail .from { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+.detail h3 { font: 400 21px/1.2 var(--display); margin: 6px 0; }
+.detail .how { font-size: 13px; color: var(--ink-2); margin: 0 0 4px; }
+.detail .why, .detail .linked { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 0 0 8px; }
+.knowledge .empty { margin: auto; max-width: 460px; text-align: center; padding-bottom: 80px; }
+.knowledge .empty h1 { font: 400 40px/1.1 var(--display); margin: 0 0 10px; }
+.knowledge .empty h1 i { color: var(--accent); }
+.knowledge .empty p { color: var(--muted); margin: 0; }
