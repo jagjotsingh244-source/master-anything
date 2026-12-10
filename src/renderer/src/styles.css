@@ -38,6 +38,8 @@ button { cursor: pointer; }
 .page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .page { position: relative; }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 44px 0; font-size: 13.5px; color: var(--muted); min-height: 46px; }
+/* Above the drag strip and out of it, so a top-bar button takes clicks over all of it */
+.top button { position: relative; z-index: 2; -webkit-app-region: no-drag; }
 .slash { margin: 0 6px; color: var(--line-strong); }
 .progress { height: 1px; background: var(--track); margin: 12px 44px 22px; position: relative; }
 .progress span { position: absolute; inset: 0 auto 0 0; background: var(--ink); }

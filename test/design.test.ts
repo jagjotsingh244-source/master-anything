@@ -30,3 +30,11 @@ test('probe design keeps the AC-2 controls', () => {
   for (const w of ["I don't know", 'slider', 'Reasoning'])
     assert.ok(doc.includes(w), w);
 });
+
+test('top-bar buttons sit above the window drag strip, so every part of them takes clicks', () => {
+  const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8');
+  const strip = Number(css.match(/\.app::before \{[^}]*-webkit-app-region: drag;[^}]*z-index: (\d+)/)?.[1]);
+  const button = css.match(/\.top button \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(button, /-webkit-app-region: no-drag/);
+  assert.ok(Number(button.match(/z-index: (\d+)/)?.[1]) > strip && /position: relative/.test(button));
+});
