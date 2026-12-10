@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { appCli, appCliPath } from '../src/main/storage/index.ts';
@@ -60,4 +60,10 @@ test('README covers install, workflow and design choices, and links the pinned I
   for (const h of ['Install', 'How it works', 'Design choices']) assert.match(readme, new RegExp(`^## ${h}$`, 'm'), h);
   assert.ok(readme.includes(`https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v${version}/INSTALL.md`));
   assert.match(readme, /learnharness/);
+});
+
+test('README shows the probe, teaching and final challenge, and every image it shows exists (AC-8)', () => {
+  const images = [...readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)|<img src="([^"]+)"/g)].map((m) => m[1] ?? m[2]);
+  for (const shot of ['probe', 'teach', 'final']) assert.ok(images.some((i) => i.startsWith(`docs/screenshots/${shot}`)), shot);
+  for (const i of images) assert.ok(existsSync(new URL(`../${i}`, import.meta.url)), i);
 });

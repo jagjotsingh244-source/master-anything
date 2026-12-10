@@ -92,7 +92,10 @@ test('AC-4: story and question, a wrong answer is corrected and asked again, a r
   assert.equal(openGoal(g.root, g.slug).goal.phase, 'teach');
 
   fake.replies({ open: 'Your phone keeps asking "Are you sure?" forever…\n\nWhat do you think will happen? "I don\'t know" is a fine answer.' });
-  await teach(g);
+  const seen: string[] = [];
+  await teach({ ...g, onText: (t) => seen.push(t) });
+  assert.equal(seen.length, 2, 'the story shows as it is written (NFR-7)');
+  assert.equal(seen[1], teachChat(g)[0].text);
   let chat = teachChat(g);
   assert.equal(chat.length, 1);
   assert.equal(chat[0].concept, 1, 'skips the already-known concept');
@@ -160,7 +163,7 @@ test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz an
   await teach(g);
 
   const call = fake.calls().at(-1)!;
-  assert.deepEqual(call.argv.slice(5, 9), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch']);
+  assert.deepEqual(call.argv.slice(call.argv.indexOf('--tools')), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch']);
   assert.ok(!call.argv.includes('--add-dir'), 'no learner files');
   assert.equal(call.input.split('\n\nYou are a patient tutor')[0],
     'Goal: Recursion for tree problems\nClarifying question: Where will you use recursion?\nLearner\'s answer: Interview tree questions\n\n' +
@@ -169,6 +172,7 @@ test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz an
     'Quiz answer on this concept: ' + JSON.stringify({ question: 'Question 3?', options: { A: 'a', B: 'b', C: 'c', D: 'd' },
       correct: 'B', choice: "I don't know", right: false, confidence: 'Guessing', reasoning: '' }, null, 2) + '\n\n' +
     'Teaching preferences:\n- use cricket examples where they fit\n\n' +
+    'Passages from the learner\'s files on this concept:\nnone\n\n' +
     'Stage: first answer\n\nChat on this concept:\nTutor: Story two.\n\nWhat would you do?\n\nLearner: My answer on concept two');
   assert.ok(!fake.calls().some((c, i) => i > 1 && c.input.includes('SECRET-FROM-CONCEPT-ONE') && c.input.includes('Concept now: Recursive case')),
     'another concept\'s chat never reaches the model');

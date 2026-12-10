@@ -15,6 +15,17 @@ test('DESIGN.md fixes layout, colours, type and components', () => {
     assert.match(doc, new RegExp(`^## ${h}$`, 'm'), h);
 });
 
+test('the colour tokens in DESIGN.md are the ones the window uses', () => {
+  const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8');
+  const tokens = [...doc.matchAll(/^\| `([a-z0-9-]+)` \| `(#[0-9A-F]{6})` \|/gim)];
+  assert.ok(tokens.length >= 15);
+  for (const [, name, value] of tokens) {
+    const used = css.match(new RegExp(`--${name}:\\s*(#[0-9A-F]{6})`, 'i'))?.[1];
+    if (used) assert.equal(used.toUpperCase(), value.toUpperCase(), name);
+  }
+  assert.match(css, /--box:/, 'generated text sits in boxes (DECISION-0240f5b5)');
+});
+
 test('probe design keeps the AC-2 controls', () => {
   for (const w of ["I don't know", 'slider', 'Reasoning'])
     assert.ok(doc.includes(w), w);

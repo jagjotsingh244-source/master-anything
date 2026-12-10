@@ -1,0 +1,13 @@
+{
+  "task": "T9-SCREEN",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "60cb6c2d-3349-4eae-a5cc-425e4bc5835a",
+  "human": "Jagjot Singh",
+  "reason": "Owner approved in chat on 2026-12-10: 'i checked and approve', after reviewing PR 3 (the v0.2 diff and proof) and running the app; then chose 'Edit T8, record approvals'. Recorded by the build session at the owner's request.",
+  "observed_at": "2026-12-10T02:01:25.973Z",
+  "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+  "config_hash": "e267688e8f8456378ab9545043cf2b211cc8e155cee75152faff3ac8b1c502fc",
+  "reviewed_proofs": "3d362273eb4dc27a093e474dc44dba834cd207ade06e730da0921aa8e6db1399",
+  "hash": "adf3e77331a27749406ef85b90e8f754b28f7aa6e13348afdb26082d43c1e5be"
+}

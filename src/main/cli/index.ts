@@ -1,13 +1,15 @@
 // One headless call to the learner's coding-agent CLI (FR-2, NFR-5).
 // Context and prompt go through stdin, so long contexts dodge the Windows
-// command-line limit. Default is text only; `folder` lets claude and codex
-// read that goal folder and nothing else, so they read the learner's files
-// themselves. agy never reads files. `web` (teaching calls only, DECISION-66621f8b)
+// command-line limit. No CLI reads files: the app gives each call the
+// passages it needs from the learner's files (src/main/docs, DECISION-b30df902).
+// `web` (teaching calls only, DECISION-66621f8b)
 // lets claude and codex search the web and read pages. agy only searches: it
 // has no headless page reader, and its browser stays blocked (DECISION in
 // Genesis). No CLI may write, run commands, download or use the learner's MCP
 // connectors. Known gap: agy's search_web has no CLI switch or permission, so
 // agy can still send a search query to Google (its own provider) without `web`.
+// `onText` gets the reply so far as it is written (NFR-7, DECISION-fdfca0d7):
+// claude and agy stream; codex's headless mode only returns the whole reply.
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
@@ -17,36 +19,31 @@ export interface Ask {
   cli: Cli;
   prompt: string;
   context?: string;
-  folder?: string;
   web?: boolean;
   timeoutMs?: number;
+  onText?: (text: string) => void;
 }
 
-export function args(cli: Cli, folder?: string, web = false): string[] {
+export function args(cli: Cli, web = false): string[] {
   if (cli === 'claude') {
     const webTools = web ? ['WebSearch', 'WebFetch'] : [];
     // --strict-mcp-config with no --mcp-config loads none of the learner's MCP servers.
-    return ['-p', '--output-format', 'text', '--no-session-persistence', '--strict-mcp-config',
-      '--tools', [...(folder ? ['Read'] : []), ...webTools].join(','),
-      ...(web ? ['--allowedTools', webTools.join(',')] : []), ...(folder ? ['--add-dir', folder] : [])];
+    return ['-p', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--no-session-persistence', '--strict-mcp-config',
+      '--tools', webTools.join(','), ...(web ? ['--allowedTools', webTools.join(',')] : [])];
   }
   if (cli === 'codex') {
-    // A permission profile: read only system paths (:minimal) and the folder,
-    // write nothing. TOML literal strings keep Windows backslashes as-is.
+    // A permission profile: read only system paths (:minimal), write nothing.
     // --ignore-user-config skips the learner's ~/.codex/config.toml (its MCP
     // servers, plugins and any sandbox_mode); login still works. features.apps
     // is the ChatGPT account's connectors, which load even without that file.
-    const fs = [':minimal', ...(folder ? [folder] : [])]
-      .map((p) => `${p.includes("'") ? JSON.stringify(p) : `'${p}'`}='read'`).join(',');
     // --search (the hosted web_search tool) is a top-level flag: before `exec`.
     return [...(web ? ['--search'] : []), 'exec', '--skip-git-repo-check', '--ephemeral', '--ignore-user-config', '-c', 'features.apps=false', '-c', "default_permissions='goal'",
-      '-c', `permissions.goal.filesystem={${fs}}`, ...(folder ? ['-C', folder] : []), '-'];
+      '-c', "permissions.goal.filesystem={':minimal'='read'}", '-'];
   }
   // agy does not read a plain prompt from stdin, only stream-json; '-p=' keeps
   // -p from swallowing the next flag. Deny rules are set per call because the
-  // learner's agy settings may auto-approve writes (proven live). agy stays text
-  // only even with a folder: its deny/ask rules beat allow, so reads cannot be
-  // limited to one folder (DECISION in Genesis).
+  // learner's agy settings may auto-approve writes (proven live). Its deny/ask
+  // rules beat allow, so reads could never be limited to one folder (DECISION in Genesis).
   const deny = ['read_file(*)', 'write_file(*)', 'command(*)', 'mcp(*)', 'unsandboxed(*)',
     'read_url(*)', 'execute_url(*)', 'download_url(*)'];
   return ['--disable-slash-commands', '--sandbox', '--settings', JSON.stringify({ permissions: { deny } }),
@@ -58,23 +55,57 @@ function stdin(cli: Cli, text: string): string {
   return JSON.stringify({ event: 'user', message: { role: 'user', content: text } }) + '\n';
 }
 
+const events = (out: string) => out.split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+
 function reply(cli: Cli, out: string): string {
-  if (cli !== 'agy') return out.trim();
-  const result = out.split('\n').filter(Boolean).map((l) => JSON.parse(l)).find((e) => e.event === 'result')?.result;
+  if (cli === 'codex') return out.trim();
+  if (cli === 'claude') {
+    const r = events(out).find((e) => e.type === 'result');
+    if (!r || r.is_error || typeof r.result !== 'string') throw new Error(`claude: ${r?.result || r?.subtype || 'no result event'}`);
+    return r.result.trim();
+  }
+  const result = events(out).find((e) => e.event === 'result')?.result;
   if (result?.status !== 'SUCCESS') throw new Error(`agy: ${result?.error ?? 'no result event'}`);
   return result.response.trim();
 }
 
-export function ask({ cli, prompt, context, folder, web, timeoutMs = 600_000 }: Ask): Promise<string> {
+// Adds one stream-json event's text to the reply so far; true when it grew. A new
+// message (claude, after a tool call) or a new response step (agy) starts over,
+// as the final reply is only the last one.
+function grow(e: any, live: { text: string; step?: number }): boolean {
+  if (e.type === 'stream_event') {
+    if (e.event?.type === 'message_start') live.text = '';
+    if (e.event?.type !== 'content_block_delta' || e.event.delta?.type !== 'text_delta') return false;
+    live.text += e.event.delta.text;
+    return true;
+  }
+  const s = e.event === 'step_update' ? e.step_update : undefined;
+  if (s?.step_type !== 'agent_response' || !s.text_delta) return false;
+  if (live.step !== s.step_index) live.text = '';
+  live.step = s.step_index;
+  live.text += s.text_delta;
+  return true;
+}
+
+export function ask({ cli, prompt, context, web, timeoutMs = 600_000, onText }: Ask): Promise<string> {
   // Windows npm installs of claude/codex are .cmd shims, which need a shell;
   // quote every arg (Windows paths cannot contain '"') so the empty
   // `--tools ""` survives. agy ships as an .exe and its JSON arg needs no shell.
   const win = process.platform === 'win32' && cli !== 'agy';
-  const argv = win ? args(cli, folder, web).map((a) => `"${a}"`) : args(cli, folder, web);
-  const child = spawn(cli, argv, { cwd: folder ?? tmpdir(), shell: win, timeout: timeoutMs, windowsHide: true });
+  const argv = win ? args(cli, web).map((a) => `"${a}"`) : args(cli, web);
+  const child = spawn(cli, argv, { cwd: tmpdir(), shell: win, timeout: timeoutMs, windowsHide: true });
   let out = '';
   let err = '';
-  child.stdout.on('data', (d) => (out += d));
+  let line = '';
+  const live = { text: '' };
+  child.stdout.setEncoding('utf8'); // a character split between chunks stays whole
+  child.stdout.on('data', (d: string) => {
+    out += d;
+    if (!onText || cli === 'codex') return;
+    const lines = (line + d).split('\n');
+    line = lines.pop()!;
+    for (const e of events(lines.join('\n'))) if (grow(e, live)) onText(live.text);
+  });
   child.stderr.on('data', (d) => (err += d));
   child.stdin.end(stdin(cli, context ? `${context}\n\n${prompt}` : prompt));
   return new Promise((resolve, reject) => {

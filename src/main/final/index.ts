@@ -1,5 +1,6 @@
 // Final challenge (FR-13, AC-7), driven by the owner-agreed prompts/final.md.
-// Challenge writes a set of short case-study questions, Feedback answers each
+// Challenge writes case studies, then approach questions on the learner's own
+// goal, then the whole-goal question (DECISION-fd502795). Feedback answers each
 // learner message and marks the question's concepts, Report writes the goal
 // report. The app owns the flow, the count, the results and the verdict.
 // All calls are offline. Each attempt lives in <goal>/final/:
@@ -16,7 +17,7 @@ import { prefs } from '../teach/index.ts';
 
 type G = { root: string; slug: string };
 export const kinds = ['predict', 'decide', 'diagnose', 'judge'] as const;
-export interface Question { kind: (typeof kinds)[number] | 'goal'; concepts: string[]; case: string; question: string }
+export interface Question { kind: (typeof kinds)[number] | 'approach' | 'goal'; concepts: string[]; case: string; question: string }
 export type Mark = 'solid' | 'shaky';
 export interface Attempt { questions: Question[]; marks: (Record<string, Mark> | null)[] }
 export type Verdict = 'Goal reached' | 'Almost there' | 'Not yet';
@@ -32,8 +33,11 @@ export const readAttempt = (g: G, n = attempts(g)): Attempt | undefined =>
   n > 0 ? readJson(attemptFile(g, n)) : undefined;
 export const reported = (g: G, n = attempts(g)) => n > 0 && existsSync(reportFile(g, n));
 
-// About one question for every two or three concepts, 3 to 5, counting the goal question.
-export const count = (concepts: number) => Math.min(5, Math.max(3, Math.ceil(concepts / 2.5)));
+// Case studies, one for every three concepts, 2 or 3; approach questions, 1, or 2
+// past 8 concepts; then the goal question: 4 to 6 in all (final.md workflow).
+export const count = (concepts: number) =>
+  ({ cases: Math.min(3, Math.max(2, Math.round(concepts / 3))), approach: concepts > 8 ? 2 : 1 });
+const total = (k: ReturnType<typeof count>) => k.cases + k.approach + 1;
 
 // Shaky if any question marked it shaky; the verdict follows final.md exactly.
 export function results(plan: Plan, a: Attempt): { results: Record<string, Mark>; verdict: Verdict } {
@@ -44,7 +48,8 @@ export function results(plan: Plan, a: Attempt): { results: Record<string, Mark>
 }
 
 // Throws unless the reply is the agreed shape, so a bad set never reaches the learner.
-export function parseChallenge(reply: string, plan: Plan, n: number): Question[] {
+export function parseChallenge(reply: string, plan: Plan, k: ReturnType<typeof count>): Question[] {
+  const n = total(k);
   let p;
   try { p = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1)); } catch { p = undefined; }
   const names = plan.concepts.map((k) => k.name);
@@ -52,7 +57,8 @@ export function parseChallenge(reply: string, plan: Plan, n: number): Question[]
   const ok = Array.isArray(qs) && qs.length === n && qs.every((q, i) =>
     typeof q?.question === 'string' && q.question.trim() && typeof q.case === 'string' &&
     Array.isArray(q.concepts) && q.concepts.length > 0 && q.concepts.every((c) => names.includes(c)) &&
-    (i === n - 1 ? q.kind === 'goal' : kinds.includes(q.kind as never) && q.case.trim() !== '')) &&
+    (i === n - 1 ? q.kind === 'goal' : i >= k.cases ? q.kind === 'approach'
+      : kinds.includes(q.kind as never) && q.case.trim() !== '')) &&
     names.every((c) => qs.some((q) => q.concepts.includes(c))); // every plan concept at least once
   if (!ok) throw new Error('The challenge came back in the wrong shape. Try again.');
   return qs.map(({ kind, concepts, case: c, question }) => ({ kind, concepts: [...new Set(concepts)], case: c.trim(), question: question.trim() }));
@@ -103,7 +109,9 @@ export function context(g: G, call: 'Challenge' | 'Feedback' | 'Report'): string
   if (call === 'Challenge') {
     const earlier = Array.from({ length: n }, (_, j) => readAttempt(g, j + 1)!.questions)
       .flat().map((q) => `- ${q.case ? q.case + ' ' : ''}${q.question}`);
-    return `${base(g, plan, true)}\n\nHow many questions to write: ${count(plan.concepts.length)}\n\n` +
+    const k = count(plan.concepts.length);
+    return `${base(g, plan, true)}\n\nHow many questions of each kind to write: ${k.cases} case studies, ` +
+      `${k.approach} approach question${k.approach > 1 ? 's' : ''}, then 1 goal question (${total(k)} in all)\n\n` +
       `Questions from earlier attempts:\n${earlier.length ? earlier.join('\n') : 'none'}`;
   }
   const a = readAttempt(g)!;
@@ -160,14 +168,14 @@ export async function final(c: Call): Promise<void> {
   const file = join(c.prompts, 'final.md');
   const i = a.marks.indexOf(null);
   if (i >= 0) {
-    const f = parseFeedback(await ask({ cli: c.cli, prompt: section(file, 'Feedback'), context: context(c, 'Feedback') }), a.questions[i]);
+    const f = parseFeedback(await ask({ cli: c.cli, prompt: section(file, 'Feedback'), context: context(c, 'Feedback'), onText: c.onText }), a.questions[i]);
     if (f.marks) { a.marks[i] = f.marks; writeJson(attemptFile(c, attempts(c)), a); } // before the message, as in teach
     say(c, f.text, i);
     if (f.marks && i + 1 < a.questions.length) say(c, ask1(a, i + 1), i + 1);
     if (!f.marks || i + 1 < a.questions.length) return;
   }
   const { verdict } = results(readPlan(c)!, a);
-  const body = await ask({ cli: c.cli, prompt: section(file, 'Report'), context: context(c, 'Report') });
+  const body = await ask({ cli: c.cli, prompt: section(file, 'Report'), context: context(c, 'Report'), onText: c.onText });
   const report = `## ${verdict}\n\n${body.trim()}`;
   writeFileSync(reportFile(c, attempts(c)), `# Goal report, attempt ${attempts(c)}\n\n${report}\n`);
   say(c, report);

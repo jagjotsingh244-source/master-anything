@@ -1,5 +1,6 @@
 // A fake claude/codex/agy on PATH for the probe, plan, teach and final tests, so they spend
-// no subscription tokens. It logs every call and answers by which prompt it got.
+// no subscription tokens. It logs every call and answers by which prompt it got, in each
+// CLI's own format: claude and agy stream the reply in two parts, codex prints it whole.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -17,8 +18,13 @@ process.stdin.on('data', (d) => (input += d)).on('end', () => {
     : input.includes('You are writing the goal report') ? r.report
     : input.includes('Ask them one question') ? r.clarify : input.includes('map the concepts') ? r.questions
     : input.includes('Write a short story') ? r.open : input.includes('and the stage are below') ? r.reply : r.plan;
-  if (name !== 'agy') return process.stdout.write(out);
-  console.log(JSON.stringify({ event: 'result', result: { status: 'SUCCESS', response: out } }));
+  if (name === 'codex') return process.stdout.write(out);
+  const parts = [out.slice(0, out.length >> 1), out.slice(out.length >> 1)];
+  for (const text of parts) console.log(JSON.stringify(name === 'claude'
+    ? { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text } } }
+    : { event: 'step_update', step_update: { step_index: 1, step_type: 'agent_response', text_delta: text } }));
+  console.log(JSON.stringify(name === 'claude' ? { type: 'result', subtype: 'success', is_error: false, result: out }
+    : { event: 'result', result: { status: 'SUCCESS', response: out } }));
 });
 `;
 
@@ -44,3 +50,15 @@ export const questions = (n = 5, concepts = ['Containers', 'Pods', 'Deployments'
     options: { A: 'a', B: 'b', C: 'c', D: 'd' }, answer: 'B',
   })),
 });
+
+// A PDF with one line of text per page ('' = a page with no text, like a scan).
+export function pdf(pages: string[]): string {
+  const objs = ['<</Type/Catalog/Pages 2 0 R>>', `<</Type/Pages/Kids[${pages.map((_, i) => `${4 + 2 * i} 0 R`).join(' ')}]/Count ${pages.length}>>`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+  pages.forEach((t, i) => {
+    const s = `BT /F1 12 Tf 20 50 Td (${t}) Tj ET`;
+    objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 100]/Contents ${5 + 2 * i} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`,
+      `<</Length ${s.length}>>stream\n${s}\nendstream`);
+  });
+  return `%PDF-1.4\n${objs.map((o, i) => `${i + 1} 0 obj${o}\nendobj`).join('\n')}\ntrailer<</Root 1 0 R>>\n%%EOF`;
+}

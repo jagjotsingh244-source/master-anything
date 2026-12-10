@@ -4,7 +4,8 @@
 //   <root>/app.json                { lastGoal, cli, cliPath }
 //   <root>/<slug>/goal.json         { title, color, phase, createdAt }
 //   <root>/<slug>/chat.jsonl        one Message per line
-//   <root>/<slug>/resources/        learner files; the only path a CLI may read
+//   <root>/<slug>/resources/        learner files; read by the app only, never by a CLI
+//   <root>/<slug>/docs.json         their text as passages (src/main/docs)
 //   <root>/<slug>/probe.json        probe questions and answers (src/main/probe)
 //   <root>/<slug>/plan.md           the plan; ticked boxes are the only progress record
 //   <root>/<slug>/teaching.md       the learner's teaching preferences (src/main/teach)
@@ -22,7 +23,8 @@ export interface Goal { title: string; color: string; phase: Phase; createdAt: s
 // In the final phase, concept is the challenge question's index and attempt the challenge number.
 export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number }
 
-export const defaultRoot = join(homedir(), 'Documents', 'Master Anything');
+// MA_ROOT: another data folder, for development and the README screenshots.
+export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Master Anything');
 const colors = ['#A4502E', '#5E7D6A', '#6A6A8E', '#8A6A3E', '#7A5C7A']; // docs/DESIGN.md goal dots
 
 // Temp file + rename, so a crash mid-write never leaves half a JSON file.

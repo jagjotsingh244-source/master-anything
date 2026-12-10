@@ -1,11 +1,13 @@
 // Electron main process: one window, and IPC over the goal-folder storage
 // and the probe, plan, teach and final phases.
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron';
 import { copyFileSync } from 'node:fs';
-import { basename, delimiter, dirname, extname, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { Marked } from 'marked';
 import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
-import { type Call, readProbe, readable, recordAnswer } from './probe/index.ts';
+import { type Call, readProbe, recordAnswer } from './probe/index.ts';
+import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, readPlan } from './plan/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
@@ -29,17 +31,21 @@ function state(current = lastGoal(root)) {
     plan: current ? readPlan({ root, slug: current }) : undefined,
     teach: current ? { concept: conceptNow(current), waiting: waiting({ root, slug: current }) } : undefined,
     final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
+    files: current ? filesNow({ root, slug: current }) : undefined,
   };
 }
 const conceptNow = (slug: string) => current(readPlan({ root, slug }));
 
 ipcMain.handle('state', () => state());
 ipcMain.handle('pick', async () => (await dialog.showOpenDialog({ properties: ['openFile', 'multiSelections'] })).filePaths);
+// Text files and PDFs only, for every CLI (FR-4); their text is read in the
+// background from here on, so the clarifying question never waits for it.
 ipcMain.handle('create', (_e, title: string, files: string[] = []) => {
-  const bad = appCli(root) === 'agy' ? files.filter((f) => !readable.includes(extname(f).toLowerCase())) : [];
-  if (bad.length) throw new Error(`Antigravity can't read ${bad.map((f) => basename(f)).join(', ')}. Add Markdown, text, transcript or PDF files.`);
+  const bad = files.filter((f) => !readable(f));
+  if (bad.length) throw new Error(`Can't read ${bad.map((f) => basename(f)).join(', ')}. Add text files (Markdown, notes, transcripts, code) or PDFs.`);
   const slug = createGoal(root, String(title).trim());
   for (const f of files) copyFileSync(f, join(root, slug, 'resources', basename(f)));
+  docs({ root, slug }).catch(() => {}); // a failed read is retried by the call that needs it
   return state(slug);
 });
 ipcMain.handle('open', (_e, slug: string) => { setLastGoal(root, slug); return state(slug); });
@@ -58,11 +64,13 @@ ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return st
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
 // One model call at a time per goal: whichever the goal waits on, or a New challenge.
+// The reply so far goes to the window as it is written (NFR-7).
 const call = (run: (c: Call) => Promise<void>) =>
-  async (_e: unknown, slug: string) => {
+  async (e: IpcMainInvokeEvent, slug: string) => {
     if (busy.has(slug)) return state(slug);
     busy.add(slug);
-    try { await run({ root, slug, cli: appCli(root), prompts }); } finally { busy.delete(slug); }
+    const onText = (text: string) => { if (!e.sender.isDestroyed()) e.sender.send('partial', slug, text); };
+    try { await run({ root, slug, cli: appCli(root), prompts, onText }); } finally { busy.delete(slug); }
     return state(slug);
   };
 ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));
@@ -70,15 +78,55 @@ ipcMain.handle('retake', call(retake));
 
 // Saved web images: ma-image://goal/<goal>/<file>, served only from that goal's images/ folder.
 // (A fixed host: Chromium would rewrite an all-digit goal name used as the host into an IP.)
-protocol.registerSchemesAsPrivileged([{ scheme: 'ma-image', privileges: { standard: true, secure: true } }]);
+// Explorables: ma-explore://goal/<goal>/<message>, below.
+protocol.registerSchemesAsPrivileged(['ma-image', 'ma-explore'].map((scheme) => ({ scheme, privileges: { standard: true, secure: true } })));
 
-app.whenReady().then(() => {
+// An explorable (NFR-8, AC-12) is the first ```explore block of a tutor message, found by
+// the same Markdown parser the window uses. It is served as its own page, which the window
+// shows in a frame sandboxed to a unique origin (no access to the app, no popups, no top
+// navigation). Its policy allows inline script and style and nothing else (no fetches,
+// files, framed addresses, workers or forms), it starts without WebRTC, and the window's
+// own policy (frame-src ma-explore:, src/renderer/index.html) stops its frame loading
+// anything else, even when the explorable navigates it.
+const explorePolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; " +
+  "form-action 'none'; base-uri 'none'; sandbox allow-scripts";
+const noWebRTC = "for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection']) delete window[k];";
+// Those are page rules, and an explorable can nest frames (srcdoc, javascript:) whose own
+// scripts run outside them, so the browser itself keeps the window off the network. The
+// window never needs it: it loads the app's files, and the tutor's web images come through
+// the main process (Node's fetch, which none of this touches). No host name resolves, every
+// request goes to a proxy that is not there (set when ready), and WebRTC never uses UDP or
+// lists this computer's addresses, which would also raise macOS's local network prompt.
+// In development the Vite server on localhost stays reachable.
+const dev = !!process.env.ELECTRON_RENDERER_URL;
+app.commandLine.appendSwitch('host-resolver-rules', dev ? 'MAP * ~NOTFOUND, EXCLUDE localhost' : 'MAP * ~NOTFOUND');
+app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
+function explorable(text: string): string | undefined {
+  const md = new Marked();
+  let html: string | undefined;
+  md.walkTokens(md.lexer(text), (t) => { if (html === undefined && t.type === 'code' && t.lang === 'explore') html = t.text; });
+  return html;
+}
+
+app.whenReady().then(async () => {
+  await session.defaultSession.setProxy({ proxyRules: 'http://127.0.0.1:9', proxyBypassRules: dev ? '' : '<-loopback>' });
+  // The packaged app takes its icon from build/icon.icns; in development, set the dock's.
+  if (!app.isPackaged && process.platform === 'darwin') app.dock?.setIcon(join(__dirname, '../../build/icon.png'));
   protocol.handle('ma-image', (req) => {
     const [, slug, file, ...rest] = new URL(req.url).pathname.split('/').map(decodeURIComponent);
     if (rest.length || !listGoals(root).some((g) => g.slug === slug) || !/^[0-9a-f]{16}\.(png|jpg|gif|webp)$/.test(file ?? '')) {
       return new Response('Not found', { status: 404 });
     }
     return net.fetch(pathToFileURL(join(root, slug, 'images', file)).toString());
+  });
+  protocol.handle('ma-explore', (req) => {
+    const [, slug, n, ...rest] = new URL(req.url).pathname.split('/').map(decodeURIComponent);
+    const m = !rest.length && /^\d+$/.test(n ?? '') && listGoals(root).some((g) => g.slug === slug) ? openGoal(root, slug).chat[+n] : undefined;
+    const html = m?.role === 'tutor' ? explorable(m.text) : undefined;
+    if (html === undefined) return new Response('Not found', { status: 404 });
+    const page = `<!doctype html><meta charset="utf-8"><style>html{background:#fff;color:#33302B;font:15px/1.5 system-ui,sans-serif}body{margin:16px}</style>` +
+      `<script>${noWebRTC}</script>${html}`;
+    return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': explorePolicy } });
   });
   const win = new BrowserWindow({
     width: 1100, height: 720, minWidth: 720, minHeight: 480, title: 'Master Anything',
@@ -90,6 +138,7 @@ app.whenReady().then(() => {
   const external = (url: string) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); };
   win.webContents.setWindowOpenHandler(({ url }) => { external(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (url !== win.webContents.getURL()) { e.preventDefault(); external(url); } });
+  win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); // as the switch above, for this window's own frames
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else win.loadFile(join(__dirname, '../renderer/index.html'));
 });

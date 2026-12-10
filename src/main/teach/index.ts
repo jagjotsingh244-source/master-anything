@@ -3,7 +3,8 @@
 // answers each learner message and marks it right, wrong, skip or none. The
 // app owns the flow (DECISION-2a1e435c): a concept is done on the first
 // `right` after the story's question, and the next story opens straight away.
-// Each call gets only this concept's chat plus plan progress (DECISION-5d1312c7).
+// Each call gets only this concept's chat, plan progress and the passages from
+// the learner's files that best match the concept (DECISION-5d1312c7, -b30df902).
 import { createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -13,6 +14,7 @@ import { ask } from '../cli/index.ts';
 import { addMessage, openGoal, saveGoal, type Message } from '../storage/index.ts';
 import { type Call, clarifier, readProbe, section } from '../probe/index.ts';
 import { type Plan, readPlan, tick } from '../plan/index.ts';
+import { best, block, docs } from '../docs/index.ts';
 
 type G = { root: string; slug: string };
 export type Verdict = 'right' | 'wrong' | 'skip' | 'none';
@@ -153,7 +155,7 @@ export async function localiseImages(text: string, dir: string, get: typeof fetc
 }
 
 // ---- what each call receives (prompts/teach.md "What each call receives") ----
-export function context(c: Call, i: number, stage?: 'first answer' | 'check question'): string {
+export async function context(c: Call, i: number, stage?: 'first answer' | 'check question'): Promise<string> {
   const { goal, chat } = openGoal(c.root, c.slug);
   const plan = readPlan(c)!;
   const k = plan.concepts[i];
@@ -167,10 +169,12 @@ export function context(c: Call, i: number, stage?: 'first answer' | 'check ques
     correct: probe!.questions[q].answer, choice: a.choice === 'idk' ? "I don't know" : a.choice, right: a.right,
     confidence: a.confidence, reasoning: a.reasoning }, null, 2) : 'none';
   const p = prefs(c);
+  const passages = best((await docs(c)).passages, `${k.name} ${k.why}`);
   let out = `Goal: ${goal.title}\nClarifying question: ${cl.question}\nLearner's answer: ${cl.answer}\n\n` +
     `Plan:\n${plan.concepts.map((x, j) => `- ${x.name}: ${status(j)}`).join('\n')}\n\n` +
     `Concept now: ${k.name}: ${k.why}\n\nQuiz answer on this concept: ${quiz}\n\n` +
-    `Teaching preferences:\n${p.length ? p.map((x) => `- ${x}`).join('\n') : 'none'}`;
+    `Teaching preferences:\n${p.length ? p.map((x) => `- ${x}`).join('\n') : 'none'}\n\n` +
+    `Passages from the learner's files on this concept:\n${passages.length ? block(passages) : 'none'}`;
   if (stage) {
     out += `\n\nStage: ${stage}\n\nChat on this concept:\n` +
       conceptChat(chat, i).map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Learner'}: ${m.text}`).join('\n\n');
@@ -205,7 +209,7 @@ export async function teach(c: Call): Promise<void> {
   const mine = conceptChat(openGoal(c.root, c.slug).chat, i);
   const file = join(c.prompts, 'teach.md');
   if (!mine.length) {
-    const story = await ask({ cli: c.cli, prompt: section(file, 'Open'), context: context(c, i), web: true });
+    const story = await ask({ cli: c.cli, prompt: section(file, 'Open'), context: await context(c, i), web: true, onText: c.onText });
     addMessage(c.root, c.slug, 'tutor', parseReply(story).text, i);
     return;
   }
@@ -213,7 +217,7 @@ export async function teach(c: Call): Promise<void> {
   // concept), the learner is still on the story's question: side questions (none) don't count.
   const taught = mine.some((m) => m.role === 'tutor' && (m.answer === 'right' || m.answer === 'wrong'));
   const stage = taught ? 'check question' : 'first answer';
-  const r = parseReply(await ask({ cli: c.cli, prompt: section(file, 'Reply'), context: context(c, i, stage), web: true }));
+  const r = parseReply(await ask({ cli: c.cli, prompt: section(file, 'Reply'), context: await context(c, i, stage), web: true, onText: c.onText }));
   if (r.note && r.answer !== 'skip') addPref(c, r.note);
   const text = await localiseImages(r.text, join(c.root, c.slug, 'images'));
   const finished = r.answer === 'skip' || (r.answer === 'right' && taught);

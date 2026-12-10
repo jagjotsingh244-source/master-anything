@@ -1,5 +1,6 @@
-// The app window: goal list, one conversation per goal, the probe card, the
-// plan panel, the teach chat and the final challenge. Matches the agreed Editorial design (docs/DESIGN.md).
+// The app window: goal list, one conversation per goal (probe questions stay
+// in it once answered), the plan panel, the teach chat and the final
+// challenge. Matches the agreed Editorial design (docs/DESIGN.md).
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPlus, IconX } from '@tabler/icons-react';
@@ -8,10 +9,12 @@ import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/opsz-italic.css';
 import '@fontsource-variable/inter';
+import 'katex/dist/katex.min.css';
 import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Plan } from '../../main/plan/index.ts';
 import { Rich } from './rich.tsx';
+import { streaming } from './text.ts';
 import './styles.css';
 
 type Shown = Omit<Question, 'answer'> & { answer?: Question['answer'] };
@@ -20,6 +23,7 @@ interface State {
   probe?: { total: number; answers: Answer[]; questions: Shown[] }; plan?: Plan;
   teach?: { concept: number; waiting: boolean }; // concept: plan index being taught, -1 when none
   final?: { question: number; total: number; attempt: number; reported: boolean; waiting: boolean }; // question -1: none open
+  files?: { names: string[]; empty: string[]; reading: boolean };
 }
 declare global {
   interface Window { api: {
@@ -28,6 +32,7 @@ declare global {
     send(slug: string, text: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
+    onPartial(f: (slug: string, text: string) => void): () => void;
   } }
 }
 
@@ -37,6 +42,7 @@ const phaseLabel: Record<Phase, string> = {
 const letters = ['A', 'B', 'C', 'D'] as const;
 const confidences = ['Guessing', 'Unsure', 'Fairly sure', 'Certain'];
 const name = (path: string) => path.split(/[\\/]/).pop()!;
+const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
 // IPC errors arrive as "Error invoking remote method 'x': Error: <message>".
 const message = (e: unknown) => String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
@@ -46,16 +52,33 @@ const clarified = (chat: Message[]) => {
   return q >= 0 && chat.slice(q + 1).some((m) => m.role === 'learner');
 };
 
+// The app's mark: five plan dots joined into an M; three done, the current one
+// ringed in the accent, the goal still open (DECISION-92cf5c46, build/icon.svg).
+function Mark({ size = 22 }: { size?: number }) {
+  return (
+    <svg className="mark-logo" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M22 74V26l28 32 28-32" fill="none" stroke="#1C1B19" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="78" cy="47.8" r="3.5" fill="#B9B2A3" /><circle cx="78" cy="55.6" r="3.5" fill="#B9B2A3" />
+      <circle cx="22" cy="74" r="8.5" fill="#1C1B19" /><circle cx="22" cy="26" r="8.5" fill="#1C1B19" /><circle cx="50" cy="58" r="8.5" fill="#1C1B19" />
+      <circle cx="78" cy="26" r="11" fill="#FFFEFB" stroke="#A4502E" strokeWidth="6" />
+      <circle cx="78" cy="74" r="8.5" fill="#FFFEFB" stroke="#1C1B19" strokeWidth="4.5" />
+    </svg>
+  );
+}
+
 function App() {
   const [s, setS] = useState<State>();
   const [draft, setDraft] = useState('');
   const [files, setFiles] = useState<string[]>([]);
   const [error, setError] = useState<string>();
   const [working, setWorking] = useState(false);
-  const [shown, setShown] = useState<number>(); // answered probe question whose result is on screen
+  const [shown, setShown] = useState<number>(); // answered probe question whose result is on screen with Continue
   const [planOpen, setPlanOpen] = useState(false);
+  const [live, setLive] = useState<{ slug: string; text: string }>(); // the reply being written (NFR-7)
   const end = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
   useEffect(() => { window.api.state().then(setS); }, []);
+  useEffect(() => window.api.onPartial((slug, text) => setLive({ slug, text })), []);
   useEffect(() => { setPlanOpen(s?.goal?.phase === 'plan'); }, [s?.current, s?.goal?.phase]);
 
   // Run the model call the goal is waiting on, if any (see advance() in src/main/plan).
@@ -73,13 +96,19 @@ function App() {
     window.api.advance(slug)
       .then((n) => setS((cur) => (cur?.current === slug ? n : cur)))
       .catch((e) => setError(message(e)))
-      .finally(() => setWorking(false));
+      .finally(() => { setWorking(false); setLive(undefined); });
   }, [waiting, working, error, s?.current]);
-  const onCard = !!probe && s?.goal?.phase === 'probe' && (probe.answers.length < probe.total || shown !== undefined);
-  // Chat opens at the newest message; each probe question opens at its top.
+  const asking = !!probe && s?.goal?.phase === 'probe' && probe.answers.length < probe.total && shown === undefined;
+  const liveText = working && live?.slug === s?.current ? streaming(live!.text) : '';
+  // The open probe question shows from its top; otherwise the newest message.
   useEffect(() => {
-    if (onCard) end.current?.parentElement?.scrollTo(0, 0); else end.current?.scrollIntoView();
-  }, [chat.length, s?.current, working, onCard, shown, probe?.answers.length]);
+    if (asking || shown !== undefined) card.current?.scrollIntoView({ block: 'start' }); else end.current?.scrollIntoView();
+  }, [chat.length, s?.current, working, asking, shown, probe?.answers.length]);
+  // While a reply is written, follow it only if the learner has not scrolled up to read.
+  useEffect(() => {
+    const box = end.current?.parentElement;
+    if (box && liveText && box.scrollHeight - box.scrollTop - box.clientHeight < 160) end.current!.scrollIntoView();
+  }, [liveText]);
   if (!s) return null;
 
   const fail = (e: unknown) => setError(message(e));
@@ -110,18 +139,38 @@ function App() {
   const thinking = finale ? (!s.final!.total || s.final!.reported ? 'Writing your challenge…'
       : s.final!.question < 0 ? 'Writing your report…' : 'Reading your answer…')
     : teaching ? (chat.some((m) => m.phase === 'teach' && m.concept === concept) ? 'Thinking…' : 'Writing your story…')
-    : !chat.some((m) => m.role === 'tutor') ? 'Thinking…' : !probe ? 'Writing your questions…' : 'Building your plan…';
+    : !chat.some((m) => m.role === 'tutor') ? 'Thinking…'
+    : !probe ? (s.files?.reading ? 'Reading your files…' : 'Writing your questions…') : 'Building your plan…';
   const act = (f: (slug: string) => Promise<State>) => async () => {
     setError(undefined); setPlanOpen(false);
     try { setS(await f(s.current!)); } catch (e) { fail(e); }
   };
   const startLearning = act(window.api.start);
   const newChallenge = async () => { setWorking(true); await act(window.api.retake)(); setWorking(false); };
+  const lastTutor = chat.findLastIndex((m) => m.role === 'tutor');
+  const head = (i: number) => plan && <p className="concept-head"><span className="kicker">CONCEPT {i + 1} OF {plan.concepts.length}</span>
+    <span className="concept-name">{plan.concepts[i]?.name}</span></p>;
+
+  // One saved message. Every tutor message sits in a box (owner, DECISION-0240f5b5).
+  const say = (m: Message, i: number) => {
+    if (m.role === 'learner') return <p key={i} className="learner">{m.text}</p>;
+    const turn = composer && !working && i === lastTutor;
+    if (m.phase === 'final') {
+      const kind = /^\*\*Question \d+ of \d+\*\*/.test(m.text) ? ' challenge' : /^## (Goal reached|Almost there|Not yet)\n/.test(m.text) ? ' report' : '';
+      return <Rich key={i} text={m.text} slug={s.current!} className={'tutor rich' + kind} turn={turn} at={i} />;
+    }
+    if (m.phase !== 'teach') return <Rich key={i} text={m.text} slug={s.current!} className="tutor rich" turn={turn} at={i} />;
+    const first = m.concept !== undefined && chat.findIndex((x) => x.phase === 'teach' && x.concept === m.concept) === i;
+    return (<div key={i} className="turn">
+      {first && head(m.concept!)}
+      <Rich text={m.text} slug={s.current!} className={'tutor rich' + (first ? ' story' : '')} turn={turn} at={i} />
+    </div>);
+  };
 
   return (
     <div className="app">
       <aside className="sidebar">
-        <div className="logo">Master <i>Anything</i></div>
+        <div className="logo"><Mark /><span>Master <i>Anything</i></span></div>
         <button className={'item new' + (s.current ? '' : ' selected')} onClick={() => open()}>
           <IconPlus size={16} stroke={1.75} />New goal
         </button>
@@ -152,7 +201,7 @@ function App() {
               <button className="primary" disabled={!draft.trim()}>Start</button>
             </div>
           </form>
-          {error ? <p className="error">{error}</p> : <p className="print">Files stay on this computer. Drop any PDF, Markdown or transcript.</p>}
+          {error ? <p className="error">{error}</p> : <p className="print">Files stay on this computer. Drop any PDF, Markdown, transcript or other text file.</p>}
         </main>
       ) : (
         <main className="page">
@@ -167,31 +216,28 @@ function App() {
           </header>
           <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>
           <div className="chat">
-            {onCard ? (
-              <ProbeCard key={shown ?? probe!.answers.length} probe={probe!} index={shown ?? probe!.answers.length}
+            <div className="learner goal-msg">{s.goal!.title}
+              {!!s.files?.names.length && <span className="chips">{s.files.names.map((f) =>
+                <span key={f} className="chip"><IconFile size={13} stroke={1.75} />{f}</span>)}</span>}
+            </div>
+            {!!s.files?.empty.length && <p className="notice">No text found in {list(s.files.empty)}, so {s.files.empty.length > 1 ? "they aren't" : "it isn't"} used.</p>}
+            {chat.map((m, i) => m.phase === 'probe' && say(m, i))}
+            {probe?.questions.map((_, i) => {
+              const answered = i < probe.answers.length;
+              if (!answered && !(asking && i === probe.answers.length)) return null;
+              return <ProbeCard key={i} probe={probe} index={i} anchor={!answered || shown === i ? card : undefined}
+                compact={answered && shown !== i} onContinue={shown === i ? () => setShown(undefined) : undefined}
                 onAnswer={async (a) => {
-                  const index = probe!.answers.length;
-                  try { setS(await window.api.answer(s.current!, a)); setShown(index); } catch (e) { fail(e); }
-                }}
-                onContinue={() => setShown(undefined)} />
-            ) : (<>
-              <p className="learner">{s.goal!.title}</p>
-              {chat.map((m, i) => {
-                if (m.phase === 'final') return m.role === 'tutor'
-                  ? <Rich key={i} text={m.text} slug={s.current!} className="tutor rich" /> : <p key={i} className="learner">{m.text}</p>;
-                if (m.phase !== 'teach') return <p key={i} className={m.role}>{m.text}</p>;
-                const first = m.concept !== undefined && chat.findIndex((x) => x.phase === 'teach' && x.concept === m.concept) === i;
-                return (<div key={i} className="turn">
-                  {first && plan && <p className="concept-head"><span className="kicker">CONCEPT {m.concept! + 1} OF {plan.concepts.length}</span>
-                    <span className="concept-name">{plan.concepts[m.concept!]?.name}</span></p>}
-                  {m.role === 'tutor' ? <Rich text={m.text} slug={s.current!} className={'tutor rich' + (first ? ' story' : '')} />
-                    : <p className="learner">{m.text}</p>}
-                </div>);
-              })}
-              {s.goal!.phase === 'plan' && !working && <div className="row start"><button className="primary" onClick={startLearning}>Start learning</button></div>}
-              {finale && s.final!.reported && !working && <div className="row start"><button className="primary" onClick={newChallenge}>New challenge</button></div>}
-            </>)}
-            {working && <p className="tutor thinking">{thinking}</p>}
+                  try { setS(await window.api.answer(s.current!, a)); setShown(i); } catch (e) { fail(e); }
+                }} />;
+            })}
+            {chat.map((m, i) => m.phase !== 'probe' && say(m, i))}
+            {s.goal!.phase === 'plan' && !working && <div className="row start"><button className="primary" onClick={startLearning}>Start learning</button></div>}
+            {finale && s.final!.reported && !working && <div className="row start"><button className="primary" onClick={newChallenge}>New challenge</button></div>}
+            {working && (liveText ? (<div className="turn">
+              {teaching && concept >= 0 && !chat.some((m) => m.phase === 'teach' && m.concept === concept) && head(concept)}
+              <Rich text={liveText} slug={s.current!} className={'tutor rich' + (teaching && !chat.some((m) => m.phase === 'teach' && m.concept === concept) ? ' story' : '')} live />
+            </div>) : <p className="thinking">{thinking}</p>)}
             {error && <p className="error">{error} <button className="link" onClick={() => setError(undefined)}>Try again</button></p>}
             <div ref={end} />
           </div>
@@ -213,10 +259,12 @@ function App() {
   );
 }
 
-// One probe question (FR-5, AC-2). After Next it shows right or wrong only.
-function ProbeCard({ probe, index, onAnswer, onContinue }: {
-  probe: NonNullable<State['probe']>; index: number;
-  onAnswer(a: { choice: string; confidence: string; reasoning: string }): void; onContinue(): void;
+// One probe question (FR-5, AC-2). Open: options, how sure, why. Just answered:
+// right or wrong only, then Continue. Earlier answers stay in the conversation
+// as compact cards: the learner's choice, the right answer, how sure and why.
+function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
+  probe: NonNullable<State['probe']>; index: number; compact?: boolean; anchor?: React.Ref<HTMLElement>;
+  onAnswer(a: { choice: string; confidence: string; reasoning: string }): void; onContinue?(): void;
 }) {
   const q = probe.questions[index];
   const result = probe.answers[index];
@@ -227,24 +275,38 @@ function ProbeCard({ probe, index, onAnswer, onContinue }: {
   const next = () => ready && onAnswer({ choice: choice!, confidence: confidences[confidence], reasoning });
   const mark = (l: string) => !result ? (choice === l ? ' chosen' : '')
     : l === q.answer ? ' right' : l === result.choice ? ' wrong' : ' faded';
+  const option = (l: (typeof letters)[number]) => (
+    <button key={l} className={'option' + mark(l)} disabled={!!result} onClick={() => setChoice(l)}>
+      <span className="badge">{result && l === q.answer ? <IconCheck size={13} stroke={2.5} /> : l}</span>{q.options[l]}
+    </button>
+  );
+  const idk = (
+    <button className={'option idk' + (!result && choice === 'idk' ? ' chosen' : result?.choice === 'idk' ? ' wrong' : result ? ' faded' : '')}
+      disabled={!!result} onClick={() => setChoice('idk')}>
+      <span className="badge"><IconHelpCircle size={15} stroke={1.75} /></span>I don't know
+    </button>
+  );
+  const verdict = result && <span className={'verdict ' + (result.right ? 'ok' : 'no')}>{result.right ? 'Right' : 'Not quite'}</span>;
 
+  if (compact && result) return (
+    <section className="probe compact">
+      <div className="probe-head"><span className="kicker">QUESTION {index + 1} OF {probe.total}</span>{verdict}</div>
+      <h2 className="question">{q.question}</h2>
+      {letters.filter((l) => l === result.choice || l === q.answer).map(option)}
+      {result.choice === 'idk' && idk}
+      <p className="said">{result.confidence}{result.reasoning && <> · “{result.reasoning}”</>}</p>
+    </section>
+  );
   return (
-    <section className="probe">
+    <section className="probe" ref={anchor}>
       <div className="probe-head"><span className="kicker">FINDING WHERE YOU ARE</span><span>{index + 1} of {probe.total}</span></div>
       <div className="bar"><span style={{ width: `${((index + (result ? 1 : 0)) / probe.total) * 100}%` }} /></div>
       <h2 className="question">{q.question}</h2>
-      {letters.map((l) => (
-        <button key={l} className={'option' + mark(l)} disabled={!!result} onClick={() => setChoice(l)}>
-          <span className="badge">{result && l === q.answer ? <IconCheck size={13} stroke={2.5} /> : l}</span>{q.options[l]}
-        </button>
-      ))}
-      <button className={'option idk' + (!result && choice === 'idk' ? ' chosen' : result?.choice === 'idk' ? ' wrong' : result ? ' faded' : '')}
-        disabled={!!result} onClick={() => setChoice('idk')}>
-        <span className="badge"><IconHelpCircle size={15} stroke={1.75} /></span>I don't know
-      </button>
+      {letters.map(option)}
+      {idk}
       {result ? (<>
         <p className={'verdict ' + (result.right ? 'ok' : 'no')}>{result.right ? 'Right.' : `Not quite. The answer is ${q.answer}.`}</p>
-        <div className="row"><button className="primary" autoFocus onClick={onContinue}>Continue</button></div>
+        {onContinue && <div className="row"><button className="primary" autoFocus onClick={onContinue}>Continue</button></div>}
       </>) : (<>
         <label className="sure">How sure are you?
           <input type="range" min={0} max={3} step={1} value={confidence} onChange={(e) => setConfidence(+e.target.value)} />

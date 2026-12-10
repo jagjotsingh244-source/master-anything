@@ -1,22 +1,37 @@
 // Uses a fake CLI on PATH so tests spend no subscription tokens.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, realpathSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
 import { ask } from '../src/main/cli/index.ts';
 
-// Echoes argv, cwd and stdin back; "agy" answers in stream-json; FAIL / HANG misbehave.
+// Echoes argv, cwd and stdin back, in each CLI's own output format: claude and
+// agy stream-json, codex plain text. FAIL / HANG / ERROR misbehave; SLOW streams
+// "Hello world" in two parts 400 ms apart; TOOL writes a message, uses a tool and
+// starts a new one (null marks the new message).
 const fake = `#!/usr/bin/env node
 const name = require('path').basename(process.argv[1]);
 let input = '';
-process.stdin.on('data', (d) => (input += d)).on('end', () => {
+process.stdin.on('data', (d) => (input += d)).on('end', async () => {
   if (input.includes('FAIL')) { process.stderr.write('boom'); process.exit(3); }
   if (input.includes('HANG')) return setInterval(() => {}, 1000);
   const echo = JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd(), input });
-  if (name !== 'agy') return process.stdout.write(echo + '\\n');
-  console.log(JSON.stringify({ event: 'init' }));
-  console.log(JSON.stringify({ event: 'result', result: { status: 'SUCCESS', response: echo + '\\n' } }));
+  const parts = input.includes('SLOW') ? ['Hello', ' world'] : input.includes('TOOL') ? ['Let me check.', null, 'Answer.'] : [echo];
+  const final = input.includes('SLOW') ? 'Hello world' : input.includes('TOOL') ? 'Answer.' : echo;
+  if (name === 'codex') return process.stdout.write(final + '\\n');
+  if (name === 'agy') console.log(JSON.stringify({ event: 'init' }));
+  let step = 1;
+  for (const p of parts) {
+    if (p === null) step++;
+    else if (name === 'claude') console.log(JSON.stringify({ type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: p } } }));
+    else console.log(JSON.stringify({ event: 'step_update', step_update: { step_index: step, step_type: 'agent_response', text_delta: p } }));
+    if (p === null && name === 'claude') console.log(JSON.stringify({ type: 'stream_event', event: { type: 'message_start' } }));
+    await new Promise((r) => setTimeout(r, input.includes('SLOW') ? 400 : 0));
+  }
+  if (name === 'agy') return console.log(JSON.stringify({ event: 'result', result: { status: 'SUCCESS', response: final + '\\n' } }));
+  console.log(JSON.stringify(input.includes('ERROR') ? { type: 'result', subtype: 'success', is_error: true, result: 'Credit balance is too low' }
+    : { type: 'result', subtype: 'success', is_error: false, result: final }));
 });
 `;
 
@@ -27,10 +42,12 @@ before(() => {
 });
 
 const call = async (o: Parameters<typeof ask>[0]) => JSON.parse(await ask(o));
+const tools = (argv: string[]) => argv.slice(argv.indexOf('--tools'));
 
-test('claude: text only, prompt and context on stdin', async () => {
+test('claude: no tools, streamed JSON out, prompt and context on stdin', async () => {
   const r = await call({ cli: 'claude', prompt: 'Q', context: 'CTX' });
-  assert.deepEqual(r.argv, ['-p', '--output-format', 'text', '--no-session-persistence', '--strict-mcp-config', '--tools', '']);
+  assert.deepEqual(r.argv, ['-p', '--output-format', 'stream-json', '--include-partial-messages', '--verbose',
+    '--no-session-persistence', '--strict-mcp-config', '--tools', '']);
   assert.equal(r.input, 'CTX\n\nQ');
 });
 
@@ -51,21 +68,9 @@ test('agy: stream-json in, result event parsed out', async () => {
   assert.deepEqual(JSON.parse(r.input), { event: 'user', message: { role: 'user', content: 'CTX\n\nQ' } });
 });
 
-test('folder: claude and codex may read only it; agy stays text only', async () => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'goal-')));
-  const c = await call({ cli: 'claude', prompt: 'Q', folder: dir });
-  assert.deepEqual(c.argv.slice(5), ['--tools', 'Read', '--add-dir', dir]);
-  assert.equal(c.cwd, dir);
-  const x = await call({ cli: 'codex', prompt: 'Q', folder: dir });
-  assert.deepEqual(x.argv.slice(-4), [`permissions.goal.filesystem={':minimal'='read','${dir}'='read'}`, '-C', dir, '-']);
-  const a = await call({ cli: 'agy', prompt: 'Q', folder: dir });
-  assert.ok(a.argv.join(' ').includes('read_file(*)') && !a.argv.includes(dir), 'agy never reads files');
-  assert.equal(a.cwd, dir);
-});
-
 test('web: claude and codex search and read pages, agy only searches; still no writes, commands or downloads', async () => {
   const c = await call({ cli: 'claude', prompt: 'Q', web: true });
-  assert.deepEqual(c.argv.slice(5), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch']);
+  assert.deepEqual(tools(c.argv), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch']);
   const x = await call({ cli: 'codex', prompt: 'Q', web: true });
   assert.deepEqual(x.argv.slice(0, 2), ['--search', 'exec']);
   const a = await call({ cli: 'agy', prompt: 'Q', web: true });
@@ -73,8 +78,31 @@ test('web: claude and codex search and read pages, agy only searches; still no w
   for (const r of ['read_file(*)', 'write_file(*)', 'command(*)', 'read_url(*)', 'execute_url(*)', 'download_url(*)']) assert.ok(deny.includes(r), r);
 });
 
-test('non-zero exit rejects with stderr', async () => {
+test('AC-11: claude and agy replies show as they are written, before the call ends; codex comes whole', async () => {
+  for (const cli of ['claude', 'agy'] as const) {
+    const seen: [string, number][] = [];
+    const text = await ask({ cli, prompt: 'SLOW', onText: (t) => seen.push([t, Date.now()]) });
+    const end = Date.now();
+    assert.equal(text, 'Hello world');
+    assert.deepEqual(seen.map(([t]) => t), ['Hello', 'Hello world'], cli);
+    assert.ok(end - seen[0][1] >= 300, `${cli}: the first words arrived well before the call ended`);
+  }
+  const seen: string[] = [];
+  assert.equal(await ask({ cli: 'codex', prompt: 'SLOW', onText: (t) => seen.push(t) }), 'Hello world');
+  assert.deepEqual(seen, [], 'codex exec has no stream to show');
+});
+
+test('a new message after a tool call starts the shown text over, as the reply is the last message', async () => {
+  for (const cli of ['claude', 'agy'] as const) {
+    const seen: string[] = [];
+    assert.equal(await ask({ cli, prompt: 'TOOL', onText: (t) => seen.push(t) }), 'Answer.');
+    assert.deepEqual(seen, ['Let me check.', 'Answer.'], cli);
+  }
+});
+
+test('non-zero exit rejects with stderr; a claude error result rejects with its message', async () => {
   await assert.rejects(ask({ cli: 'codex', prompt: 'FAIL' }), /codex exited 3: boom/);
+  await assert.rejects(ask({ cli: 'claude', prompt: 'ERROR' }), /claude: Credit balance is too low/);
 });
 
 test('a hung CLI is killed at the timeout', async () => {

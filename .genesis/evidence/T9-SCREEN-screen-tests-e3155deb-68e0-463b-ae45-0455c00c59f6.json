@@ -1,0 +1,30 @@
+{
+  "task": "T9-SCREEN",
+  "gate": "screen-tests",
+  "kind": "command",
+  "attempt": "e3155deb-68e0-463b-ae45-0455c00c59f6",
+  "command": "node --test test/cli.test.ts test/screen.test.ts test/design.test.ts",
+  "started_at": "2026-12-10T02:01:14.334Z",
+  "observed_at": "2026-12-10T02:01:18.730Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:42254) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/cli.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ claude: no tools, streamed JSON out, prompt and context on stdin (919.536875ms)\n✔ codex: reads system paths only, ignores the learner's config, prompt from stdin (109.54275ms)\n✔ agy: stream-json in, result event parsed out (113.292916ms)\n✔ web: claude and codex search and read pages, agy only searches; still no writes, commands or downloads (236.546708ms)\n✔ AC-11: claude and agy replies show as they are written, before the call ends; codex comes whole (1916.708209ms)\n✔ a new message after a tool call starts the shown text over, as the reply is the last message (163.336208ms)\n✔ non-zero exit rejects with stderr; a claude error result rejects with its message (155.845416ms)\n✔ a hung CLI is killed at the timeout (306.806625ms)\n(node:42255) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/design.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ DESIGN.md covers every screen (0.490166ms)\n✔ DESIGN.md fixes layout, colours, type and components (0.174791ms)\n✔ the colour tokens in DESIGN.md are the ones the window uses (0.676458ms)\n✔ probe design keeps the AC-2 controls (0.05575ms)\n(node:42256) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/screen.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ a streaming reply never shows the hidden last lines, even half written (1.082666ms)\n✔ a fenced quote is unwrapped into a real quote; other code blocks stay (0.470333ms)\n✔ formulas: $…$ and $$…$$ are maths, money is not (0.127167ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4077.514291\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "cd1d4dd9c0745ce67e002b969baf690f6de1f216",
+    "dirty": true
+  },
+  "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+  "before_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+  "config_hash": "e267688e8f8456378ab9545043cf2b211cc8e155cee75152faff3ac8b1c502fc",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "f33a86e2b3263106dde00bd90368ef88079a73a605f2bb76b7412d9f5f0a9d56"
+}
