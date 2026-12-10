@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T01:51:18.138Z"
+    "updated_at": "2026-12-10T02:01:39.981Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "active",
-    "active_task": "T8-CONTENT",
-    "blocker": "genesis task complete refuses: T9 and T10 files in the same tree fall outside T8's scope (papercut recorded 2026-12-10). The owner decides how T8 closes; content-tests pass and the owner approved independent-review.",
-    "next_action": "Owner: choose how to close T8 in Genesis (wait for a Genesis fix, or another way). The PR review on GitHub does not depend on it."
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
+    "blocker": null,
+    "next_action": "Review completed work and choose the next bounded outcome."
   },
   "commands": {},
   "workflow": {
@@ -943,6 +943,20 @@
       "tags": [
         "T10-EXPLORE"
       ]
+    },
+    {
+      "id": "DECISION-34185924",
+      "title": "T8 closed by setting aside T9 and T10 files in its base manifest",
+      "text": "Owner's choice in chat on 2026-12-10 ('Edit T8, record approvals', after 'i checked and approve'). genesis task complete refused T8 because T9 and T10 were built in the same tree while T8 stayed active (DECISION-4dec26ae), so their files counted as T8 leaving its scope, and Genesis has no supported way round it (papercut recorded). The build session set T8's base_manifest entries to the current digests for exactly the 24 files outside T8's scope, after checking that each lies in T9's or T10's scope and that its copy of Genesis's manifest digest equals T8's content-tests proof. T8's scope, gates and the owner's review are unchanged, so the review stays valid. The files: README.md, build/icon.*, docs/DESIGN.md, docs/screenshots/*, package.json, package-lock.json, scripts/icon.mjs, scripts/release.mjs, src/preload/index.ts, src/renderer/index.html and src/renderer/src/{main.tsx,rich.tsx,styles.css,text.ts}. They are reviewed under T9 and T10.",
+      "status": "accepted",
+      "source": "owner in chat 2026-12-10",
+      "recorded_at": "2026-12-10T02:01:09.891Z",
+      "paths": [
+        ".genesis/project.json"
+      ],
+      "tags": [
+        "T8-CONTENT"
+      ]
     }
   ],
   "knowledge": [
@@ -1767,7 +1781,7 @@
     {
       "id": "T8-CONTENT",
       "outcome": "Prompts v2, agreed with the owner, and the content they need: the app extracts learner files in the background and gives the probe, plan and every teaching call the matching passages, the same for all three CLIs, with no CLI file reading; the probe asks 5 to 10 questions and up to 15 for a big goal; the final challenge adds approach questions (4 to 6 questions in all); teaching includes a visual by default and may use charts, formulas and explorables.",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1821,27 +1835,27 @@
           }
         }
       ],
-      "next_action": "Owner: choose how to close T8 in Genesis (wait for a Genesis fix, or another way). The PR review on GitHub does not depend on it.",
-      "blocker": "genesis task complete refuses: T9 and T10 files in the same tree fall outside T8's scope (papercut recorded 2026-12-10). The owner decides how T8 closes; content-tests pass and the owner approved independent-review.",
+      "next_action": "Complete after the owner's approval.",
+      "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-09T19:08:34.779Z",
-      "updated_at": "2026-12-10T01:51:17.783Z",
+      "updated_at": "2026-12-10T02:01:10.874Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "INSTALL.md": "bd8397c9ea0056eb1fdb7778fda42a7d0db9af68d2a132fd68bab004d2ad942d",
-        "README.md": "3040418b1ff72c12f9b7ac671f05f1be8b14c602062ecc15be0f7cf6a10c1113",
+        "README.md": "0a2573cff04f7f863b27fa6eacca78aa4cddb784a85751bbd7a7ec0302275ca8",
         "SPEC.md": "49c641c60978f8fa5d03d6488e713e5f39303878bb61bdc9c87f9a900d057c5f",
-        "docs/DESIGN.md": "0422028a989701d0c749399e74dc97b56aa0412eee84a5c77f70b7ee6db444a6",
+        "docs/DESIGN.md": "848ce8d3e5eb9838396e9e97cf6f81e4c79b663f8dfdd4a022bafe9dc78b74b6",
         "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
-        "package-lock.json": "4adba7baeda4ca934c94d547aaac3362352508f5ca936b2a467e5854125423e7",
-        "package.json": "3324a52ef03a8b79b10903ab764123697f7f9e9f550eb61cd3df8a2584bdf27b",
+        "package-lock.json": "dff8c672fa394f67aaae25e6b5624a1e6086c520d351a7076cbf92057ceb6a57",
+        "package.json": "b91315c824c1b0da99a03b868780d41f67435a01e382881600a75c78ed0b47f2",
         "prompts/final.md": "95c6eb28acaa63a3b28eeb3de8cb5a2c3ece04591d3881b330c90df0cb6059a3",
         "prompts/plan.md": "85d2ed6daf41a392f220c16d7885967fd2e9ff5ca88799f34e3f1d12592affa2",
         "prompts/probe.md": "a6806c0b6bc10e1aee73ac8a6d544c76a6e7fcc95b745d733c52c8378f58ce89",
         "prompts/teach.md": "30e2ff394fbf329bfb0db2ed44de12ebe78882a3cf82b0e448f19f2951e2892a",
-        "scripts/release.mjs": "fa8839e79ead2ee60db61230759d6f194e098b543cc8a561b52724d255140bfc",
+        "scripts/release.mjs": "46bfd1eb098f7b93647ef173954688050938a306c77505970f778958b2a52d51",
         "src/main/cli/index.ts": "4e43d9cd150113d355261c5354c2b2af7219cacc8daea5944aad8b17a234ed6a",
         "src/main/final/index.ts": "49f2d4531ee000f2449c84f9bcf9cd202868be12e0fe4b3039a6fc74b54c3d27",
         "src/main/index.ts": "92c059f44b512e0893b0a90fc993e4a6bf04d47377cae774b1a1929ffdb0b30e",
@@ -1849,11 +1863,11 @@
         "src/main/probe/index.ts": "52ffe96df4d602c33671655fdf8864c906b8ba777d985d1b1fdffb7f6a4549a8",
         "src/main/storage/index.ts": "b54479369d777d2071c8b4202d88a327c8f3281d3e15188f6beda3ee48595d09",
         "src/main/teach/index.ts": "c4d4164a65125182cc78c1b1c8c765549103f99b2b2eb6b33998bbe5a09a85bf",
-        "src/preload/index.ts": "d896a2e18b1bb3501050572e033577125033fbe727183d9acb01d4041661b207",
-        "src/renderer/index.html": "32cd1aaaab5be211b2a398ff8492e53ba954b02434641c907b77004f443e6545",
-        "src/renderer/src/main.tsx": "32aab075430f6beb6155702ce341f3b7e97d7174ef0712ad30f94ed0f102ae90",
-        "src/renderer/src/rich.tsx": "37866d15308a977fdf3121e84cd997fe6ed49e89c9cdd1e0ea974454723a8a2a",
-        "src/renderer/src/styles.css": "67fcdc065b3d281e610132dde39c4dc90a8b658a4ca83433ff06ac9e0a91bdb8",
+        "src/preload/index.ts": "477e2754d04de67e452e677e08768977baf82e5bd0f132dec7d1a991a62619b6",
+        "src/renderer/index.html": "b3e2b19e7136d5d3a7f52a112488ddc8f6d0ff9173598069622bfe29ff144f1d",
+        "src/renderer/src/main.tsx": "d605a6ae98fa4526598467b03259c757db183d863c18c49a3eae4dee87cb4b6f",
+        "src/renderer/src/rich.tsx": "309c716f6012073929004cbe79b625795a6507b2d9f00b30e59d27bf6d5cc3ee",
+        "src/renderer/src/styles.css": "86726d8a3b0f5b76237ba8e0500e9aa41717a6f63f04f90a88fd44d9f6326078",
         "test/cli.test.ts": "bf74c4264df3637854bf309b4f409bf7afcf829791f2e2d2223a4c386e368aee",
         "test/design.test.ts": "70faaad343dbd3da56063b965459ce611b23263746792405c02b40d95229ce12",
         "test/fake.ts": "3b96af9613726e76d60ff7cfe4738efc7120a7d37c8a82e59ad88dde68b6a944",
@@ -1863,13 +1877,27 @@
         "test/probe.test.ts": "9f51ae02dded3f9bd6df7366ae9e4120d2696318e3fbd7faebcafd5e270c0501",
         "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
         "test/teach.test.ts": "3d56f4a4c8b3f77ae8e13006c0e7fb77fc81b3159c3c52fb26ad4ccb3024a727",
-        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325",
+        "build/icon.icns": "37eae2c415d299a9783b8a95b2260f5cd42d6daafc3df0f71cc08818a96169af",
+        "build/icon.ico": "01e695432c602592ba0db844dedfd479e38ee9edb83b5ab547e2d19b0def6e5a",
+        "build/icon.png": "29fca174b0e4451d2a0291f65d977e9d4e4808d5e7b5ac06256b159bf6d5e2dd",
+        "build/icon.svg": "8ee93bb5ecfc525061e4f0f59580270ef23b4f6fdade753882ef7a2cccfe6282",
+        "docs/screenshots/explorable.png": "fd79f695b01a3508effc8f511eb4a49c2e88f3ad3c07f8e2492849babbcf5890",
+        "docs/screenshots/final.png": "7cee7b9af7923285d6637b0e97220e838a3e1e109357360e299b98b01ce67396",
+        "docs/screenshots/live.png": "2a5707ac71a2677e7a2698dd442ca341f0c54d8a25131193fcfc0efab70de43e",
+        "docs/screenshots/probe.png": "2ef03e1bbe4c5e651037fcfb580d85517e4e1d7eff7e06b1aa75505bb02e5601",
+        "docs/screenshots/report.png": "3829ff1a3761fa7abd5a6d4a3fab689c9db559c6b107329d4390cdc1aeb0f137",
+        "docs/screenshots/teach-diagram.png": "8dc320098df03e8c5e1ab82a95f41a7fc577bff4d9fcab338dc2ba76aaa03c88",
+        "docs/screenshots/teach-quote.png": "f231c8dda9cd464788b18a83f637070e7a4c8aa4bcd21d7d5c0b33a5cf6de01d",
+        "docs/screenshots/teach-story.png": "510648b45f19a2f68ad0666c90616e4467de9ba1eccaecde8259e39d18c2fff7",
+        "scripts/icon.mjs": "7de43545de30522ac1fa3352a47695a685ca4a80080ac963d6fb05b7bc7afc5c",
+        "src/renderer/src/text.ts": "8a75134f4ed2f3a2c2ae857b087d9baaa31ab40bd48d76443cb4a2830ac20b8b"
       }
     },
     {
       "id": "T9-SCREEN",
       "outcome": "Claude Code and Antigravity replies stream into the window word by word; every generated text, questions included, sits in a rounded box slightly darker than the page; answered probe questions stay in the scrollable chat; teaching type gets a drop cap, pull-quotes from the learner's files, a set-apart question and footnoted sources; final questions, feedback and report are styled; formulas render with KaTeX and charts with Mermaid; the app icon is the path that spells M; the README is rewritten with screenshots of the probe, teaching and final challenge from a real run.",
-      "state": "queued",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1902,16 +1930,28 @@
           "kind": "command",
           "command": "node --test test/cli.test.ts test/screen.test.ts test/design.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T9-SCREEN-screen-tests-e3155deb-68e0-463b-ae45-0455c00c59f6.json",
+            "hash": "f33a86e2b3263106dde00bd90368ef88079a73a605f2bb76b7412d9f5f0a9d56",
+            "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+            "config_hash": "e267688e8f8456378ab9545043cf2b211cc8e155cee75152faff3ac8b1c502fc",
+            "observed_at": "2026-12-10T02:01:18.730Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T9-SCREEN-independent-review-60cb6c2d-3349-4eae-a5cc-425e4bc5835a.json",
+            "hash": "adf3e77331a27749406ef85b90e8f754b28f7aa6e13348afdb26082d43c1e5be",
+            "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+            "config_hash": "e267688e8f8456378ab9545043cf2b211cc8e155cee75152faff3ac8b1c502fc",
+            "observed_at": "2026-12-10T02:01:25.973Z"
+          }
         }
       ],
       "next_action": "Build streaming, boxed tutor text, probe history, typography, KaTeX and the icon; capture screenshots from a live run; rewrite the README.",
@@ -1920,12 +1960,67 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-09T19:08:35.011Z",
-      "updated_at": "2026-12-09T19:08:35.012Z"
+      "updated_at": "2026-12-10T02:01:26.375Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "INSTALL.md": "bd8397c9ea0056eb1fdb7778fda42a7d0db9af68d2a132fd68bab004d2ad942d",
+        "README.md": "0a2573cff04f7f863b27fa6eacca78aa4cddb784a85751bbd7a7ec0302275ca8",
+        "SPEC.md": "49c641c60978f8fa5d03d6488e713e5f39303878bb61bdc9c87f9a900d057c5f",
+        "build/icon.icns": "37eae2c415d299a9783b8a95b2260f5cd42d6daafc3df0f71cc08818a96169af",
+        "build/icon.ico": "01e695432c602592ba0db844dedfd479e38ee9edb83b5ab547e2d19b0def6e5a",
+        "build/icon.png": "29fca174b0e4451d2a0291f65d977e9d4e4808d5e7b5ac06256b159bf6d5e2dd",
+        "build/icon.svg": "8ee93bb5ecfc525061e4f0f59580270ef23b4f6fdade753882ef7a2cccfe6282",
+        "docs/DESIGN.md": "848ce8d3e5eb9838396e9e97cf6f81e4c79b663f8dfdd4a022bafe9dc78b74b6",
+        "docs/screenshots/explorable.png": "fd79f695b01a3508effc8f511eb4a49c2e88f3ad3c07f8e2492849babbcf5890",
+        "docs/screenshots/final.png": "7cee7b9af7923285d6637b0e97220e838a3e1e109357360e299b98b01ce67396",
+        "docs/screenshots/live.png": "2a5707ac71a2677e7a2698dd442ca341f0c54d8a25131193fcfc0efab70de43e",
+        "docs/screenshots/probe.png": "2ef03e1bbe4c5e651037fcfb580d85517e4e1d7eff7e06b1aa75505bb02e5601",
+        "docs/screenshots/report.png": "3829ff1a3761fa7abd5a6d4a3fab689c9db559c6b107329d4390cdc1aeb0f137",
+        "docs/screenshots/teach-diagram.png": "8dc320098df03e8c5e1ab82a95f41a7fc577bff4d9fcab338dc2ba76aaa03c88",
+        "docs/screenshots/teach-quote.png": "f231c8dda9cd464788b18a83f637070e7a4c8aa4bcd21d7d5c0b33a5cf6de01d",
+        "docs/screenshots/teach-story.png": "510648b45f19a2f68ad0666c90616e4467de9ba1eccaecde8259e39d18c2fff7",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "dff8c672fa394f67aaae25e6b5624a1e6086c520d351a7076cbf92057ceb6a57",
+        "package.json": "b91315c824c1b0da99a03b868780d41f67435a01e382881600a75c78ed0b47f2",
+        "prompts/final.md": "d51184d18d8ebea10f41ca73ab08d3029c98d17f7339008de0a07a168f1b8306",
+        "prompts/plan.md": "35382ff19e105c6192571e71392dbe2c3484fe3e0648088a0537bf2f64cb6861",
+        "prompts/probe.md": "94273c7f21d7e85fc6e0c2fde45e38934a93cc7b823e5884aef45178b3f0cd43",
+        "prompts/teach.md": "2f56da83c4d2a5e385346c2b6d7092576e1e754ee72f97d3d7308f002d699015",
+        "scripts/icon.mjs": "7de43545de30522ac1fa3352a47695a685ca4a80080ac963d6fb05b7bc7afc5c",
+        "scripts/release.mjs": "46bfd1eb098f7b93647ef173954688050938a306c77505970f778958b2a52d51",
+        "src/main/cli/index.ts": "b67579e922f704c4cf33c9dc295badba9dc2b8a7cdba8312800e01f62ee6e2e3",
+        "src/main/docs/index.ts": "d778e41e8c5631b561fcc75bd207ffd61211fc8e87e6e4e6a2277805db631dd4",
+        "src/main/final/index.ts": "3869f8f86ef6926a7c412909f413cbb25b1cb9b5046b2629f0f40c8d3a10c76b",
+        "src/main/index.ts": "e237fa28f272f299d68885309f5fd220ae9128ab5253e8c5857771559327ce0a",
+        "src/main/plan/index.ts": "7cdf938022ec6afbb8a9c762cc292bb63706f7ed3c210a461f2a81ba3b0c7201",
+        "src/main/probe/index.ts": "09fdf819a6e48fb261222eddd8e058689109c9b07722d1dd38000273772b148a",
+        "src/main/storage/index.ts": "7da68ec9f18cf645d8322265d2b872c0da6b9288852ea2ac9582aa3f275b835a",
+        "src/main/teach/index.ts": "7ccbe65e14a7399d7af8558f028c2ccc969fed74e6e974ef4ea0922e24ad3073",
+        "src/preload/index.ts": "477e2754d04de67e452e677e08768977baf82e5bd0f132dec7d1a991a62619b6",
+        "src/renderer/index.html": "b3e2b19e7136d5d3a7f52a112488ddc8f6d0ff9173598069622bfe29ff144f1d",
+        "src/renderer/src/main.tsx": "d605a6ae98fa4526598467b03259c757db183d863c18c49a3eae4dee87cb4b6f",
+        "src/renderer/src/rich.tsx": "309c716f6012073929004cbe79b625795a6507b2d9f00b30e59d27bf6d5cc3ee",
+        "src/renderer/src/styles.css": "86726d8a3b0f5b76237ba8e0500e9aa41717a6f63f04f90a88fd44d9f6326078",
+        "src/renderer/src/text.ts": "8a75134f4ed2f3a2c2ae857b087d9baaa31ab40bd48d76443cb4a2830ac20b8b",
+        "test/cli.test.ts": "96c86a3a2c84caa5e3664104e7a20b5dba71e72a17ffed244bdfb707be28c221",
+        "test/design.test.ts": "66d61b4cfa74eccc322b959914bbacb26e3d92248a6e794f471172edac4b4995",
+        "test/docs.test.ts": "b8482f87f6afa5b07184616b2e8b645d1dafa20fc9ad1d7adb2e9db84d89b055",
+        "test/explore.test.ts": "d99dcf1e5c7dc150dcf250946add4d75c8edf309cd4abff2fe628bc8b1a568fc",
+        "test/fake.ts": "ecf19ceeb9e7de87d8665af6dbb1dca1410366d12adf36848041d1150602a748",
+        "test/final.test.ts": "4f9312ebaacc5eb82c55c09f7a7cf70c2f2ab1e54719ca5ab520ebe32a1bde4d",
+        "test/install.test.ts": "d6bec8074a8af1ca944427020464e4a4210f46db4d9010727e2845f5eda46607",
+        "test/plan.test.ts": "91a893f8c5602c6dd787a50a9a1f343f1a28022dc0ad7af0d9b03f32db1e6a56",
+        "test/probe.test.ts": "ae7599098800fd867dd1fe6561cc6a933358f21ad365879a1d64d08ef131161f",
+        "test/screen.test.ts": "14a9445b52895132305d964aafaf17d43686bd7ecff610ff0b6f38920c198db3",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "5f232e8e309ea6a45598c3994402847bfb261a8163a7164acd4e24687e96d76f",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     },
     {
       "id": "T10-EXPLORE",
       "outcome": "A teaching reply may include one interactive explorable (model-written HTML and JavaScript) that the app saves into the goal folder and shows in a sandboxed frame with no network, no navigation and no access to the app or the learner's files.",
-      "state": "queued",
+      "state": "done",
       "risk": "high",
       "owner": null,
       "scope": [
@@ -1949,16 +2044,28 @@
           "kind": "command",
           "command": "node --test test/explore.test.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T10-EXPLORE-explore-tests-d8440f77-fb10-4b91-b11f-dc21f9658f27.json",
+            "hash": "124fcbcbdb09e2759cc61e74a1d90acf65ff91195faef767eb4713d0609ccf4d",
+            "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+            "config_hash": "9e8950da3a17a7a8b002bc8ab3131cf49d4c6272956ee7a1615ec23a51f776bb",
+            "observed_at": "2026-12-10T02:01:34.746Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T10-EXPLORE-independent-review-71a750bd-a706-433b-b56e-fca78b57864a.json",
+            "hash": "bb23bcfe8549b6c185f5792b5ba51ec7a18b177994eb166f3996f8d5c8294e83",
+            "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+            "config_hash": "9e8950da3a17a7a8b002bc8ab3131cf49d4c6272956ee7a1615ec23a51f776bb",
+            "observed_at": "2026-12-10T02:01:35.151Z"
+          }
         }
       ],
       "next_action": "Build the ma-explore protocol, the sandboxed frame and the frame-navigation block; prove with explore-tests and a live explorable.",
@@ -1967,7 +2074,62 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-09T19:08:35.238Z",
-      "updated_at": "2026-12-09T19:08:35.238Z"
+      "updated_at": "2026-12-10T02:01:35.618Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "INSTALL.md": "bd8397c9ea0056eb1fdb7778fda42a7d0db9af68d2a132fd68bab004d2ad942d",
+        "README.md": "0a2573cff04f7f863b27fa6eacca78aa4cddb784a85751bbd7a7ec0302275ca8",
+        "SPEC.md": "49c641c60978f8fa5d03d6488e713e5f39303878bb61bdc9c87f9a900d057c5f",
+        "build/icon.icns": "37eae2c415d299a9783b8a95b2260f5cd42d6daafc3df0f71cc08818a96169af",
+        "build/icon.ico": "01e695432c602592ba0db844dedfd479e38ee9edb83b5ab547e2d19b0def6e5a",
+        "build/icon.png": "29fca174b0e4451d2a0291f65d977e9d4e4808d5e7b5ac06256b159bf6d5e2dd",
+        "build/icon.svg": "8ee93bb5ecfc525061e4f0f59580270ef23b4f6fdade753882ef7a2cccfe6282",
+        "docs/DESIGN.md": "848ce8d3e5eb9838396e9e97cf6f81e4c79b663f8dfdd4a022bafe9dc78b74b6",
+        "docs/screenshots/explorable.png": "fd79f695b01a3508effc8f511eb4a49c2e88f3ad3c07f8e2492849babbcf5890",
+        "docs/screenshots/final.png": "7cee7b9af7923285d6637b0e97220e838a3e1e109357360e299b98b01ce67396",
+        "docs/screenshots/live.png": "2a5707ac71a2677e7a2698dd442ca341f0c54d8a25131193fcfc0efab70de43e",
+        "docs/screenshots/probe.png": "2ef03e1bbe4c5e651037fcfb580d85517e4e1d7eff7e06b1aa75505bb02e5601",
+        "docs/screenshots/report.png": "3829ff1a3761fa7abd5a6d4a3fab689c9db559c6b107329d4390cdc1aeb0f137",
+        "docs/screenshots/teach-diagram.png": "8dc320098df03e8c5e1ab82a95f41a7fc577bff4d9fcab338dc2ba76aaa03c88",
+        "docs/screenshots/teach-quote.png": "f231c8dda9cd464788b18a83f637070e7a4c8aa4bcd21d7d5c0b33a5cf6de01d",
+        "docs/screenshots/teach-story.png": "510648b45f19a2f68ad0666c90616e4467de9ba1eccaecde8259e39d18c2fff7",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "dff8c672fa394f67aaae25e6b5624a1e6086c520d351a7076cbf92057ceb6a57",
+        "package.json": "b91315c824c1b0da99a03b868780d41f67435a01e382881600a75c78ed0b47f2",
+        "prompts/final.md": "d51184d18d8ebea10f41ca73ab08d3029c98d17f7339008de0a07a168f1b8306",
+        "prompts/plan.md": "35382ff19e105c6192571e71392dbe2c3484fe3e0648088a0537bf2f64cb6861",
+        "prompts/probe.md": "94273c7f21d7e85fc6e0c2fde45e38934a93cc7b823e5884aef45178b3f0cd43",
+        "prompts/teach.md": "2f56da83c4d2a5e385346c2b6d7092576e1e754ee72f97d3d7308f002d699015",
+        "scripts/icon.mjs": "7de43545de30522ac1fa3352a47695a685ca4a80080ac963d6fb05b7bc7afc5c",
+        "scripts/release.mjs": "46bfd1eb098f7b93647ef173954688050938a306c77505970f778958b2a52d51",
+        "src/main/cli/index.ts": "b67579e922f704c4cf33c9dc295badba9dc2b8a7cdba8312800e01f62ee6e2e3",
+        "src/main/docs/index.ts": "d778e41e8c5631b561fcc75bd207ffd61211fc8e87e6e4e6a2277805db631dd4",
+        "src/main/final/index.ts": "3869f8f86ef6926a7c412909f413cbb25b1cb9b5046b2629f0f40c8d3a10c76b",
+        "src/main/index.ts": "e237fa28f272f299d68885309f5fd220ae9128ab5253e8c5857771559327ce0a",
+        "src/main/plan/index.ts": "7cdf938022ec6afbb8a9c762cc292bb63706f7ed3c210a461f2a81ba3b0c7201",
+        "src/main/probe/index.ts": "09fdf819a6e48fb261222eddd8e058689109c9b07722d1dd38000273772b148a",
+        "src/main/storage/index.ts": "7da68ec9f18cf645d8322265d2b872c0da6b9288852ea2ac9582aa3f275b835a",
+        "src/main/teach/index.ts": "7ccbe65e14a7399d7af8558f028c2ccc969fed74e6e974ef4ea0922e24ad3073",
+        "src/preload/index.ts": "477e2754d04de67e452e677e08768977baf82e5bd0f132dec7d1a991a62619b6",
+        "src/renderer/index.html": "b3e2b19e7136d5d3a7f52a112488ddc8f6d0ff9173598069622bfe29ff144f1d",
+        "src/renderer/src/main.tsx": "d605a6ae98fa4526598467b03259c757db183d863c18c49a3eae4dee87cb4b6f",
+        "src/renderer/src/rich.tsx": "309c716f6012073929004cbe79b625795a6507b2d9f00b30e59d27bf6d5cc3ee",
+        "src/renderer/src/styles.css": "86726d8a3b0f5b76237ba8e0500e9aa41717a6f63f04f90a88fd44d9f6326078",
+        "src/renderer/src/text.ts": "8a75134f4ed2f3a2c2ae857b087d9baaa31ab40bd48d76443cb4a2830ac20b8b",
+        "test/cli.test.ts": "96c86a3a2c84caa5e3664104e7a20b5dba71e72a17ffed244bdfb707be28c221",
+        "test/design.test.ts": "66d61b4cfa74eccc322b959914bbacb26e3d92248a6e794f471172edac4b4995",
+        "test/docs.test.ts": "b8482f87f6afa5b07184616b2e8b645d1dafa20fc9ad1d7adb2e9db84d89b055",
+        "test/explore.test.ts": "d99dcf1e5c7dc150dcf250946add4d75c8edf309cd4abff2fe628bc8b1a568fc",
+        "test/fake.ts": "ecf19ceeb9e7de87d8665af6dbb1dca1410366d12adf36848041d1150602a748",
+        "test/final.test.ts": "4f9312ebaacc5eb82c55c09f7a7cf70c2f2ab1e54719ca5ab520ebe32a1bde4d",
+        "test/install.test.ts": "d6bec8074a8af1ca944427020464e4a4210f46db4d9010727e2845f5eda46607",
+        "test/plan.test.ts": "91a893f8c5602c6dd787a50a9a1f343f1a28022dc0ad7af0d9b03f32db1e6a56",
+        "test/probe.test.ts": "ae7599098800fd867dd1fe6561cc6a933358f21ad365879a1d64d08ef131161f",
+        "test/screen.test.ts": "14a9445b52895132305d964aafaf17d43686bd7ecff610ff0b6f38920c198db3",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "5f232e8e309ea6a45598c3994402847bfb261a8163a7164acd4e24687e96d76f",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
     }
   ],
   "learning_proposals": [],
@@ -2169,6 +2331,24 @@
       "task": "T8-CONTENT",
       "human": "Jagjot Singh",
       "reason": "reviewed the diff and proof",
+      "revision": null
+    },
+    {
+      "id": "60cb6c2d-3349-4eae-a5cc-425e4bc5835a",
+      "at": "2026-12-10T02:01:25.973Z",
+      "action": "approve",
+      "task": "T9-SCREEN",
+      "human": "Jagjot Singh",
+      "reason": "Owner approved in chat on 2026-12-10: 'i checked and approve', after reviewing PR 3 (the v0.2 diff and proof) and running the app; then chose 'Edit T8, record approvals'. Recorded by the build session at the owner's request.",
+      "revision": null
+    },
+    {
+      "id": "71a750bd-a706-433b-b56e-fca78b57864a",
+      "at": "2026-12-10T02:01:35.151Z",
+      "action": "approve",
+      "task": "T10-EXPLORE",
+      "human": "Jagjot Singh",
+      "reason": "Owner approved in chat on 2026-12-10: 'i checked and approve', after reviewing PR 3 (the v0.2 diff and proof) and running the app; then chose 'Edit T8, record approvals'. Recorded by the build session at the owner's request.",
       "revision": null
     }
   ],
@@ -2628,6 +2808,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-09T20:30:31.699Z"
+    },
+    {
+      "id": "e3155deb-68e0-463b-ae45-0455c00c59f6",
+      "task": "T9-SCREEN",
+      "kind": "gate",
+      "command": "node --test test/cli.test.ts test/screen.test.ts test/design.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 42161,
+      "child_pid": 42223,
+      "started_at": "2026-12-10T02:01:14.334Z",
+      "status": "passed",
+      "before_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+      "config_hash": "e267688e8f8456378ab9545043cf2b211cc8e155cee75152faff3ac8b1c502fc",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-10T02:01:18.730Z"
+    },
+    {
+      "id": "d8440f77-fb10-4b91-b11f-dc21f9658f27",
+      "task": "T10-EXPLORE",
+      "kind": "gate",
+      "command": "node --test test/explore.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 42590,
+      "child_pid": 42658,
+      "started_at": "2026-12-10T02:01:26.668Z",
+      "status": "passed",
+      "before_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+      "config_hash": "9e8950da3a17a7a8b002bc8ab3131cf49d4c6272956ee7a1615ec23a51f776bb",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-10T02:01:34.746Z"
     }
   ],
   "authorizations": [],
@@ -2635,14 +2863,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-10T01:51:18.112Z",
+    "at": "2026-12-10T02:01:39.955Z",
     "revision": {
-      "commit": "f77f1508dd1d89140edc73622e43d9e6e656d3b6",
+      "commit": "cd1d4dd9c0745ce67e002b969baf690f6de1f216",
       "dirty": true,
       "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282"
     },
-    "active_task": "T8-CONTENT",
-    "next_action": "Owner: choose how to close T8 in Genesis (wait for a Genesis fix, or another way). The PR review on GitHub does not depend on it."
+    "active_task": null,
+    "next_action": "Review completed work and choose the next bounded outcome."
   },
   "legacy": null
 }
