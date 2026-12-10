@@ -5,6 +5,8 @@
   --line: #E4DED1; --line-strong: #DDD7CA; --accent: #A4502E; --ok: #5E7D6A; --error: #A32D2D;
   --box: #F8F5EE; --box-line: #EAE4D7; /* generated text: a shade darker than the page */
   --side-line: #E2DCCE; --side-text: #45423B; --side-muted: #625E55; --side-label: #9A9487; --track: #EDE8DD;
+  /* The knowledge graph's canvas, after learnharness */
+  --night: #141414; --night-card: #1C1C1C; --night-ink: #E6E6E6; --night-muted: #8D8D8D; --night-line: #434343;
   --display: 'Instrument Serif', Georgia, serif;
   --read: 'Newsreader Variable', Georgia, serif;
   --ui: 'Inter Variable', system-ui, sans-serif;
@@ -269,53 +271,71 @@ textarea::placeholder { color: var(--placeholder); }
 .plan-card > p { margin: 0 0 18px; font-size: 16.5px; line-height: 1.55; }
 
 /* Knowledge graph (owner, 2026-12-10): learnharness's look in this palette. */
-.knowledge .graph { flex: 1; min-height: 0; position: relative; margin: 8px 28px 22px; overflow: hidden; }
-.knowledge svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+/* Knowledge graph: learnharness's look (with its authors' permission). A dark canvas that fills
+   the pane, one colour for every idea, thin grey reasons, a soft cloud in each goal's colour, and
+   the controls floating over it in small cards. */
+.knowledge { position: relative; background: var(--night); color: var(--night-ink); }
+.knowledge .top { position: relative; z-index: 2; color: var(--night-muted); padding: 14px 20px 0; pointer-events: none; }
+.knowledge .top > * { pointer-events: auto; }
+.knowledge .top > span:last-child { display: flex; align-items: center; gap: 8px; }
+.knowledge .pill { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; font-size: 12.5px;
+  background: rgb(28 28 28 / .85); border: 1px solid var(--night-line); border-radius: 12px; backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .35); color: var(--night-muted); }
+.knowledge .search { width: 250px; position: relative; z-index: 2; -webkit-app-region: no-drag; }
+.knowledge .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--night-ink); font: inherit; }
+.knowledge .search input::placeholder { color: var(--night-muted); }
+.knowledge .search .n { font-size: 11.5px; white-space: nowrap; }
+.knowledge .adding { color: var(--night-muted); }
+.knowledge .adding .link { color: var(--night-ink); }
+.knowledge .graph { position: absolute; inset: 0; overflow: hidden; }
+.knowledge .graph > svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
 .knowledge svg.zoomed { cursor: grab; }
 .knowledge svg.zoomed:active { cursor: grabbing; }
-.clouds { opacity: .24; }
-.reason line { stroke: var(--ink-2); stroke-opacity: .42; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.reason path { fill: var(--ink-2); fill-opacity: .55; }
-.junction { fill: var(--ink-2); fill-opacity: .6; }
+.clouds { opacity: .2; filter: brightness(1.7) saturate(1.2); }
+.reason line { stroke: var(--night-muted); stroke-opacity: .6; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.reason path { fill: var(--night-muted); fill-opacity: .75; }
+.junction { fill: var(--night-muted); }
+.reason, .junction, .idea { transition: opacity .18s; }
 .faint { opacity: .14; }
+.hidden { opacity: 0; pointer-events: none; }
 .idea { cursor: pointer; }
-.idea circle { fill: currentColor; stroke: var(--page); stroke-width: .7; transition: filter .18s; }
-.idea.shared circle { stroke: var(--ink); stroke-width: .8; }
-.idea:hover circle, .idea:focus-visible circle, .idea.picked circle { filter: drop-shadow(0 0 2.5px currentColor) drop-shadow(0 0 1px currentColor); }
+.idea circle { fill: var(--night-ink); transition: filter .18s; }
+.idea circle.ring { fill: none; stroke: var(--night-ink); stroke-width: .55; stroke-opacity: .8; }
+.idea:hover circle:not(.ring), .idea:focus-visible circle:not(.ring), .idea.picked circle:not(.ring) { filter: drop-shadow(0 0 2.5px rgb(230 230 230 / .9)) drop-shadow(0 0 1px rgb(230 230 230)); }
 .idea:focus { outline: none; }
-.ilabel { font-family: var(--ui); fill: var(--ink-2); text-anchor: middle; transition: opacity .18s; }
-.idea:hover .ilabel, .idea.picked .ilabel { opacity: 1 !important; fill: var(--ink); }
-.names text { font-family: var(--display); fill: var(--ink); text-anchor: middle; }
-.ilabel, .names text { paint-order: stroke; stroke: var(--page); stroke-width: .9px; stroke-linejoin: round; } /* a halo, so lines never run through a label */
+.ilabel { font-family: var(--ui); font-weight: 500; fill: #B4B4B4; text-anchor: middle; transition: opacity .18s; }
+.idea:hover .ilabel, .idea.picked .ilabel { opacity: 1 !important; fill: var(--night-ink); }
+.names text { font-family: var(--ui); font-weight: 500; text-anchor: middle; filter: brightness(1.9) saturate(.8); }
+.ilabel, .names text { paint-order: stroke; stroke: var(--night); stroke-width: .9px; stroke-linejoin: round; } /* a halo, so lines never run through a label */
 .names { transition: opacity .18s; pointer-events: none; }
-.adding { margin-right: 14px; color: var(--ink-2); }
-.adding .link { margin-left: 8px; }
-.zoom { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; border: .5px solid var(--line); border-radius: 10px; overflow: hidden;
-  background: color-mix(in srgb, var(--page) 90%, transparent); }
-.zoom button { border: 0; background: none; padding: 7px; color: var(--ink-2); display: flex; cursor: pointer; }
-.zoom button + button { border-top: .5px solid var(--line); }
-.zoom button:hover { background: var(--box); }
-.legend { position: absolute; top: 0; right: 0; list-style: none; margin: 0; padding: 12px 14px; max-width: 300px; font-size: 12.5px; color: var(--ink-2);
-  background: color-mix(in srgb, var(--page) 90%, transparent); border: .5px solid var(--line); border-radius: 12px; }
+.knowledge .zoom, .knowledge .legend, .knowledge .detail { position: absolute; z-index: 1; background: rgb(28 28 28 / .85); border: 1px solid var(--night-line);
+  border-radius: 12px; backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+.zoom { right: 20px; bottom: 20px; display: flex; flex-direction: column; overflow: hidden; }
+.zoom button { border: 0; background: none; padding: 9px; color: var(--night-muted); display: flex; cursor: pointer; }
+.zoom button + button { border-top: 1px solid var(--night-line); }
+.zoom button:hover { background: #262626; color: var(--night-ink); }
+.legend { top: 62px; right: 20px; list-style: none; margin: 0; padding: 10px 13px; max-width: 290px; font-size: 12px; color: #B4B4B4; }
 .legend li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
-.legend .n { color: var(--muted); margin-left: auto; padding-left: 10px; white-space: nowrap; }
-.legend .key { color: var(--muted); font-size: 11.5px; margin-top: 9px; gap: 4px 12px; flex-wrap: wrap; }
+.legend .n { color: var(--night-muted); margin-left: auto; padding-left: 10px; white-space: nowrap; }
+.legend .key { color: var(--night-muted); font-size: 11.5px; margin-top: 9px; gap: 4px 12px; flex-wrap: wrap; }
 .legend .key > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .legend .k { display: inline-block; }
-.legend .k.arrow { width: 14px; height: 0; border-top: 1px solid var(--ink-2); position: relative; }
-.legend .k.arrow::after { content: ''; position: absolute; right: -1px; top: -4px; border: 3.5px solid transparent; border-left: 6px solid var(--ink-2); }
-.legend .k.junction { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-2); }
-.legend .k.shared { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 1.5px var(--ink); }
-.detail { position: absolute; left: 0; bottom: 0; width: 330px; max-height: calc(100% - 20px); overflow-y: auto; padding: 14px 16px; background: var(--box); border: .5px solid var(--box-line); border-radius: 14px; }
-.detail .from { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend .k.arrow { width: 14px; height: 0; border-top: 1px solid var(--night-muted); position: relative; }
+.legend .k.arrow::after { content: ''; position: absolute; right: -1px; top: -4px; border: 3.5px solid transparent; border-left: 6px solid var(--night-muted); }
+.legend .k.junction { width: 5px; height: 5px; border-radius: 50%; background: var(--night-muted); }
+.legend .k.shared { width: 7px; height: 7px; border-radius: 50%; background: var(--night-ink); box-shadow: 0 0 0 2px var(--night-card), 0 0 0 3px var(--night-ink); margin: 0 2px; }
+.detail { left: 20px; bottom: 20px; width: 340px; max-height: calc(100% - 100px); overflow-y: auto; padding: 14px 16px; color: var(--night-ink); }
+.detail .from { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; color: var(--night-muted); }
 .detail .from > span { display: inline-flex; align-items: center; gap: 7px; }
-.detail h3 { font: 400 21px/1.2 var(--display); margin: 6px 0; }
-.detail .statement { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); margin: 0 0 8px; }
-.detail .linked { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 0 0 8px; }
-.detail .linked .link { color: var(--ink-2); }
+.detail h3 { font: 500 17px/1.3 var(--ui); margin: 6px 0; }
+.detail .statement { font-size: 13.5px; line-height: 1.5; color: #C8C8C8; margin: 0 0 8px; }
+.detail .linked { font-size: 13px; line-height: 1.45; color: var(--night-muted); margin: 0 0 8px; }
+.detail .linked .link { color: var(--night-ink); }
 .detail .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.detail .ask { width: 100%; font-size: 13px; color: var(--ink-2); margin: 0; }
+.detail .ask { width: 100%; font-size: 13px; color: #C8C8C8; margin: 0; }
+.knowledge .detail .secondary { background: #262626; color: var(--night-ink); border-color: var(--night-line); }
+.knowledge .detail .danger { background: var(--error); color: #fff; }
 .knowledge .empty { margin: auto; max-width: 460px; text-align: center; padding-bottom: 80px; }
 .knowledge .empty h1 { font: 400 40px/1.1 var(--display); margin: 0 0 10px; }
-.knowledge .empty h1 i { color: var(--accent); }
-.knowledge .empty p { color: var(--muted); margin: 0; }
+.knowledge .empty h1 i { color: var(--night-muted); }
+.knowledge .empty p { color: var(--night-muted); margin: 0; }

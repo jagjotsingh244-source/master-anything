@@ -13,6 +13,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 |             |                                           |
 | + New goal  |  chat column (max ~760px, centred)        |
 | ∴ Knowledge |                                           |
+|   graph     |                                           |
 | GOALS       |                                           |
 | ● Goal one  |                                           |
 | ● Goal two  |                                           |
@@ -21,7 +22,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 +-------------+-------------------------------------------+
 ```
 
-- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). The CLI status sits at the bottom.
+- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge graph", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). The CLI status sits at the bottom.
 - **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
 - Light theme only. There is no dark mode and no theme toggle.
@@ -47,6 +48,11 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 | `ok` | `#5E7D6A` | CLI connected, success |
 | `warn` | `#BA7517` | CLI reconnecting |
 | `error` | `#A32D2D` | CLI failed |
+| `night` | `#141414` | knowledge graph canvas (after learnharness) |
+| `night-card` | `#1C1C1C` | cards floating over the graph |
+| `night-ink` | `#E6E6E6` | ideas, and text on the graph |
+| `night-muted` | `#8D8D8D` | reasons (lines), and quiet text on the graph |
+| `night-line` | `#434343` | borders of the graph's cards |
 
 Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`.
 
@@ -141,14 +147,16 @@ Right-clicking or double-clicking a goal in the sidebar opens a menu at the poin
 - Delete… turns the menu into a card: "Delete “Goal”?" in Instrument Serif at 19px, then "Its chat, plan and files move to the Trash." If the goal taught ideas no other goal did, a checkbox says "Also remove its 9 ideas from your knowledge graph", unticked by default. **Cancel** is secondary, and **Move to Trash** is primary in `error`. On Windows it says Recycle Bin.
 
 ### 8. Knowledge graph (v0.4, after learnharness)
-**Knowledge** in the sidebar shows the ideas the tutor taught and the reasoning between them, across all goals. The top bar says `33 ideas from 2 goals`. While ideas are added it says `Adding ideas from “Concept”…`, and concepts finished before 0.4 show `2 taught concepts aren’t in the graph yet` with an **Add them** link.
-- Each idea is a small dot in its goal's colour, over a soft blurred cloud in that colour, one per goal. An idea taught by two or more goals is a larger dot with an ink ring.
-- An arrow means an idea follows from another. Ideas that only give a conclusion together meet at a small ink junction dot, with one arrow on to the conclusion.
-- Idea names are small Inter with a page-coloured halo and fade in as you zoom (from 7 to 9px on screen). Goal names, in Instrument Serif at the centre of each cloud, fade out as they do.
+**Knowledge graph** in the sidebar shows the ideas the tutor taught and the reasoning between them, across all goals. It looks like learnharness's graph, used with its authors' permission: a dark `night` canvas that fills the pane, with the controls floating over it in small cards (`night-card` at 85%, a `night-line` border, 12px corners, a soft shadow and a blur behind). The rest of the window keeps its light theme.
+- At the top: "Knowledge graph" on the left; on the right a search card, "Search ideas…", and a card saying `33 ideas from 2 goals`. While ideas are added a line before them says `Adding ideas from “Concept”…`, and concepts finished before 0.4 show `2 taught concepts aren’t in the graph yet` with an **Add them** link.
+- Searching keeps only the ideas whose name or statement holds the words, with the reasons between them; the card counts them, or says "No matching ideas".
+- Every idea is the same small `night-ink` dot. Each goal is a soft blurred cloud in its goal colour (brightened, at 20%) that follows its ideas and reasons. An idea taught by two or more goals has a thin ring around it.
+- An arrow, in `night-muted`, means an idea follows from another. Ideas that only give a conclusion together meet at a small junction dot, with one arrow on to the conclusion.
+- Idea names are small Inter 500 with a `night` halo and fade in as you zoom (from 7 to 9px on screen). Goal names, in Inter 500 in a light shade of the goal colour at the centre of each cloud, fade out as they do. The fit leaves room for the top cards.
 - The wheel or the buttons at the bottom right zoom from the fit to eight times it; dragging pans once zoomed, and **Fit the graph** goes back.
-- Hovering an idea gives it a soft glow. Clicking one fades everything it does not touch and opens a box card at the bottom left: the goals that taught it, its name in Instrument Serif, its statement, "Follows from A and B; or from C." and "Leads to X, Y.", each name a link that picks that idea, and **Open goal**. For a deleted goal's idea the card offers **Remove from graph…**, which asks once more ("Remove the 9 ideas only “Goal” taught from your graph?", **Cancel**, and **Remove** in `error`).
-- A legend card at the top right lists the goals with their counts (a deleted one says so) and explains the marks: follows from, reasons together, taught by 2+ goals.
-- With nothing taught yet: "Nothing here *yet*" and one line on what will appear.
+- Hovering an idea gives it a soft white glow. Clicking one fades everything it does not touch and opens a card at the bottom left: the goals that taught it, its name in Inter 500 at 17px, its statement, "Follows from A and B; or from C." and "Leads to X, Y.", each name a link that picks that idea, and **Open goal**. For a deleted goal's idea the card offers **Remove from graph…**, which asks once more ("Remove the 9 ideas only “Goal” taught from your graph?", **Cancel**, and **Remove** in `error`).
+- A legend card at the top right, below the top cards, lists the goals with their counts (a deleted one says so) and explains the marks: follows from, reasons together, taught by 2+ goals.
+- With nothing taught yet: "Nothing here *yet*" on the dark canvas and one line on what will appear.
 
 ## Voice
 

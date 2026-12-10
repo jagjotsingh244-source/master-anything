@@ -4,7 +4,7 @@
 // Editorial design (docs/DESIGN.md).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconAffiliate, IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconTrash, IconX, IconZoomIn, IconZoomOut, IconZoomReset } from '@tabler/icons-react';
+import { IconAffiliate, IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconSearch, IconTrash, IconX, IconZoomIn, IconZoomOut, IconZoomReset } from '@tabler/icons-react';
 import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
@@ -200,7 +200,7 @@ function App() {
           <IconPlus size={16} stroke={1.75} />New goal
         </button>
         <button className={'item new' + (view === 'knowledge' ? ' selected' : '')} onClick={() => setView('knowledge')}>
-          <IconAffiliate size={16} stroke={1.75} />Knowledge
+          <IconAffiliate size={16} stroke={1.75} />Knowledge graph
         </button>
         {s.goals.length > 0 && <div className="label">GOALS</div>}
         {s.goals.map(({ slug, goal }) => renaming?.slug === slug ? (
@@ -537,10 +537,11 @@ function lines(text: string, max: number): string[] {
   return out.map((l) => (l.length > max + 2 ? l.slice(0, max) + '…' : l));
 }
 
-// Learnharness's viewport rule: fully zoomed out is the fit, and there the view is centred.
+// Learnharness's viewport rule: fully zoomed out is the fit, and there the view is centred,
+// below the controls that float over the top of the canvas.
 const fitView = (b: { x: number; y: number; w: number; h: number }, w: number, h: number): View => {
-  const k = Math.min((w - 40) / b.w, (h - 40) / b.h, 6);
-  return { k, x: (w - b.w * k) / 2 - b.x * k, y: (h - b.h * k) / 2 - b.y * k };
+  const k = Math.min((w - 40) / b.w, (h - 110) / b.h, 6);
+  return { k, x: (w - b.w * k) / 2 - b.x * k, y: 70 + (h - 110 - b.h * k) / 2 - b.y * k };
 };
 const LABEL = 3.2; // world units; labels fade in from 7 to 9px on screen, and goal names fade out
 
@@ -551,6 +552,7 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
   const [k, setK] = useState<Knowledge>();
   const [pick, setPick] = useState<string>();
   const [sure, setSure] = useState(false); // removing a deleted goal's ideas asks once more
+  const [query, setQuery] = useState(''); // learnharness's node search: only ideas that match stay
   const [size, setSize] = useState<{ w: number; h: number }>();
   const [view, setView] = useState<View>();
   const svg = useRef<SVGSVGElement>(null);
@@ -606,10 +608,18 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
   const name = (id: string) => k.ideas.find((n) => n.id === id)?.name ?? '';
   const shownLabels = v ? Math.min(Math.max((LABEL * v.k - 7) / 2, 0), 1) : 1;
   const tap = (f: () => void) => () => { if (!drag.current?.moved) f(); };
+  const q = query.trim().toLowerCase();
+  const seen = (n: GNode): boolean => !q || (n.idea ? (n.idea.name + ' ' + n.idea.statement).toLowerCase().includes(q)
+    : g!.edges.every((e) => (e.target !== n || seen(e.source)) && (e.source !== n || seen(e.target))));
+  const matches = q && g ? g.nodes.filter((n) => n.idea && seen(n)).length : 0;
   return (
     <main className="page knowledge">
       <header className="top"><span>Knowledge graph</span>
-        <span>{status}{k.ideas.length} {k.ideas.length === 1 ? 'idea' : 'ideas'} from {shown.length} {shown.length === 1 ? 'goal' : 'goals'}</span></header>
+        <span>{status}
+          {g && <span className="pill search"><IconSearch size={13} stroke={1.75} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search ideas…" aria-label="Search ideas" spellCheck={false} />
+            {q && <span className="n">{matches ? matches : 'No matching ideas'}</span>}</span>}
+          <span className="pill">{k.ideas.length} {k.ideas.length === 1 ? 'idea' : 'ideas'} from {shown.length} {shown.length === 1 ? 'goal' : 'goals'}</span></span></header>
       {!g ? (
         <div className="empty"><h1>Nothing here <i>yet</i></h1>
           <p>Each time you finish a concept, the ideas it taught appear here, with arrows for the reasoning that links them, across all your goals.</p></div>
@@ -643,30 +653,31 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
                 </g>))}
               </g>
               {g.edges.map((e, i) => {
-                const faint = pick && !chains.includes(e.chain) ? ' faint' : '';
+                const faint = (pick && !chains.includes(e.chain) ? ' faint' : '') + (!seen(e.source) || !seen(e.target) ? ' hidden' : '');
                 const dx = e.target.x! - e.source.x!, dy = e.target.y! - e.source.y!, len = Math.hypot(dx, dy) || 1;
-                const ux = dx / len, uy = dy / len, r = e.target.idea ? (e.target.idea.from.length > 1 ? 3.2 : 2.4) : 0.9;
+                const ux = dx / len, uy = dy / len, r = e.target.idea ? (e.target.idea.from.length > 1 ? 3.6 : 2) : 0.9;
                 const tx = e.target.x! - ux * (r + 0.4), ty = e.target.y! - uy * (r + 0.4);
                 return (<g key={i} className={'reason' + faint}>
                   <line x1={e.source.x} y1={e.source.y} x2={e.arrow ? tx - ux * 2 : e.target.x} y2={e.arrow ? ty - uy * 2 : e.target.y} />
                   {e.arrow && <path d={`M${tx},${ty}L${tx - ux * 2.6 - uy * 1.2},${ty - uy * 2.6 + ux * 1.2}L${tx - ux * 2.6 + uy * 1.2},${ty - uy * 2.6 - ux * 1.2}Z`} />}
                 </g>);
               })}
-              {g.nodes.map((n) => !n.idea ? <circle key={n.id} className={'junction' + (pick && !near.has(n.id) ? ' faint' : '')} cx={n.x} cy={n.y} r={0.9} /> : (
-                <g key={n.id} className={'idea' + (pick && !near.has(n.id) ? ' faint' : '') + (pick === n.id ? ' picked' : '') + (n.idea.from.length > 1 ? ' shared' : '')}
-                  transform={`translate(${n.x},${n.y})`} style={{ color: source(n.cluster).color }}
+              {g.nodes.map((n) => !n.idea ? <circle key={n.id} className={'junction' + (pick && !near.has(n.id) ? ' faint' : '') + (seen(n) ? '' : ' hidden')} cx={n.x} cy={n.y} r={0.9} /> : (
+                <g key={n.id} className={'idea' + (pick && !near.has(n.id) ? ' faint' : '') + (pick === n.id ? ' picked' : '') + (n.idea.from.length > 1 ? ' shared' : '') + (seen(n) ? '' : ' hidden')}
+                  transform={`translate(${n.x},${n.y})`} data-goal={n.cluster}
                   onClick={(e) => { e.stopPropagation(); tap(() => setPick(n.id))(); }}
                   tabIndex={0} role="button" aria-label={n.idea.name}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(n.id); } }}>
                   <title>{n.idea.name}</title>
-                  <circle r={n.idea.from.length > 1 ? 3.2 : 2.4} />
-                  <text y={6.6} className="ilabel" style={{ fontSize: LABEL, opacity: shownLabels }}>
+                  {n.idea.from.length > 1 && <circle className="ring" r={3.6} />}
+                  <circle r={n.idea.from.length > 1 ? 2.4 : 2} />
+                  <text y={n.idea.from.length > 1 ? 7.6 : 6.2} className="ilabel" style={{ fontSize: LABEL, opacity: shownLabels }}>
                     {lines(n.idea.name, 18).map((t, i) => <tspan key={i} x={0} dy={i ? '1.15em' : 0}>{t}</tspan>)}
                   </text>
                 </g>))}
               <g className="names" style={{ opacity: 1 - shownLabels }}>{g.clusters.map((c) => {
                 const mine = g.nodes.filter((n) => n.cluster === c);
-                return <text key={c} x={mine.reduce((s, n) => s + n.x!, 0) / mine.length} y={mine.reduce((s, n) => s + n.y!, 0) / mine.length}
+                return <text key={c} fill={source(c).color} x={mine.reduce((s, n) => s + n.x!, 0) / mine.length} y={mine.reduce((s, n) => s + n.y!, 0) / mine.length}
                   style={{ fontSize: 15 / v.k, strokeWidth: 4 / v.k }}>{source(c).name}</text>;
               })}</g>
             </g>
