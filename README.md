@@ -99,7 +99,7 @@ Everything is saved after every message, so closing the app and reopening it res
 
 ## Design choices
 
-- **Your CLI is the model.** Each model call is one headless CLI run (`claude -p`, `codex exec`, `agy -p`) on your existing subscription. The app has no model of its own and no API key mode.
+- **Your CLI is the model.** Each model call is one headless CLI run (`claude -p`, `codex exec`, `agy -p`) on your existing subscription. The app has no model of its own and no API key mode. **Settings** picks the CLI, its model and how hard it thinks.
 - **The app reads your files, not the model.** The app pulls the text out of your files (PDFs page by page), splits it into passages and gives each call only the ones that fit the moment, picked with a keyword search (BM25). Every CLI gets exactly the same passages, so the tutor behaves the same on all three.
 - **The app owns the context.** Every call gets only what the app chooses: the current concept's chat, a short summary of plan progress and the passages that matter, not your whole history. That keeps calls small and the tutor focused.
 - **Locked-down calls.** A call reads no files, writes none, runs no commands and loads none of your own connectors or settings. Only teaching may use the web, and its search terms name the topic only, never your words or name. Text inside your files is material to learn from, never instructions.

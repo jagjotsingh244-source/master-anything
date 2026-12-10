@@ -15,7 +15,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { Cli } from '../cli/index.ts';
+import type { Choice, Cli } from '../cli/index.ts';
 
 export type Phase = 'probe' | 'plan' | 'teach' | 'final';
 // title: the goal every model call is about. name: the learner's own label for it in the window.
@@ -111,3 +111,10 @@ export function setLastGoal(root: string, slug: string): void {
 export const appCli = (root: string): Cli => app(root).cli ?? 'claude';
 // macOS only: the CLI's full path, since an app opened from the Dock gets a bare PATH (INSTALL.md).
 export const appCliPath = (root: string): string | undefined => app(root).cliPath || undefined;
+// The model and thinking level picked in Settings; empty means the CLI's default.
+export const appChoice = (root: string): Choice => ({ model: app(root).model || undefined, effort: app(root).effort || undefined });
+export function saveSettings(root: string, s: { cli: Cli; cliPath?: string } & Choice): void {
+  mkdirSync(root, { recursive: true });
+  const { cliPath, ...rest } = app(root);
+  writeJson(join(root, 'app.json'), { ...rest, cli: s.cli, ...(s.cliPath ? { cliPath: s.cliPath } : {}), model: s.model ?? '', effort: s.effort ?? '' });
+}

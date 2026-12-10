@@ -4,7 +4,7 @@
 // Editorial design (docs/DESIGN.md).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconAffiliate, IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconSearch, IconTrash, IconX, IconZoomIn, IconZoomOut, IconZoomReset } from '@tabler/icons-react';
+import { IconAffiliate, IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconSearch, IconSettings, IconTrash, IconX, IconZoomIn, IconZoomOut, IconZoomReset } from '@tabler/icons-react';
 import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
@@ -22,7 +22,7 @@ import './styles.css';
 
 type Shown = Omit<Question, 'answer'> & { answer?: Question['answer'] };
 interface State {
-  goals: { slug: string; goal: Goal }[]; current?: string; goal?: Goal; chat?: Message[];
+  goals: { slug: string; goal: Goal }[]; current?: string; cli: string; model?: string; effort?: string; goal?: Goal; chat?: Message[];
   probe?: { total: number; answers: Answer[]; questions: Shown[] }; plan?: Plan;
   teach?: { concept: number; waiting: boolean }; // concept: plan index being taught, -1 when none
   final?: { question: number; total: number; attempt: number; reported: boolean; waiting: boolean }; // question -1: none open
@@ -38,6 +38,7 @@ declare global {
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
     forget(id: string): Promise<Knowledge>; addIdeas(): Promise<Knowledge>; onGraph(f: () => void): () => void;
     onPartial(f: (slug: string, text: string) => void): () => void;
+    models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string }): Promise<State>;
   } }
 }
 
@@ -79,6 +80,7 @@ function App() {
   const [working, setWorking] = useState(false);
   const [shown, setShown] = useState<number>(); // answered probe question whose result is on screen with Continue
   const [planOpen, setPlanOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [view, setView] = useState<'goal' | 'knowledge'>('goal');
   const [menu, setMenu] = useState<{ slug: string; x: number; y: number }>(); // the goal menu, at the pointer
   const [renaming, setRenaming] = useState<{ slug: string; text: string }>();
@@ -126,7 +128,7 @@ function App() {
   const fail = (e: unknown) => setError(message(e));
   const open = async (slug?: string) => {
     setError(undefined); setShown(undefined); setDraft(''); setView('goal');
-    setS(slug ? await window.api.open(slug) : { goals: s.goals });
+    setS(slug ? await window.api.open(slug) : { goals: s.goals, cli: s.cli, model: s.model, effort: s.effort });
   };
   const submit = async (text = draft.trim()) => {
     if (!text) return;
@@ -147,7 +149,7 @@ function App() {
     setMenu({ slug, x: e.clientX || r.left + 24, y: e.clientY || r.bottom });
   };
   // After a rename or delete, stay where the learner is: the same goal, or the new goal screen.
-  const stay = (n: State) => setS(n.current === s.current ? n : { goals: n.goals });
+  const stay = (n: State) => setS(n.current === s.current ? n : { goals: n.goals, cli: n.cli, model: n.model, effort: n.effort });
   const saveName = async () => {
     const r = renaming!;
     setRenaming(undefined);
@@ -218,7 +220,11 @@ function App() {
             <span className="dot" style={{ background: goal.color }} /><span className="name">{goal.name || goal.title}</span>
           </button>
         ))}
+        <button className={'item new settings-item' + (settingsOpen ? ' selected' : '')} onClick={() => setSettingsOpen(true)}>
+          <IconSettings size={16} stroke={1.75} />Settings
+        </button>
       </aside>
+      {settingsOpen && <SettingsPanel s={s} onClose={() => setSettingsOpen(false)} onSaved={(n) => { setS(n); setSettingsOpen(false); }} />}
       {menu && <GoalMenu at={menu} name={(({ goal }) => goal.name || goal.title)(s.goals.find((g) => g.slug === menu.slug)!)}
         onClose={() => setMenu(undefined)}
         onRename={() => { const g = s.goals.find((x) => x.slug === menu.slug)!; setRenaming({ slug: menu.slug, text: g.goal.name || g.goal.title }); setMenu(undefined); }}
@@ -366,6 +372,49 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
       </>)}
     </section>
   );
+}
+
+// Settings (DECISION-4ec04257): which CLI runs every call, its model and thinking level.
+const providers = [['claude', 'Claude Code'], ['codex', 'Codex'], ['agy', 'Antigravity']];
+const thinking = [['', 'CLI default'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['xhigh', 'Extra high'], ['max', 'Max']];
+function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onSaved(n: State): void }) {
+  const [cli, setCli] = useState(s.cli);
+  const [model, setModel] = useState(s.model ?? '');
+  const [effort, setEffort] = useState(s.effort ?? '');
+  const [list, setList] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string>();
+  useEffect(() => { setList([]); window.api.models(cli).then(setList).catch(() => {}); }, [cli]);
+  const save = async () => {
+    setSaving(true); setError(undefined);
+    try { onSaved(await window.api.saveSettings({ cli, model, effort })); }
+    catch (e) { setError(String((e as Error).message).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); setSaving(false); }
+  };
+  return (<>
+    <div className="scrim" onClick={onClose} />
+    <aside className="plan settings" aria-label="Settings">
+      <button className="close" aria-label="Close settings" onClick={onClose}><IconX size={16} /></button>
+      <h2>Settings</h2>
+      <p className="summary">Used for every question, lesson and challenge.</p>
+      <label>Provider
+        <select value={cli} onChange={(e) => { setCli(e.target.value); setModel(''); }}>
+          {providers.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </label>
+      <label>Model
+        <input list="models" value={model} placeholder="CLI default" spellCheck={false} onChange={(e) => setModel(e.target.value)} />
+        <datalist id="models">{list.map((m) => <option key={m} value={m} />)}</datalist>
+      </label>
+      <label>Thinking
+        <select value={effort} onChange={(e) => setEffort(e.target.value)}>
+          {thinking.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </label>
+      <p className="why">More thinking gives deeper answers but is slower and uses more of your plan.</p>
+      {error && <p className="error">{error}</p>}
+      <button className="primary wide" disabled={saving} onClick={save}>{saving ? 'Checking…' : 'Save'}</button>
+    </aside>
+  </>);
 }
 
 // The whole plan, from the Plan button (FR-8, AC-3).

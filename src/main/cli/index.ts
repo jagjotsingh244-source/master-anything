@@ -14,6 +14,19 @@ import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
 export type Cli = 'claude' | 'codex' | 'agy';
+export const clis: Cli[] = ['claude', 'codex', 'agy'];
+
+// The learner's model and thinking level (Settings, DECISION-4ec04257), one for every
+// call; unset means the CLI's own default. All three CLIs take the same levels.
+export const efforts = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+export type Effort = typeof efforts[number];
+export interface Choice { model?: string; effort?: Effort }
+// A model name goes on the command line (through a shell on Windows): plain names only.
+export const okModel = (m: string) => /^[\w.:/\[\]-]{1,80}$/.test(m);
+let choice: Choice = {};
+export function choose(c: Choice): void {
+  choice = { model: c.model && okModel(c.model) ? c.model : undefined, effort: efforts.includes(c.effort!) ? c.effort : undefined };
+}
 
 export interface Ask {
   cli: Cli;
@@ -24,12 +37,15 @@ export interface Ask {
   onText?: (text: string) => void;
 }
 
-export function args(cli: Cli, web = false): string[] {
+export function args(cli: Cli, web = false, { model, effort }: Choice = choice): string[] {
+  const pick = cli === 'codex'
+    ? [...(model ? ['-m', model] : []), ...(effort ? ['-c', `model_reasoning_effort="${effort}"`] : [])]
+    : [...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])];
   if (cli === 'claude') {
     const webTools = web ? ['WebSearch', 'WebFetch'] : [];
     // --strict-mcp-config with no --mcp-config loads none of the learner's MCP servers.
     return ['-p', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--no-session-persistence', '--strict-mcp-config',
-      '--tools', webTools.join(','), ...(web ? ['--allowedTools', webTools.join(',')] : [])];
+      '--tools', webTools.join(','), ...(web ? ['--allowedTools', webTools.join(',')] : []), ...pick];
   }
   if (cli === 'codex') {
     // A permission profile: read only system paths (:minimal), write nothing.
@@ -38,7 +54,7 @@ export function args(cli: Cli, web = false): string[] {
     // is the ChatGPT account's connectors, which load even without that file.
     // --search (the hosted web_search tool) is a top-level flag: before `exec`.
     return [...(web ? ['--search'] : []), 'exec', '--skip-git-repo-check', '--ephemeral', '--ignore-user-config', '-c', 'features.apps=false', '-c', "default_permissions='goal'",
-      '-c', "permissions.goal.filesystem={':minimal'='read'}", '-'];
+      '-c', "permissions.goal.filesystem={':minimal'='read'}", ...pick, '-'];
   }
   // agy does not read a plain prompt from stdin, only stream-json; '-p=' keeps
   // -p from swallowing the next flag. Deny rules are set per call because the
@@ -47,7 +63,7 @@ export function args(cli: Cli, web = false): string[] {
   const deny = ['read_file(*)', 'write_file(*)', 'command(*)', 'mcp(*)', 'unsandboxed(*)',
     'read_url(*)', 'execute_url(*)', 'download_url(*)'];
   return ['--disable-slash-commands', '--sandbox', '--settings', JSON.stringify({ permissions: { deny } }),
-    '--input-format', 'stream-json', '--output-format', 'stream-json', '-p='];
+    '--input-format', 'stream-json', '--output-format', 'stream-json', ...pick, '-p='];
 }
 
 function stdin(cli: Cli, text: string): string {
@@ -116,4 +132,29 @@ export function ask({ cli, prompt, context, web, timeoutMs = 600_000, onText }: 
       try { resolve(reply(cli, out)); } catch (e) { reject(e); }
     });
   });
+}
+
+// A short run of the CLI outside a learning call: its version, or its model list.
+function run(cli: Cli, argv: string[]): Promise<string> {
+  const win = process.platform === 'win32' && cli !== 'agy';
+  return new Promise((resolve, reject) => {
+    const child = spawn(cli, win ? argv.map((a) => `"${a}"`) : argv, { cwd: tmpdir(), shell: win, timeout: 30_000, windowsHide: true });
+    let out = '';
+    child.stdout.setEncoding('utf8').on('data', (d) => (out += d));
+    child.stdin.end();
+    child.on('error', reject);
+    child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(`${cli} exited ${code}`))));
+  });
+}
+export const version = (cli: Cli) => run(cli, ['--version']).then((v) => v.trim());
+
+// Models to suggest in Settings; any other name can be typed. Claude Code has no
+// list command, so its aliases, which always mean the latest of each.
+export async function models(cli: Cli): Promise<string[]> {
+  if (cli === 'claude') return ['fable', 'opus', 'sonnet', 'haiku'];
+  try {
+    if (cli === 'agy') return (await run(cli, ['models'])).split('\n').filter((l) => l.includes('\t')).map((l) => l.split('\t')[0].trim()).filter(okModel);
+    const out = await run(cli, ['debug', 'models']);
+    return JSON.parse(out.slice(out.indexOf('{'))).models.filter((m: any) => m.visibility === 'list').map((m: any) => String(m.slug)).filter(okModel);
+  } catch { return []; }
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
-import { ask } from '../src/main/cli/index.ts';
+import { args, ask, choose } from '../src/main/cli/index.ts';
 
 // Echoes argv, cwd and stdin back, in each CLI's own output format: claude and
 // agy stream-json, codex plain text. FAIL / HANG / ERROR misbehave; SLOW streams
@@ -107,4 +107,14 @@ test('non-zero exit rejects with stderr; a claude error result rejects with its 
 
 test('a hung CLI is killed at the timeout', async () => {
   await assert.rejects(ask({ cli: 'agy', prompt: 'HANG', timeoutMs: 300 }), /stopped/);
+});
+
+test('settings: the chosen model and thinking level reach each CLI; unsafe names and unknown levels are dropped', () => {
+  const pick = { model: 'opus', effort: 'high' as const };
+  assert.deepEqual(args('claude', false, pick).slice(-4), ['--model', 'opus', '--effort', 'high']);
+  assert.deepEqual(args('codex', false, pick).slice(-5), ['-m', 'opus', '-c', 'model_reasoning_effort="high"', '-']);
+  assert.deepEqual(args('agy', false, pick).slice(-5), ['--model', 'opus', '--effort', 'high', '-p=']);
+  choose({ model: 'x" & calc', effort: 'huge' as never });
+  assert.deepEqual(args('claude').slice(-2), ['--tools', '']);
+  choose({});
 });
