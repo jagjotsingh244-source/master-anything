@@ -164,7 +164,11 @@ function App() {
     (teaching && concept >= 0 && !s.teach!.waiting) || (finale && s.final!.question >= 0 && !s.final!.waiting);
   const thinking = finale ? (!s.final!.total || s.final!.reported ? 'Writing your challenge…'
       : s.final!.question < 0 ? 'Writing your report…' : 'Reading your answer…')
-    : teaching ? (chat.some((m) => m.phase === 'teach' && m.concept === concept) ? 'Thinking…' : 'Writing your story…')
+    : teaching ? (() => { // the story stage ends on its first right, then the lesson opens (src/main/teach)
+      const mine = chat.filter((m) => m.phase === 'teach' && m.concept === concept);
+      const right = mine.findIndex((m) => m.role === 'tutor' && m.answer === 'right');
+      return !mine.length ? 'Writing your story…' : right >= 0 && right === mine.length - 1 ? 'Writing your lesson…' : 'Thinking…';
+    })()
     : !chat.some((m) => m.role === 'tutor') ? 'Thinking…'
     : !probe ? (s.files?.reading ? 'Reading your files…' : 'Writing your questions…') : 'Building your plan…';
   const act = (f: (slug: string) => Promise<State>) => async () => {

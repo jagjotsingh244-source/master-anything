@@ -30,9 +30,9 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - FR-8: The learner can see the whole plan and which concepts are done and which remain.
 
 ### Teach
-- FR-9: Each concept opens with a short story, in plain beginner words, about a problem the concept solves. Then comes a free-text question such as "What do you think will happen?" or "What would you do?"; "I don't know" is an accepted answer.
+- FR-9: Each concept opens with a short everyday story, with no technical words, about a problem the concept solves. Then comes a free-text question asking what will happen and what the learner would choose, and why; "I don't know" gets a hint. Only when the learner's reasoning about the story is right does the technical lesson begin (v0.5, DECISION-4ec04257).
 - FR-10: The agent explains and expands the concept starting from the learner's own reasoning, using visuals where they help understanding: diagrams, charts, drawings, photos, formulas or small interactive explorables. The reply that first teaches a concept includes one unless the idea has no shape to draw. How visuals work is designed with the owner before it is built.
-- FR-11: If the reasoning is wrong or incomplete, the agent corrects or extends it in a loop until the learner's reasoning is right or the learner chooses to skip.
+- FR-11: If the reasoning is wrong or incomplete, the agent corrects it in a loop until it is right or the learner chooses to skip: in the story stage in everyday words with a twist on the story (a fresh story after every second miss), in the technical stage by explaining the technical part again from a new angle. A right answer with wrong reasoning counts as wrong.
 - FR-12: Teaching questions test understanding (applying or predicting), never recall of definitions.
 
 ### Final challenge

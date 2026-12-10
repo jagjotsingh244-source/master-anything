@@ -39,13 +39,16 @@ async function goal(cli: 'claude' | 'codex' | 'agy' = 'claude') {
   fake.reset();
   return g;
 }
+const tools = (argv: string[]) => argv.slice(argv.indexOf('--tools'));
 const teachChat = (g: { root: string; slug: string }) => openGoal(g.root, g.slug).chat.filter((m) => m.phase === 'teach');
 
-test('the teach prompt is the agreed teach.md, with Open and Reply sections', () => {
-  const md = readFileSync(join(prompts, 'teach.md'), 'utf8');
-  assert.match(md, /^status: agreed with the owner/m);
-  assert.match(md, /\n## Open\n/);
-  assert.match(md, /\n## Reply\n/);
+test('the teach prompts are the agreed story.md and teach.md, each with Open and Reply sections', () => {
+  for (const f of ['story.md', 'teach.md']) {
+    const md = readFileSync(join(prompts, f), 'utf8');
+    assert.match(md, /^status: agreed with the owner/m, f);
+    assert.match(md, /\n## Open\n/, f);
+    assert.match(md, /\n## Reply\n/, f);
+  }
 });
 
 test('plan.md keeps a (skipped) tag next to (already known)', () => {
@@ -69,55 +72,74 @@ test('the hidden last lines are read and removed, even inside a code fence', () 
   assert.equal(parseReply('Note: shorter answers\nAnswer: wrong').note, undefined, 'a Note above the Answer line is body text');
 });
 
-test('a side question before answering the story does not count as the story answer', async () => {
+test('a side question or "I don\'t know" in the story stage does not count; only right reasoning ends it', async () => {
   const g = await goal();
   start(g);
-  fake.replies({ open: 'Story.\n\nWhat happens?' });
+  fake.replies({ open: 'Story.\n\nWhat happens, and what would you choose?' });
   await teach(g);
+  assert.deepEqual(tools(fake.calls().at(-1)!.argv), ['--tools', ''], 'story calls are offline');
   addMessage(g.root, g.slug, 'learner', "What's a stack frame?", 1);
-  fake.replies({ reply: 'A stack frame is…\n\nSo, what happens in the story?\n\nAnswer: none' });
+  fake.replies({ story: 'A plate on a pile…\n\nSo, what happens in the story?\n\nAnswer: none' });
   await teach(g);
-  addMessage(g.root, g.slug, 'learner', 'It never stops', 1);
-  fake.replies({ reply: 'Exactly. Now the concept…\n\nNew question?\n\nAnswer: right' });
+  addMessage(g.root, g.slug, 'learner', "I don't know", 1);
+  fake.replies({ story: 'Notice the pile.\n\nSo, what happens?\n\nAnswer: none' });
   await teach(g);
-  assert.match(fake.calls().at(-1)!.input, /Stage: first answer/);
-  assert.equal(readPlan(g)!.concepts[1].done, false, 'a right story answer never finishes the concept');
-  assert.deepEqual(teachChat(g).filter((m) => m.role === 'tutor').map((m) => m.answer), [undefined, 'none', 'right']);
+  assert.equal(waiting(g), false, 'still on the story question');
+  assert.match(fake.calls().at(-1)!.input, /If the answer is wrong: twist\n/);
+  assert.deepEqual(teachChat(g).filter((m) => m.role === 'tutor').map((m) => m.answer), [undefined, 'none', 'none']);
 });
 
-test('AC-4: story and question, a wrong answer is corrected and asked again, a right check answer finishes the concept', async () => {
+test('AC-4: the story loops until the reasoning is right, the lesson opens by itself, a right technical answer finishes the concept', async () => {
   const g = await goal();
   assert.equal(waiting(g), false, 'nothing runs before the learner starts');
   start(g);
   assert.equal(openGoal(g.root, g.slug).goal.phase, 'teach');
 
-  fake.replies({ open: 'Your phone keeps asking "Are you sure?" forever…\n\nWhat do you think will happen? "I don\'t know" is a fine answer.' });
+  fake.replies({ open: 'Your phone keeps asking "Are you sure?" forever…\n\nWhat will happen, and what would you choose? "I don\'t know" is a fine answer.' });
   const seen: string[] = [];
   await teach({ ...g, onText: (t) => seen.push(t) });
   assert.equal(seen.length, 2, 'the story shows as it is written (NFR-7)');
   assert.equal(seen[1], teachChat(g)[0].text);
-  let chat = teachChat(g);
-  assert.equal(chat.length, 1);
-  assert.equal(chat[0].concept, 1, 'skips the already-known concept');
-  assert.match(chat[0].text, /What do you think will happen\?/);
+  assert.equal(teachChat(g)[0].concept, 1, 'skips the already-known concept');
   assert.equal(waiting(g), false, 'now the learner answers');
 
-  // First answer, right: built on and taught, but a right story answer never finishes the concept.
-  addMessage(g.root, g.slug, 'learner', 'It never stops', 1);
-  fake.replies({ reply: 'Exactly, it never stops. A base case is…\n\nWhat happens if the base case is never reached?\n\nAnswer: right' });
+  // Wrong reasoning: fixed and asked again with a twist; the second miss brings a fresh story.
+  addMessage(g.root, g.slug, 'learner', 'It answers itself', 1);
+  fake.replies({ story: 'You are right that it keeps going, but…\n\nNow suppose…?\n\nAnswer: wrong' });
   await teach(g);
-  assert.match(fake.calls().at(-1)!.input, /Stage: first answer/);
-  assert.equal(readPlan(g)!.concepts[1].done, false);
-  assert.equal(teachChat(g).at(-1)!.text, 'Exactly, it never stops. A base case is…\n\nWhat happens if the base case is never reached?');
-
-  // Check question, wrong: corrected and asked again.
-  addMessage(g.root, g.slug, 'learner', 'It returns zero', 1);
-  fake.replies({ reply: 'You are right that it has to end somehow, but…\n\nWhat would you do if…?\n\nAnswer: wrong' });
+  assert.match(fake.calls().at(-1)!.input, /If the answer is wrong: twist\n/);
+  addMessage(g.root, g.slug, 'learner', 'It stops by luck', 1);
+  fake.replies({ story: 'Not quite…\n\nA new story…?\n\nAnswer: wrong' });
   await teach(g);
-  assert.match(fake.calls().at(-1)!.input, /Stage: check question/);
+  assert.match(fake.calls().at(-1)!.input, /If the answer is wrong: new story\n/);
+  addMessage(g.root, g.slug, 'learner', 'Still luck', 1);
+  fake.replies({ story: 'Not quite…\n\nNow suppose…?\n\nAnswer: wrong' });
+  await teach(g);
+  assert.match(fake.calls().at(-1)!.input, /If the answer is wrong: twist\n/, 'the third miss is a twist again');
   assert.equal(readPlan(g)!.concepts[1].done, false);
 
-  // Check question, right: done, ticked, and the next story opens straight away.
+  // Right reasoning: confirmed, and the technical lesson waits to open by itself.
+  addMessage(g.root, g.slug, 'learner', 'It never stops, because nothing tells it to', 1);
+  fake.replies({ story: 'Exactly: nothing tells it to stop.\n\nAnswer: right' });
+  await teach(g);
+  assert.equal(readPlan(g)!.concepts[1].done, false, 'right story reasoning never finishes the concept');
+  assert.equal(waiting(g), true, 'the lesson opens straight away');
+  fake.replies({ lesson: 'That is a base case…\n\nWhat does this code print?' });
+  await teach(g);
+  const open = fake.calls().at(-1)!;
+  assert.deepEqual(tools(open.argv), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch']);
+  assert.match(open.input, /Story chat on this concept:\nTutor: Your phone[\s\S]*Learner: It never stops, because nothing tells it to\n\nTutor: Exactly: nothing tells it to stop\.\n\nYou are a patient tutor/);
+  assert.match(open.input, /\*\*Every technical question:\*\*[\s\S]*\*\*Visuals\.\*\*/, 'the lesson gets the rules for questions and visuals');
+  assert.equal(waiting(g), false);
+
+  // Technical answer, wrong: fixed and asked again; the technical chat is kept apart.
+  addMessage(g.root, g.slug, 'learner', 'It prints zero', 1);
+  fake.replies({ reply: 'Close, but…\n\nWhat would you change…?\n\nAnswer: wrong' });
+  await teach(g);
+  assert.match(fake.calls().at(-1)!.input, /Technical chat on this concept so far:\nTutor: That is a base case…[\s\S]*Learner: It prints zero\n\nYou are a patient tutor/);
+  assert.equal(readPlan(g)!.concepts[1].done, false);
+
+  // Technical answer, right: done, ticked, and the next story opens straight away.
   addMessage(g.root, g.slug, 'learner', 'Add a stop when the list is empty', 1);
   fake.replies({ reply: 'Yes. One more thing: …\n\nAnswer: right' });
   await teach(g);
@@ -126,8 +148,7 @@ test('AC-4: story and question, a wrong answer is corrected and asked again, a r
   assert.equal(waiting(g), true, 'the next concept is waiting for its story');
   fake.replies({ open: 'A story about stairs.\n\nWhat would you do?' });
   await teach(g);
-  chat = teachChat(g);
-  assert.equal(chat.at(-1)!.concept, 2);
+  assert.equal(teachChat(g).at(-1)!.concept, 2);
 });
 
 test('AC-4: skip moves on, by button or by asking in chat, and ticks (skipped)', async () => {
@@ -139,7 +160,7 @@ test('AC-4: skip moves on, by button or by asking in chat, and ticks (skipped)',
   assert.deepEqual([readPlan(g)!.concepts[1].done, readPlan(g)!.concepts[1].skipped], [true, true]);
   await teach(g); // next story
   addMessage(g.root, g.slug, 'learner', 'skip this one please', 2);
-  fake.replies({ reply: 'Moving on.\n\nAnswer: skip' });
+  fake.replies({ story: 'Moving on.\n\nAnswer: skip' });
   await teach(g);
   assert.match(readFileSync(join(g.root, g.slug, 'plan.md'), 'utf8'), /- \[x\] Recursive case: .* \(skipped\)/);
   const { goal: done, chat } = openGoal(g.root, g.slug);
@@ -147,23 +168,23 @@ test('AC-4: skip moves on, by button or by asking in chat, and ticks (skipped)',
   assert.match(chat.at(-1)!.text, /every concept in your plan/);
 });
 
-test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz answer and preferences, with web on', async () => {
+test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz answer and preferences', async () => {
   const g = await goal('claude');
   start(g);
   fake.replies({ open: 'Story one.\n\nWhat happens?' });
   await teach(g);
   addMessage(g.root, g.slug, 'learner', 'SECRET-FROM-CONCEPT-ONE', 1);
-  fake.replies({ reply: 'Built on it.\n\nNext question?\n\nAnswer: wrong\nNote: use cricket examples where they fit' });
+  fake.replies({ story: 'Not quite.\n\nNow suppose?\n\nAnswer: wrong\nNote: use cricket examples where they fit' });
   await teach(g);
   skip(g);
   fake.replies({ open: 'Story two.\n\nWhat would you do?' });
   await teach(g);
   addMessage(g.root, g.slug, 'learner', 'My answer on concept two', 2);
-  fake.replies({ reply: 'Fix.\n\nAgain?\n\nAnswer: wrong' });
+  fake.replies({ story: 'Fix.\n\nAgain?\n\nAnswer: wrong' });
   await teach(g);
 
   const call = fake.calls().at(-1)!;
-  assert.deepEqual(call.argv.slice(call.argv.indexOf('--tools')), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch']);
+  assert.deepEqual(tools(call.argv), ['--tools', '']);
   assert.ok(!call.argv.includes('--add-dir'), 'no learner files');
   assert.equal(call.input.split('\n\nYou are a patient tutor')[0],
     'Goal: Recursion for tree problems\nClarifying question: Where will you use recursion?\nLearner\'s answer: Interview tree questions\n\n' +
@@ -173,7 +194,7 @@ test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz an
       correct: 'B', choice: "I don't know", right: false, confidence: 'Guessing', reasoning: '' }, null, 2) + '\n\n' +
     'Teaching preferences:\n- use cricket examples where they fit\n\n' +
     'Passages from the learner\'s files on this concept:\nnone\n\n' +
-    'Stage: first answer\n\nChat on this concept:\nTutor: Story two.\n\nWhat would you do?\n\nLearner: My answer on concept two');
+    'Story chat on this concept:\nTutor: Story two.\n\nWhat would you do?\n\nLearner: My answer on concept two\n\nIf the answer is wrong: twist');
   assert.ok(!fake.calls().some((c, i) => i > 1 && c.input.includes('SECRET-FROM-CONCEPT-ONE') && c.input.includes('Concept now: Recursive case')),
     'another concept\'s chat never reaches the model');
   assert.deepEqual(prefs(g), ['use cricket examples where they fit']);

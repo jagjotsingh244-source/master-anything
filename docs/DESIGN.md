@@ -124,7 +124,7 @@ Under each name is its line from the plan, in muted Inter at 13px. Under that, i
 The **Plan** button slides in a right-hand panel about 340px wide with the same path. It is white, with a hairline left border and a close ×; the chat behind it dims. It has the heading "Your plan" in Instrument Serif and the summary `2 done · 7 to go`. The top-bar hairline shows the same progress at all times.
 
 ### 4. Teach chat (FR-9 – FR-12)
-A story block, then the question in Newsreader (weight 500). The learner answers in the bubble, and the tutor replies in its box. "I don't know" is always in the composer. A quiet **Skip concept** text button sits in the top bar next to Plan.
+A story block, then the question in Newsreader (weight 500). The learner answers in the bubble, and the tutor replies in its box. From v0.5 the story stage loops until the learner's reasoning is right, then the technical lesson opens in the next box by itself ("Writing your lesson…" while it is written). "I don't know" is always in the composer. A quiet **Skip concept** text button sits in the top bar next to Plan.
 
 A visual (a diagram, chart, drawing, web image or formula; DECISION-42c0fca4) sits full-width inside the tutor box on white, with a 12px radius and a hairline border. A web image has a caption with its source link.
 

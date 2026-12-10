@@ -19,7 +19,8 @@ process.stdin.on('data', (d) => (input += d)).on('end', () => {
     : input.includes('You are giving feedback on one answer') ? r.feedback
     : input.includes('You are writing the goal report') ? r.report
     : input.includes('Ask them one question') ? r.clarify : input.includes('map the concepts') ? r.questions
-    : input.includes('Write a short story') ? r.open : input.includes('and the stage are below') ? r.reply : r.plan;
+    : input.includes('Write a short story') ? r.open : input.includes("checking one learner's logic") ? r.story
+    : input.includes('reasoned correctly about an everyday story') ? r.lesson : input.includes('the technical chat so far are below') ? r.reply : r.plan;
   if (name === 'codex') return process.stdout.write(out);
   const parts = [out.slice(0, out.length >> 1), out.slice(out.length >> 1)];
   for (const text of parts) console.log(JSON.stringify(name === 'claude'
@@ -37,7 +38,7 @@ export function fakeCli() {
   process.env.FAKE_LOG = join(dir, 'log.jsonl');
   process.env.FAKE_REPLIES = join(dir, 'replies.json');
   return {
-    replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; reply?: string; challenge?: string; feedback?: string; report?: string;
+    replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; story?: string; lesson?: string; reply?: string; challenge?: string; feedback?: string; report?: string;
       extract?: string; match?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
     calls: (): { name: string; argv: string[]; cwd: string; input: string }[] =>
       readFileSync(process.env.FAKE_LOG!, 'utf8').trim().split('\n').map((l) => JSON.parse(l)),
