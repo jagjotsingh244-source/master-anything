@@ -666,7 +666,7 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
                 </g>))}
               <g className="names" style={{ opacity: 1 - shownLabels }}>{g.clusters.map((c) => {
                 const mine = g.nodes.filter((n) => n.cluster === c);
-                return <text key={c} x={mine.reduce((s, n) => s + n.x!, 0) / mine.length} y={Math.min(...mine.map((n) => n.y!)) - 14 / v.k}
+                return <text key={c} x={mine.reduce((s, n) => s + n.x!, 0) / mine.length} y={mine.reduce((s, n) => s + n.y!, 0) / mine.length}
                   style={{ fontSize: 15 / v.k, strokeWidth: 4 / v.k }}>{source(c).name}</text>;
               })}</g>
             </g>
