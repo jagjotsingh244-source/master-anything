@@ -133,6 +133,4 @@ npm run release    # macOS only: build both zips into dist/ and write their SHA-
 
 To publish a release, run `npm run release`, commit `INSTALL.md` and `README.md`, tag `v<version>`, push the tag and upload `dist/*.zip` to that GitHub release.
 
-## Credits
 
-The knowledge graph follows [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission. Its mechanism comes from there: pulling ideas and the reasoning chains between them out of the teaching, matching them across goals and merging them. So does its look: the dark canvas with the controls floating over it, white dots for ideas and thin grey lines for reasons, the blurred cloud for each goal, the junction dots where ideas reason together, names that come in as you zoom, the node search and the glow on hover. learnharness also inspired the idea of a learning harness that runs inside a coding agent.
