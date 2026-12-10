@@ -339,3 +339,12 @@ textarea::placeholder { color: var(--placeholder); }
 .knowledge .empty h1 { font: 400 40px/1.1 var(--display); margin: 0 0 10px; }
 .knowledge .empty h1 i { color: var(--night-muted); }
 .knowledge .empty p { color: var(--night-muted); margin: 0; }
+
+/* Settings (DECISION-4ec04257): a sheet like the plan panel */
+.settings-item { margin-top: auto; }
+.settings { z-index: 4; }
+.settings label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+.settings select, .settings input { display: block; width: 100%; margin-top: 5px; padding: 8px 10px; font: inherit; font-size: 14.5px;
+  color: var(--ink); background: var(--page); border: .5px solid var(--line-strong); border-radius: 8px; outline: none; }
+.settings select:focus, .settings input:focus { border-color: var(--accent); }
+.settings .why { margin: -4px 0 18px; }

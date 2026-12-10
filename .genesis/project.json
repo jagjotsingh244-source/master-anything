@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T07:46:40.449Z"
+    "updated_at": "2026-12-10T10:51:11.064Z"
   },
   "policy": {
     "ponytail": "full",
@@ -975,6 +975,36 @@
       "status": "accepted",
       "source": "owner answers 2026-12-10",
       "recorded_at": "2026-12-10T03:15:51.718Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-4ec04257",
+      "title": "Owner answers for v0.5: settings and the two-stage teaching loop",
+      "text": "Settings: one Provider/Model/Thinking setting used by every call, in a Settings panel; model list plus free text. Teaching: two prompt files, story (non-technical story + logic question) and technical. Story stage loops: wrong reasoning is fixed in everyday words, then a twist on the same story; after 2 misses in a row a fresh story from another angle. Only right reasoning moves on: the story reply confirms, then the app opens the technical prompt straight away (one extra call per concept, accepted). Technical stage builds on the story and the learner's reasoning; reuse the story world in technical questions only where it fits (a preference, not a requirement). Judge the reasoning, not the pick, in both stages. In the story stage 'I don't know' gets a hint and the same question, not a wrong mark. Loop until right or the learner skips. Prompt wording to be agreed before it is written.",
+      "status": "accepted",
+      "source": "owner, chat 2026-12-10",
+      "recorded_at": "2026-12-10T10:18:02.370Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-65cc00df",
+      "title": "Owner approved the two teaching prompts (revision 2)",
+      "text": "Owner approved story.md (new) and teach.md (technical stage) as drafted in revision 2: story questions ask what will happen and what the learner would choose, and why; a wrong technical answer gets its reasoning fixed and the technical part explained again from a new angle; every question tests understanding, never memory.",
+      "status": "accepted",
+      "source": "owner, chat 2026-12-10: 'Approve as drafted'",
+      "recorded_at": "2026-12-10T10:33:56.557Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fa9f2e25",
+      "title": "Drop stale stage name from teach.md Visuals",
+      "text": "Owner approved removing '(stage `first answer`)' from teach.md's Visuals paragraph: the stage no longer exists; the lesson's Open is the reply that first teaches the concept.",
+      "status": "accepted",
+      "source": "owner, chat 2026-12-10: 'Yes, drop it'",
+      "recorded_at": "2026-12-10T10:51:11.063Z",
       "paths": [],
       "tags": []
     }
@@ -2910,11 +2940,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-10T07:46:40.423Z",
+    "at": "2026-12-10T10:37:18.995Z",
     "revision": {
-      "commit": "fb1140ee702029385bff5ad62e5094f59993da9c",
+      "commit": "fb0eaa8ff6873e9ccb9f7e7812b487dc71fe814d",
       "dirty": true,
-      "source_hash": "b3087c3973fa4c3964acd74765ff72b9383aeffeeac54660609c3d514c17309c"
+      "source_hash": "66253b5c0fe62078dcec52baf45c77b9b86ad14e98b49d2bd4b8ecf65d2bff9b"
     },
     "active_task": null,
     "next_action": "Review completed work and choose the next bounded outcome."

@@ -4,7 +4,7 @@ Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Edi
 
 ## Layout
 
-Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph. v0.4 (2026-12-10) rebuilt the knowledge graph on learnharness's mechanism and look, used with its authors' permission (DECISION-619e3889).
+Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph. v0.4 (2026-12-10) rebuilt the knowledge graph on learnharness's mechanism and look, used with its authors' permission (DECISION-619e3889). v0.5 added Settings: the CLI, its model and thinking level (DECISION-4ec04257).
 
 ```
 +-------------+-------------------------------------------+
@@ -18,11 +18,11 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 | ● Goal one  |                                           |
 | ● Goal two  |                                           |
 |             |  [ composer ........ I don't know  (↑) ]  |
-| ● Claude    |                                           |
+| ⚙ Settings  |                                           |
 +-------------+-------------------------------------------+
 ```
 
-- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge graph", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). The CLI status sits at the bottom.
+- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge graph", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). **Settings** sits at the bottom (screen 9).
 - **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
 - Light theme only. There is no dark mode and no theme toggle.
@@ -124,7 +124,7 @@ Under each name is its line from the plan, in muted Inter at 13px. Under that, i
 The **Plan** button slides in a right-hand panel about 340px wide with the same path. It is white, with a hairline left border and a close ×; the chat behind it dims. It has the heading "Your plan" in Instrument Serif and the summary `2 done · 7 to go`. The top-bar hairline shows the same progress at all times.
 
 ### 4. Teach chat (FR-9 – FR-12)
-A story block, then the question in Newsreader (weight 500). The learner answers in the bubble, and the tutor replies in its box. "I don't know" is always in the composer. A quiet **Skip concept** text button sits in the top bar next to Plan.
+A story block, then the question in Newsreader (weight 500). The learner answers in the bubble, and the tutor replies in its box. From v0.5 the story stage loops until the learner's reasoning is right, then the technical lesson opens in the next box by itself ("Writing your lesson…" while it is written). "I don't know" is always in the composer. A quiet **Skip concept** text button sits in the top bar next to Plan.
 
 A visual (a diagram, chart, drawing, web image or formula; DECISION-42c0fca4) sits full-width inside the tutor box on white, with a 12px radius and a hairline border. A web image has a caption with its source link.
 
@@ -157,6 +157,14 @@ Right-clicking or double-clicking a goal in the sidebar opens a menu at the poin
 - Hovering an idea gives it a soft white glow. Clicking one fades everything it does not touch and opens a card at the bottom left: the goals that taught it, its name in Inter 500 at 17px, its statement, "Follows from A and B; or from C." and "Leads to X, Y.", each name a link that picks that idea, and **Open goal**. For a deleted goal's idea the card offers **Remove from graph…**, which asks once more ("Remove the 9 ideas only “Goal” taught from your graph?", **Cancel**, and **Remove** in `error`).
 - A legend card at the top right, below the top cards, lists the goals with their counts (a deleted one says so) and explains the marks: follows from, reasons together, taught by 2+ goals.
 - With nothing taught yet: "Nothing here *yet*" on the dark canvas and one line on what will appear.
+
+### 9. Settings (v0.5)
+**Settings** at the bottom of the sidebar opens a sheet like the plan panel, titled "Settings", with "Used for every question, lesson and challenge." under it. One setting covers every call (DECISION-4ec04257):
+- **Provider:** Claude Code, Codex or Antigravity.
+- **Model:** a text field, "CLI default" when empty, suggesting the CLI's models: Claude Code's aliases (fable, opus, sonnet, haiku), and the lists `codex` and `agy` give. Any other name can be typed.
+- **Thinking:** CLI default, Low, Medium, High, Extra high or Max, with "More thinking gives deeper answers but is slower and uses more of your plan."
+
+**Save** checks the CLI runs (on macOS it finds the CLI's full path through the learner's shell, as the install does), then saves to `app.json`. If it can't, the sheet stays open with the reason.
 
 ## Voice
 

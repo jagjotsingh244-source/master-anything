@@ -1,11 +1,13 @@
 // Electron main process: one window, and IPC over the goal-folder storage
 // and the probe, plan, teach and final phases.
 import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron';
+import { execFile } from 'node:child_process';
 import { copyFileSync } from 'node:fs';
 import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
-import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
+import { type Cli, choose, clis, efforts, models, okModel, version } from './cli/index.ts';
+import { addMessage, appChoice, appCli, appCliPath, createGoal, saveSettings, lastGoal, listGoals, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, evidence, readPlan } from './plan/index.ts';
@@ -18,7 +20,33 @@ const prompts = join(__dirname, '../../prompts');
 const busy = new Set<string>(); // goals with a model call running
 // The CLI's folder goes first on PATH; it usually holds node too, which npm-installed CLIs need.
 const cliPath = appCliPath(root);
-if (cliPath) process.env.PATH = dirname(cliPath) + delimiter + process.env.PATH;
+const onPath = (p: string) => { process.env.PATH = dirname(p) + delimiter + process.env.PATH; };
+if (cliPath) onPath(cliPath);
+choose(appChoice(root));
+
+// Settings (DECISION-4ec04257). On macOS and Linux the CLI's full path comes from the
+// learner's own shell, as INSTALL.md does, since an app opened from the Dock has a bare PATH.
+const cliName: Record<Cli, string> = { claude: 'Claude Code', codex: 'Codex', agy: 'Antigravity' };
+const where = (cli: Cli) => new Promise<string | undefined>((resolve) => {
+  if (process.platform === 'win32') return resolve(undefined);
+  execFile(process.env.SHELL || '/bin/zsh', ['-ilc', `command -v ${cli}`], { timeout: 15_000 }, (_e, out) => {
+    const p = String(out).trim().split('\n').at(-1)?.trim();
+    resolve(p?.startsWith('/') ? p : undefined);
+  });
+});
+ipcMain.handle('models', (_e, cli: Cli) => (clis.includes(cli) ? models(cli) : []));
+ipcMain.handle('save-settings', async (_e, s: { cli: Cli; model?: string; effort?: string }) => {
+  if (!clis.includes(s.cli)) throw new Error('Pick Claude Code, Codex or Antigravity.');
+  const model = String(s.model ?? '').trim();
+  if (model && !okModel(model)) throw new Error('A model name has only letters, numbers and . - _ : / [ ]');
+  const effort = efforts.find((x) => x === s.effort);
+  const path = await where(s.cli);
+  if (path) onPath(path);
+  try { await version(s.cli); } catch { throw new Error(`Can't run ${cliName[s.cli]}. Install it and sign in, then try again.`); }
+  saveSettings(root, { cli: s.cli, cliPath: path, model: model || undefined, effort });
+  choose(appChoice(root));
+  return state();
+});
 
 // Everything the window needs to draw itself; `current` undefined = "new goal" screen.
 // The probe's correct answers are sent only for questions already answered.
@@ -26,7 +54,7 @@ function state(current = lastGoal(root)) {
   const probe = current ? readProbe({ root, slug: current }) : undefined;
   const plan = current ? readPlan({ root, slug: current }) : undefined;
   return {
-    goals: listGoals(root), current, cli: appCli(root), busy: current ? busy.has(current) : false,
+    goals: listGoals(root), current, cli: appCli(root), ...appChoice(root), busy: current ? busy.has(current) : false,
     ...(current ? openGoal(root, current) : {}),
     probe: probe && { total: probe.questions.length, answers: probe.answers,
       questions: probe.questions.map((q, i) => (i < probe.answers.length ? q : { ...q, answer: undefined })) },

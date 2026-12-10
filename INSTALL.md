@@ -17,7 +17,7 @@ These steps are written for the coding agent this link was pasted into, and for 
 - Check the download's SHA-256 fingerprint against the one below, and stop if it differs.
 - Install it for your user only, with no admin password: on macOS to `~/Applications/Master Anything.app`, on Windows to `%LOCALAPPDATA%\Programs\Master Anything` with a Start menu shortcut. An older copy there is moved to a temporary folder, not deleted.
 - The app is not code-signed (that needs a paid Apple or Microsoft certificate). So the install removes the "downloaded from the internet" mark from the app's files; otherwise macOS Gatekeeper or Windows SmartScreen would block it.
-- Connect the app to this CLI by writing `cli` (and on macOS the CLI's full path) to `Documents/Master Anything/app.json` in your home folder. Your learning goals in that folder are kept.
+- Connect the app to this CLI by writing `cli` (and on macOS the CLI's full path) to `Documents/Master Anything/app.json` in your home folder. Your learning goals in that folder are kept. You can switch CLI, model and thinking level later in the app's **Settings**.
 - Open the app. On first open, macOS may ask to let Master Anything use your Documents folder, which is where your goals are saved: click Allow.
 
 ## Files

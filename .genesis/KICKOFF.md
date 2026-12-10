@@ -17,10 +17,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 18f0b364a336998e775cf517858b606b737b08099be6144e66a2fcc15682f995. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-8cd3ce84: Owner answers for the v0.4 graph and screenshots
-- DECISION-619e3889: Knowledge graph follows learnharness's mechanism, with credit
-- DECISION-4dec26ae: Owner reviews T8, T9 and T10 together at the end
+Context fingerprint: e6f76c79f349b4329b42e7a9f61211084aff503df47d2ddf48e658dd2398573c. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-fa9f2e25: Drop stale stage name from teach.md Visuals
+- DECISION-65cc00df: Owner approved the two teaching prompts (revision 2)
+- DECISION-4ec04257: Owner answers for v0.5: settings and the two-stage teaching loop
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
