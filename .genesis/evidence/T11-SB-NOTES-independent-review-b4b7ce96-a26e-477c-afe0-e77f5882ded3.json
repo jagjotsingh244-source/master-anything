@@ -1,0 +1,13 @@
+{
+  "task": "T11-SB-NOTES",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "b4b7ce96-a26e-477c-afe0-e77f5882ded3",
+  "human": "Jagjot Singh",
+  "reason": "Owner approved the merged Second Brain build (#7) in chat: 'approve genesis'",
+  "observed_at": "2026-12-10T14:32:06.435Z",
+  "source_hash": "03b53df9b03e2fb9dc4b560c294827dcfa4be1148f457875488c12bf7f799f9d",
+  "config_hash": "fdabcd2b532a7c97e604625be244f7c1401ec2bf71541a88bc2c75ac0e459ec6",
+  "reviewed_proofs": "160865a2b10743b00ad5187df1d634af7d0aac5b7d8ca629d144616cc4859484",
+  "hash": "d139a5962cfa5586454b2818946d9c738be9ac60f0c7da3b388646dd644d1d4a"
+}

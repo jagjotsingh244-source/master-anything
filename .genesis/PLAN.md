@@ -101,7 +101,7 @@
 - state/risk: active / medium
 - requirements: FR-19, FR-20, AC-13
 - scope: prompts/graph.md, src/main/knowledge, src/main/index.ts, src/preload/index.ts, src/renderer/src, test/knowledge.test.ts, README.md
-- gates: sb-notes-tests: node --test test/knowledge.test.ts, independent-review: pending
+- gates: sb-notes-tests: node --test test/knowledge.test.ts, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T12-SB-UPDATE — Second Brain Task 2: no Second Brain call after a lesson; the update card (lesson count, usage note, Update, Not now); Update runs Extract and Match per new lesson; the first update redoes old lessons. Prompt changes agreed with the owner first.
