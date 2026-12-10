@@ -17,15 +17,19 @@ export interface Plan { title: string; concepts: Concept[] }
 const line = /^- \[( |x)\] (.+?): (.+)$/;
 
 // Throws unless every line is the title or "- [ ] Name: why" / "- [x] Name: why".
-export function parsePlan(md: string): Plan {
+// map: the probe's concept names. A name may hold ": " itself ("Attention: query, key and
+// value"), so a line that starts with one of them, then ": ", keeps that whole name.
+export function parsePlan(md: string, map: string[] = []): Plan {
   const lines = md.replace(/^[\s\S]*?(?=^# Plan:)/m, '').replace(/```\s*$/, '').trim().split('\n');
   const title = lines[0]?.match(/^# Plan: (.+)$/)?.[1];
   const concepts: Concept[] = [];
   for (const l of lines.slice(1).map((l) => l.trim()).filter(Boolean)) {
     const m = l.match(line);
     if (!m) throw new Error(`The plan came back in the wrong shape ("${l}"). Try again.`);
-    const tag = m[1] === 'x' ? m[3].match(/\s*\((already known|skipped)\)$/) : null;
-    concepts.push({ name: m[2], why: tag ? m[3].slice(0, tag.index) : m[3], done: m[1] === 'x',
+    const long = map.find((n) => n.length > m[2].length && `${m[2]}: ${m[3]}`.startsWith(n + ': '));
+    const [name, why] = long ? [long, `${m[2]}: ${m[3]}`.slice(long.length + 2)] : [m[2], m[3]];
+    const tag = m[1] === 'x' ? why.match(/\s*\((already known|skipped)\)$/) : null;
+    concepts.push({ name, why: tag ? why.slice(0, tag.index) : why, done: m[1] === 'x',
       known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped' });
   }
   if (!title || !concepts.length) throw new Error('The plan came back in the wrong shape. Try again.');
@@ -44,7 +48,7 @@ export function tick(g: { root: string; slug: string }, i: number, skipped = fal
   return plan;
 }
 export const readPlan = (g: { root: string; slug: string }): Plan | undefined =>
-  existsSync(planFile(g)) ? parsePlan(readFileSync(planFile(g), 'utf8')) : undefined;
+  existsSync(planFile(g)) ? parsePlan(readFileSync(planFile(g), 'utf8'), readProbe(g)?.concepts) : undefined;
 
 export async function writePlan(c: Call): Promise<Plan> {
   const probe = readProbe(c);
@@ -59,7 +63,7 @@ export async function writePlan(c: Call): Promise<Plan> {
     `Learner's answer: ${probe.clarifier.answer}\n${await files(c, `${title} ${probe.clarifier.answer} ${probe.concepts.join(' ')}`)}\n\n` +
     `Concept map, in order: ${probe.concepts.join('; ')}\n\nProbe results:\n${JSON.stringify(results, null, 2)}`;
   const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context });
-  const plan = parsePlan(reply);
+  const plan = parsePlan(reply, probe.concepts);
   writeFileSync(planFile(c), planMd(plan));
   return plan;
 }

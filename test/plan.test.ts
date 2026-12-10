@@ -30,6 +30,11 @@ test('plan.md is read as done, known and remaining concepts', () => {
   assert.throws(() => parsePlan(plan + 'Good luck!\n'), /wrong shape \("Good luck!"\)/);
   assert.throws(() => parsePlan('# Plan: Empty\n'), /wrong shape/);
   assert.throws(() => parsePlan('- [ ] Pods: no title'), /wrong shape/);
+  // A concept-map name with a colon in it stays whole (live run, 2026-12-10).
+  const map = ['Attention: query, key and value', 'Tokens'];
+  assert.deepEqual(parsePlan('# Plan: LLMs\n\n- [x] Tokens: pieces of text (already known)\n' +
+    '- [ ] Attention: query, key and value: how "it" finds "animal"\n- [ ] Sampling: why: two colons\n', map).concepts.map((k) => [k.name, k.why]),
+    [['Tokens', 'pieces of text'], ['Attention: query, key and value', 'how "it" finds "animal"'], ['Sampling', 'why: two colons']]);
 });
 
 test('the plan prompt is the agreed plan.md section', () => {
