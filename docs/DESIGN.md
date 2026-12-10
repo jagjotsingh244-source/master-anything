@@ -146,7 +146,7 @@ Right-clicking or double-clicking a goal in the sidebar opens a menu at the poin
 - Each goal is a larger ring at the end of its chain of concepts, labelled in Instrument Serif. A deleted goal whose concepts were kept has a dashed ring.
 - Concepts link in their plan's order, in the goal's colour. A dashed grey line links concepts from any goal whose names share key words. A dotted line joins each chain to its goal.
 - A legend card at the top right lists the goals with their counts and explains the marks.
-- Clicking a concept dims everything it does not touch and opens a box card at the bottom left: its goal, its name, whether it was learned or already known, its line from the plan, what it connects to, and **Open goal**.
+- Clicking a concept dims everything it does not touch and opens a box card at the bottom left: its goal, its name, whether it was learned or already known, its line from the plan, what it connects to, and **Open goal**. For a deleted goal the card offers **Remove from graph…** instead, which asks once more ("Remove this goal's 5 concepts from your graph?", **Cancel**, and **Remove** in `error`).
 - With nothing learned yet: "Nothing here *yet*" and one line on what will appear.
 
 ## Voice

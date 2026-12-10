@@ -233,7 +233,7 @@ textarea::placeholder { color: var(--placeholder); }
 .menu .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: var(--ink-2); margin: 0 0 14px; }
 .menu .check input { margin: 2px 0 0; accent-color: var(--accent); }
 .menu .row { display: flex; justify-content: flex-end; gap: 8px; margin: 0; }
-.menu .primary.danger { background: var(--error); color: var(--page); }
+.primary.danger { background: var(--error); color: var(--page); }
 
 /* Plan graph (owner, 2026-12-10): the path to the goal, what is already known branching off it. */
 .pgraph { list-style: none; margin: 0; padding: 0; }
@@ -296,6 +296,8 @@ textarea::placeholder { color: var(--placeholder); }
 .detail h3 { font: 400 21px/1.2 var(--display); margin: 6px 0; }
 .detail .how { font-size: 13px; color: var(--ink-2); margin: 0 0 4px; }
 .detail .why, .detail .linked { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 0 0 8px; }
+.detail .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.detail .ask { width: 100%; font-size: 13px; color: var(--ink-2); margin: 0; }
 .knowledge .empty { margin: auto; max-width: 460px; text-align: center; padding-bottom: 80px; }
 .knowledge .empty h1 { font: 400 40px/1.1 var(--display); margin: 0 0 10px; }
 .knowledge .empty h1 i { color: var(--accent); }

@@ -9,7 +9,7 @@ import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGo
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, evidence, readPlan } from './plan/index.ts';
-import { knowledge, removeGoal } from './knowledge/index.ts';
+import { forget, knowledge, removeGoal } from './knowledge/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
 
@@ -73,6 +73,7 @@ ipcMain.handle('remove', async (_e, slug: string, keep: boolean) => {
   return state();
 });
 ipcMain.handle('knowledge', () => knowledge(root));
+ipcMain.handle('forget', (_e, id: string) => { forget(root, String(id)); return knowledge(root); });
 // One model call at a time per goal: whichever the goal waits on, or a New challenge.
 // The reply so far goes to the window as it is written (NFR-7).
 const call = (run: (c: Call) => Promise<void>) =>

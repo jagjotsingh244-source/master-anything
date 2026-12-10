@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createGoal, listGoals, openGoal, renameGoal, saveGoal } from '../src/main/storage/index.ts';
 import { evidence, parsePlan } from '../src/main/plan/index.ts';
-import { knowledge, removeGoal } from '../src/main/knowledge/index.ts';
+import { forget, knowledge, removeGoal } from '../src/main/knowledge/index.ts';
 
 const root = () => mkdtempSync(join(tmpdir(), 'ma-knowledge-'));
 let made = 0;
@@ -90,7 +90,9 @@ test('delete: the folder goes to the trash; its concepts stay in the graph only 
   k = knowledge(r);
   assert.deepEqual(k.concepts.map((c) => c.name), ['What a Seq Scan means', 'How a B-tree index speeds lookups']);
   await assert.rejects(removeGoal(r, '../x', true, trash), /not there/);
-  assert.ok(existsSync(join(r, 'knowledge.json')));
+  forget(r, kept.id);
+  assert.deepEqual(knowledge(r), { goals: [{ id: listGoals(r)[0].slug, name: 'Learn Rust', color: '#A4502E' }], concepts: [], links: [] },
+    'a kept goal can leave the graph later');
 });
 
 test('shared-word links: two key words, or one word that is half of each name', () => {

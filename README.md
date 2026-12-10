@@ -62,7 +62,7 @@ When moving something teaches better than a picture, the tutor can write a small
 
 ![Deleting a goal from the sidebar: it moves to the Trash, with a box to also remove its concepts from the graph](docs/screenshots/goal-delete.png)
 
-Right-click or double-click a goal to rename or delete it. A new name is only a label in the window: the model still gets the goal as you first wrote it. Delete moves the goal's folder to the Trash, and its concepts stay in your knowledge graph unless you tick the box.
+Right-click or double-click a goal to rename or delete it. A new name is only a label in the window: the model still gets the goal as you first wrote it. Delete moves the goal's folder to the Trash, and its concepts stay in your knowledge graph unless you tick the box. You can still remove them later from the deleted goal's card in the graph.
 
 ## Install
 
@@ -106,7 +106,7 @@ Everything is saved after every message, so closing the app and reopening it res
 
 - `npm test` runs the whole suite against fake CLIs. It covers each phase, the passages from your files (the same for all three CLIs), streaming (a reply shows before the call ends), the window's text rules, the design tokens, the explorable sandbox, goal rename and delete, and the knowledge graph. The sandbox test builds and opens the real app.
 - The screenshots above come from a live run with Claude Code. It wrote the clarifying question in 3 s, ten probe questions in 22 s, the plan in 13 s, a story in 8 s, the final challenge in 26 s and the report in 42 s.
-- The 0.3 screenshots were taken in the built app with the test CLI. A script also drove that build with real mouse and key events through the plan in the chat, rename, delete (into the trash of a scratch disk image) and the knowledge graph: 40 checks passed, with no console errors.
+- The 0.3 screenshots were taken in the built app with the test CLI. A script also drove that build with real mouse and key events through the plan in the chat, rename, delete (into the trash of a scratch disk image) and the knowledge graph: 42 checks passed, with no console errors.
 - The agreed look is written down in [docs/DESIGN.md](docs/DESIGN.md), and the requirements in [SPEC.md](SPEC.md).
 
 ## Develop

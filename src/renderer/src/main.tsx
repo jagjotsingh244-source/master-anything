@@ -36,6 +36,7 @@ declare global {
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
+    forget(id: string): Promise<Knowledge>;
     onPartial(f: (slug: string, text: string) => void): () => void;
   } }
 }
@@ -517,7 +518,9 @@ function lines(text: string, max: number): string[] {
 function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string): void }) {
   const [k, setK] = useState<Knowledge>();
   const [pick, setPick] = useState<string>();
+  const [sure, setSure] = useState(false); // removing a deleted goal's concepts asks once more
   useEffect(() => { window.api.knowledge().then(setK); setPick(undefined); }, [goals]);
+  useEffect(() => setSure(false), [pick]);
   const g = useMemo(() => k && layout(k), [k]);
   if (!k || !g) return <main className="page" />;
   const source = (id: string) => k.goals.find((x) => x.id === id)!;
@@ -575,7 +578,12 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
                 {c ? <><p className="how">{c.known ? 'Already known: you showed it in the probe.' : 'Learned in this goal.'}</p>
                   <p className="why">{c.why}</p></> : <p className="how">{count(from.id)} {count(from.id) === 1 ? 'concept' : 'concepts'} in the graph.</p>}
                 {c && linked.length > 0 && <p className="linked">Connects to {list(linked)}.</p>}
-                {!from.deleted && <button className="secondary" onClick={() => onOpen(from.id)}>Open goal</button>}
+                {!from.deleted ? <button className="secondary" onClick={() => onOpen(from.id)}>Open goal</button>
+                  : !sure ? <button className="secondary" onClick={() => setSure(true)}>Remove from graph…</button>
+                  : <div className="row"><p className="ask">Remove this goal's {count(from.id)} concepts from your graph?</p>
+                    <button className="secondary" autoFocus onClick={() => setSure(false)}>Cancel</button>
+                    <button className="primary danger" onClick={async () => { setK(await window.api.forget(from.id)); setPick(undefined); }}>Remove</button>
+                  </div>}
               </aside>
             );
           })()}

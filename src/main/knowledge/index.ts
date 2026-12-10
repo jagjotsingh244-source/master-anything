@@ -38,6 +38,12 @@ export async function removeGoal(root: string, slug: string, keepConcepts: boole
   writeJson(file(root), { goals: [...k.goals, { id, name: label(goal), color: goal.color, deleted: true }], concepts: [...k.concepts, ...concepts] });
 }
 
+// Take a deleted goal's kept concepts out of the graph (the learner changed their mind).
+export function forget(root: string, id: string): void {
+  const k = kept(root);
+  writeJson(file(root), { goals: k.goals.filter((g) => g.id !== id), concepts: k.concepts.filter((c) => c.goal !== id) });
+}
+
 export function knowledge(root: string): Knowledge {
   const live = listGoals(root);
   const k = kept(root);
