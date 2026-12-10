@@ -5,10 +5,10 @@
 - objective: A desktop (Electron) app that helps one person master any topic through a guided, personalised learning path.
 - phase/status: build/active
 - active task: T8-CONTENT — Prompts v2, agreed with the owner, and the content they need: the app extracts learner files in the background and gives the probe, plan and every teaching call the matching passages, the same for all three CLIs, with no CLI file reading; the probe asks 5 to 10 questions and up to 15 for a big goal; the final challenge adds approach questions (4 to 6 questions in all); teaching includes a visual by default and may use charts, formulas and explorables.
-- blocker: none
-- next action: Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end.
+- blocker: genesis task complete refuses: T9 and T10 files in the same tree fall outside T8's scope (papercut recorded 2026-12-10). The owner decides how T8 closes; content-tests pass and the owner approved independent-review.
+- next action: Owner: choose how to close T8 in Genesis (wait for a Genesis fix, or another way). The PR review on GitHub does not depend on it.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: content-tests:pass, independent-review:pending
+- gates: content-tests:pass, independent-review:pass
 - recent failures: none
 
 ## Resume
@@ -19,7 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 5fd8e63c32f602a2dd6c1234adc4aec5096189c9b7671f29a8765b1f6b833d8d. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 37ee2c33348c66f861b1deb70e47da693deccfca18e6a06b8cb0ad196bca7381. Use --since only after receiving that full packet; kickoff is not the packet.
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

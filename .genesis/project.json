@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-09T20:31:02.643Z"
+    "updated_at": "2026-12-10T01:51:18.138Z"
   },
   "policy": {
     "ponytail": "full",
@@ -26,8 +26,8 @@
     "phase": "build",
     "status": "active",
     "active_task": "T8-CONTENT",
-    "blocker": null,
-    "next_action": "Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end."
+    "blocker": "genesis task complete refuses: T9 and T10 files in the same tree fall outside T8's scope (papercut recorded 2026-12-10). The owner decides how T8 closes; content-tests pass and the owner approved independent-review.",
+    "next_action": "Owner: choose how to close T8 in Genesis (wait for a Genesis fix, or another way). The PR review on GitHub does not depend on it."
   },
   "commands": {},
   "workflow": {
@@ -1811,17 +1811,23 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T8-CONTENT-independent-review-234ea984-9317-4e64-b548-887b40de6423.json",
+            "hash": "81323c3330228acda95aaae92cf78406e9f74d62c7b6590012827326b069cc3b",
+            "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282",
+            "config_hash": "b099455408b78db6342d4e224e1a74863bcf9b0f819015aa505772fb7494c276",
+            "observed_at": "2026-12-10T01:48:54.582Z"
+          }
         }
       ],
-      "next_action": "Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end.",
-      "blocker": null,
+      "next_action": "Owner: choose how to close T8 in Genesis (wait for a Genesis fix, or another way). The PR review on GitHub does not depend on it.",
+      "blocker": "genesis task complete refuses: T9 and T10 files in the same tree fall outside T8's scope (papercut recorded 2026-12-10). The owner decides how T8 closes; content-tests pass and the owner approved independent-review.",
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-09T19:08:34.779Z",
-      "updated_at": "2026-12-09T19:36:48.263Z",
+      "updated_at": "2026-12-10T01:51:17.783Z",
       "base_manifest": {
         ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
         "INSTALL.md": "bd8397c9ea0056eb1fdb7778fda42a7d0db9af68d2a132fd68bab004d2ad942d",
@@ -2154,6 +2160,15 @@
       "task": "T7-MODELS",
       "human": null,
       "reason": null,
+      "revision": null
+    },
+    {
+      "id": "234ea984-9317-4e64-b548-887b40de6423",
+      "at": "2026-12-10T01:48:54.582Z",
+      "action": "approve",
+      "task": "T8-CONTENT",
+      "human": "Jagjot Singh",
+      "reason": "reviewed the diff and proof",
       "revision": null
     }
   ],
@@ -2620,14 +2635,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-09T20:31:02.619Z",
+    "at": "2026-12-10T01:51:18.112Z",
     "revision": {
-      "commit": "fd05b69b9275f956988e4f213382e0e856c6e624",
+      "commit": "f77f1508dd1d89140edc73622e43d9e6e656d3b6",
       "dirty": true,
       "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282"
     },
     "active_task": "T8-CONTENT",
-    "next_action": "Built and proven (content-tests pass, live Claude run recorded in KNOWLEDGE-0ba756a7). Waits for the owner's independent review, which DECISION-4dec26ae batches with T9 and T10 at the end."
+    "next_action": "Owner: choose how to close T8 in Genesis (wait for a Genesis fix, or another way). The PR review on GitHub does not depend on it."
   },
   "legacy": null
 }
