@@ -6,10 +6,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ask } from '../cli/index.ts';
 import { addMessage, openGoal, saveGoal } from '../storage/index.ts';
-import { type Call, clarifier, clarify, files, readProbe, section, writeProbe } from '../probe/index.ts';
+import { type Answer, type Call, type Probe, clarifier, clarify, files, readProbe, section, writeProbe } from '../probe/index.ts';
+import { covers, words } from '../words.ts';
 
 // known: ticked by the plan call; skipped: ticked when the learner skipped it in teaching.
-export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean }
+// probe: the learner's answer on this concept, added for the window only (evidence()).
+export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
 export interface Plan { title: string; concepts: Concept[] }
 
 const line = /^- \[( |x)\] (.+?): (.+)$/;
@@ -60,6 +62,20 @@ export async function writePlan(c: Call): Promise<Plan> {
   const plan = parsePlan(reply);
   writeFileSync(planFile(c), planMd(plan));
   return plan;
+}
+
+// Why each concept is in the path or left out, in the probe's own terms: the answer to
+// the question on it. The plan starts from the probe's concept map, so names match closely;
+// a concept is matched only when a question's concept holds most of its key words.
+export function evidence(plan: Plan, probe: Pick<Probe, 'questions' | 'answers'>): Plan {
+  return { ...plan, concepts: plan.concepts.map((k) => {
+    const w = words(k.name);
+    let best = -1, top = 0;
+    probe.answers.forEach((_, i) => { const s = covers(w, words(probe.questions[i].concept)); if (s > top) { top = s; best = i; } });
+    if (best < 0 || top < 0.6) return k;
+    const { choice, confidence, right } = probe.answers[best];
+    return { ...k, probe: { choice, confidence, right } };
+  }) };
 }
 
 // The goal's next model call, if it is waiting on one; otherwise nothing.

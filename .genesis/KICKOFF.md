@@ -17,7 +17,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 73fb58b45214ed86e3d7f12ebe2febe1036b519c2180f83b43b7cf29ac62f4f9. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 4089e4a73269ad428f650e1cad512d21d111a6ab860f5855b6a1df6a440a6dd4. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-4dec26ae: Owner reviews T8, T9 and T10 together at the end
 - DECISION-c3fe8619: README with real screenshots
 - DECISION-92cf5c46: App icon: a path that spells M

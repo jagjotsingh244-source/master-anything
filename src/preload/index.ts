@@ -13,6 +13,10 @@ const api = {
   start: (slug: string) => ipcRenderer.invoke('start', slug),
   skip: (slug: string) => ipcRenderer.invoke('skip', slug),
   retake: (slug: string) => ipcRenderer.invoke('retake', slug),
+  rename: (slug: string, name: string) => ipcRenderer.invoke('rename', slug, name),
+  remove: (slug: string, keep: boolean) => ipcRenderer.invoke('remove', slug, keep), // keep: its concepts stay in the knowledge graph
+  knowledge: () => ipcRenderer.invoke('knowledge'),
+  forget: (id: string) => ipcRenderer.invoke('forget', id), // a deleted goal's kept concepts
   // The reply so far while a model call runs; returns a function that stops listening.
   onPartial: (f: (slug: string, text: string) => void) => {
     const h = (_e: unknown, slug: string, text: string) => f(slug, text);

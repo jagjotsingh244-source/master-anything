@@ -5,10 +5,11 @@ import { copyFileSync } from 'node:fs';
 import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
-import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
+import { addMessage, appCli, appCliPath, createGoal, lastGoal, listGoals, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
-import { advance, readPlan } from './plan/index.ts';
+import { advance, evidence, readPlan } from './plan/index.ts';
+import { forget, knowledge, removeGoal } from './knowledge/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
 
@@ -23,12 +24,13 @@ if (cliPath) process.env.PATH = dirname(cliPath) + delimiter + process.env.PATH;
 // The probe's correct answers are sent only for questions already answered.
 function state(current = lastGoal(root)) {
   const probe = current ? readProbe({ root, slug: current }) : undefined;
+  const plan = current ? readPlan({ root, slug: current }) : undefined;
   return {
     goals: listGoals(root), current, cli: appCli(root), busy: current ? busy.has(current) : false,
     ...(current ? openGoal(root, current) : {}),
     probe: probe && { total: probe.questions.length, answers: probe.answers,
       questions: probe.questions.map((q, i) => (i < probe.answers.length ? q : { ...q, answer: undefined })) },
-    plan: current ? readPlan({ root, slug: current }) : undefined,
+    plan: plan && probe ? evidence(plan, probe) : plan,
     teach: current ? { concept: conceptNow(current), waiting: waiting({ root, slug: current }) } : undefined,
     final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
     files: current ? filesNow({ root, slug: current }) : undefined,
@@ -63,6 +65,15 @@ ipcMain.handle('send', (_e, slug: string, text: string) => {
 ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return state(slug); });
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
+ipcMain.handle('rename', (_e, slug: string, name: string) => { renameGoal(root, slug, name); return state(); });
+// Delete moves the goal's folder to the Trash, so it can be put back.
+ipcMain.handle('remove', async (_e, slug: string, keep: boolean) => {
+  if (busy.has(slug)) throw new Error('Wait for the reply to finish, then delete this goal.');
+  await removeGoal(root, slug, !!keep, (dir) => shell.trashItem(dir));
+  return state();
+});
+ipcMain.handle('knowledge', () => knowledge(root));
+ipcMain.handle('forget', (_e, id: string) => { forget(root, String(id)); return knowledge(root); });
 // One model call at a time per goal: whichever the goal waits on, or a New challenge.
 // The reply so far goes to the window as it is written (NFR-7).
 const call = (run: (c: Call) => Promise<void>) =>

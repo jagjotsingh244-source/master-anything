@@ -2,7 +2,8 @@
 // message is appended to chat.jsonl the moment it is sent, and app.json names
 // the open goal, so reopening resumes exactly there (FR-17, NFR-2, AC-6).
 //   <root>/app.json                { lastGoal, cli, cliPath }
-//   <root>/<slug>/goal.json         { title, color, phase, createdAt }
+//   <root>/knowledge.json          concepts kept from deleted goals (src/main/knowledge)
+//   <root>/<slug>/goal.json         { title, name?, color, phase, createdAt }
 //   <root>/<slug>/chat.jsonl        one Message per line
 //   <root>/<slug>/resources/        learner files; read by the app only, never by a CLI
 //   <root>/<slug>/docs.json         their text as passages (src/main/docs)
@@ -17,7 +18,9 @@ import { join } from 'node:path';
 import type { Cli } from '../cli/index.ts';
 
 export type Phase = 'probe' | 'plan' | 'teach' | 'final';
-export interface Goal { title: string; color: string; phase: Phase; createdAt: string }
+// title: the goal every model call is about. name: the learner's own label for it in the window.
+export interface Goal { title: string; name?: string; color: string; phase: Phase; createdAt: string }
+export const label = (g: Goal) => g.name || g.title;
 // concept: the plan index a teach message belongs to, so each call gets only that concept's chat (FR-14).
 // answer: how a teach reply marked the learner's answer (right, wrong, skip, none).
 // In the final phase, concept is the challenge question's index and attempt the challenge number.
@@ -46,15 +49,29 @@ export function createGoal(root: string, title: string): string {
   const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'goal';
   let slug = base;
   for (let n = 2; existsSync(join(root, slug)); n++) slug = `${base}-${n}`;
-  const count = listGoals(root).length;
+  const used = listGoals(root).map((g) => g.goal.color); // a deleted goal's color is free again
   mkdirSync(join(root, slug, 'resources'), { recursive: true });
-  saveGoal(root, slug, { title, color: colors[count % colors.length], phase: 'probe', createdAt: new Date().toISOString() });
+  saveGoal(root, slug, { title, color: colors.find((c) => !used.includes(c)) ?? colors[used.length % colors.length],
+    phase: 'probe', createdAt: new Date().toISOString() });
   setLastGoal(root, slug);
   return slug;
 }
 
 export function saveGoal(root: string, slug: string, goal: Goal): void {
   writeJson(join(root, slug, 'goal.json'), goal);
+}
+
+// The window names goals by slug: refuse anything that is not one of the goal folders.
+export function goalDir(root: string, slug: string): string {
+  if (!listGoals(root).some((g) => g.slug === slug)) throw new Error('That goal is not there any more.');
+  return join(root, slug);
+}
+
+// Rename changes only the label; an empty name, or the goal itself, goes back to the goal.
+export function renameGoal(root: string, slug: string, name: string): void {
+  const goal = readJson(join(goalDir(root, slug), 'goal.json')) as Goal;
+  const n = String(name).replace(/\s+/g, ' ').trim().slice(0, 120);
+  saveGoal(root, slug, { ...goal, name: n && n !== goal.title ? n : undefined });
 }
 
 export function openGoal(root: string, slug: string): { goal: Goal; chat: Message[] } {

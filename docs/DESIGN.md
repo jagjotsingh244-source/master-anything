@@ -4,7 +4,7 @@ Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Edi
 
 ## Layout
 
-Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46).
+Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph.
 
 ```
 +-------------+-------------------------------------------+
@@ -12,6 +12,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 |   Anything  |  ─────────── (progress hairline)          |
 |             |                                           |
 | + New goal  |  chat column (max ~760px, centred)        |
+| ∴ Knowledge |                                           |
 | GOALS       |                                           |
 | ● Goal one  |                                           |
 | ● Goal two  |                                           |
@@ -20,7 +21,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 +-------------+-------------------------------------------+
 ```
 
-- **Left sidebar** (darker): one-line logo, "New goal", then one chat per learning goal, each with its own colour dot. The CLI status sits at the bottom.
+- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). The CLI status sits at the bottom.
 - **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
 - Light theme only. There is no dark mode and no theme toggle.
@@ -80,6 +81,8 @@ Teaching type, like a good magazine page: the story opens with a drop cap (Instr
 - **Your turn:** the question the learner answers now is set apart by a hairline, under a "YOUR TURN" kicker, in weight 500.
 - **Sources:** a footnote at the end of the box, 12.5px Inter, muted, above a hairline.
 - **Reply being written:** shows word by word with a soft accent caret; diagrams draw when it is done.
+- **Plan path:** the plan drawn as a path to the goal (screen 3). Concepts to learn sit on a 2px vertical line in order; what the learner already knows branches off it on a dotted stub; the goal is the last stop.
+- **Menu:** a white card with a hairline border and a 10px radius, at the pointer. Items are 14px with a 15px icon; a destructive item is in `error`.
 - **Icons:** Tabler outline icons, 14–18px.
 - **Borders:** 0.5px hairlines. No shadows or gradients.
 
@@ -100,14 +103,19 @@ A centred box (`box` fill, 16px radius), max 480px:
 Answered questions stay in the conversation above the open one, so the learner can scroll back: a compact box with "QUESTION 3 OF 10", Right or Not quite, the question, the learner's choice and the right answer, and their confidence and reasoning.
 
 ### 3. Plan (FR-7, FR-8)
-The **Plan** button slides in a right-hand panel about 280px wide. It is white, with a hairline left border and a close ×; the chat behind it dims. It contains:
-- The heading "Your plan" in Instrument Serif, and the summary `2 done · 7 to go`.
-- A vertical timeline of the goal's concepts, each after the concepts it needs, with one line on how each serves the goal:
-  - done: a filled ink dot with a check, muted text
-  - current: an accent ring and the label "now"
-  - remaining: a hollow dot
-  - skipped or already known: a dashed dot, struck-through name and "already known"
-- The top-bar hairline shows the same progress at all times.
+When the plan is ready it appears in the chat, in a tutor box under a "YOUR PLAN" kicker (v0.3). The heading says `6 concepts to learn, 4 you already know` in Instrument Serif, with the second part muted. A short paragraph says how the path was made, and the rule from `prompts/plan.md` for what counts as known: a right answer, fairly sure or certain, and reasoning that shows why. Then comes the plan path, and **Start learning** below the box. The chat opens at the top of the box.
+
+The plan path, one row per concept, each after the concepts it needs:
+- remaining: a hollow ink ring on the line
+- current: a thick accent ring and the label "now"
+- done: a filled ink dot with a check, muted name; the line after it turns ink
+- skipped: a dashed ring, muted, and "skipped"
+- already known: a small grey dot off the line on a dotted stub, muted name and "already known"
+- the goal: a large ink ring, the "YOUR GOAL" kicker and the goal in Instrument Serif
+
+Under each name is its line from the plan, in muted Inter at 13px. Under that, in italic Newsreader, is what the probe answer on that concept showed, for example "In the probe you were right and certain, and your reasoning showed why." It is left out when no probe question matches the concept.
+
+The **Plan** button slides in a right-hand panel about 340px wide with the same path. It is white, with a hairline left border and a close ×; the chat behind it dims. It has the heading "Your plan" in Instrument Serif and the summary `2 done · 7 to go`. The top-bar hairline shows the same progress at all times.
 
 ### 4. Teach chat (FR-9 – FR-12)
 A story block, then the question in Newsreader (weight 500). The learner answers in the bubble, and the tutor replies in its box. "I don't know" is always in the composer. A quiet **Skip concept** text button sits in the top bar next to Plan.
@@ -126,6 +134,20 @@ This appears only at the bottom of the sidebar: a dot and the CLI name.
 - Failed: an `error` dot and "Claude Code not found · Fix".
 
 Clicking it opens a small card with the CLI name, version, status and a **Try again** button.
+
+### 7. Goal menu (v0.3)
+Right-clicking or double-clicking a goal in the sidebar opens a menu at the pointer: **Rename** (pencil icon) and **Delete…** (trash icon, in `error`).
+- Rename turns the goal's row into a field with the name selected. Enter or clicking away saves, and Escape cancels. The name is only the label in the window. Every model call still gets the goal as first written, and hovering a renamed goal shows it.
+- Delete… turns the menu into a card: "Delete “Goal”?" in Instrument Serif at 19px, then "Its chat, plan and files move to the Trash." If the goal has concepts in the knowledge graph, a checkbox says "Also remove its 5 concepts from your knowledge graph", unticked by default. **Cancel** is secondary, and **Move to Trash** is primary in `error`. On Windows it says Recycle Bin.
+
+### 8. Knowledge graph (v0.3)
+**Knowledge** in the sidebar shows every concept the learner learned, or showed they already knew, across all goals. The top bar says `20 concepts from 3 goals`.
+- Each concept is a dot in its goal's colour: filled when learned, a ring when already known. Labels are 11.5px Inter, two lines at most, with the full name on hover.
+- Each goal is a larger ring at the end of its chain of concepts, labelled in Instrument Serif. A deleted goal whose concepts were kept has a dashed ring.
+- Concepts link in their plan's order, in the goal's colour. A dashed grey line links concepts from any goal whose names share key words. A dotted line joins each chain to its goal.
+- A legend card at the top right lists the goals with their counts and explains the marks.
+- Clicking a concept dims everything it does not touch and opens a box card at the bottom left: its goal, its name, whether it was learned or already known, its line from the plan, what it connects to, and **Open goal**. For a deleted goal the card offers **Remove from graph…** instead, which asks once more ("Remove this goal's 5 concepts from your graph?", **Cancel**, and **Remove** in `error`).
+- With nothing learned yet: "Nothing here *yet*" and one line on what will appear.
 
 ## Voice
 

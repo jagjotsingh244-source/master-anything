@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T02:01:39.981Z"
+    "updated_at": "2026-12-10T02:46:41.943Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1091,6 +1091,24 @@
         "T10-EXPLORE"
       ],
       "recorded_at": "2026-12-09T20:31:02.344Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-7102bcb9",
+      "title": "v0.3 features built ahead of the spec, at the owner's request",
+      "text": "On 2026-12-10 the owner asked for: rename and delete from the goal list (right-click or double-click); the plan shown in the chat as a graph that explains why each concept is in or left out; a knowledge graph of every concept learned across goals, showing which goal each came from, with an option to remove a deleted goal's concepts from it; and README images and text to match. They asked for it to be finished unattended ('dont sleep until its done ..will check it later'). It was built on branch v0.3 as a pull request for their review. No FR or AC in SPEC.md covers these features yet, and the spec and plan were not reopened or approved on their behalf. The plan card's wording restates the known-concept rule in prompts/plan.md; no prompt changed. Concept links in the knowledge graph come from plan order and shared key words (src/main/words.ts), with no model call.",
+      "source": "owner chat, 2026-12-10",
+      "tags": [],
+      "recorded_at": "2026-12-10T02:35:05.570Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-7e06654d",
+      "title": "Owner approved merging and releasing 0.3.0",
+      "text": "After reading the v0.3 summary (pull request 4: goal rename and delete, the plan in the chat, the knowledge graph), the owner chose 'Merge and release 0.3' on 2026-12-10. 0.3.0 was released the same way as 0.2.0: version bump, npm run release (zips, pins and SHA-256 in README and INSTALL.md), packaged-app check, merge, tag v0.3.0 on the merge commit, GitHub release with both zips. The features still have no FR or AC in SPEC.md (KNOWLEDGE-7102bcb9).",
+      "source": "owner chat, 2026-12-10: 'Merge and release 0.3'",
+      "tags": [],
+      "recorded_at": "2026-12-10T02:46:41.938Z",
       "paths": []
     }
   ],
@@ -2863,11 +2881,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-10T02:01:39.955Z",
+    "at": "2026-12-10T02:40:00.198Z",
     "revision": {
-      "commit": "cd1d4dd9c0745ce67e002b969baf690f6de1f216",
-      "dirty": true,
-      "source_hash": "73748b553d05bf493d2c46fe4e43760135f19b6f772da0da0147d5c776bf2282"
+      "commit": "ee69c024bffa5c76e4b5fab5592f6f0e97ca0707",
+      "dirty": false,
+      "source_hash": "30ab69cef31138e0a012d1bda1b16317ecfbf93c47770963489c1b7a9fd29259"
     },
     "active_task": null,
     "next_action": "Review completed work and choose the next bounded outcome."
