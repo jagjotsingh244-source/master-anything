@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T02:46:41.943Z"
+    "updated_at": "2026-12-10T03:15:51.722Z"
   },
   "policy": {
     "ponytail": "full",
@@ -957,6 +957,26 @@
       "tags": [
         "T8-CONTENT"
       ]
+    },
+    {
+      "id": "DECISION-619e3889",
+      "title": "Knowledge graph follows learnharness's mechanism, with credit",
+      "text": "The owner asked to rebuild the knowledge graph on learnharness's mechanism (model extraction of ideas and reasoning chains from the teaching, a match call for ideas shared across goals, a fixed merge with chain simplification, provenance-based deletion). The owner states they have permission from learnharness's authors to copy it; the README credits learnharness. This replaces the earlier ideas-only rule for this feature. Any new prompt is still agreed with the owner before it is written.",
+      "status": "accepted",
+      "source": "owner message 2026-12-10: 'we can copy the machanism of that from learn harness .I have permission from them and we are giving credit for it in readme'",
+      "recorded_at": "2026-12-10T03:09:09.665Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-8cd3ce84",
+      "title": "Owner answers for the v0.4 graph and screenshots",
+      "text": "Approved prompts/graph.md (Extract and Match) as drafted. Graph calls run in the background after each finished concept; goals finished before v0.4 get an Add button. UI effects of the graph may be copied from learnharness. Screenshots teach 'How LLMs work' from a live run with the owner's Claude Code, except the knowledge graph, which is hand-made for now (the owner will add a genuine one later).",
+      "status": "accepted",
+      "source": "owner answers 2026-12-10",
+      "recorded_at": "2026-12-10T03:15:51.718Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
