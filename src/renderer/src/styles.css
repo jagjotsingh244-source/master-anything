@@ -280,6 +280,7 @@ textarea::placeholder { color: var(--placeholder); }
 .gnode.picked circle { stroke-width: 4.5; }
 .clabel { font: 11.5px var(--ui); fill: var(--ink-2); text-anchor: middle; }
 .glabel { font: 16px var(--display); fill: var(--ink); text-anchor: middle; }
+.clabel, .glabel { paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; } /* a halo, so lines never run through a label */
 .legend { position: absolute; top: 0; right: 0; list-style: none; margin: 0; padding: 12px 14px; max-width: 300px; font-size: 12.5px; color: var(--ink-2);
   background: color-mix(in srgb, var(--page) 90%, transparent); border: .5px solid var(--line); border-radius: 12px; }
 .legend li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }

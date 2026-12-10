@@ -567,7 +567,7 @@ function KnowledgeView({ goals, onOpen }: { goals: string; onOpen(slug: string):
               <aside className="detail">
                 <span className="from"><span className="dot" style={{ background: from.color }} />{c ? from.name : 'Goal'}{from.deleted ? ' · deleted goal' : ''}</span>
                 <h3>{c ? c.name : from.name}</h3>
-                {c ? <><p className="how">{c.known ? 'You already knew this: you showed it in the probe.' : 'You learned this in this goal.'}</p>
+                {c ? <><p className="how">{c.known ? 'Already known: you showed it in the probe.' : 'Learned in this goal.'}</p>
                   <p className="why">{c.why}</p></> : <p className="how">{count(from.id)} {count(from.id) === 1 ? 'concept' : 'concepts'} in the graph.</p>}
                 {c && linked.length > 0 && <p className="linked">Connects to {list(linked)}.</p>}
                 {!from.deleted && <button className="secondary" onClick={() => onOpen(from.id)}>Open goal</button>}
