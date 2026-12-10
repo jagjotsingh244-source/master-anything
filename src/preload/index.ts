@@ -14,12 +14,15 @@ const api = {
   skip: (slug: string) => ipcRenderer.invoke('skip', slug),
   retake: (slug: string) => ipcRenderer.invoke('retake', slug),
   rename: (slug: string, name: string) => ipcRenderer.invoke('rename', slug, name),
-  remove: (slug: string, keep: boolean) => ipcRenderer.invoke('remove', slug, keep), // keep: its ideas stay in the knowledge graph
+  remove: (slug: string, keep: boolean) => ipcRenderer.invoke('remove', slug, keep), // keep: its ideas stay in Second Brain
   models: (cli: string): Promise<string[]> => ipcRenderer.invoke('models', cli),
   saveSettings: (s: { cli: string; model: string; effort: string }) => ipcRenderer.invoke('save-settings', s),
   knowledge: () => ipcRenderer.invoke('knowledge'),
   forget: (id: string) => ipcRenderer.invoke('forget', id), // a deleted goal's kept ideas
-  addIdeas: () => ipcRenderer.invoke('add-ideas'), // concepts taught but not in the graph yet
+  update: () => ipcRenderer.invoke('update'), // add the lessons since the last update, then check directions
+  ask: (q: string) => ipcRenderer.invoke('ask', q), // "Do I know…?", on Enter only
+  note: (id: string): Promise<string> => ipcRenderer.invoke('note', id), // one idea's note as Markdown
+  saveNote: (id?: string, name?: string): Promise<boolean> => ipcRenderer.invoke('save-note', id, name), // no id: every note
   onGraph: (f: () => void) => {
     const h = () => f();
     ipcRenderer.on('graph', h);

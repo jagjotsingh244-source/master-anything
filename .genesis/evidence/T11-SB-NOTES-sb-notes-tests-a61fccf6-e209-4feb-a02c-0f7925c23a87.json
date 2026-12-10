@@ -1,0 +1,30 @@
+{
+  "task": "T11-SB-NOTES",
+  "gate": "sb-notes-tests",
+  "kind": "command",
+  "attempt": "a61fccf6-e209-4feb-a02c-0f7925c23a87",
+  "command": "node --test test/knowledge.test.ts",
+  "started_at": "2026-12-10T14:26:31.158Z",
+  "observed_at": "2026-12-10T14:26:33.318Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "(node:73260) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/jagjotsingh/Documents/master%20anything%20/test/knowledge.test.ts is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to /Users/jagjotsingh/Documents/master anything /package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ rename changes only the label; empty or the goal itself goes back; other folders are refused (3.1965ms)\n✔ the plan's evidence: each concept gets the probe answer on it, matched by name, or none (0.665167ms)\n✔ merge: new ideas get ids, chain ends resolve or drop, and a redundant chain gives its goal to the one that covers it (1.512125ms)\n✔ update: nothing runs after a lesson; Update reads the lesson with the learner's replies, keeps their notes, joins goals, then checks directions once (923.432208ms)\n✔ the first update after upgrading redoes the lessons already in the brain; kept ideas stay (236.570208ms)\n✔ strength: the app counts what the AI judged, per direction; a shared blob shows each and the weaker; gaps are ghost dots (2.033041ms)\n✔ Directions and Check: what they read and how their replies land (236.116917ms)\n✔ Do I know…? one Ask call on Enter, answered from the brain, with Coming up when a plan teaches it (159.61275ms)\n✔ the probe, plan, teaching and final never read Second Brain, and finishing a lesson calls nothing (0.374208ms)\n✔ delete: the folder goes to the trash; its ideas stay only if kept, and ideas another goal taught always stay (4.917125ms)\n✔ v0.3's kept concepts (knowledge.json) carry over as ideas of their deleted goal (0.659041ms)\nSecond Brain: understand-how-llms-work concept 1: Error: The graph reply wasn't the JSON asked for.\n    at parseFound (file:///Users/jagjotsingh/Documents/master%20anything%20/src/main/knowledge/index.ts:231:39)\n    at add (file:///Users/jagjotsingh/Documents/master%20anything%20/src/main/knowledge/index.ts:284:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jagjotsingh/Documents/master%20anything%20/src/main/knowledge/index.ts:202:15\n    at async TestContext.<anonymous> (file:///Users/jagjotsingh/Documents/master%20anything%20/test/knowledge.test.ts:322:3)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n✔ a bad Extract reply leaves the concept pending, to be tried again (81.800708ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1791.37775\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "801fc593456b79855bad9c4fa527c4526f6f6894",
+    "dirty": true
+  },
+  "source_hash": "3bce07015beae3024b6503b9db442a2115135b2f9a9e37c7d6f87427161abb3c",
+  "before_hash": "3bce07015beae3024b6503b9db442a2115135b2f9a9e37c7d6f87427161abb3c",
+  "config_hash": "78cc080877258b33d75ab6e587a8793f83ac2e08be625691bc19b4c0d071ce9c",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "495c3099f44e57bedff769ddec3fe100ae6ed5f9109f13692ae841bb8eb9ba16"
+}

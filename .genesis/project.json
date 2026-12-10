@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T10:51:11.064Z"
+    "updated_at": "2026-12-10T14:26:33.374Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,24 +23,29 @@
     }
   },
   "lifecycle": {
-    "phase": "verify",
-    "status": "ready",
-    "active_task": null,
+    "phase": "build",
+    "status": "active",
+    "active_task": "T11-SB-NOTES",
     "blocker": null,
-    "next_action": "Review completed work and choose the next bounded outcome."
+    "next_action": "Run the task pre-flight."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-08T17:06:11.616Z",
     "spec_check": {
-      "at": "2026-12-09T19:05:35.528Z",
-      "source_hash": "61ba5f8c43eb319b5702c87a543c455a285be80937f2c7217f4f153dfea8434f",
+      "at": "2026-12-10T12:54:15.630Z",
+      "source_hash": "3944a2cfe9e666c7638e6d4f951317d7f92785695298645dac4e3c20f99feef7",
       "requirements": [
         "AC-1",
         "AC-10",
         "AC-11",
         "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -59,7 +64,15 @@
         "FR-16",
         "FR-17",
         "FR-18",
+        "FR-19",
         "FR-2",
+        "FR-20",
+        "FR-21",
+        "FR-22",
+        "FR-23",
+        "FR-24",
+        "FR-25",
+        "FR-26",
         "FR-3",
         "FR-4",
         "FR-5",
@@ -78,14 +91,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-09T19:08:35.464Z",
-      "source_hash": "d662cde24970f34dcd14e04858ad02b51e96038f2ed0c10961e961f564610ccc"
+      "at": "2026-12-10T12:55:29.273Z",
+      "source_hash": "19a8b583a43f2527a95f897fefbacac59e2a1bf5659a6ab35f0d06fc3052fab5"
     },
     "plan_approval": {
       "human": "Jagjot Singh",
-      "reason": "Owner approved tasks T8-CONTENT, T9-SCREEN and T10-EXPLORE as presented in chat 2026-12-10 (outcomes, risks, scopes, gates); T7-MODELS waits until they are done",
-      "at": "2026-12-09T19:08:38.605Z",
-      "source_hash": "d662cde24970f34dcd14e04858ad02b51e96038f2ed0c10961e961f564610ccc"
+      "reason": "Owner: build all Second Brain tasks T11-T15, review at the end (DECISION-SB-BUILD)",
+      "at": "2026-12-10T13:02:45.583Z",
+      "source_hash": "19a8b583a43f2527a95f897fefbacac59e2a1bf5659a6ab35f0d06fc3052fab5"
     }
   },
   "artifacts": [
@@ -99,6 +112,11 @@
         "AC-10",
         "AC-11",
         "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
         "AC-2",
         "AC-3",
         "AC-4",
@@ -117,7 +135,15 @@
         "FR-16",
         "FR-17",
         "FR-18",
+        "FR-19",
         "FR-2",
+        "FR-20",
+        "FR-21",
+        "FR-22",
+        "FR-23",
+        "FR-24",
+        "FR-25",
+        "FR-26",
         "FR-3",
         "FR-4",
         "FR-5",
@@ -134,12 +160,12 @@
         "NFR-7",
         "NFR-8"
       ],
-      "source_hash": "61ba5f8c43eb319b5702c87a543c455a285be80937f2c7217f4f153dfea8434f",
+      "source_hash": "3944a2cfe9e666c7638e6d4f951317d7f92785695298645dac4e3c20f99feef7",
       "approval": {
         "human": "Jagjot Singh",
-        "reason": "Owner approved v0.2 spec changes in chat 2026-12-10 (FR-4/5/10/13/14, AC-5/8/9 reworded; NFR-7, NFR-8, AC-11, AC-12 added) after reviewing the SPEC.md diff",
-        "at": "2026-12-09T19:08:34.544Z",
-        "source_hash": "61ba5f8c43eb319b5702c87a543c455a285be80937f2c7217f4f153dfea8434f"
+        "reason": "Owner approved the v0.6 Second Brain changes to SPEC.md (FR-19 to FR-26, AC-13 to AC-17, NFR-6) and DESIGN.md screen 8, per docs/SECOND-BRAIN.md, 2026-12-10",
+        "at": "2026-12-10T12:54:24.563Z",
+        "source_hash": "3944a2cfe9e666c7638e6d4f951317d7f92785695298645dac4e3c20f99feef7"
       }
     }
   ],
@@ -1007,6 +1033,352 @@
       "recorded_at": "2026-12-10T10:51:11.063Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-SB-01",
+      "title": "Second Brain 1: rename the knowledge graph",
+      "text": "Rename Knowledge graph to Second Brain. Each note holds the learner's own reasoning for its idea.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:32.805Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-02",
+      "title": "Second Brain 2: our own animated map, no Obsidian",
+      "text": "Use our own animated map in the app, built on an open-source graph library (d3-force, already a dependency). No Obsidian integration and no Open in Obsidian button.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:33.186Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-03",
+      "title": "Second Brain 3: notes as Markdown",
+      "text": "Any note can be viewed or downloaded as a Markdown file, for use in other AI tools.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:33.542Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-04",
+      "title": "Second Brain 4: subject blobs",
+      "text": "Ideas gather into subject blobs, and Second Brain links related blobs itself.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:33.894Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-05",
+      "title": "Second Brain 5: directions are inferred, never set",
+      "text": "The learner never sets Second Brain a goal. It works out what the learner is trying to learn and which directions they are heading in. Each blob is measured by what its direction needs from it, down to first principles, never against the whole field. What is missing becomes 'learn this next, because...'.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:34.225Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-06",
+      "title": "Second Brain 6: taught means learned",
+      "text": "Being taught means learned: strength counts ideas and never grades understanding.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:34.544Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-07",
+      "title": "Second Brain 7: the AI makes every judgement",
+      "text": "The AI decides which blob, which direction, what is needed, what is covered and what comes next.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:34.867Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-08",
+      "title": "Second Brain 8: weak and strong look different",
+      "text": "Weak blobs look different from strong ones, and connected blobs sit closer.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:35.189Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-09",
+      "title": "Second Brain 9: update only on the learner's click",
+      "text": "No update after every lesson. Opening Second Brain offers Update or keeping the old picture, and says updating uses the learner's usage.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:35.520Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-10",
+      "title": "Second Brain 10: one-way reading",
+      "text": "Second Brain may read every chat, completed lesson and concept, including concepts the plan marks already known. The probe, plan and teaching never read Second Brain: the opening questions alone decide what is known and what gets taught again.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:35.853Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-11",
+      "title": "Second Brain 11: search and links to lessons",
+      "text": "A search answers 'do I know this?', and every idea links back to the lesson where it was learned.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:36.202Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-12",
+      "title": "Second Brain 12: many unrelated directions",
+      "text": "One app can serve unrelated directions, such as AI and car engines. Each has its own group of connected blobs and its own weaknesses.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:36.542Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P01",
+      "title": "Second Brain P1: three-part notes",
+      "text": "Notes have three parts: the idea (from the tutor's teaching), In your words, and At first you thought. Instead of In your words only, because a corrected mistake is often the most useful thing to keep and the tutor's statement keeps every note correct.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:36.889Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P02",
+      "title": "Second Brain P2: the app counts, the AI judges",
+      "text": "The app counts strength from the AI's judgements; the AI never gives the score, because code counts exactly and AI sometimes miscounts.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:37.247Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P03",
+      "title": "Second Brain P3: directions stay steady",
+      "text": "Each direction is saved with about 20 core topics and changes only when new lessons point somewhere new; a new direction appears as soon as lessons start one. Instead of recomputing every update with no limit, because a moving yardstick makes strength jump and an unlimited direction always looks weak.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:37.601Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P04",
+      "title": "Second Brain P4: brightness, label, ghost dots, lines",
+      "text": "Brightness and a label (e.g. 6 of 9 needed) show strength; ghost dots and solid or dashed lines show the gaps. Instead of size or a plain list: size already shows how many ideas a blob holds.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:37.929Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P05",
+      "title": "Second Brain P5: notes made from graph.json",
+      "text": "Notes are made from graph.json when viewed or downloaded, not kept as .md files on disk: one source of truth, nothing to sync.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:38.277Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P06",
+      "title": "Second Brain P6: Download all as one file",
+      "text": "Download all saves every note as one Markdown file, because most AI tools take one file more easily than fifty.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:38.651Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P07",
+      "title": "Second Brain P7: Start learning this fills in New goal",
+      "text": "Start learning this fills in New goal for the learner to edit and send, instead of starting a goal at once, so the goal stays in their words and the probe still decides what they know.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:39.007Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P08",
+      "title": "Second Brain P8: search calls the AI only on Enter",
+      "text": "Typing filters instantly and free; the AI answers only when the learner presses Enter.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:39.361Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P09",
+      "title": "Second Brain P9: keep the canvas, goal clouds become blobs",
+      "text": "Keep the dark canvas and floating cards; only the goal clouds become subject blobs. NFR-6's wording changes accordingly.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:39.700Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P10",
+      "title": "Second Brain P10: first update redoes old lessons",
+      "text": "The first update after upgrading redoes the lessons already in the graph so they get blobs and notes; the card says how many. Ideas kept from deleted goals get their blob from Check but no In your words.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:40.016Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-P11",
+      "title": "Second Brain P11: a shared blob appears once",
+      "text": "A blob two directions need appears once, with a strength for each; on the map it glows by the weaker one, and clicking a direction's name shows only that direction.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:40.354Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-KNOWN",
+      "title": "Second Brain: concepts already known count as known",
+      "text": "Concepts the plan marks already known count as known (decision 10). Their names go to Check and Ask so Second Brain never says to learn them. They get no note, because they were never taught.",
+      "status": "accepted",
+      "source": "docs/SECOND-BRAIN.md, owner approved 2026-12-10 (\"let's build it\")",
+      "recorded_at": "2026-12-10T12:44:40.708Z",
+      "paths": [
+        "docs/SECOND-BRAIN.md"
+      ],
+      "tags": [
+        "second-brain"
+      ]
+    },
+    {
+      "id": "DECISION-SB-BUILD",
+      "title": "Owner: build all Second Brain tasks, review at the end",
+      "text": "2026-12-10: the owner asked to build every Second Brain task (T11-T15) in one go and review everything last, instead of agreeing each task brief and prompt wording first. Prompt wording for Extract (shown to the owner), Directions, Check and Ask is written during the build and reviewed with the rest at the end (NFR-4 review moves to the end for this release).",
+      "status": "accepted",
+      "source": "owner chat 2026-12-10",
+      "recorded_at": "2026-12-10T13:02:45.241Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -1191,9 +1563,9 @@
           "status": "pass",
           "evidence": {
             "human": "Jagjot Singh",
-            "reason": "Owner approved v0.2 spec changes in chat 2026-12-10 (FR-4/5/10/13/14, AC-5/8/9 reworded; NFR-7, NFR-8, AC-11, AC-12 added) after reviewing the SPEC.md diff",
-            "source_hash": "06d8795c24eedd93a62be676cbb73c7b7fd45ca41be13808bdf0abde0dfe192e",
-            "observed_at": "2026-12-09T19:08:34.544Z"
+            "reason": "Owner approved the v0.6 Second Brain changes to SPEC.md (FR-19 to FR-26, AC-13 to AC-17, NFR-6) and DESIGN.md screen 8, per docs/SECOND-BRAIN.md, 2026-12-10",
+            "source_hash": "43e9b5c834c9d0ad5659b772ea2bafdbaccd70198d5c136eaf2dd6395b721175",
+            "observed_at": "2026-12-10T12:54:24.563Z"
           },
           "kind": "review"
         }
@@ -1204,7 +1576,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-08T17:06:11.616Z",
-      "updated_at": "2026-12-09T19:08:34.544Z"
+      "updated_at": "2026-12-10T12:54:24.563Z"
     },
     {
       "id": "T1-CLI",
@@ -2207,6 +2579,314 @@
         "test/teach.test.ts": "5f232e8e309ea6a45598c3994402847bfb261a8163a7164acd4e24687e96d76f",
         "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
       }
+    },
+    {
+      "id": "T11-SB-NOTES",
+      "outcome": "Second Brain v0.6 Task 1 (Notes, docs/SECOND-BRAIN.md): the sidebar and screen say Second Brain; Extract also reads the learner's replies in the lesson and returns each idea's blob, In your words and At first you thought; graph.json keeps each idea's blob and one note per lesson that taught it; the note card shows them with Where I learned it (opens that chat at that lesson), View .md with Copy, Download .md and Download all. Extract still runs after each lesson until Task 2.",
+      "state": "active",
+      "risk": "medium",
+      "owner": "Jagjot Singh",
+      "scope": [
+        "prompts/graph.md",
+        "src/main/knowledge",
+        "src/main/index.ts",
+        "src/preload/index.ts",
+        "src/renderer/src",
+        "test/knowledge.test.ts",
+        "README.md"
+      ],
+      "dependencies": [],
+      "requirements": [
+        "FR-19",
+        "FR-20",
+        "AC-13"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "sb-notes-tests",
+          "kind": "command",
+          "command": "node --test test/knowledge.test.ts",
+          "mandatory": true,
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T11-SB-NOTES-sb-notes-tests-a61fccf6-e209-4feb-a02c-0f7925c23a87.json",
+            "hash": "495c3099f44e57bedff769ddec3fe100ae6ed5f9109f13692ae841bb8eb9ba16",
+            "source_hash": "3bce07015beae3024b6503b9db442a2115135b2f9a9e37c7d6f87427161abb3c",
+            "config_hash": "78cc080877258b33d75ab6e587a8793f83ac2e08be625691bc19b4c0d071ce9c",
+            "observed_at": "2026-12-10T14:26:33.318Z"
+          }
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-10T12:55:14.425Z",
+      "updated_at": "2026-12-10T12:55:14.425Z",
+      "base_manifest": {
+        ".gitignore": "23c3f6fcd46b8da050a5ebfeb280e136f8e581ac2a910924e84a54a4bd65d89e",
+        "INSTALL.md": "5719892341eac4af5c6c280b10b62cf9aaeb15e1ec489f7fde3b7c05d19667f7",
+        "README.md": "bbe1f8980992a2327f18a0983f4749bb58893e2a8e60e04141869c5d48c96492",
+        "SPEC.md": "d51ce795245b5b5fa8595e81f92ace7e8ef7b6205ca7baaa4548de6bf42ac3b0",
+        "build/icon.icns": "37eae2c415d299a9783b8a95b2260f5cd42d6daafc3df0f71cc08818a96169af",
+        "build/icon.ico": "01e695432c602592ba0db844dedfd479e38ee9edb83b5ab547e2d19b0def6e5a",
+        "build/icon.png": "29fca174b0e4451d2a0291f65d977e9d4e4808d5e7b5ac06256b159bf6d5e2dd",
+        "build/icon.svg": "8ee93bb5ecfc525061e4f0f59580270ef23b4f6fdade753882ef7a2cccfe6282",
+        "docs/DESIGN.md": "a581ab83625c7d7d30813a23ddfbe10e0d989a7b7a7fe07b899c68514e2a3ad1",
+        "docs/SECOND-BRAIN.md": "f54e36b1c180303f52d5a498b7ec255e2bae8bf13ab28779c97b2b638e01c0cb",
+        "docs/screenshots/explorable.png": "27b829a46822ce4fadf496717216e11daab1cea198bd82e415402106843368c3",
+        "docs/screenshots/final.png": "0c8f809942b848c0a6f3915f382dc73136ad7904381fc011bf205422b77c2300",
+        "docs/screenshots/goal-delete.png": "716c5240019783d81548247f5c4c4cb5710d23eb4f392fab629c870474ed2319",
+        "docs/screenshots/knowledge.png": "1913ee6a3fd8050e556dbbaed4fb0ff03d2ab3fe417fb10cc07bcca5966ed494",
+        "docs/screenshots/live.png": "94510365df074b79d0d8c9d43536b3f303f79f1cc2a1186fc6ea0ed8db5bb604",
+        "docs/screenshots/plan.png": "5dea40ea94f6b34c542b030f8d153381caa6e6c63d9ac000b165aba2fd338774",
+        "docs/screenshots/probe.png": "26ede056001c6ca6bab6cacaee77503de2e715e68b8fd337232abdf7e0465476",
+        "docs/screenshots/report.png": "1d2491f149a639728258a101203898c0fa2fe7882e66782b971d2db7f1cc3cb1",
+        "docs/screenshots/teach-diagram.png": "a51f0bd2d3873e65228ccfb6465b1be9d4f67edfec35660b4693debe30e6dd70",
+        "docs/screenshots/teach-quote.png": "0c90d4b851f2d2ec70e50dd83a2aa9a6e588f6eaaaef0f9b8fd9bd54a97767d0",
+        "docs/screenshots/teach-story.png": "03aca097764946ea9c9b80eb742a8aa03bb1c475f42e58c82c439543476908c8",
+        "electron.vite.config.ts": "e656d2fd93b82296c7b34300caf837aa4a9d4c7d7b739c97733a659cccd1f00a",
+        "package-lock.json": "f1bc1b2cd8439f759cf382cd8c8392a1e7ea01b47e5e0811361a84cc21660276",
+        "package.json": "5d16c872d2e8205b174029d9892b685509bba486fed02c1ea5478a1a5c2cb7c5",
+        "prompts/final.md": "d51184d18d8ebea10f41ca73ab08d3029c98d17f7339008de0a07a168f1b8306",
+        "prompts/graph.md": "c3ae80c8229df4352e67fce43806c8b22c75900a1b8ef4a9be2c9c88141682f6",
+        "prompts/plan.md": "35382ff19e105c6192571e71392dbe2c3484fe3e0648088a0537bf2f64cb6861",
+        "prompts/probe.md": "94273c7f21d7e85fc6e0c2fde45e38934a93cc7b823e5884aef45178b3f0cd43",
+        "prompts/story.md": "34f94f7e289bd7400c83b84eb335f280ab69bbd6fa6a2697d74d841f6b538137",
+        "prompts/teach.md": "15574fbc877a0ce1b98e55ccbe071ad82f3af20f8b238f85c400d3d53c2d3820",
+        "scripts/icon.mjs": "7de43545de30522ac1fa3352a47695a685ca4a80080ac963d6fb05b7bc7afc5c",
+        "scripts/release.mjs": "46bfd1eb098f7b93647ef173954688050938a306c77505970f778958b2a52d51",
+        "src/main/cli/index.ts": "fa2089e810fadfef213205697f27ef3df7a87c1864abd50a67f0c5bedd6b9517",
+        "src/main/docs/index.ts": "d778e41e8c5631b561fcc75bd207ffd61211fc8e87e6e4e6a2277805db631dd4",
+        "src/main/final/index.ts": "3869f8f86ef6926a7c412909f413cbb25b1cb9b5046b2629f0f40c8d3a10c76b",
+        "src/main/index.ts": "7a7e3003c63e1717c7817ec5669b6e5638de4748bf83498bc30865949b940922",
+        "src/main/knowledge/index.ts": "381d89a67ea04ccca12e9a035e6595ec63fd5437883788ead3be2dea58cf5ade",
+        "src/main/plan/index.ts": "491c58a3b73daf58a5ca9a783afafc25663b6497c11b4f6424f44042c977426b",
+        "src/main/probe/index.ts": "09fdf819a6e48fb261222eddd8e058689109c9b07722d1dd38000273772b148a",
+        "src/main/storage/index.ts": "cdf3fc17dd67cb24198542fd8f31e64e996b27271de4367e36df379b9a08ee5d",
+        "src/main/teach/index.ts": "c7f591d68989210853a05491c6ff91c3d336509a22799ef9cd4043401ac13f14",
+        "src/main/words.ts": "de4d0da98fe0b9b1c14943759003d4b93301ac4d9e58ff23afcbcf7636ec5774",
+        "src/preload/index.ts": "cf82894ce1739c0af9a91db00c1f3657a9791486ef8dba135e86907c6820992b",
+        "src/renderer/index.html": "b3e2b19e7136d5d3a7f52a112488ddc8f6d0ff9173598069622bfe29ff144f1d",
+        "src/renderer/src/main.tsx": "3fa195fb609f221695b53088097cf7cc08d7ae5f09a3678a820923bbfffa6d20",
+        "src/renderer/src/rich.tsx": "309c716f6012073929004cbe79b625795a6507b2d9f00b30e59d27bf6d5cc3ee",
+        "src/renderer/src/styles.css": "b1eafa0c8a1e503826e48082f46564bb89e8e7e7ccd54a2bcf3904fc5161d2a2",
+        "src/renderer/src/text.ts": "8a75134f4ed2f3a2c2ae857b087d9baaa31ab40bd48d76443cb4a2830ac20b8b",
+        "test/cli.test.ts": "ef853bc74affc13b46fc49dcd6afb6ffaac5090733cfa78748c6c30d155277ee",
+        "test/design.test.ts": "10be21b8d5f53a06bc2d983815c53a8940eb4e38ca525ef5fa8b861f37a1d020",
+        "test/docs.test.ts": "b8482f87f6afa5b07184616b2e8b645d1dafa20fc9ad1d7adb2e9db84d89b055",
+        "test/explore.test.ts": "d99dcf1e5c7dc150dcf250946add4d75c8edf309cd4abff2fe628bc8b1a568fc",
+        "test/fake.ts": "fc03a7fab9f5eec25e1bca012ac1644069597433ddff1f475ae7b2c289d669cd",
+        "test/final.test.ts": "4f9312ebaacc5eb82c55c09f7a7cf70c2f2ab1e54719ca5ab520ebe32a1bde4d",
+        "test/install.test.ts": "d6bec8074a8af1ca944427020464e4a4210f46db4d9010727e2845f5eda46607",
+        "test/knowledge.test.ts": "21b10e379968f589c32e64e225c30347f0e4b43fc87167b9edb297aa85a4a44e",
+        "test/plan.test.ts": "9e798664caac2cfb88902f1c3063f4e535cdd906c76c0b5ab0333a70bf6cd41c",
+        "test/probe.test.ts": "ae7599098800fd867dd1fe6561cc6a933358f21ad365879a1d64d08ef131161f",
+        "test/screen.test.ts": "14a9445b52895132305d964aafaf17d43686bd7ecff610ff0b6f38920c198db3",
+        "test/storage.test.ts": "13b1c1bc18543c5b3eae8939cb0c27cf49225fa2fac680abe62853294d770353",
+        "test/teach.test.ts": "27372715c0eb12dc6d2def9d9d03f7b1541f13966c23f9f3bb48de3e59e45af6",
+        "tsconfig.json": "2b02023379fbc19059a77a278400ec5f82a94f29d37336a9dd63f555bf273325"
+      }
+    },
+    {
+      "id": "T12-SB-UPDATE",
+      "outcome": "Second Brain Task 2: no Second Brain call after a lesson; the update card (lesson count, usage note, Update, Not now); Update runs Extract and Match per new lesson; the first update redoes old lessons. Prompt changes agreed with the owner first.",
+      "state": "queued",
+      "risk": "medium",
+      "owner": "Jagjot Singh",
+      "scope": [
+        "src/main/knowledge",
+        "src/main/index.ts",
+        "src/main/teach",
+        "src/renderer/src",
+        "test/knowledge.test.ts"
+      ],
+      "dependencies": [
+        "T11-SB-NOTES"
+      ],
+      "requirements": [
+        "FR-25",
+        "AC-14"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "sb-update-tests",
+          "kind": "command",
+          "command": "node --test test/knowledge.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-10T12:55:27.910Z",
+      "updated_at": "2026-12-10T12:55:27.911Z"
+    },
+    {
+      "id": "T13-SB-BLOBS",
+      "outcome": "Second Brain Task 3: Directions and Check calls (wording agreed first); blobs, directions, strength, ghost dots, dashed and solid blob links, the blob card and Learn next; known concepts never offered; probe, plan and teach never read Second Brain.",
+      "state": "queued",
+      "risk": "medium",
+      "owner": "Jagjot Singh",
+      "scope": [
+        "prompts/graph.md",
+        "src/main/knowledge",
+        "src/renderer/src",
+        "test/knowledge.test.ts"
+      ],
+      "dependencies": [
+        "T12-SB-UPDATE"
+      ],
+      "requirements": [
+        "FR-21",
+        "FR-22",
+        "FR-23",
+        "FR-26",
+        "AC-15",
+        "AC-17"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "sb-blob-tests",
+          "kind": "command",
+          "command": "node --test test/knowledge.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-10T12:55:28.260Z",
+      "updated_at": "2026-12-10T12:55:28.261Z"
+    },
+    {
+      "id": "T14-SB-SEARCH",
+      "outcome": "Second Brain Task 4: Do I know...? search; typing makes no call, Enter makes one Ask call (wording agreed first) answering Yes, Partly or Not yet.",
+      "state": "queued",
+      "risk": "medium",
+      "owner": "Jagjot Singh",
+      "scope": [
+        "prompts/graph.md",
+        "src/main/knowledge",
+        "src/renderer/src",
+        "test/knowledge.test.ts"
+      ],
+      "dependencies": [
+        "T13-SB-BLOBS"
+      ],
+      "requirements": [
+        "FR-24",
+        "AC-16"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "sb-search-tests",
+          "kind": "command",
+          "command": "node --test test/knowledge.test.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-10T12:55:28.591Z",
+      "updated_at": "2026-12-10T12:55:28.592Z"
+    },
+    {
+      "id": "T15-SB-FINISH",
+      "outcome": "Second Brain Task 5: settling and hover motion with reduce-motion support; README, NFR-6 credit and screenshots updated.",
+      "state": "queued",
+      "risk": "low",
+      "owner": "Jagjot Singh",
+      "scope": [
+        "src/renderer/src",
+        "README.md",
+        "docs/screenshots"
+      ],
+      "dependencies": [
+        "T14-SB-SEARCH"
+      ],
+      "requirements": [
+        "FR-19",
+        "NFR-6"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "sb-all-tests",
+          "kind": "command",
+          "command": "npm test",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-10T12:55:28.924Z",
+      "updated_at": "2026-12-10T12:55:28.925Z"
     }
   ],
   "learning_proposals": [],
@@ -2933,6 +3613,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-10T02:01:34.746Z"
+    },
+    {
+      "id": "a61fccf6-e209-4feb-a02c-0f7925c23a87",
+      "task": "T11-SB-NOTES",
+      "kind": "gate",
+      "command": "node --test test/knowledge.test.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 73160,
+      "child_pid": 73234,
+      "started_at": "2026-12-10T14:26:31.158Z",
+      "status": "passed",
+      "before_hash": "3bce07015beae3024b6503b9db442a2115135b2f9a9e37c7d6f87427161abb3c",
+      "config_hash": "78cc080877258b33d75ab6e587a8793f83ac2e08be625691bc19b4c0d071ce9c",
+      "environment": {
+        "node": "v26.13.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-10T14:26:33.318Z"
     }
   ],
   "authorizations": [],

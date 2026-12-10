@@ -4,7 +4,7 @@ Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Edi
 
 ## Layout
 
-Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph. v0.4 (2026-12-10) rebuilt the knowledge graph on learnharness's mechanism and look, used with its authors' permission (DECISION-619e3889). v0.5 added Settings: the CLI, its model and thinking level (DECISION-4ec04257).
+Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph. v0.4 (2026-12-10) rebuilt the knowledge graph on learnharness's mechanism and look, used with its authors' permission (DECISION-619e3889). v0.5 added Settings: the CLI, its model and thinking level (DECISION-4ec04257). v0.6 turns the knowledge graph into Second Brain (`docs/SECOND-BRAIN.md`, DECISION-SB-01 to SB-12, SB-P01 to SB-P11).
 
 ```
 +-------------+-------------------------------------------+
@@ -12,8 +12,8 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 |   Anything  |  ─────────── (progress hairline)          |
 |             |                                           |
 | + New goal  |  chat column (max ~760px, centred)        |
-| ∴ Knowledge |                                           |
-|   graph     |                                           |
+| ∴ Second    |                                           |
+|   Brain     |                                           |
 | GOALS       |                                           |
 | ● Goal one  |                                           |
 | ● Goal two  |                                           |
@@ -22,7 +22,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 +-------------+-------------------------------------------+
 ```
 
-- **Left sidebar** (darker): one-line logo, "New goal", "Knowledge graph", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). **Settings** sits at the bottom (screen 9).
+- **Left sidebar** (darker): one-line logo, "New goal", "Second Brain", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). **Settings** sits at the bottom (screen 9).
 - **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
 - Light theme only. There is no dark mode and no theme toggle.
@@ -48,11 +48,14 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 | `ok` | `#5E7D6A` | CLI connected, success |
 | `warn` | `#BA7517` | CLI reconnecting |
 | `error` | `#A32D2D` | CLI failed |
-| `night` | `#141414` | knowledge graph canvas (after learnharness) |
-| `night-card` | `#1C1C1C` | cards floating over the graph |
-| `night-ink` | `#E6E6E6` | ideas, and text on the graph |
-| `night-muted` | `#8D8D8D` | reasons (lines), and quiet text on the graph |
-| `night-line` | `#434343` | borders of the graph's cards |
+| `night` | `#141414` | Second Brain canvas (after learnharness) |
+| `night-card` | `#1C1C1C` | cards floating over the map |
+| `night-ink` | `#E6E6E6` | ideas, and text on the map |
+| `night-muted` | `#8D8D8D` | reasons (lines), and quiet text on the map |
+| `night-line` | `#434343` | borders of the map's cards |
+| `night-ghost` | `#6E6E6E` | ghost dots (dashed rings) and dashed links between blobs (v0.6) |
+
+Blob strength (v0.6) is the opacity of a blob's cloud: 8% when its direction needs it and none of what it needs is known, rising evenly to 32% when all of it is. A blob no direction needs sits at 16%. Blobs take their colour from the goal dot hues, brightened, in the order they appear.
 
 Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`.
 
@@ -144,18 +147,30 @@ Clicking it opens a small card with the CLI name, version, status and a **Try ag
 ### 7. Goal menu (v0.3)
 Right-clicking or double-clicking a goal in the sidebar opens a menu at the pointer: **Rename** (pencil icon) and **Delete…** (trash icon, in `error`).
 - Rename turns the goal's row into a field with the name selected. Enter or clicking away saves, and Escape cancels. The name is only the label in the window. Every model call still gets the goal as first written, and hovering a renamed goal shows it.
-- Delete… turns the menu into a card: "Delete “Goal”?" in Instrument Serif at 19px, then "Its chat, plan and files move to the Trash." If the goal taught ideas no other goal did, a checkbox says "Also remove its 9 ideas from your knowledge graph", unticked by default. **Cancel** is secondary, and **Move to Trash** is primary in `error`. On Windows it says Recycle Bin.
+- Delete… turns the menu into a card: "Delete “Goal”?" in Instrument Serif at 19px, then "Its chat, plan and files move to the Trash." If the goal taught ideas no other goal did, a checkbox says "Also remove its 9 ideas from your Second Brain", unticked by default. **Cancel** is secondary, and **Move to Trash** is primary in `error`. On Windows it says Recycle Bin.
 
-### 8. Knowledge graph (v0.4, after learnharness)
-**Knowledge graph** in the sidebar shows the ideas the tutor taught and the reasoning between them, across all goals. It looks like learnharness's graph, used with its authors' permission: a dark `night` canvas that fills the pane, with the controls floating over it in small cards (`night-card` at 85%, a `night-line` border, 12px corners, a soft shadow and a blur behind). The rest of the window keeps its light theme.
-- At the top: "Knowledge graph" on the left; on the right a search card, "Search ideas…", and a card saying `33 ideas from 2 goals`. While ideas are added a line before them says `Adding ideas from “Concept”…`, and concepts finished before 0.4 show `2 taught concepts aren’t in the graph yet` with an **Add them** link.
-- Searching keeps only the ideas whose name or statement holds the words, with the reasons between them; the card counts them, or says "No matching ideas".
-- Every idea is the same small `night-ink` dot. Each goal is a soft blurred cloud in its goal colour (brightened, at 20%) that follows its ideas and reasons. An idea taught by two or more goals has a thin ring around it.
-- An arrow, in `night-muted`, means an idea follows from another. Ideas that only give a conclusion together meet at a small junction dot, with one arrow on to the conclusion.
-- Idea names are small Inter 500 with a `night` halo and fade in as you zoom (from 7 to 9px on screen). Goal names, in Inter 500 in a light shade of the goal colour at the centre of each cloud, fade out as they do. The fit leaves room for the top cards.
-- The wheel or the buttons at the bottom right zoom from the fit to eight times it; dragging pans once zoomed, and **Fit the graph** goes back.
-- Hovering an idea gives it a soft white glow. Clicking one fades everything it does not touch and opens a card at the bottom left: the goals that taught it, its name in Inter 500 at 17px, its statement, "Follows from A and B; or from C." and "Leads to X, Y.", each name a link that picks that idea, and **Open goal**. For a deleted goal's idea the card offers **Remove from graph…**, which asks once more ("Remove the 9 ideas only “Goal” taught from your graph?", **Cancel**, and **Remove** in `error`).
-- A legend card at the top right, below the top cards, lists the goals with their counts (a deleted one says so) and explains the marks: follows from, reasons together, taught by 2+ goals.
+### 8. Second Brain (v0.6, after learnharness)
+**Second Brain** in the sidebar is one map of every idea the tutor taught, across all goals, grouped by subject and by the directions the learner is heading in (`docs/SECOND-BRAIN.md`). It keeps learnharness's dark `night` canvas filling the pane, with the controls floating over it in small cards (`night-card` at 85%, a `night-line` border, 12px corners, a soft shadow and a blur behind). The rest of the window keeps its light theme.
+- At the top: "Second Brain" on the left; on the right the search card, "Do I know…?", and a card saying `33 ideas · 2 directions`.
+- **Update card.** When lessons were taught since the last update, a card under the top cards says "3 new lessons since your last update." and "Updating uses some of your Claude Code usage." (the CLI's name follows Settings), with **Update** (primary) and **Not now**. Not now leaves a quiet line, "3 lessons not added · Update". While updating, a line says `Adding “Concept”… 2 of 3`, then `Checking your directions…`, and the map stays usable. After an update, a new direction gets one line: "New direction: Car engines."
+- **Blobs.** Each blob is a soft blurred cloud for one subject. Its name sits at its centre in Inter 500, in a light shade of its colour, and fades out as idea names fade in. Its opacity shows its strength (see Colour tokens), with a small label under the name: `6 of 9 needed`. Blobs replace v0.4's one cloud per goal.
+- **Directions.** Each direction's name sits above its group of blobs in Inter 600 at 11px, uppercase with letter spacing, in `night-muted`. Unrelated directions share no links, so they drift apart. Clicking a direction's name fades every blob outside it and shows each blob's strength for that direction. Clicking it again, or the empty canvas, shows everything.
+- **Dots.** Every idea is the same small `night-ink` dot, and an idea taught by two or more goals has a thin ring. A ghost dot is a hollow dashed ring in `night-ghost`: a topic a direction needs that the learner hasn't learned.
+- **Lines.** An arrow in `night-muted` means an idea follows from another. Ideas that only give a conclusion together meet at a small junction dot, with one arrow on to the conclusion. Related blobs are joined centre to centre: dashed in `night-ghost` until a chain of reasoning joins ideas in both, then solid in `night-muted`. Linked blobs pull together (d3-force springs).
+- **Motion.** On opening, the map settles into place over about a second. After an update, new ideas fade in at their blob and settle. Hovering an idea gives it a soft white glow, lights up its neighbours and dims the rest. Motion stops once the map settles; with the system's reduce-motion setting on, nothing moves.
+- Idea names are small Inter 500 with a `night` halo and fade in as you zoom (from 7 to 9px on screen). The wheel or the buttons at the bottom right zoom from the fit to eight times it; dragging pans once zoomed, and **Fit the map** goes back.
+- **Note card.** Clicking an idea fades everything it doesn't touch and opens its note at the bottom left:
+  - a kicker with its blob and the goals that taught it, then its name in Inter 500 at 17px and its statement;
+  - **In your words**, or "You haven't explained this one in your own words yet.";
+  - **At first you thought**, only when there was a mistake;
+  - "Follows from A and B; or from C." and "Leads to X, Y.", each name a link that picks that idea;
+  - **Where I learned it**, one link per lesson ("RAG · concept 1") that opens that chat at the lesson;
+  - **View .md**, a sheet with the note's Markdown and **Copy**, and **Download .md**.
+
+  For a deleted goal's idea the card offers **Remove from Second Brain…**, which asks once more ("Remove the 9 ideas only “Goal” taught from your Second Brain?", **Cancel**, and **Remove** in `error`).
+- **Blob card.** Clicking a blob opens its card in the same place: its name; one line per direction ("For AI: 6 of 9 needed"); its ideas, each with Where I learned it; **Still needed**, basics first, each with why; **Learn next**, up to 3 per direction, each with "Coming up in RAG" and **Open goal**, or **Start learning this**, which opens New goal with the topic filled in; and the blobs it rests on and is needed by.
+- **Search.** Typing in Do I know…? keeps only the ideas whose name or statement holds the words, with the reasons between them, and the count card says how many. Under the box: "Press Enter to ask. Uses a little of your usage." Enter opens an answer card under the search: **Yes**, **Partly** or **Not yet** in Inter 500, one line on why, the ideas that answer it as links, and Where I learned it, Coming up in or Start learning this.
+- A legend card at the top right, below the top cards, lists the directions and their blobs with counts and explains the marks: follows from, reasons together, taught by 2+ goals, ghost dot, and linked and not-yet-linked blobs. **Download all** sits at its foot.
 - With nothing taught yet: "Nothing here *yet*" on the dark canvas and one line on what will appear.
 
 ### 9. Settings (v0.5)
