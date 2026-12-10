@@ -13,7 +13,7 @@ These steps are written for the coding agent this link was pasted into, and for 
 
 ## What will happen
 
-- Download Master Anything v0.3.0 from this project's GitHub Releases page.
+- Download Master Anything v0.4.0 from this project's GitHub Releases page.
 - Check the download's SHA-256 fingerprint against the one below, and stop if it differs.
 - Install it for your user only, with no admin password: on macOS to `~/Applications/Master Anything.app`, on Windows to `%LOCALAPPDATA%\Programs\Master Anything` with a Start menu shortcut. An older copy there is moved to a temporary folder, not deleted.
 - The app is not code-signed (that needs a paid Apple or Microsoft certificate). So the install removes the "downloaded from the internet" mark from the app's files; otherwise macOS Gatekeeper or Windows SmartScreen would block it.
@@ -24,8 +24,8 @@ These steps are written for the coding agent this link was pasted into, and for 
 
 | System | File | SHA-256 |
 | --- | --- | --- |
-| macOS (Apple silicon and Intel) | [Master-Anything-0.3.0-mac.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.3.0/Master-Anything-0.3.0-mac.zip) | `e4e609943933587829dd29af4fd55ba846402206efdb4cece1ba323dca23bcba` |
-| Windows (x64) | [Master-Anything-0.3.0-win.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.3.0/Master-Anything-0.3.0-win.zip) | `381ad733a600befdac826ec124fd95a639adc210890336977cb0ec4e36c3ba4e` |
+| macOS (Apple silicon and Intel) | [Master-Anything-0.4.0-mac.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.4.0/Master-Anything-0.4.0-mac.zip) | `079a938268e71a538d9bf01de84f6aeae18bca15ee1a5fbaf0551ed8a538a8d1` |
+| Windows (x64) | [Master-Anything-0.4.0-win.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.4.0/Master-Anything-0.4.0-win.zip) | `2ae1afa1e5c2d9a72142978d7378f0713aaaafc488646325cd941576bb327d55` |
 
 ## macOS
 
@@ -34,8 +34,8 @@ Install:
 ```sh
 set -e
 cd "$(mktemp -d)"
-curl -fL -o app.zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.3.0/Master-Anything-0.3.0-mac.zip
-echo "e4e609943933587829dd29af4fd55ba846402206efdb4cece1ba323dca23bcba  app.zip" | shasum -a 256 -c
+curl -fL -o app.zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.4.0/Master-Anything-0.4.0-mac.zip
+echo "079a938268e71a538d9bf01de84f6aeae18bca15ee1a5fbaf0551ed8a538a8d1  app.zip" | shasum -a 256 -c
 mkdir -p ~/Applications
 if [ -e ~/Applications/"Master Anything.app" ]; then mv ~/Applications/"Master Anything.app" "$(mktemp -d)/"; fi
 ditto -x -k app.zip ~/Applications
@@ -62,9 +62,9 @@ Install:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$zip = Join-Path $env:TEMP 'Master-Anything-0.3.0-win.zip'
-curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.3.0/Master-Anything-0.3.0-win.zip
-if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '381ad733a600befdac826ec124fd95a639adc210890336977cb0ec4e36c3ba4e') { throw 'SHA-256 does not match; stopping.' }
+$zip = Join-Path $env:TEMP 'Master-Anything-0.4.0-win.zip'
+curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.4.0/Master-Anything-0.4.0-win.zip
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '2ae1afa1e5c2d9a72142978d7378f0713aaaafc488646325cd941576bb327d55') { throw 'SHA-256 does not match; stopping.' }
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\Master Anything'
 if (Test-Path $dir) { Move-Item $dir (Join-Path $env:TEMP "Master Anything old $(Get-Date -Format yyyyMMddHHmmss)") }
 Expand-Archive $zip (Split-Path $dir)

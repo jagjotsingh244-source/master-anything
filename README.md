@@ -77,7 +77,7 @@ Right-click or double-click a goal to rename or delete it. A new name is only a 
 Paste this into Claude Code, Codex or Antigravity:
 
 ```text
-Install Master Anything by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.3.0/INSTALL.md
+Install Master Anything by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.4.0/INSTALL.md
 ```
 
 The agent shows you the install steps in plain text and asks before it runs anything. It then downloads the release for macOS or Windows, checks its SHA-256, installs the app for your user only and connects it to the CLI you pasted the link into. You can read [INSTALL.md](INSTALL.md) first to see exactly what it does.

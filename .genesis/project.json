@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T07:20:10.188Z"
+    "updated_at": "2026-12-10T07:46:40.449Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1129,6 +1129,15 @@
       "source": "owner chat, 2026-12-10: 'Merge and release 0.3'",
       "tags": [],
       "recorded_at": "2026-12-10T02:46:41.938Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-d32a7456",
+      "title": "Owner released 0.4.0",
+      "text": "On 2026-12-10 the owner asked for 0.4 on main ('push to main'), then said 'Yes, release 0.4.0'. Version 0.4.0; README and INSTALL.md pinned to v0.4.0 with the new zips' SHA-256. The owner chose to leave old history (Claude co-author trailers, merge-commit email) as it is.",
+      "source": "human 2026-12-10",
+      "tags": [],
+      "recorded_at": "2026-12-10T07:46:40.092Z",
       "paths": []
     }
   ],
@@ -2901,11 +2910,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-10T07:20:10.157Z",
+    "at": "2026-12-10T07:46:40.423Z",
     "revision": {
-      "commit": "3684d090fea64a1d5e31fc3069f8c83465939063",
-      "dirty": false,
-      "source_hash": "71bfee1303a3b1827af23aab53560313fc22677769bb82fcec382f3009d880b5"
+      "commit": "fb1140ee702029385bff5ad62e5094f59993da9c",
+      "dirty": true,
+      "source_hash": "b3087c3973fa4c3964acd74765ff72b9383aeffeeac54660609c3d514c17309c"
     },
     "active_task": null,
     "next_action": "Review completed work and choose the next bounded outcome."
