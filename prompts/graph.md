@@ -35,7 +35,8 @@ Nothing runs after a lesson. When the learner presses **Update**:
    folder.
 4. **Needs** (one model call). For each goal, the model lists what it rests
    on that the learner hasn't learned, by subject, down to what they know.
-   The app does all the counting, and works out what to learn next.
+   The app takes out what the learner knows or set aside, and orders the
+   rest basics first.
 
 **Test** (one model call) runs only when the learner answers the questions
 of **Test me** on a subject cloud. The app writes the questions; the model
