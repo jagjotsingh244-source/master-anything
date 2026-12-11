@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-08T17:06:11.612Z",
-    "updated_at": "2026-12-10T14:34:52.525Z"
+    "updated_at": "2026-12-11T03:33:26.618Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1377,6 +1377,46 @@
       "status": "accepted",
       "source": "owner chat 2026-12-10",
       "recorded_at": "2026-12-10T13:02:45.241Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-1f9322c0",
+      "title": "Second Brain directions grow blob by blob",
+      "text": "Supersedes SB-P03's 'about 20 core topics'. Each direction lists what it needs from each blob (usually 3 to 8 topics, basics first), as deep as the learner's goals reach, and gains needs when goals go deeper or wider. The owner's example: learning machine learning should make the Math blob show statistics, probability and cross-entropy as weaknesses. A real five-stage run showed the 20-topic cap left Math with 3 needs.",
+      "status": "accepted",
+      "source": "owner in chat, 2026-12-10",
+      "recorded_at": "2026-12-10T15:18:56.639Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-d3b938fd",
+      "title": "Second Brain: the learner's say on every suggested topic, and no subject rules in prompts",
+      "text": "Each topic under Still needed and Learn next has I know this (counts as known) and Not for me (taken out of what is needed). The app counts both at once with no model call; Directions and Check are told, and a skipped topic a reply brings back is dropped. Put back undoes either. Prompts name no subject and set no fixed topic count: the AI must generalise to any goal the learner forms.",
+      "status": "accepted",
+      "source": "owner in chat, 2026-12-10",
+      "recorded_at": "2026-12-10T15:22:00.979Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f227c118",
+      "title": "probe.md v3: underlying concepts",
+      "text": "Owner agreed (2026-12-11): the probe's concept map explicitly includes the underlying concepts the goal rests on, even ones the learner did not mention (example: machine learning -> gradient descent, loss functions). A concept leaves teaching only when the plan's skip rule holds (right, Fairly sure or Certain, sound reasoning); unprobed underlying concepts stay in the plan.",
+      "status": "accepted",
+      "source": "owner 2026-12-11",
+      "recorded_at": "2026-12-11T03:29:37.554Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-a3211892",
+      "title": "Second Brain v2: goal clouds, subject need clouds, Test me and Learn all",
+      "text": "Owner's direction (2026-12-11): The map opens with goal clouds only: one per goal, holding the concepts learned in that chat. Goal clouds share lines where their concepts meet (a concept shared, or a reasoning chain across goals). Clicking a goal cloud focuses it: everything else fades, and its subject clouds appear around it (Math, Vector databases...), each holding the concepts that goal needs and the learner hasn't learned. Once a subject cloud's concepts are learned, they move into the goal clouds. Clicking a subject cloud offers Test me (a quiz inside Second Brain: one question per concept, answered in the learner's words, the AI marks each, passed concepts become learned at once; reverses 'no grading' only when the learner asks) and Learn all (opens New goal filled with every concept in that cloud; the probe still checks what is underneath). Search finds a concept and offers Go to chat where it was learned. The look blends with the app's light theme (no dark canvas) with Obsidian-style motion. Directions are replaced by goal clouds. A clickable mockup comes first, before any app code.",
+      "status": "accepted",
+      "source": "owner in chat, 2026-12-11",
+      "recorded_at": "2026-12-11T03:33:26.614Z",
       "paths": [],
       "tags": []
     }

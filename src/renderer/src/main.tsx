@@ -14,7 +14,7 @@ import 'katex/dist/katex.min.css';
 import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Concept, Plan } from '../../main/plan/index.ts';
-import type { Answer as BrainAnswer, Knowledge } from '../../main/knowledge/index.ts';
+import type { Knowledge, Result } from '../../main/knowledge/index.ts';
 import { SecondBrain } from './brain.tsx';
 import { Rich } from './rich.tsx';
 import { streaming } from './text.ts';
@@ -36,7 +36,8 @@ declare global {
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
-    forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; ask(q: string): Promise<BrainAnswer>;
+    forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; notForMe(name: string, back?: boolean): Promise<Knowledge>; know(goal: string, name: string): Promise<Knowledge>;
+    test(goal: string, answers: { name: string; question: string; answer: string }[]): Promise<{ results: Result[]; k: Knowledge }>;
     note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
     onPartial(f: (slug: string, text: string) => void): () => void;
     models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string }): Promise<State>;
