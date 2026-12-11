@@ -1,431 +1,386 @@
-// Second Brain (v0.6, docs/SECOND-BRAIN.md, docs/DESIGN.md screen 8): every idea the tutor taught,
-// grouped into subject blobs, with the directions the learner is heading in. Drawn the way
-// learnharness draws its graph (a dark canvas, soft clouds, thin arrows for reasoning); blobs,
-// directions, strength, ghost dots, notes and search are this project's. The main process
-// judges nothing new here: it sends what the AI judged and what the app counted (src/main/knowledge).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { IconCopy, IconDownload, IconFileText, IconSearch, IconX, IconZoomIn, IconZoomOut, IconZoomReset } from '@tabler/icons-react';
-import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force';
-import type { Answer, Blob, Ghost, Idea, Knowledge } from '../../main/knowledge/index.ts';
+// Second Brain (v0.7, docs/SECOND-BRAIN.md, docs/DESIGN.md screen 8): a cloud for each goal holding
+// the ideas it taught, lines where goals meet, and, around the goal in focus, a dashed cloud for each
+// subject it still needs, basics first. On the app's own page, with a slow drift, drag and hover that
+// trace an idea's links (motion after Obsidian's graph view). The main process judges nothing new here:
+// it sends what the AI judged and what the app counted (src/main/knowledge).
+import { useEffect, useRef, useState } from 'react';
+import * as d3 from 'd3';
+import { IconCopy, IconDownload, IconFileText, IconSearch, IconX } from '@tabler/icons-react';
+import type { Idea, Knowledge, Need, Result } from '../../main/knowledge/index.ts';
 
-type GNode = SimulationNodeDatum & { id: string; cluster: string; idea?: Idea; ghost?: Ghost };
-type GEdge = { source: GNode; target: GNode; arrow: boolean; chain: number };
-type View = { k: number; x: number; y: number }; // screen = world × k + (x, y)
+type Node = d3.SimulationNodeDatum & { id: string; name: string; cloud: string; goal: string; idea?: Idea; need?: Need; phase: number };
+type Edge = { source: Node; target: Node; cross?: boolean; need?: boolean; basics?: boolean };
+type Hand = { idea(id: string): void; need(goal: string, subject: string): void; goal(slug: string): void; empty(): void; right(): number };
+type Card = { kind: 'idea'; id: string } | { kind: 'need'; goal: string; subject: string }
+  | { kind: 'quiz'; goal: string; subject: string; names: string[]; i: number; answers: string[] }
+  | { kind: 'checking'; goal: string; subject: string } | { kind: 'results'; goal: string; subject: string; results: Result[]; error?: string };
 
-// An idea's blob; one with none yet (a lesson from before v0.6, until Update) sits with its goal.
-const clusterOf = (n: Idea) => n.blob ?? 'goal:' + n.from[0];
-
-// Learnharness's force set, at its defaults: links 40 long (20 into a junction), charge −240, a
-// pull of 0.12 to the middle and of 0.15 to the middle of each blob. Related blobs pull together
-// (a spring 110 long between their middles), so unrelated directions drift apart. Ideas start in a
-// sunflower spiral around their blob's spot, each direction's blobs side by side, so the same
-// brain lays out the same way.
-function layout(k: Knowledge) {
-  const ties = [...new Map(k.directions.flatMap((d) => d.links).map((l) => [[l.from, l.to].sort().join('\n'), l])).values()];
-  const clusters = [...new Set([...k.directions.flatMap((d) => d.blobs), ...k.ideas.map(clusterOf)])]
-    .filter((c) => k.ideas.some((n) => clusterOf(n) === c) || k.ghosts.some((g) => g.blob === c));
-  const placed = new Map<string, number>();
-  const spot = (c: string) => {
-    const i = clusters.indexOf(c), j = placed.get(c) ?? 0;
-    placed.set(c, j + 1);
-    const t = (2 * Math.PI * i) / clusters.length, r = clusters.length > 1 ? Math.max(150, 30 * clusters.length) : 0;
-    return { x: Math.cos(t) * r + 14 * Math.sqrt(j) * Math.cos(j * 2.4), y: Math.sin(t) * r + 14 * Math.sqrt(j) * Math.sin(j * 2.4) };
-  };
-  const nodes: GNode[] = [
-    ...k.ideas.map((idea) => ({ id: idea.id, cluster: clusterOf(idea), idea, ...spot(clusterOf(idea)) })),
-    ...k.ghosts.filter((g) => clusters.includes(g.blob)).map((ghost, i) => ({ id: 'g' + i, cluster: ghost.blob, ghost, ...spot(ghost.blob) })),
-  ];
-  const at = new Map(nodes.map((n) => [n.id, n]));
-  const edges: { source: string; target: string; arrow: boolean; chain: number }[] = [];
-  k.chains.forEach((c, i) => {
-    const to = at.get(c.conclusion);
-    if (!to || c.premises.some((p) => !at.has(p))) return;
-    if (c.premises.length === 1) { edges.push({ source: c.premises[0], target: c.conclusion, arrow: true, chain: i }); return; }
-    // Premises that only give the conclusion together meet at a junction dot first.
-    const ps = c.premises.map((p) => at.get(p)!);
-    const j: GNode = { id: 'j' + i, cluster: to.cluster,
-      x: (to.x! + ps.reduce((s, p) => s + p.x!, 0) / ps.length) / 2 + 3, y: (to.y! + ps.reduce((s, p) => s + p.y!, 0) / ps.length) / 2 + 3 };
-    nodes.push(j);
-    for (const p of c.premises) edges.push({ source: p, target: j.id, arrow: false, chain: i });
-    edges.push({ source: j.id, target: c.conclusion, arrow: true, chain: i });
-  });
-  const middles = () => {
-    const mid = new Map<string, { x: number; y: number; n: number }>();
-    for (const n of nodes) { const m = mid.get(n.cluster) ?? { x: 0, y: 0, n: 0 }; m.x += n.x!; m.y += n.y!; m.n++; mid.set(n.cluster, m); }
-    for (const m of mid.values()) { m.x /= m.n; m.y /= m.n; }
-    return mid;
-  };
-  const pull = (alpha: number) => {
-    const mid = middles();
-    for (const n of nodes) {
-      const m = mid.get(n.cluster)!;
-      if (m.n > 1) { n.vx! += (m.x - n.x!) * 0.15 * alpha; n.vy! += (m.y - n.y!) * 0.15 * alpha; }
-    }
-    for (const t of ties) {
-      const a = mid.get(t.from), b = mid.get(t.to);
-      if (!a || !b) continue;
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = ((d - 110) / d) * 0.04 * alpha;
-      for (const n of nodes) {
-        if (n.cluster === t.from) { n.vx! += dx * f; n.vy! += dy * f; }
-        if (n.cluster === t.to) { n.vx! -= dx * f; n.vy! -= dy * f; }
-      }
-    }
-  };
-  forceSimulation(nodes)
-    .force('link', forceLink<GNode, SimulationLinkDatum<GNode>>(edges).id((d) => d.id)
-      .distance((l) => ((l.source as GNode).idea && (l.target as GNode).idea ? 40 : 20)))
-    .force('charge', forceManyBody<GNode>().strength((n) => (n.ghost ? -30 : -240))) // ghost dots stay close to their blob
-    .force('x', forceX(0).strength(0.12)).force('y', forceY(0).strength(0.12))
-    .force('cluster', pull)
-    .stop().tick(300);
-  const xs = nodes.map((n) => n.x!), ys = nodes.map((n) => n.y!);
-  const box = { x: Math.min(...xs) - 60, y: Math.min(...ys) - 24, w: Math.max(...xs) - Math.min(...xs) + 120, h: Math.max(...ys) - Math.min(...ys) + 42 }; // room for blob names
-  return { nodes, edges: edges as unknown as GEdge[], clusters, ties: ties.filter((t) => clusters.includes(t.from) && clusters.includes(t.to)), mid: middles(), box };
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const question = (name: string, goal: string) => `Explain ${name} as if to a friend, and say how it connects to what you learned in “${goal}”.`;
+const listed = (xs: string[]) => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1) : xs[0] ?? '');
+// Basics first: how many needs of the same goal sit under this one.
+function depth(needs: Need[], n: Need, seen = new Set<string>()): number {
+  const under = n.restsOn.map((r) => needs.find((m) => m.goal === n.goal && same(m.name, r))).filter((m): m is Need => !!m && !seen.has(m.name));
+  return under.length ? 1 + Math.max(...under.map((m) => depth(needs, m, new Set([...seen, n.name])))) : 0;
 }
+const tint = (hex: string, a: number) => { const c = d3.color(hex)!; c.opacity = a; return c.toString(); };
+const home = (k: Knowledge, n: Idea) => n.from.find((f) => k.sources.some((s) => s.id === f)) ?? n.from[0];
 
-// A label in at most two short lines.
-function lines(text: string, max: number): string[] {
-  const out = [''];
-  for (const w of text.split(' ')) {
-    if (out.at(-1)!.length + w.length + 1 <= max || !out.at(-1)) out[out.length - 1] = (out.at(-1) + ' ' + w).trim();
-    else if (out.length < 2) out.push(w);
-    else { out[1] = out[1].replace(/[\s,.;:]*$/, '') + '…'; break; }
+// The map, drawn with d3 straight into the svg: React keeps the cards, d3 the moving picture.
+function makeMap(svg: SVGSVGElement, hand: Hand) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const s = d3.select(svg);
+  s.append('defs').html('<marker id="brain-arrow" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#8A857A" stroke-width="1.4"/></marker>');
+  const root = s.append('g'), gC = root.append('g'), gL = root.append('g'), gN = root.append('g');
+  const zoom = d3.zoom<SVGSVGElement, unknown>().scaleExtent([0.2, 4]).on('zoom', (e) => root.attr('transform', e.transform.toString()));
+  s.call(zoom).on('dblclick.zoom', null).on('click', () => hand.empty());
+  let k: Knowledge, focus: string | undefined, nodes: Node[] = [], edges: Edge[] = [], placed = '';
+  let anchors = new Map<string, [number, number]>(), size = new Map<string, number>();
+  const at = new Map<string, Node>(); // every node so far, so a change keeps positions and a passed concept glides
+  const visible = (n: Node) => !focus || n.goal === focus;
+  const needsOf = (g: string) => k.needs.filter((n) => n.goal === g);
+  const subjects = (g: string) => [...new Set(needsOf(g).map((n) => n.subject))];
+  const anchor = (n: Node): [number, number] => {
+    const [x, y] = anchors.get(n.goal) ?? [0, 0];
+    if (!n.need) return [x, y];
+    const subs = subjects(n.goal), i = subs.indexOf(n.need.subject), out = Math.atan2(y, x) || -Math.PI / 2;
+    const a = (anchors.size > 1 ? out : -Math.PI / 2) + (i - (subs.length - 1) / 2) * (subs.length > 4 ? 0.9 : 1.15);
+    const r = (size.get(n.goal) ?? 100) + 230;
+    return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9];
+  };
+  // Goals that share ideas or reasoning sit closer; unrelated goals drift apart. Placed once per set of goals.
+  function place(goals: string[]) {
+    const pairs = new Set<string>();
+    for (const c of k.chains) for (const p of c.premises) {
+      const a = k.ideas.find((n) => n.id === p), b = k.ideas.find((n) => n.id === c.conclusion);
+      if (a && b && home(k, a) !== home(k, b)) pairs.add([home(k, a), home(k, b)].sort().join('\n'));
+    }
+    for (const n of k.ideas) for (const f of n.from) if (f !== home(k, n) && goals.includes(f)) pairs.add([home(k, n), f].sort().join('\n'));
+    size = new Map(goals.map((g) => [g, 60 + 34 * Math.sqrt(k.ideas.filter((n) => home(k, n) === g).length)]));
+    const g = goals.map((id, i) => ({ id, x: Math.cos(i * 2.4) * 220 * Math.sqrt(i), y: Math.sin(i * 2.4) * 220 * Math.sqrt(i) } as d3.SimulationNodeDatum & { id: string }));
+    const ties = [...pairs].map((p) => p.split('\n')).filter(([a, b]) => goals.includes(a) && goals.includes(b)).map(([source, target]) => ({ source, target }));
+    d3.forceSimulation(g).force('charge', d3.forceManyBody().strength(-2500))
+      .force('collide', d3.forceCollide<d3.SimulationNodeDatum & { id: string }>((d) => size.get(d.id)! + 90))
+      .force('link', d3.forceLink<d3.SimulationNodeDatum & { id: string }, { source: string; target: string }>(ties).id((d) => d.id).distance(380).strength(0.4))
+      .force('x', d3.forceX(0).strength(0.04)).force('y', d3.forceY(0).strength(0.04)).stop().tick(300);
+    anchors = new Map(g.map((n) => [n.id, [n.x!, n.y!]]));
   }
-  return out.map((l) => (l.length > max + 2 ? l.slice(0, max) + '…' : l));
+  const sim = d3.forceSimulation<Node>()
+    .force('charge', d3.forceManyBody<Node>().strength(-160).distanceMax(300))
+    .force('collide', d3.forceCollide<Node>((n) => Math.max(26, n.name.length * 3.1)).strength(0.9)) // room for the name
+    .force('x', d3.forceX<Node>((n) => anchor(n)[0]).strength((n) => (n.need ? 0.14 : 0.05)))
+    .force('y', d3.forceY<Node>((n) => anchor(n)[1]).strength((n) => (n.need ? 0.14 : 0.05)))
+    .force('drift', () => {
+      if (reduced) return;
+      const t = performance.now() / 1000;
+      for (const n of nodes) { n.vx! += Math.sin(t * 0.5 + n.phase) * 0.012; n.vy! += Math.cos(t * 0.4 + n.phase) * 0.012; }
+    })
+    .alphaTarget(reduced ? 0 : 0.015).on('tick', draw);
+
+  function hull(ns: Node[]) {
+    const pts = ns.flatMap((n) => d3.range(10).map((i) => [n.x! + Math.cos(i * 0.628) * 30, n.y! + Math.sin(i * 0.628) * 30] as [number, number]));
+    return d3.line().curve(d3.curveCatmullRomClosed.alpha(0.6))(d3.polygonHull(pts)!) ?? '';
+  }
+  function draw() {
+    if (!k) return;
+    const clouds = [...d3.group(nodes, (n) => n.cloud)].map(([id, ns]) => ({ id, ns, need: id.startsWith('need:') }));
+    const c = gC.selectAll<SVGGElement, (typeof clouds)[0]>('g.cloud').data(clouds, (d) => d.id);
+    const ce = c.enter().append('g').attr('class', (d) => 'cloud arrive' + (d.need ? ' need' : ''))
+      .on('click', (e, d) => { e.stopPropagation(); if (d.need) hand.need(d.ns[0].goal, d.ns[0].need!.subject); else hand.goal(d.id); });
+    ce.append('path');
+    ce.append('text').attr('class', (d) => (d.need ? 'need-name' : 'cloud-name'));
+    ce.filter((d) => !d.need).append('text').attr('class', 'cloud-sub');
+    c.exit().remove();
+    const all = ce.merge(c);
+    all.classed('gone', (d) => !visible(d.ns[0]));
+    all.select('path').attr('d', (d) => hull(d.ns))
+      .attr('fill', (d) => (d.need ? 'rgba(243,239,230,.6)' : tint(color(d.id), 0.13)))
+      .attr('stroke', (d) => (d.need ? '#C9C2B3' : tint(color(d.id), 0.3)));
+    all.each(function (d) {
+      const cx = d3.mean(d.ns, (n) => n.x!)!, top = d3.min(d.ns, (n) => n.y!)! - 44, g = d3.select(this);
+      if (d.need) { g.select('.need-name').attr('x', cx).attr('y', top + 8).text(`${d.ns[0].need!.subject} · ${d.ns.length} to learn`); return; }
+      const src = k.sources.find((x) => x.id === d.id), gaps = needsOf(d.id).length;
+      g.select('.cloud-name').attr('x', cx).attr('y', top).text((src?.name ?? 'A deleted goal') + (src?.deleted ? ' · deleted' : ''));
+      g.select('.cloud-sub').attr('x', cx).attr('y', top + 17).text(`${d.ns.length} learned` + (k.ready && !src?.deleted ? ` · ${gaps} still needed` : ''));
+    });
+    const l = gL.selectAll<SVGLineElement, Edge>('line').data(edges, (d) => d.source.id + '>' + d.target.id);
+    l.enter().append('line').attr('class', (d) => 'edge arrive' + (d.cross ? ' cross' : '') + (d.need ? ' need' : '')).attr('marker-end', 'url(#brain-arrow)');
+    l.exit().remove();
+    gL.selectAll<SVGLineElement, Edge>('line').attr('x1', (d) => d.source.x!).attr('y1', (d) => d.source.y!)
+      .attr('x2', (d) => d.target.x!).attr('y2', (d) => d.target.y!).classed('gone', (d) => !visible(d.source) || !visible(d.target));
+    const n = gN.selectAll<SVGGElement, Node>('g.node').data(nodes, (d) => d.id);
+    const ne = n.enter().append('g').attr('class', 'node arrive').attr('tabindex', 0).attr('role', 'button')
+      .on('click', (e, d) => { e.stopPropagation(); if (d.need) hand.need(d.goal, d.need.subject); else hand.idea(d.id); })
+      .on('keydown', (e: KeyboardEvent, d) => { if (e.key === 'Enter') { if (d.need) hand.need(d.goal, d.need.subject); else hand.idea(d.id); } })
+      .on('mouseenter', (_e, d) => trace(d.id)).on('mouseleave', () => trace())
+      .call(d3.drag<SVGGElement, Node>()
+        .on('start', (_e, d) => { sim.alphaTarget(0.25).restart(); d.fx = d.x; d.fy = d.y; })
+        .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
+        .on('end', (_e, d) => { sim.alphaTarget(reduced ? 0 : 0.015); d.fx = d.fy = null; }));
+    ne.append('circle').attr('class', 'ring');
+    ne.append('circle').attr('class', 'dot').attr('r', 5);
+    ne.append('text').attr('y', 18);
+    n.exit().remove();
+    gN.selectAll<SVGGElement, Node>('g.node').attr('transform', (d) => `translate(${d.x},${d.y})`)
+      .classed('missing', (d) => !!d.need).classed('shared', (d) => (d.idea?.from.length ?? 0) > 1).classed('gone', (d) => !visible(d))
+      .attr('aria-label', (d) => d.name).select('text').text((d) => d.name);
+  }
+  const color = (id: string) => k.sources.find((x) => x.id === id)?.color ?? '#8A857A';
+  function trace(id?: string) {
+    const near = new Set(id ? [id, ...edges.flatMap((e) => (e.source.id === id || e.target.id === id ? [e.source.id, e.target.id] : []))] : []);
+    gN.selectAll<SVGGElement, Node>('g.node').classed('dim', (d) => !!id && !near.has(d.id));
+    gL.selectAll<SVGLineElement, Edge>('line').classed('dim', (d) => !!id && d.source.id !== id && d.target.id !== id);
+  }
+  function fit() {
+    const vs = nodes.filter(visible);
+    if (!vs.length || !svg.clientWidth) return;
+    const [x0, x1] = d3.extent(vs, (n) => n.x!) as [number, number], [y0, y1] = d3.extent(vs, (n) => n.y!) as [number, number];
+    const w = svg.clientWidth - hand.right(), h = svg.clientHeight;
+    const z = Math.min(1.6, 0.8 * Math.min(w / (x1 - x0 + 160), (h - 60) / (y1 - y0 + 200)));
+    s.transition().duration(750).ease(d3.easeCubicInOut)
+      .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - (z * (x0 + x1)) / 2, h / 2 + 20 - (z * (y0 + y1)) / 2).scale(z));
+  }
+  return {
+    set(next: Knowledge, f?: string) {
+      const refocus = f !== focus;
+      k = next; focus = f;
+      const goals = [...new Set(k.ideas.map((n) => home(k, n)))];
+      const key = goals.join() + '|' + k.ideas.length;
+      const first = !placed;
+      if (key !== placed) { place(goals); placed = key; }
+      const node = (id: string, make: () => Node) => { const o = at.get(id), n = make(); if (o) { n.x = o.x; n.y = o.y; n.vx = o.vx; n.vy = o.vy; } at.set(id, n); return n; };
+      nodes = k.ideas.map((idea) => node(idea.id, () => {
+        const g = home(k, idea), was = at.get(`need:${g}:${idea.name.toLowerCase()}`), [x, y] = anchors.get(g) ?? [0, 0];
+        return { id: idea.id, name: idea.name, cloud: g, goal: g, idea, phase: Math.random() * 6.28,
+          x: was?.x ?? x + (Math.random() - 0.5) * 80, y: was?.y ?? y + (Math.random() - 0.5) * 80 };
+      }));
+      if (focus) for (const need of needsOf(focus)) {
+        const id = `need:${focus}:${need.name.toLowerCase()}`, from = k.ideas.find((n) => need.for.includes(n.id));
+        nodes.push(node(id, () => ({ id, name: need.name, cloud: `need:${focus}:${need.subject}`, goal: focus!, need, phase: Math.random() * 6.28,
+          x: (from && at.get(from.id)?.x) ?? anchors.get(focus!)?.[0] ?? 0, y: (from && at.get(from.id)?.y) ?? anchors.get(focus!)?.[1] ?? 0 })));
+      }
+      const by = new Map(nodes.map((n) => [n.id, n]));
+      edges = k.chains.flatMap((c) => c.premises.flatMap((p) => {
+        const a = by.get(p), b = by.get(c.conclusion);
+        return a && b ? [{ source: a, target: b, cross: a.goal !== b.goal }] : [];
+      }));
+      for (const n of nodes) if (n.need) {
+        for (const r of n.need.restsOn) { const u = by.get(`need:${n.goal}:${r.toLowerCase()}`); if (u) edges.push({ source: u, target: n, need: true, basics: true }); }
+        for (const id of n.need.for) { const t = by.get(id); if (t) edges.push({ source: n, target: t, need: true }); }
+      }
+      sim.nodes(nodes);
+      sim.force('link', d3.forceLink<Node, Edge>(edges).distance((l) => (l.cross ? 140 : l.basics ? 60 : l.need ? 110 : 46))
+        .strength((l) => (l.cross ? 0.015 : l.basics ? (l.source.cloud === l.target.cloud ? 0.3 : 0.01) : l.need ? 0.004 : 0.5)));
+      sim.alpha(refocus || first ? 0.7 : 0.4).restart();
+      draw();
+      if (first) { setTimeout(fit, 700); setTimeout(fit, 2200); } else if (refocus) { setTimeout(fit, 650); setTimeout(fit, 1900); }
+    },
+    fit, trace,
+    show(id: string) {
+      const n = nodes.find((x) => x.id === id);
+      if (!n) return;
+      const w = svg.clientWidth - hand.right(), h = svg.clientHeight;
+      s.transition().duration(750).call(zoom.transform, d3.zoomIdentity.translate(w / 2 - 1.8 * n.x!, h / 2 - 1.8 * n.y!).scale(1.8));
+      trace(id); setTimeout(() => trace(), 1800);
+    },
+    zoomBy(f: number) { s.transition().call(zoom.scaleBy, f); },
+    stop() { sim.stop(); s.selectAll('*').remove(); s.on('.zoom', null); },
+  };
 }
-
-// Learnharness's viewport rule: fully zoomed out is the fit, and there the view is centred,
-// below the controls that float over the top of the canvas and, in a wide pane, left of the
-// column of cards down the right.
-const fitView = (b: { x: number; y: number; w: number; h: number }, pane: number, h: number): View => {
-  const w = pane >= 760 ? pane - 320 : pane;
-  const k = Math.min((w - 40) / b.w, (h - 110) / b.h, 6);
-  return { k, x: (w - b.w * k) / 2 - b.x * k, y: 70 + (h - 110 - b.h * k) / 2 - b.y * k };
-};
-const LABEL = 3.2; // world units; labels fade in from 7 to 9px on screen, and blob names fade out
-
-// A blob's strength for one direction, or the weaker of all (DECISION-SB-P11): its cloud's
-// opacity runs from 8% (nothing needed known) to 32% (all of it); no direction needs it: 16%.
-const weakest = (b: Blob | undefined, dir?: string) =>
-  b?.strength.filter((s) => !dir || s.direction === dir).sort((x, y) => x.known / x.needed - y.known / y.needed)[0];
-const opacity = (b: Blob | undefined, dir?: string) => { const s = weakest(b, dir); return s ? 0.08 + 0.24 * (s.known / s.needed) : 0.16; };
 
 type Props = { goals: string; cli: string; onOpen(slug: string, concept?: number): void; onLearn(text: string): void };
 export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
   const [k, setK] = useState<Knowledge>();
-  const [fresh, setFresh] = useState<Set<string>>(new Set()); // ideas the last update added: they fade in
-  const seenIds = useRef<Set<string>>(undefined);
-  const [pick, setPick] = useState<string>(); // an idea: its note card
-  const [blob, setBlob] = useState<string>(); // a blob: its card
-  const [hover, setHover] = useState<string>();
-  const [dir, setDir] = useState<string>(); // a direction in focus
+  const [focus, setFocus] = useState<string>();
+  const [card, setCard] = useState<Card>();
+  const [query, setQuery] = useState('');
+  const [draft, setDraft] = useState('');
+  const [later, setLater] = useState(false); // Not now, until Second Brain is opened again
   const [sure, setSure] = useState(false); // removing a deleted goal's ideas asks once more
   const [sheet, setSheet] = useState<{ name: string; md: string; copied?: boolean }>(); // View .md
-  const [query, setQuery] = useState('');
-  const [answer, setAnswer] = useState<{ q: string; a?: Answer; error?: string }>();
-  const [later, setLater] = useState(false); // Not now, until Second Brain is opened again
-  const [ran, setRan] = useState(false); // Update was pressed here: say what it found
-  const [size, setSize] = useState<{ w: number; h: number }>();
-  const [view, setView] = useState<View>();
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ x: number; y: number; moved: boolean }>(undefined);
-  const watch = useRef<ResizeObserver>(undefined);
+  const map = useRef<ReturnType<typeof makeMap>>(undefined);
+  const hand = useRef<Hand>(undefined);
+  hand.current = {
+    idea: (id) => setCard({ kind: 'idea', id }),
+    need: (goal, subject) => { setFocus(goal); setCard({ kind: 'need', goal, subject }); },
+    goal: (slug) => { setCard(undefined); setFocus(slug); }, // a goal opens no card: the map is enough
+    empty: () => { if (card) setCard(undefined); else setFocus(undefined); },
+    right: () => (card ? 400 : 0),
+  };
   useEffect(() => {
-    const load = () => window.api.knowledge().then((n) => {
-      const before = seenIds.current;
-      setFresh(new Set(before ? n.ideas.filter((x) => !before.has(x.id)).map((x) => x.id) : []));
-      seenIds.current = new Set(n.ideas.map((x) => x.id));
-      setK(n);
-    });
+    const load = () => window.api.knowledge().then(setK);
     load();
-    setPick(undefined); setBlob(undefined);
+    setCard(undefined); setFocus(undefined);
     return window.api.onGraph(load); // each lesson appears as Update adds it
   }, [goals]);
-  useEffect(() => setSure(false), [pick]);
-  const g = useMemo(() => (k?.ideas.length ? layout(k) : undefined), [k]);
-  const fit = g && size ? fitView(g.box, size.w, size.h) : undefined;
-  useEffect(() => setView(fit), [fit?.k, fit?.x, fit?.y]); // a new map or window size starts at the fit
-  const measure = useCallback((el: HTMLDivElement | null) => {
-    watch.current?.disconnect();
-    if (!el) return;
-    watch.current = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
-    watch.current.observe(el);
-  }, []);
-  const zoom = useCallback((factor: number, at?: { x: number; y: number }) => setView((v) => {
-    if (!v || !fit) return v;
-    const z = Math.min(Math.max(v.k * factor, fit.k), fit.k * 8);
-    if (z <= fit.k) return fit;
-    const p = at ?? { x: size!.w / 2, y: size!.h / 2 };
-    return { k: z, x: p.x - (p.x - v.x) * (z / v.k), y: p.y - (p.y - v.y) * (z / v.k) };
-  }), [fit?.k, fit?.x, fit?.y, size?.w, size?.h]);
-  useEffect(() => { // a wheel listener that may cancel scrolling (React's is passive)
-    const el = svg.current;
-    if (!el) return;
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const r = el.getBoundingClientRect();
-      zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), { x: e.clientX - r.left, y: e.clientY - r.top });
+  const has = !!k?.ideas.length;
+  useEffect(() => {
+    if (!has || !svg.current) return;
+    map.current = makeMap(svg.current, { idea: (id) => hand.current!.idea(id), need: (g, s) => hand.current!.need(g, s),
+      goal: (g) => hand.current!.goal(g), empty: () => hand.current!.empty(), right: () => hand.current!.right() });
+    let t: ReturnType<typeof setTimeout>;
+    const fit = () => { clearTimeout(t); t = setTimeout(() => map.current?.fit(), 150); };
+    addEventListener('resize', fit);
+    return () => { removeEventListener('resize', fit); map.current?.stop(); map.current = undefined; };
+  }, [has]);
+  useEffect(() => { if (k && map.current) map.current.set(k, focus); }, [k, focus, has]);
+  useEffect(() => setSure(false), [card]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || sheet || (e.target as HTMLElement).tagName === 'TEXTAREA') return;
+      if (card) setCard(undefined); else setFocus(undefined);
     };
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => el.removeEventListener('wheel', wheel);
-  }, [zoom, g]);
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [card, sheet]);
   if (!k) return <main className="page" />;
 
   const source = (id: string) => k.sources.find((x) => x.id === id) ?? { id, name: 'A deleted goal', color: '#8A857A', deleted: true };
-  const blobInfo = (c: string) => k.blobs.find((b) => b.name === c);
-  const blobName = (c: string) => (c.startsWith('goal:') ? source(c.slice(5)).name : c);
-  const blobColor = (c: string) => (c.startsWith('goal:') ? source(c.slice(5)).color : blobInfo(c)?.color ?? '#8A857A');
-  const only = (id: string) => k.ideas.filter((n) => n.from.length === 1 && n.from[0] === id).length;
   const name = (id: string) => k.ideas.find((n) => n.id === id)?.name ?? '';
-  const v = view ?? fit;
-  const focusDir = k.directions.find((d) => d.name === dir);
-  const out = (c: string) => !!focusDir && !focusDir.blobs.includes(c); // outside the direction in focus
-  // What the picked or hovered idea follows from and leads to: its chains, their ideas and junctions.
-  const lit = pick ?? hover;
-  const chains = lit ? k.chains.flatMap((c, i) => (c.conclusion === lit || c.premises.includes(lit) ? [i] : [])) : [];
-  const near = new Set(lit ? [lit, ...chains.flatMap((i) => [k.chains[i].conclusion, ...k.chains[i].premises, 'j' + i])] : []);
-  const chosen = k.ideas.find((n) => n.id === pick);
-  const shownLabels = v ? Math.min(Math.max((LABEL * v.k - 7) / 2, 0), 1) : 1;
-  const tap = (f: () => void) => () => { if (!drag.current?.moved) f(); };
-  const q = query.trim().toLowerCase().replace(/^do i (really )?know\s*/, '').replace(/[?.!\s]+$/, ''); // the filter looks for the topic, not the question
-  const seen = (n: GNode): boolean => !q || (n.idea ? (n.idea.name + ' ' + n.idea.statement).toLowerCase().includes(q) : n.ghost ? n.ghost.name.toLowerCase().includes(q) // a topic still needed matches by its name
-    : g!.edges.every((e) => (e.target !== n || seen(e.source)) && (e.source !== n || seen(e.target))));
-  const matches = q && g ? g.nodes.filter((n) => n.idea && seen(n)).length : 0;
-  const openIdea = (id: string) => { setBlob(undefined); setPick(id); };
-  const openBlob = (c: string) => { setPick(undefined); setBlob(c); };
-  const go = (id: string) => <button className="link" onClick={() => openIdea(id)}>{name(id)}</button>;
-  // Where I learned it: one link per lesson, opening that chat at its start.
-  const where = (n: Idea) => n.notes?.length ? n.notes.map((x) => {
-    const s = source(x.goal);
-    return s.deleted ? <span key={x.goal + x.concept}>{s.name} · concept {x.concept + 1} (deleted)</span>
-      : <button key={x.goal + x.concept} className="link" onClick={() => onOpen(x.goal, x.concept)}>{s.name} · concept {x.concept + 1}</button>;
-  }) : n.from.map((id) => { const s = source(id); return s.deleted ? <span key={id}>{s.name} (deleted)</span>
-    : <button key={id} className="link" onClick={() => onOpen(id)}>{s.name}</button>; });
-  const learn = (topic: string, direction?: string) => <button className="secondary" onClick={() => onLearn(direction ? `Learn ${topic}, for ${direction}` : `Learn ${topic}`)}>Start learning this</button>;
-  const coming = (c: { goal: string; name: string }) => <><span className="soft">Coming up in {c.name}</span>
-    <button className="secondary" onClick={() => onOpen(c.goal)}>Open goal</button></>;
-  const ask = async () => {
-    const text = query.trim();
-    if (!text) return;
-    setAnswer({ q: text });
-    try { const a = await window.api.ask(text); setAnswer((x) => (x?.q === text ? { q: text, a } : x)); }
-    catch (e) { setAnswer((x) => (x?.q === text ? { q: text, error: String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') } : x)); }
+  const missing = (goal: string, subject: string) => {
+    const mine = k.needs.filter((n) => n.goal === goal);
+    return mine.filter((n) => n.subject === subject).sort((a, b) => depth(mine, a) - depth(mine, b));
   };
-  const update = async () => { setRan(true); setLater(false); setK(await window.api.update()); };
+  const update = async () => { setLater(false); setK(await window.api.update()); };
+  const learnAll = (goal: string, names: string[]) => onLearn(`Learn ${listed(names)}, for ${source(goal).name}`);
+  const go = (id: string) => <button key={id} className="link" onClick={() => { setCard({ kind: 'idea', id }); map.current?.show(id); }}>{name(id)}</button>;
+  const q = query.trim().toLowerCase();
+  const hits = q ? k.ideas.filter((n) => [n.name, ...n.aliases].some((a) => a.toLowerCase().includes(q))).slice(0, 8) : [];
+  const gaps = q ? [...new Map(k.needs.filter((n) => n.name.toLowerCase().includes(q)).map((n) => [n.name.toLowerCase(), n])).values()].slice(0, 5) : [];
   const lessons = (n: number) => `${n} ${n === 1 ? 'lesson' : 'lessons'}`;
 
-  return (
-    <main className="page knowledge">
-      <header className="top"><span>Second Brain</span>
-        <span>
-          {g && <span className="pill search"><IconSearch size={13} stroke={1.75} />
-            <input value={query} placeholder="Do I know…?" aria-label="Do I know…?" spellCheck={false}
-              onChange={(e) => { setQuery(e.target.value); setAnswer(undefined); }}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ask(); } if (e.key === 'Escape') { setQuery(''); setAnswer(undefined); } }} />
-            {q && <span className="n">{matches ? matches : g.nodes.some((n) => n.ghost && seen(n)) ? 'Still needed' : 'No matching ideas'}</span>}</span>}
-          <span className="pill">{k.ideas.length} {k.ideas.length === 1 ? 'idea' : 'ideas'} · {k.directions.length} {k.directions.length === 1 ? 'direction' : 'directions'}</span>
-        </span></header>
-      {!g ? (
-        <div className="empty"><h1>Nothing here <i>yet</i></h1>
-          <p>Each concept you finish adds its ideas here, with your own words on each, grouped by subject and by where you’re heading.</p></div>
-      ) : (
-        <div className="graph" ref={measure}>
-          {v && <svg ref={svg} aria-label="Your Second Brain" className={fit && v.k > fit.k ? 'zoomed' : ''}
-            onPointerDown={(e) => { if (e.button === 0) drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
-            onPointerMove={(e) => {
-              const d = drag.current;
-              if (!d || !(e.buttons & 1) || !fit || v.k <= fit.k) return; // at the fit there is nothing to move
-              if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
-              if (!d.moved) svg.current?.setPointerCapture(e.pointerId);
-              d.moved = true;
-              const dx = e.clientX - d.x, dy = e.clientY - d.y;
-              setView((w) => w && { ...w, x: w.x + dx, y: w.y + dy });
-              d.x = e.clientX; d.y = e.clientY;
-            }}
-            onPointerUp={() => setTimeout(() => (drag.current = undefined))}
-            onClick={tap(() => { setPick(undefined); setBlob(undefined); setDir(undefined); })}>
-            <defs>
-              <filter id="cloud" filterUnits="userSpaceOnUse" x={g.box.x - 200} y={g.box.y - 200} width={g.box.w + 400} height={g.box.h + 400}>
-                <feGaussianBlur stdDeviation="16" />
-              </filter>
-            </defs>
-            <g transform={`translate(${v.x},${v.y}) scale(${v.k})`}>
-              <g className="settle">
-                <g className="clouds">{g.clusters.map((c) => (
-                  <g key={c} filter="url(#cloud)" fill={blobColor(c)} stroke={blobColor(c)} className={out(c) ? 'faint' : ''}
-                    style={{ opacity: out(c) ? undefined : opacity(blobInfo(c), dir) }}>
-                    {g.nodes.filter((n) => n.cluster === c && !n.ghost).map((n) => <circle key={n.id} cx={n.x} cy={n.y} r={20} />)}
-                    {g.edges.filter((e) => e.source.cluster === c && e.target.cluster === c).map((e, i) =>
-                      <line key={i} x1={e.source.x} y1={e.source.y} x2={e.target.x} y2={e.target.y} strokeWidth={40} strokeLinecap="round" />)}
-                  </g>))}
-                </g>
-                <g className="names" style={{ opacity: 1 - shownLabels }}>{g.clusters.map((c) => {
-                  const m = g.mid.get(c)!, s = weakest(blobInfo(c), dir);
-                  return <text key={c} fill={blobColor(c)} x={m.x} y={m.y} className={out(c) ? 'faint' : ''}
-                    style={{ fontSize: 15 / v.k, strokeWidth: 4 / v.k, pointerEvents: shownLabels > 0.7 ? 'none' : 'auto' }}
-                    onClick={(e) => { e.stopPropagation(); tap(() => openBlob(c))(); }}>
-                    {blobName(c)}
-                    {s && <tspan className="need" x={m.x} dy="1.3em" style={{ fontSize: 11 / v.k }}>{s.known} of {s.needed} needed</tspan>}
-                  </text>;
-                })}</g>
-                {g.ties.map((t) => {
-                  const a = g.mid.get(t.from)!, b = g.mid.get(t.to)!;
-                  const solid = k.directions.some((d) => d.links.some((l) => l.from === t.from && l.to === t.to && l.solid));
-                  return <line key={t.from + t.to} className={'tie' + (solid ? ' solid' : '') + (out(t.from) || out(t.to) ? ' faint' : '')} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
-                })}
-                {g.edges.map((e, i) => {
-                  const faint = (lit && !chains.includes(e.chain)) || out(e.target.cluster) ? ' faint' : '';
-                  const dx = e.target.x! - e.source.x!, dy = e.target.y! - e.source.y!, len = Math.hypot(dx, dy) || 1;
-                  const ux = dx / len, uy = dy / len, r = e.target.idea ? (e.target.idea.from.length > 1 ? 3.6 : 2) : 0.9;
-                  const tx = e.target.x! - ux * (r + 0.4), ty = e.target.y! - uy * (r + 0.4);
-                  return (<g key={i} className={'reason' + faint + (!seen(e.source) || !seen(e.target) ? ' hidden' : '')}>
-                    <line x1={e.source.x} y1={e.source.y} x2={e.arrow ? tx - ux * 2 : e.target.x} y2={e.arrow ? ty - uy * 2 : e.target.y} />
-                    {e.arrow && <path d={`M${tx},${ty}L${tx - ux * 2.6 - uy * 1.2},${ty - uy * 2.6 + ux * 1.2}L${tx - ux * 2.6 + uy * 1.2},${ty - uy * 2.6 - ux * 1.2}Z`} />}
-                  </g>);
-                })}
-                {g.nodes.map((n) => {
-                  const faint = (lit && !near.has(n.id)) || out(n.cluster) ? ' faint' : '';
-                  if (n.ghost) return (
-                    <g key={n.id} className={'ghost' + faint + (seen(n) ? '' : ' hidden')} transform={`translate(${n.x},${n.y})`}
-                      onClick={(e) => { e.stopPropagation(); tap(() => openBlob(n.cluster))(); }}>
-                      <title>{`${n.ghost.name}: ${n.ghost.direction} needs this`}</title>
-                      <circle r={2} />
-                      <text y={6.2} className="ilabel" style={{ fontSize: LABEL, opacity: shownLabels * 0.8 }}>
-                        {lines(n.ghost.name, 18).map((t, i) => <tspan key={i} x={0} dy={i ? '1.15em' : 0}>{t}</tspan>)}
-                      </text>
-                    </g>);
-                  if (!n.idea) return <circle key={n.id} className={'junction' + faint + (seen(n) ? '' : ' hidden')} cx={n.x} cy={n.y} r={0.9} />;
-                  const shared = n.idea.from.length > 1;
-                  return (
-                    <g key={n.id} className={'idea' + faint + (pick === n.id ? ' picked' : '') + (shared ? ' shared' : '') + (fresh.has(n.id) ? ' arrive' : '') + (seen(n) ? '' : ' hidden')}
-                      transform={`translate(${n.x},${n.y})`}
-                      onClick={(e) => { e.stopPropagation(); tap(() => openIdea(n.id))(); }}
-                      onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(undefined)}
-                      tabIndex={0} role="button" aria-label={n.idea.name}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIdea(n.id); } }}>
-                      <title>{n.idea.name}</title>
-                      {shared && <circle className="ring" r={3.6} />}
-                      <circle r={shared ? 2.4 : 2} />
-                      <text y={shared ? 7.6 : 6.2} className="ilabel" style={{ fontSize: LABEL, opacity: shownLabels }}>
-                        {lines(n.idea.name, 18).map((t, i) => <tspan key={i} x={0} dy={i ? '1.15em' : 0}>{t}</tspan>)}
-                      </text>
-                    </g>);
-                })}
-                <g className="ways">{k.directions.map((d) => {
-                  const mine = g.nodes.filter((n) => d.blobs.includes(n.cluster));
-                  if (!mine.length) return null;
-                  const x = mine.reduce((s, n) => s + n.x!, 0) / mine.length, y = Math.min(...mine.map((n) => n.y!)) - 16 / v.k - 6;
-                  return <text key={d.name} x={x} y={y} className={dir && dir !== d.name ? 'faint' : dir ? 'on' : ''} style={{ fontSize: 11 / v.k, strokeWidth: 4 / v.k }}
-                    onClick={(e) => { e.stopPropagation(); tap(() => setDir(dir === d.name ? undefined : d.name))(); }}>{d.name.toUpperCase()}</text>;
-                })}</g>
-              </g>
-            </g>
-          </svg>}
-          <div className="zoom">
-            <button aria-label="Zoom in" onClick={() => zoom(1.5)}><IconZoomIn size={16} stroke={1.75} /></button>
-            <button aria-label="Zoom out" onClick={() => zoom(1 / 1.5)}><IconZoomOut size={16} stroke={1.75} /></button>
-            <button aria-label="Fit the map" title="Fit the map" onClick={() => setView(fit)}><IconZoomReset size={16} stroke={1.75} /></button>
-          </div>
-          {chosen && (() => {
-            const home = chosen.from.map(source);
-            const live = home.some((s) => !s.deleted);
-            const from = k.chains.filter((c) => c.conclusion === chosen.id);
-            const to = [...new Set(k.chains.filter((c) => c.premises.includes(chosen.id)).map((c) => c.conclusion))];
-            const words = chosen.notes?.filter((x) => x.words) ?? [], first = chosen.notes?.filter((x) => x.atFirst) ?? [];
-            const tag = (x: { goal: string; concept: number }) => ((chosen.notes?.length ?? 0) > 1 ? <span className="soft">{source(x.goal).name}, concept {x.concept + 1}: </span> : null);
-            return (
-              <aside className="detail">
-                <span className="from">{chosen.blob && <span><span className="dot" style={{ background: blobColor(chosen.blob) }} />{chosen.blob}</span>}
-                  {home.map((s) => <span key={s.id}>{s.name}{s.deleted ? ' · deleted goal' : ''}</span>)}</span>
-                <h3>{chosen.name}</h3>
-                <p className="statement">{chosen.statement}</p>
-                <h4>In your words</h4>
-                {words.length ? words.map((x, i) => <p key={i} className="mine">{tag(x)}{x.words}</p>)
-                  : <p className="linked">You haven’t explained this one in your own words yet.</p>}
-                {first.length > 0 && <><h4>At first you thought</h4>{first.map((x, i) => <p key={i} className="mine">{tag(x)}{x.atFirst}</p>)}</>}
-                {from.length > 0 && <p className="linked">Follows from {from.map((c, i) => <span key={i}>{i ? '; or from ' : ''}
-                  {c.premises.map((p, j) => <span key={p}>{j ? ' and ' : ''}{go(p)}</span>)}</span>)}.</p>}
-                {to.length > 0 && <p className="linked">Leads to {to.map((id, i) => <span key={id}>{i ? ', ' : ''}{go(id)}</span>)}.</p>}
-                <h4>Where I learned it</h4>
-                <p className="where">{where(chosen)}</p>
-                <div className="row">
-                  <button className="secondary" onClick={async () => setSheet({ name: chosen.name, md: await window.api.note(chosen.id) })}><IconFileText size={15} stroke={1.75} />View .md</button>
-                  <button className="secondary" onClick={() => window.api.saveNote(chosen.id, chosen.name)}><IconDownload size={15} stroke={1.75} />Download .md</button>
-                </div>
-                {!live && (!sure ? <button className="secondary" onClick={() => setSure(true)}>Remove from Second Brain…</button>
-                  : <div className="row"><p className="ask">Remove the {only(home[0].id)} ideas only “{home[0].name}” taught from your Second Brain?</p>
-                    <button className="secondary" autoFocus onClick={() => setSure(false)}>Cancel</button>
-                    <button className="primary danger" onClick={async () => { setK(await window.api.forget(home[0].id)); setPick(undefined); }}>Remove</button>
-                  </div>)}
-              </aside>
-            );
-          })()}
-          {blob && (() => {
-            const info = blobInfo(blob);
-            const ideas = k.ideas.filter((n) => clusterOf(n) === blob);
-            const ghosts = k.ghosts.filter((x) => x.blob === blob);
-            const why = (topic: string) => k.directions.flatMap((d) => d.next).find((n) => n.topic === topic)?.why;
-            const next = k.directions.flatMap((d) => d.next.filter((n) => n.blob === blob).map((n) => ({ ...n, direction: d.name })));
-            const restsOn = g.ties.filter((t) => t.from === blob).map((t) => t.to), neededBy = g.ties.filter((t) => t.to === blob).map((t) => t.from);
-            const to = (c: string) => <button key={c} className="link" onClick={() => openBlob(c)}>{blobName(c)}</button>;
-            const join = (xs: string[]) => xs.map((c, i) => <span key={c}>{i ? ', ' : ''}{to(c)}</span>);
-            return (
-              <aside className="detail">
-                <span className="from"><span><span className="dot" style={{ background: blobColor(blob) }} />BLOB</span></span>
-                <h3>{blobName(blob)}</h3>
-                {info?.strength.length ? info.strength.map((s) => <p key={s.direction} className="statement">For {s.direction}: {s.known} of {s.needed} needed</p>)
-                  : <p className="linked">No direction needs this yet.</p>}
-                {ideas.length > 0 && <><h4>What’s in it</h4><ul className="list">{ideas.map((n) =>
-                  <li key={n.id}>{go(n.id)} <span className="soft">· </span><span className="where">{where(n)}</span></li>)}</ul></>}
-                {ghosts.length > 0 && <><h4>Still needed</h4><ul className="list">{ghosts.map((x) =>
-                  <li key={x.direction + x.name}>{x.name} <span className="soft">· {why(x.name) ?? `${x.direction} needs it`}</span></li>)}</ul></>}
-                {next.length > 0 && <><h4>Learn next</h4>{next.map((n) => (
-                  <div key={n.direction + n.topic} className="next"><p><b>{n.topic}</b><span className="soft">, for {n.direction}: {n.why}</span></p>
-                    <div className="row">{n.coming ? coming(n.coming) : learn(n.topic, n.direction)}</div></div>))}</>}
-                {restsOn.length > 0 && <p className="linked">Rests on {join(restsOn)}.</p>}
-                {neededBy.length > 0 && <p className="linked">Needed by {join(neededBy)}.</p>}
-              </aside>
-            );
-          })()}
+  const detail = () => {
+    if (!card) return null;
+    if (card.kind === 'idea') {
+      const n = k.ideas.find((x) => x.id === card.id);
+      if (!n) return null;
+      const homes = n.from.map(source), live = homes.some((x) => !x.deleted);
+      const from = k.chains.filter((c) => c.conclusion === n.id), to = [...new Set(k.chains.filter((c) => c.premises.includes(n.id)).map((c) => c.conclusion))];
+      const words = n.notes?.filter((x) => x.words) ?? [], first = n.notes?.filter((x) => x.atFirst) ?? [];
+      const tag = (x: { goal: string; concept: number }) => ((n.notes?.length ?? 0) > 1 ? <span className="soft">{source(x.goal).name}, concept {x.concept + 1}: </span> : null);
+      return (<>
+        <span className="kicker">{homes.map((x) => x.name).join(' · ')}{n.by === 'test' ? ' · passed a test' : n.by === 'said' ? ' · you said you knew it' : ''}</span>
+        <h2>{n.name}</h2>
+        <p className="statement">{n.statement}</p>
+        <h4>In your words</h4>
+        {words.length || n.mine ? <>{words.map((x, i) => <p key={i} className="words">{tag(x)}{x.words}</p>)}{n.mine && <p className="words">{n.mine}</p>}</>
+          : <p className="soft">You haven’t explained this one in your own words yet.</p>}
+        {first.length > 0 && first.map((x, i) => <p key={i} className="first">At first you thought: {tag(x)}{x.atFirst}</p>)}
+        {from.length > 0 && <><h4>Rests on</h4><p>{from.map((c, i) => <span key={i}>{i ? '; or ' : ''}{c.premises.map((p, j) => <span key={p}>{j ? ' and ' : ''}{go(p)}</span>)}</span>)}</p></>}
+        {to.length > 0 && <><h4>Leads to</h4><p>{to.map((id, i) => <span key={id}>{i ? ', ' : ''}{go(id)}</span>)}</p></>}
+        <div className="row">
+          {(n.notes ?? []).filter((x) => !source(x.goal).deleted).slice(0, 1).map((x) =>
+            <button key="go" className="primary" onClick={() => onOpen(x.goal, x.concept)}>Go to chat</button>)}
+          {!n.notes?.length && live && <button className="primary" onClick={() => onOpen(homes.find((x) => !x.deleted)!.id)}>Go to chat</button>}
+          <button className="secondary" onClick={async () => setSheet({ name: n.name, md: await window.api.note(n.id) })}><IconFileText size={15} stroke={1.75} />View .md</button>
+          <button className="secondary" onClick={() => window.api.saveNote(n.id, n.name)}><IconDownload size={15} stroke={1.75} />.md</button>
         </div>
-      )}
-      <div className="stack">
-        {q && !answer && g && <p className="card hint">Press Enter to ask. Uses a little of your usage.</p>}
-        {answer && <div className="card answer">
-          <button className="close" aria-label="Close" onClick={() => setAnswer(undefined)}><IconX size={14} /></button>
-          {!answer.a && !answer.error ? <p className="soft">Looking in your Second Brain…</p>
-            : answer.error ? <p className="soft">{answer.error}</p> : (<>
-              <h4 className={'verdict ' + answer.a!.answer.replace(' ', '-')}>{answer.a!.answer === 'yes' ? 'Yes' : answer.a!.answer === 'partly' ? 'Partly' : 'Not yet'}</h4>
-              <p>{answer.a!.why}</p>
-              {answer.a!.ideas.length > 0 && <p className="soft">{answer.a!.ideas.map((id, i) => <span key={id}>{i ? ', ' : ''}{go(id)}</span>)}</p>}
-              {answer.a!.answer === 'yes' && answer.a!.ideas[0] && k.ideas.some((n) => n.id === answer.a!.ideas[0]) &&
-                <p className="where"><span className="soft">Where I learned it: </span>{where(k.ideas.find((n) => n.id === answer.a!.ideas[0])!)}</p>}
-              {answer.a!.answer !== 'yes' && <div className="row">{answer.a!.coming ? coming(answer.a!.coming) : learn(answer.q.replace(/^do i (really )?know\s*/i, '').replace(/[?.!\s]+$/, ''))}</div>}
-            </>)}
+        {(n.notes?.length ?? 0) > 1 && <p className="soft where">Also learned in {n.notes!.slice(1).map((x) => <button key={x.goal + x.concept} className="link" onClick={() => onOpen(x.goal, x.concept)}>{source(x.goal).name}</button>)}</p>}
+        {!live && (!sure ? <button className="secondary" onClick={() => setSure(true)}>Remove from Second Brain…</button>
+          : <div className="row"><p className="soft">Remove the ideas only “{homes[0].name}” taught from your Second Brain?</p>
+            <button className="secondary" autoFocus onClick={() => setSure(false)}>Cancel</button>
+            <button className="primary danger" onClick={async () => { setK(await window.api.forget(homes[0].id)); setCard(undefined); }}>Remove</button></div>)}
+      </>);
+    }
+    const goalName = source(card.goal).name;
+    if (card.kind === 'need') {
+      const items = missing(card.goal, card.subject);
+      if (!items.length) return <><span className="kicker">{card.subject} · for {goalName}</span><h2>{card.subject}</h2><p className="soft">Nothing left to learn here.</p></>;
+      const ready = (n: Need) => !n.restsOn.some((r) => items.some((m) => same(m.name, r)));
+      return (<>
+        <span className="kicker">{card.subject} · for {goalName}</span>
+        <h2>{card.subject}</h2>
+        <p className="soft">{items.length} {items.length === 1 ? 'concept' : 'concepts'} this goal rests on that you haven’t learned yet, basics first.</p>
+        <ul className="needs">{items.map((n) => (
+          <li key={n.name}><b>{n.name}</b>
+            <span className="soft">{n.why}{n.restsOn.length && !ready(n) ? ` · rests on ${listed(n.restsOn.filter((r) => items.some((m) => same(m.name, r))))}` : ' · ready to learn'}</span>
+            <span className="quiet">
+              <button className="link" onClick={async () => setK(await window.api.know(card.goal, n.name))}>I know this</button>
+              <button className="link" onClick={async () => setK(await window.api.notForMe(n.name))}>Not for me</button></span>
+          </li>))}</ul>
+        <div className="row">
+          <button className="primary" onClick={() => { setDraft(''); setCard({ kind: 'quiz', goal: card.goal, subject: card.subject, names: items.map((n) => n.name), i: 0, answers: [] }); }}>Test me</button>
+          <button className="secondary" onClick={() => learnAll(card.goal, items.map((n) => n.name))}>Learn all</button>
+        </div>
+        <p className="soft small">Test me asks one question on each, answered in your own words. Each one you pass moves into your goal. Checking uses a little of your {cli} usage.</p>
+        {k.skip.length > 0 && <><h4>Not for you</h4><p className="soft">{k.skip.map((x) => <span key={x} className="put">{x} <button className="link" onClick={async () => setK(await window.api.notForMe(x, true))}>Put back</button></span>)}</p></>}
+      </>);
+    }
+    if (card.kind === 'quiz') {
+      const n = card.names[card.i], last = card.i + 1 === card.names.length;
+      const next = async () => {
+        const answers = [...card.answers, draft.trim()];
+        setDraft('');
+        if (!last) return setCard({ ...card, i: card.i + 1, answers });
+        setCard({ kind: 'checking', goal: card.goal, subject: card.subject });
+        try {
+          const r = await window.api.test(card.goal, card.names.map((name, i) => ({ name, question: question(name, goalName), answer: answers[i] })));
+          setK(r.k);
+          setCard({ kind: 'results', goal: card.goal, subject: card.subject, results: r.results });
+        } catch (e) {
+          setCard({ kind: 'results', goal: card.goal, subject: card.subject, results: [], error: String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') });
+        }
+      };
+      return (<>
+        <span className="kicker">Test me · {card.i + 1} of {card.names.length}</span>
+        <h2>{n}</h2>
+        <div className="bar"><i style={{ width: `${(card.i / card.names.length) * 100}%` }} /></div>
+        <p className="q">{question(n, goalName)}</p>
+        <textarea autoFocus value={draft} placeholder="Answer in your own words" onChange={(e) => setDraft(e.target.value)} />
+        <div className="row"><button className="primary" onClick={next}>{last ? 'Check my answers' : 'Next'}</button>
+          <button className="secondary" onClick={() => setCard({ kind: 'need', goal: card.goal, subject: card.subject })}>Stop</button></div>
+      </>);
+    }
+    if (card.kind === 'checking') return <><span className="kicker">Test me</span><h2>Checking your answers…</h2><div className="bar"><i style={{ width: '100%' }} /></div></>;
+    const passed = card.results.filter((r) => r.pass), rest = card.results.filter((r) => !r.pass).map((r) => r.name);
+    return (<>
+      <span className="kicker">Test me · results</span>
+      <h2>{card.error ? 'Not checked' : `${passed.length} of ${card.results.length} passed`}</h2>
+      {card.error ? <p className="soft">{card.error}</p> : <ul className="needs">{card.results.map((r) =>
+        <li key={r.name}><b><span className={r.pass ? 'pass' : 'not'}>{r.pass ? '✓ Passed' : 'Not yet'}</span> · {r.name}</b><span className="soft">{r.why}</span></li>)}</ul>}
+      {passed.length > 0 && <p className="soft small">{listed(passed.map((r) => r.name))} {passed.length === 1 ? 'is' : 'are'} now in {goalName}.</p>}
+      <div className="row"><button className="primary" onClick={() => setCard(missing(card.goal, card.subject).length ? { kind: 'need', goal: card.goal, subject: card.subject } : undefined)}>Done</button>
+        {rest.length > 0 && <button className="secondary" onClick={() => learnAll(card.goal, rest)}>Learn the rest</button>}</div>
+    </>);
+  };
+
+  return (
+    <main className="page brain">
+      {!has ? (
+        <div className="empty"><h1>Nothing here <i>yet</i></h1>
+          <p>Each goal you learn becomes a cloud of what you learned, in your own words. Around it, Second Brain shows what that goal still rests on, down to what you already know.</p></div>
+      ) : <svg ref={svg} aria-label="Your Second Brain" />}
+      <div className="side">
+        {has && <div className="float search"><IconSearch size={15} stroke={1.75} />
+          <input value={query} placeholder="Find a concept…" aria-label="Find a concept" spellCheck={false}
+            onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }} /></div>}
+        {q && <div className="float results">
+          {hits.map((n) => <button key={n.id} onClick={() => { setQuery(''); if (focus && focus !== home(k, n)) setFocus(undefined); setCard({ kind: 'idea', id: n.id }); setTimeout(() => map.current?.show(n.id), 50); }}>
+            <span className="dot" style={{ background: source(home(k, n)).color }} />{n.name}<span className="soft">{source(home(k, n)).name}</span></button>)}
+          {gaps.map((n) => <button key={'need' + n.name} onClick={() => { setQuery(''); setFocus(n.goal); setCard({ kind: 'need', goal: n.goal, subject: n.subject }); }}>
+            <span className="hollow" />{n.name}<span className="soft">still needed · {n.subject}</span></button>)}
+          {!hits.length && !gaps.length && <p className="soft">You haven’t learned “{query.trim()}” yet.</p>}
         </div>}
-        {k.adding ? <p className="card quiet">{k.adding}</p>
-          : k.pending > 0 && !later ? <div className="card update">
-            <p>{k.pending} new {k.pending === 1 ? 'lesson' : 'lessons'} since your last update.</p>
+        {has && <p className="crumbs">{focus ? <><button className="link" onClick={() => { setCard(undefined); setFocus(undefined); }}>All goals</button> › <b>{source(focus).name}</b></>
+          : <><b>All goals</b> · {new Set(k.ideas.map((n) => home(k, n))).size} goals, {k.ideas.length} concepts</>}
+          {' · '}<button className="link" onClick={() => window.api.saveNote(undefined, 'Second Brain')}>Download all</button></p>}
+        {k.adding ? <p className="float note">{k.adding}</p>
+          : k.pending > 0 && !later ? <div className="float note">
+            <p>{lessons(k.pending)} since your last update.</p>
             <p className="soft">Updating uses some of your {cli} usage.</p>
-            <div className="row"><button className="primary" onClick={update}>Update</button><button className="secondary" onClick={() => setLater(true)}>Not now</button></div>
-          </div>
-          : k.pending > 0 ? <p className="card quiet">{lessons(k.pending)} not added · <button className="link" onClick={update}>Update</button></p>
-          : ran && k.news.length > 0 ? <p className="card quiet">New {k.news.length === 1 ? 'direction' : 'directions'}: {k.news.join(', ')}.</p> : null}
-        {g && <ul className="card legend">
-          {k.directions.map((d) => (<li key={d.name} className="way">
-            <button className={'link' + (dir === d.name ? ' on' : '')} onClick={() => setDir(dir === d.name ? undefined : d.name)}>{d.name.toUpperCase()}</button>
-            <ul>{d.blobs.filter((c) => g.clusters.includes(c)).map((c) => <li key={c}><button className="link" onClick={() => openBlob(c)}>
-              <span className="dot" style={{ background: blobColor(c) }} />{c}</button>
-              <span className="n">{(() => { const s = weakest(blobInfo(c), d.name); return s ? `${s.known} of ${s.needed}` : ''; })()}</span></li>)}</ul></li>))}
-          {g.clusters.filter((c) => !k.directions.some((d) => d.blobs.includes(c))).map((c) => <li key={c}><button className="link" onClick={() => openBlob(c)}>
-            <span className="dot" style={{ background: blobColor(c) }} />{blobName(c)}</button>
-            <span className="n">{k.ideas.filter((n) => clusterOf(n) === c).length}</span></li>)}
-          <li className="key"><span><span className="k arrow" />follows from</span><span><span className="k junction" />reasons together</span>
-            <span><span className="k shared" />taught by 2+ goals</span><span><span className="k ghost" />still needed</span>
-            <span><span className="k tie solid" />linked blobs</span><span><span className="k tie" />not linked yet</span></li>
-          <li><button className="link all" onClick={() => window.api.saveNote(undefined, 'Second Brain')}><IconDownload size={13} stroke={1.75} />Download all</button></li>
-        </ul>}
+            <div className="row"><button className="primary" onClick={update}>Update</button><button className="secondary" onClick={() => setLater(true)}>Not now</button></div></div>
+          : k.pending > 0 ? <p className="float note">{lessons(k.pending)} not added · <button className="link" onClick={update}>Update</button></p>
+          : has && !k.ready ? <div className="float note"><p>Work out what each goal still needs.</p><p className="soft">Uses some of your {cli} usage.</p>
+            <div className="row"><button className="primary" onClick={update}>Update</button></div></div> : null}
       </div>
+      {has && <p className="hint">{focus ? 'Dashed clouds hold what this goal still needs · click one to test yourself or learn it'
+        : 'Click a goal to see what it still needs · drag a concept · hover to trace its links'}</p>}
+      {has && <div className="float zoom"><button aria-label="Zoom in" onClick={() => map.current?.zoomBy(1.3)}>＋</button>
+        <button aria-label="Zoom out" onClick={() => map.current?.zoomBy(1 / 1.3)}>−</button><button onClick={() => map.current?.fit()}>Fit</button></div>}
+      {card && <aside className="float card">
+        <button className="close" aria-label="Close" onClick={() => setCard(undefined)}><IconX size={15} /></button>
+        {detail()}</aside>}
       {sheet && <div className="sheet-back" onClick={() => setSheet(undefined)} onKeyDown={(e) => { if (e.key === 'Escape') setSheet(undefined); }}>
         <div className="sheet" role="dialog" aria-label={`${sheet.name}.md`} onClick={(e) => e.stopPropagation()}>
           <header><span>{sheet.name}.md</span>
