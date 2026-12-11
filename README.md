@@ -12,7 +12,7 @@ It runs on Claude Code, Codex or Antigravity, so there's no account, no API key 
 
 Every screenshot here comes from one real run with Claude Code. The learner is a developer whose customer-support bot forgets order numbers, costs about three times more in Punjabi and Hindi, and sometimes makes up refund policies. Their goal was "Understand how LLMs like ChatGPT and Claude work", and they added two files of their own: an exported team thread about the bot, and their notes on attention from a transformer explainer.
 
-Everything the tutor says in these shots is what Claude Code wrote in that run. The learner's side was typed by a script playing the learner. Two shots differ, and say so below: the streaming shot is a replay, and the Second Brain shot is from a scripted run of four goals, with real Needs and Test calls.
+Everything the tutor says in these shots is what Claude Code wrote in that run. The learner's side was typed by a script playing the learner. Three shots differ: the streaming shot is a replay, and the two Second Brain shots come from a scripted run of four goals, with real Needs and Test calls.
 
 ### Finding where you are
 
@@ -72,11 +72,11 @@ Click a concept for its note: what the tutor taught, **In your words**, **At fir
 
 Nothing runs when you finish a lesson. When you open Second Brain after new lessons, it offers **Update**, which uses some of your coding agent's usage, or **Not now**, which keeps the last picture. Being taught counts as learned; only Test me checks an answer, and only when you ask. The probe, plan and teaching never read it, so your opening questions alone decide what you already know. The design is in [`docs/SECOND-BRAIN.md`](docs/SECOND-BRAIN.md).
 
-The shot above is from 0.4 and will be replaced. The mechanism for pulling ideas out of lessons and its look, down to the dark canvas, come from [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission.
+The mechanism for pulling ideas out of lessons (Extract, Match and Merge) comes from [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission. Until 0.7 its dark canvas did too; since then the look is the app's own.
 
-![Deleting a goal from the sidebar, over the whole graph: its files move to the Trash, with a box to also remove its 9 ideas from Second Brain](docs/screenshots/goal-delete.png)
+![Deleting a goal from the sidebar, over Second Brain's four goal clouds: its chat, plan and files move to the Trash, with a box to also remove its 5 ideas from Second Brain](docs/screenshots/goal-delete.png)
 
-Right-click or double-click a goal to rename or delete it. A new name is only a label in the window: the model still gets the goal as you first wrote it. Deleting moves the goal's folder to the Trash. Its ideas stay in your graph unless you tick the box, and you can still remove them later from the graph.
+Right-click or double-click a goal to rename or delete it. A new name is only a label in the window: the model still gets the goal as you first wrote it. Deleting moves the goal's folder to the Trash. Its ideas stay in Second Brain unless you tick the box, and you can still remove them later from a note's card. Its needs leave the map at once.
 
 ## Install
 
@@ -122,6 +122,7 @@ Everything is saved after every message, so closing the app and reopening it res
 
 - `npm test` runs the whole suite against fake CLIs. It covers each phase, the passages from your files (the same for all three CLIs), streaming (a reply shows before the call ends), the window's text rules, the design tokens, the explorable sandbox, goal rename and delete, and Second Brain: Update reading your replies and keeping your notes, Extract and Match, merging and simplifying chains, Needs and what the app takes out of them, I know this and Not for me, Test me, notes as Markdown, redoing old lessons once, keeping or removing a deleted goal's ideas, carrying over a 0.3 graph, and that the probe, plan, teaching and finishing a lesson never touch it. The sandbox test builds and opens the real app.
 - The screenshots come from a live run with Claude Code. It wrote the clarifying question in 4 s, thirteen probe questions in 54 s, the plan in 17 s, a story in 11 s and a reply with its chart in 28 s. The final challenge took 34 s, and the last feedback with the report 39 s. To keep the run short, the script taught two concepts in full and marked the rest learned before the final challenge. A copy of the run then taught "Sampling and temperature" for the explorable.
+- For 0.7, Second Brain's new calls ran on Claude Code over a scripted brain of four goals. Needs took 32 s and found, for how neural networks learn, Derivative, Partial derivative and Minimum of a function under Math, and Artificial neuron, Weights and Training data under Machine learning; for car engines it found Physics and Chemistry. Test failed an off-topic answer with a reason and passed a sound one, which moved into the goal with the learner's words and made what rested on it ready to learn. The map was then checked in the real app over that brain: all goals, a goal in focus, the subject card, the quiz and the delete card. That check found the view framing a goal before its subject clouds had settled, leaving one off-screen, which is fixed.
 - The live run found a bug: a concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, so the final challenge was refused. It is fixed and has a test.
 - A script drove the built 0.4 app with real mouse and key events through the knowledge graph: adding a finished concept's ideas through the test CLI, searching, zooming, panning, picking ideas from the card and the keyboard, and deleting both goals, first keeping one goal's ideas and then removing them, into the trash of a scratch disk image. 53 checks passed, with no console errors. It also found that the window's drag strip swallowed clicks on the top part of the top-bar buttons, which is fixed.
 - The agreed look is written down in [docs/DESIGN.md](docs/DESIGN.md), and the requirements in [SPEC.md](SPEC.md).

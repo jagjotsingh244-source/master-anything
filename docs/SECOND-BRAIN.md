@@ -147,7 +147,7 @@ These replace v0.6's directions, blob strength, ghost dots, Learn next, Coming u
 - **P11. A blob two directions need appears once, with a strength for each.** On the map it glows by the weaker one, and clicking a direction's name shows only that direction. *Instead of:* a separate copy of the blob in each direction. *Why:* what you learn in Math counts for both, and glowing by the weaker strength never hides a gap.
 
 ### Settled from the open question
-- **Concepts you already knew** count as known (decision 10). Their names go to Check and Ask, so Second Brain never tells you to learn them. They get no note, because they were never taught.
+- **Concepts you already knew** count as known (decision 10). Their names go to Needs, and the app takes them out of what any goal needs, so Second Brain never tells you to learn them. They get no note, because they were never taught.
 
 ## Not in this version
 - **Ask your Second Brain:** a chat that answers from your notes.
