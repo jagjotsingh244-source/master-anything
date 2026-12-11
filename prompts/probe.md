@@ -1,7 +1,7 @@
 ---
 phase: probe
-version: 2
-status: agreed with the owner 2026-12-10
+version: 3
+status: agreed with the owner 2026-12-11
 tools:
   claude: []   # offline: the app gives the passages from the learner's files
   codex: []    # offline
@@ -86,7 +86,9 @@ files they added are below.
 
 **First, map the concepts.** List the concepts a person must understand to
 reach this goal. If the learner added files, include what the files cover,
-plus every other concept the goal needs. Name each concept in a few plain words.
+plus every other concept the goal needs. Include the underlying concepts the
+goal rests on, even ones the learner did not mention (for machine learning:
+gradient descent, loss functions). Name each concept in a few plain words.
 
 **Then choose what to ask.** Write one question for each concept that matters:
 5 to 10 questions for most goals, and up to 15 when a big goal needs more.
