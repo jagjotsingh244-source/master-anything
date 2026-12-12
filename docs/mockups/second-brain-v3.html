@@ -80,6 +80,7 @@
   .pill { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--muted); font-weight: 600; }
   .btns { display: flex; gap: 8px; margin-top: 18px; }
   .btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 9px 14px; font-weight: 500; color: var(--ink); }
+  [data-test], [data-learn] { white-space: nowrap; padding: 7px 12px; font-size: 13px; }
   .btn.primary { background: var(--ink); color: var(--page); border-color: var(--ink); }
   .btn:disabled { opacity: .4; cursor: default; }
   .fine { color: var(--muted); font-size: 11.5px; margin-top: 8px; }
@@ -114,7 +115,7 @@
     <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#E2B65A" opacity=".35"/><circle cx="7" cy="7" r="3.5" fill="#07080D" stroke="#E2B65A" stroke-width="1.6"/></svg>Next</span>
   </div>
   <div class="float hint" id="hint"></div>
-  <div class="note" id="note">Mockup with made-up data. Nothing calls a model: in Test all, any answer of six words or more passes.</div>
+  <div class="note" id="note">Mockup with made-up data. Nothing calls a model: in a test, any answer of six words or more passes.</div>
   <div class="float card" id="card"></div>
   <div class="toast" id="toast"></div>
 </main>
@@ -450,11 +451,12 @@ function card() {
     <div class="sec"><span class="kicker">First principles</span><span class="pill">to learn</span></div>
     ${v.fp.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}</div><div class="why">${esc(why)} · ${rests(r)}</div>
       <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing left: this goal’s basics in ' + esc(sub.name) + ' are covered.</div>'}
+    ${v.fp.length ? `<div class="btns" style="margin-top:8px"><button class="btn primary" data-test="fp">Test first principles</button><button class="btn" data-learn="fp">Learn first principles</button></div>` : ''}
     <div class="sec"><span class="kicker">Next</span><span class="pill" style="color:#E2B65A;border-color:#6B5526">widens the goal</span></div>
     ${v.next.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}</div><div class="why">${esc(why)} · ${rests(r)}</div>
       <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing next here for now.</div>'}
-    <div class="btns"><button class="btn primary" id="testAll" ${toLearn.length ? '' : 'disabled'}>Test all</button><button class="btn" id="learnAll" ${toLearn.length ? '' : 'disabled'}>Learn all</button></div>
-    <div class="fine">Test all asks one question on each concept to learn. Checking uses a little of your Claude Code usage.</div>
+    ${v.next.length ? `<div class="btns" style="margin-top:8px"><button class="btn primary" data-test="next">Test next</button><button class="btn" data-learn="next">Learn next</button></div>` : ''}
+    ${toLearn.length ? '<div class="fine">Test asks one question on each concept in its group. Checking uses a little of your Claude Code usage.</div>' : ''}
     ${v.removed.length ? `<div class="sec"><span class="kicker">Removed from this goal</span></div>
       ${v.removed.map((nm) => `<div class="row"><div class="name" style="color:var(--muted);font-weight:400">${esc(nm)}</div><div class="acts"><button data-back="${esc(nm)}">Put back</button></div></div>`).join('')}` : ''}
   `;
@@ -462,18 +464,19 @@ function card() {
   c.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { S.removed[rkey(S.focus, sid, b.dataset.rm)] = true; refresh(); toast(`“${b.dataset.rm}” removed from ${g.short}. It stays in your other goals.`); }));
   c.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => { delete S.removed[rkey(S.focus, sid, b.dataset.back)]; refresh(); }));
   c.querySelectorAll('[data-knew]').forEach((b) => (b.onclick = () => { learn(b.dataset.knew, sid, 'knew'); refresh(); toast(`“${b.dataset.knew}” is now known. ${sub.name} grew.`); }));
-  const ta = $('testAll'); if (ta) ta.onclick = () => { S.quiz = { items: toLearn.map(([nm, why]) => ({ nm, why, a: '' })), i: 0, done: false }; card(); };
-  const la = $('learnAll'); if (la) la.onclick = () => {
-    const names = toLearn.map((x) => x[0]); const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];
+  const GROUP = { fp: ['first principles', v.fp], next: ['next', v.next] };
+  c.querySelectorAll('[data-test]').forEach((b) => (b.onclick = () => { const [label, arr] = GROUP[b.dataset.test]; S.quiz = { label, items: arr.map(([nm, why]) => ({ nm, why, a: '' })), i: 0, done: false }; card(); }));
+  c.querySelectorAll('[data-learn]').forEach((b) => (b.onclick = () => {
+    const names = GROUP[b.dataset.learn][1].map((x) => x[0]); const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];
     toast(`New goal filled in: “Learn ${list}, for ${g.title}”. Edit it and send.`);
-  };
+  }));
 }
 function learn(name, sid, how) { if (!learnedNames().has(name)) LEARNED.push({ name, subject: sid, goal: S.focus, how }); }
 function quizCard() {
   const c = $('card'), q = S.quiz, g = goal(S.focus), sub = SUBJECTS[S.planet];
   if (q.done) {
     const passed = q.items.filter((x) => x.pass);
-    c.innerHTML = `<div class="kicker">Test all · ${esc(sub.name)}</div><h2>${passed.length} of ${q.items.length} passed</h2>
+    c.innerHTML = `<div class="kicker">Test ${esc(q.label)} · ${esc(sub.name)}</div><h2>${passed.length} of ${q.items.length} passed</h2>
       ${q.items.map((x) => `<div class="row"><div class="name">${esc(x.nm)}</div><div class="verdict" style="color:${x.pass ? 'var(--ok)' : 'var(--muted)'}">${x.pass ? '✓ Passed' : 'Not yet'}</div>
         <div class="why">${x.pass ? 'Your answer says what it is and why your goal needs it.' : x.a.trim() ? 'Too short to show the idea. Learn it, or try again later.' : 'No answer.'}</div></div>`).join('')}
       ${passed.length ? `<div class="fine" style="color:var(--ink-2)">${passed.map((x) => esc(x.nm)).join(', ')} ${passed.length === 1 ? 'is' : 'are'} now known. ${esc(sub.name)} grew.</div>` : ''}
@@ -483,7 +486,7 @@ function quizCard() {
     return;
   }
   const it = q.items[q.i], lastQ = q.i === q.items.length - 1;
-  c.innerHTML = `<div class="kicker">Test all · ${q.i + 1} of ${q.items.length}</div><h2>${esc(it.nm)}</h2>
+  c.innerHTML = `<div class="kicker">Test ${esc(q.label)} · ${q.i + 1} of ${q.items.length}</div><h2>${esc(it.nm)}</h2>
     <div class="bar"><i style="width:${(q.i / q.items.length) * 100}%"></i></div>
     <div class="q">Explain ${esc(it.nm)} as if to a friend, and say how it connects to what you learned in “${esc(g.short)}”.</div>
     <textarea id="ans" placeholder="Answer in your own words">${esc(it.a)}</textarea>
@@ -493,7 +496,7 @@ function quizCard() {
   $('qStop').onclick = () => { S.quiz = null; card(); };
   $('qNext').onclick = () => {
     if (!lastQ) { q.i++; return quizCard(); }
-    c.innerHTML = `<div class="kicker">Test all</div><h2>Checking your answers…</h2><div class="fine">One call, a few seconds.</div>`;
+    c.innerHTML = `<div class="kicker">Test ${esc(q.label)}</div><h2>Checking your answers…</h2><div class="fine">One call, a few seconds.</div>`;
     setTimeout(() => {
       q.items.forEach((x) => { x.pass = x.a.trim().split(/\s+/).filter(Boolean).length >= 6; if (x.pass) learn(x.nm, S.planet, 'test'); });
       q.done = true; refresh();
