@@ -1,3 +1,57 @@
+# Second Brain v0.8: galaxies and planets (proposed)
+
+> Status: **proposed, not built.** Talked through with the owner on 2026-12-12; clickable mockup in `docs/mockups/second-brain-v3.html` (made-up data, no model calls). Nothing below changes the app until the owner approves the mockup. The v0.7 design that is built today follows after this section.
+
+## In plain words
+
+- **Every goal chat is a galaxy,** turning slowly. Its stars are the concepts you learned in that chat. Galaxies of related goals sit near each other, joined by faint bridges; an unrelated goal (car engines next to machine learning) floats on its own.
+- **Click a galaxy** and the others fade. Around it, **subjects orbit as planets** (Math, Machine learning, Deep learning…). Nothing about subjects is built in: the AI names them from your own goals, as in v0.7.
+- **A bigger planet means you know more of that subject.** Size counts every concept you know in it, from this goal's chat *and* from your other goals. It's a count, never a score or a grade.
+- **Click a planet** and it opens: the orbits stop, and the planet fills the map with its concepts on it.
+  - **Known** (solid dots): what you know in this subject, each marked with the goal it came from.
+  - **First principles** (dashed dots): what this goal rests on in this subject that you haven't learned, down to what you know, basics first.
+  - **Next** (glowing moons just outside the planet): a few medium steps that build on what you know and widen the goal a little. Not a whole new field: one step out, usually 1 to 3 per planet.
+- **The card beside it** lists the three groups. Every concept has **Remove from this goal**, and the ones to learn also have **I know this**. **Test all** asks one question on each concept to learn; each one you pass becomes known and the planet grows. **Learn all** fills in New goal with them, as in v0.7. Removed concepts sit at the bottom with **Put back**.
+
+**A running example.** You learned calculus basics in one chat and how neural networks learn in another. Open *Neural networks*: Math is the biggest planet, because you know six Math concepts (Gradient from this chat, five from *Calculus basics*). Open Math: Partial derivative, Minimum of a function and Vectors and matrices are its first principles; Curvature (second derivative) glows as next. Test all, pass all four, and Math grows to ten.
+
+## Decisions (owner, 2026-12-12)
+
+1. Goal = a slowly moving galaxy; subjects = planets in circular orbit around the goal you open.
+2. A planet's size shows how much of that subject you know. Plain counts, no percentage or strength score (keeps v0.7's removal of v0.6 strength).
+3. Next concepts move toward the goal and widen it a little, tied to its first principles. Keep it medium: a few per planet, never a new field.
+4. Motion is slow; hovering a planet pauses the orbits, opening one stops them, and the system's reduce-motion setting stops all motion.
+5. The side card has **Remove from this goal** for any concept. It hides the concept for this goal only; it stays known, and stays in your other goals.
+6. **One planet per subject**, shared by every galaxy that needs it: known concepts are the same everywhere and a concept is never counted twice. First principles and Next are worked out per goal, so the same planet shows different ones in different galaxies.
+7. Related galaxies sit close, joined by faint bridges where one goal's idea rests on another's (v0.7 decision 7, kept).
+
+## What changes from v0.7
+
+| v0.7 | v0.8 |
+|---|---|
+| Goal cloud | Galaxy, slowly turning; concepts are its stars (names on hover) |
+| Dashed subject clouds of needs | Planets in orbit, sized by what you know |
+| Subject card: needs only | Planet card: Known (all goals), First principles, Next |
+| Needs look only down, at foundations | Adds **Next**: a few concepts one step out |
+| Not for me (removes from every goal) | **Remove from this goal** (per goal), with Put back |
+| Test me | Test all, the same quiz; passing grows the planet |
+
+Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, Go to chat, .md export; search; probe, plan and teaching never read Second Brain.
+
+## How it works (proposed)
+
+- **Needs** gains one field per need: `kind`, either `first-principle` or `next`. The prompt asks for next concepts that build on what the learner knows, serve the goal, and stay one step out, at most three per subject per goal. It keeps last time's needs steady, as today.
+- **Removed from this goal** is saved per goal and subject (`goal|subject|concept`), and the app filters it out of that goal's view only. v0.7's Not for me entries load as removed from every goal, so nothing comes back after upgrading.
+- **Planet size** is counted by the app: the number of ideas whose subject is that planet, across all goals. Removing a concept from a goal hides it there but doesn't shrink the planet, because you still know it.
+- **Drawing:** the same SVG and animation loop as v0.7, with no new dependency. Galaxies are seeded spirals of dots in the goal's colour on the app's light page (v0.7 decision 9).
+
+## Open for the owner
+
+- **Light or dark space?** The mockup keeps the app's light page, as v0.7 decision 9 asked. A dark starfield fits "galaxy" better but breaks from the rest of the app.
+- **What Test all covers:** the mockup tests First principles and Next together. Should Next be tested only after its first principles are known?
+
+---
+
 # Second Brain (v0.7)
 
 > Status: built in v0.7 on the owner's go-ahead (2026-12-11, "build it and push it and release"), after a clickable mockup (`docs/mockups/second-brain-v2.html`) the owner reviewed. It replaces v0.6's directions, blob strength and Do I know…? (DECISION-a3211892). Extract and Match are unchanged from v0.6; the Needs and Test prompts are new and were reviewed with the build.
