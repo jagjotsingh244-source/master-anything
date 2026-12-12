@@ -1,5 +1,7 @@
 // Generates the Master Anything moon logo: a cratered moon inside a drop of liquid glass.
-// Usage: node docs/brand/moon.mjs docs/brand  (writes moon-icon.svg, moon-mark.svg, moon-icon-small.svg)
+// Usage: node docs/brand/moon.mjs docs/brand  (writes moon-icon.svg, moon-mark.svg, moon-icon-small.svg and
+// moon-app.svg and moon-app-small.svg, the app icon on the macOS grid; copy them to build/icon.svg and
+// build/icon-small.svg, then run node scripts/icon.mjs)
 import { writeFileSync } from 'node:fs';
 const out = process.argv[2] ?? '.';
 function rng(seed) { let x = seed; return () => (x = (x * 16807) % 2147483647) / 2147483647; }
@@ -18,7 +20,7 @@ const glass = blob(C, C + 4, 352, .035, 9, 17, .3);
 // Craters: [dx, dy, r] relative to the moon's centre, in moon radii.
 const craters = [[-.36, -.3, .17], [.3, -.08, .12], [.16, .44, .15], [-.46, .26, .09], [.04, -.5, .07], [-.06, .1, .045], [.5, -.4, .05]];
 
-function svg({ bg = true, small = false } = {}) {
+function svg({ bg = true, small = false, grid = false } = {}) {
   const cr = craters.filter((c) => !small || c[2] >= .11);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
 <defs>
@@ -66,7 +68,10 @@ function svg({ bg = true, small = false } = {}) {
   <filter id="b8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
   <filter id="b20" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
 </defs>
-${bg ? '<rect width="1024" height="1024" rx="228" fill="url(#bg)"/>' : ''}
+${grid ? `<filter id="drop" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur stdDeviation="12"/></filter>
+<rect x="100" y="110" width="824" height="824" rx="185" fill="#000" opacity=".3" filter="url(#drop)"/>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+<g transform="translate(512 512) scale(.805) translate(-512 -512)">` : bg ? '<rect width="1024" height="1024" rx="228" fill="url(#bg)"/>' : ''}
 <circle cx="${C}" cy="${C}" r="430" fill="url(#halo)"/>
 <!-- moon -->
 <circle cx="${C}" cy="${C}" r="${MR}" fill="url(#moon)"/>
@@ -88,8 +93,10 @@ ${bg ? '<rect width="1024" height="1024" rx="228" fill="url(#bg)"/>' : ''}
 </g>
 <path d="${glass}" fill="none" stroke="url(#edge)" stroke-width="${small ? 9 : 4.5}"/>
 <path d="${glass}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="14" filter="url(#b8)"/>
-</svg>`;
+${grid ? '</g>' : ''}</svg>`;
 }
 writeFileSync(`${out}/moon-icon.svg`, svg());
 writeFileSync(`${out}/moon-mark.svg`, svg({ bg: false }));
 writeFileSync(`${out}/moon-icon-small.svg`, svg({ small: true }));
+writeFileSync(`${out}/moon-app-small.svg`, svg({ grid: true, small: true }));
+writeFileSync(`${out}/moon-app.svg`, svg({ grid: true }).replace('<defs>', '<!-- Master Anything app icon (DECISION-moon-logo): a moon in a drop of liquid glass, on a black tile.\n     macOS icon grid: an 824px rounded square on a 1024px canvas. Made by docs/brand/moon.mjs. -->\n<defs>'));

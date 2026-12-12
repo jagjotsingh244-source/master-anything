@@ -1,4 +1,4 @@
-<p align="center"><img src="build/icon.png" width="96" alt="Master Anything icon: a path of plan steps that spells M"></p>
+<p align="center"><img src="build/icon.png" width="96" alt="Master Anything icon: a moon in a drop of liquid glass, on a black tile"></p>
 
 # Master Anything
 
@@ -136,7 +136,7 @@ npm test           # all tests, no model calls
 npm run release    # macOS only: build both zips into dist/ and write their SHA-256 into INSTALL.md
 ```
 
-`MA_ROOT=/some/folder npm run dev` runs the app on another data folder, so you can try it without touching your own goals. `node scripts/icon.mjs` rebuilds the app icons from `build/icon.svg` (macOS only).
+`MA_ROOT=/some/folder npm run dev` runs the app on another data folder, so you can try it without touching your own goals. `node scripts/icon.mjs` rebuilds the app icons from `build/icon.svg` with Playwright's Chromium, on any OS.
 
 To publish a release, run `npm run release`, commit `INSTALL.md` and `README.md`, tag `v<version>`, push the tag and upload `dist/*.zip` to that GitHub release.
 

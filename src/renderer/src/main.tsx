@@ -19,6 +19,7 @@ import { SecondBrain } from './brain.tsx';
 import { Rich } from './rich.tsx';
 import { streaming } from './text.ts';
 import './styles.css';
+import logoUrl from './logo.svg';
 
 type Shown = Omit<Question, 'answer'> & { answer?: Question['answer'] };
 interface State {
@@ -60,18 +61,10 @@ const clarified = (chat: Message[]) => {
   return q >= 0 && chat.slice(q + 1).some((m) => m.role === 'learner');
 };
 
-// The app's mark: five plan dots joined into an M; three done, the current one
-// ringed in the accent, the goal still open (DECISION-92cf5c46, build/icon.svg).
-function Mark({ size = 22 }: { size?: number }) {
-  return (
-    <svg className="mark-logo" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M22 74V26l28 32 28-32" fill="none" stroke="#1C1B19" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="78" cy="47.8" r="3.5" fill="#B9B2A3" /><circle cx="78" cy="55.6" r="3.5" fill="#B9B2A3" />
-      <circle cx="22" cy="74" r="8.5" fill="#1C1B19" /><circle cx="22" cy="26" r="8.5" fill="#1C1B19" /><circle cx="50" cy="58" r="8.5" fill="#1C1B19" />
-      <circle cx="78" cy="26" r="11" fill="#FFFEFB" stroke="#A4502E" strokeWidth="6" />
-      <circle cx="78" cy="74" r="8.5" fill="#FFFEFB" stroke="#1C1B19" strokeWidth="4.5" />
-    </svg>
-  );
+// The app's mark: a moon in a drop of liquid glass, on a black tile (DECISION-moon-logo,
+// build/icon.svg; made by docs/brand/moon.mjs).
+function Mark({ size = 26 }: { size?: number }) {
+  return <img className="mark-logo" src={logoUrl} width={size} height={size} alt="" aria-hidden="true" />;
 }
 
 function App() {

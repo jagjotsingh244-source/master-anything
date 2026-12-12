@@ -73,7 +73,7 @@ Teaching type, like a good magazine page: the story opens with a drop cap (Instr
 ## Components
 
 - **Logo:** `Master Anything` on one line in Instrument Serif, with *Anything* in italics and the accent colour, after a small mark (below).
-- **App icon and mark** (DECISION-92cf5c46): five plan dots joined into an M, three done in ink, the current one ringed in the accent and the goal still open, on the page cream. Source: `build/icon.svg`.
+- **App icon and mark** (DECISION-moon-logo, owner 2026-12-12, replacing DECISION-92cf5c46's plan-dot M): a cratered moon lit from the upper left, inside a drop of liquid glass with a warm accent caustic, on a black rounded tile. Sources: `build/icon.svg` and `build/icon-small.svg` (64px and below), made by `docs/brand/moon.mjs`; the sidebar uses the small tile (`src/renderer/src/logo.svg`).
 - **Tutor box:** every tutor message and every probe question sits in a `box` fill with a `box-line` hairline and a 16px radius, 18px × 24px padding.
 - **Composer:** a white rounded box (16px radius, hairline border, 15.5px text) containing a placeholder ("Write your reasoning"), an **I don't know** button (bordered, help icon), and a 38px square ink Send button with an up arrow.
 - **Buttons:** primary is an ink fill with page-coloured text, 8px radius. Secondary is a hairline border on white. Only one primary per view.
