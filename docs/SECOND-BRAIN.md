@@ -11,6 +11,11 @@
   - **Known** (solid dots): what you know in this subject, each marked with the goal it came from.
   - **First principles** (dashed dots): what this goal rests on in this subject that you haven't learned, down to what you know, basics first.
   - **Next** (glowing moons just outside the planet): a few medium steps that build on what you know and widen the goal a little. Not a whole new field: one step out, usually 1 to 3 per planet.
+- **The chat teaches the plan; Second Brain looks wider.** The probe and plan already find a goal's first principles and teach the gaps, so Second Brain doesn't repeat them:
+  - **In your plan:** concepts the goal's plan will still teach show on the planet in the goal's colour, with **Go to chat** and no Test or Learn.
+  - **First principles go beneath the plan:** the basics the plan assumed when the probe placed you, and gaps another goal exposes.
+  - **New territory:** Next can bring in a planet the goal doesn't need but that sits right beside it (Optimization next to Neural networks). It's drawn faint and dashed until you know something in it.
+  - **Learn once, helps more than one goal:** a concept two or more goals still need is ringed on its planet, tagged "helps 2 goals", and listed in a small panel on the map of all goals. Clicking it opens that planet.
 - **First principles vs Next.** First principles are *below* the goal: what it rests on, so you need them to reach it. Next concepts are *one step past* it: not required, but they build on what you know and widen the goal a little.
 - **The card beside it** lists the three groups. Every concept has **Remove from this goal**, and the ones to learn also have **I know this**. First principles and Next each have their own **Test** and **Learn** buttons: **Test first principles** / **Learn first principles**, and **Test next** / **Learn next**. A test asks one question on each concept in its group; each one you pass becomes known and the planet grows. Learn fills in New goal with that group, as Learn all did in v0.7. Removed concepts sit at the bottom with **Put back**.
 
@@ -27,6 +32,7 @@
 7. Related galaxies sit close, joined by faint bridges where one goal's idea rests on another's (v0.7 decision 7, kept).
 8. **Second Brain is dark space:** a black, starry background with glowing galaxies and planets. This replaces v0.7 decision 9 (blend with the app's light page); the whole app's UI is being redesigned next, so the rest of the app is left as it is for now.
 9. **Test and Learn are separate for each group** (owner, 2026-12-12, replacing one Test all / Learn all). A test covers every concept in its group. A pass makes it known and the planet grows; a miss stays where it was, and that group's **Learn** fills in a new goal with what's left.
+10. **Second Brain is wider than the chat** (owner, 2026-12-12). Concepts in a goal's plan stay the chat's job and show as In your plan; Second Brain's first principles go beneath the plan and across goals; Next can open new-territory planets; and concepts that help more than one goal are shown as connections.
 
 ## What changes from v0.7
 
@@ -37,6 +43,9 @@
 | Subject card: needs only | Planet card: Known (all goals), First principles, Next |
 | Needs look only down, at foundations | Adds **Next**: a few concepts one step out |
 | Not for me (removes from every goal) | **Remove from this goal** (per goal), with Put back |
+| Needs can repeat what the plan will teach | Plan concepts show as **In your plan**; first principles go beneath the plan and across goals |
+| Needs stay inside subjects the goal uses | **New territory** planets for next steps beside the goal |
+| — | **Learn once, helps more than one goal**: concepts several goals need |
 | Test me, Learn all | Test and Learn for each group (first principles, next), the same quiz; passing grows the planet |
 
 Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, Go to chat, .md export; search; probe, plan and teaching never read Second Brain.
@@ -44,6 +53,10 @@ Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, G
 ## How it works (proposed)
 
 - **Needs** gains one field per need: `kind`, either `first-principle` or `next`. The prompt asks for next concepts that build on what the learner knows, serve the goal, and stay one step out, at most three per subject per goal. It keeps last time's needs steady, as today.
+- **In your plan** comes from the goal's `plan.md`, which Needs already gets: concepts marked not taught yet are shown as In your plan, and the app takes them out of that goal's first principles and next.
+- **Beneath the plan:** the Needs prompt asks for first principles below where the plan starts (what it assumed you know), and for gaps that another of your goals exposes, never for concepts the plan already lists.
+- **New territory:** a next concept may name a subject the goal has no planet for. The app adds that planet to the goal's orbits, faint and dashed, until the learner knows a concept in it.
+- **Connections** are counted by the app: a first principle or next concept that two or more goals still need (by name, or matched as the same idea) gets a ring and a "helps N goals" tag, and is listed on the map of all goals. Learning it once counts for every goal.
 - **Removed from this goal** is saved per goal and subject (`goal|subject|concept`), and the app filters it out of that goal's view only. v0.7's Not for me entries load as removed from every goal, so nothing comes back after upgrading.
 - **Planet size** is counted by the app: the number of ideas whose subject is that planet, across all goals. Removing a concept from a goal hides it there but doesn't shrink the planet, because you still know it.
 - **Drawing:** the same SVG and animation loop as v0.7, with no new dependency. Galaxies are seeded spirals of dots in the goal's colour, on a dark starfield used only inside Second Brain (decision 8).

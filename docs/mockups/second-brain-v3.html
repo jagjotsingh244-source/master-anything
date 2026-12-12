@@ -61,6 +61,12 @@
   .crumbs b { color: var(--ink); font-weight: 500; }
   .legend { left: 20px; bottom: 20px; padding: 9px 14px; font-size: 12px; color: var(--muted); display: flex; gap: 14px; align-items: center; }
   .legend svg { vertical-align: -3px; margin-right: 4px; }
+  .conn { left: 20px; bottom: 20px; width: 290px; padding: 12px 14px; font-size: 12.5px; transition: opacity .4s; }
+  .conn .kicker { color: var(--muted); margin-bottom: 6px; }
+  .conn .c { padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; }
+  .conn .c:hover { background: var(--box); }
+  .conn .c b { font-weight: 500; color: var(--ink); }
+  .conn .c div { color: var(--muted); font-size: 11.5px; }
   .hint { left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 14px; font-size: 12px; color: var(--muted); }
 
   .card { right: 20px; top: 18px; bottom: 20px; width: 360px; padding: 20px 20px 16px; overflow-y: auto; transform: translateX(400px); opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
@@ -111,9 +117,12 @@
   <div class="float crumbs" id="crumbs"></div>
   <div class="float legend" id="legend" style="display:none">
     <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#ECE8DF"/></svg>Known</span>
-    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#07080D" stroke="#CFCAC0" stroke-dasharray="2 2"/></svg>First principle to learn</span>
+    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="rgba(164,80,46,.35)" stroke="#C99680" stroke-width="1.3"/></svg>In your plan</span>
+    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#07080D" stroke="#CFCAC0" stroke-dasharray="2 2"/></svg>First principle</span>
     <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#E2B65A" opacity=".35"/><circle cx="7" cy="7" r="3.5" fill="#07080D" stroke="#E2B65A" stroke-width="1.6"/></svg>Next</span>
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="3" fill="#CFCAC0"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="#CFCAC0" stroke-opacity=".7"/></svg>Helps more than one goal</span>
   </div>
+  <div class="float conn" id="conn"></div>
   <div class="float hint" id="hint"></div>
   <div class="note" id="note">Mockup with made-up data. Nothing calls a model: in a test, any answer of six words or more passes.</div>
   <div class="float card" id="card"></div>
@@ -132,6 +141,7 @@ const SUBJECTS = {
   dl: { name: 'Deep learning', color: '#B0623E' }, prob: { name: 'Probability', color: '#B88A2E' },
   nlp: { name: 'Language and text', color: '#5B7FA6' }, mech: { name: 'Mechanics', color: '#6E7B5A' },
   phys: { name: 'Physics', color: '#8C5A7A' }, chem: { name: 'Chemistry', color: '#A0704A' },
+  opt: { name: 'Optimization', color: '#4E9A72' }, elec: { name: 'Electric machines', color: '#4C86A8' },
 };
 // Learned concepts: name, subject, goal that taught it (how: taught | test | knew)
 const LEARNED = [
@@ -148,27 +158,27 @@ const PLAN = {
   nn: {
     math: { fp: [['Partial derivative', 'Each weight gets its own slope; the gradient is made of these.', ['Derivative']],
                  ['Minimum of a function', 'Training is the search for the lowest loss.', []],
-                 ['Vectors and matrices', 'A layer’s weights are a matrix, and its inputs a vector.', []]],
+                 ['Vectors and matrices', 'A layer’s weights are a matrix, and its inputs a vector.', []]], deeper: true,
             next: [['Curvature (second derivative)', 'Why a learning rate that’s too big overshoots: it widens what you know about descent.', ['Partial derivative']]] },
-    ml:   { fp: [['Training and test data', 'Overfitting only shows when you check on data the model hasn’t seen.', []]],
+    ml:   { fp: [],
             next: [['Regularization', 'The usual fix for the overfitting you learned about.', ['Training and test data']],
                    ['Mini-batch gradient descent', 'How descent runs on real, large datasets.', []]] },
-    dl:   { fp: [['Artificial neuron', 'The unit whose weights backpropagation adjusts.', []],
-                 ['Activation function', 'Without it, stacked layers collapse into one.', ['Artificial neuron']]],
+    dl:   { fp: [['Weighted sum', 'A neuron adds up its inputs times their weights. Your plan assumes you can.', []]], deeper: true,
             next: [['Vanishing gradients', 'Why deep networks can stop learning: it follows from the chain rule you know.', ['Activation function']]] },
     prob: { fp: [['Probability distribution', 'A classifier’s output is one.', []]],
             next: [['Cross-entropy loss', 'The loss most networks actually use.', ['Probability distribution']]] },
+    opt:  { fp: [], next: [['Momentum', 'Gradient descent that remembers its last step: faster, steadier training. A step into a subject this goal doesn’t need.', ['Gradient descent']]] },
   },
   llm: {
-    nlp:  { fp: [['Vocabulary', 'The fixed list of tokens a model can read and write.', []]],
+    nlp:  { fp: [],
             next: [['Retrieval (RAG)', 'How a model answers from documents past its training cutoff.', ['Embeddings']]] },
-    dl:   { fp: [['Neural network layer', 'A transformer is layers stacked on layers.', []]],
+    dl:   { fp: [],
             next: [['Transformer block', 'Attention plus a layer, repeated: the model’s whole shape.', ['Neural network layer']],
                    ['Fine-tuning', 'How a general model becomes a support bot.', []]] },
     prob: { fp: [['Probability distribution', 'Each next token is drawn from one.', []], ['Softmax', 'Turns scores into that distribution.', ['Probability distribution']]],
             next: [['Perplexity', 'How surprised a model is: the usual measure of a language model.', ['Softmax']]] },
-    math: { fp: [['Vectors and dot product', 'Embeddings are vectors; attention compares them with dot products.', []]],
-            next: [['Cosine similarity', 'How search finds the nearest meaning.', ['Vectors and dot product']]] },
+    math: { fp: [['Vectors and matrices', 'Embeddings are vectors; attention compares them with dot products.', []]], deeper: true,
+            next: [['Cosine similarity', 'How search finds the nearest meaning.', ['Vectors and matrices']]] },
     ml:   { fp: [['Training data', 'What the model learned from, and why it stops at a cutoff.', []]], next: [] },
   },
   calc: {
@@ -183,9 +193,16 @@ const PLAN = {
             next: [['Power versus torque', 'Why fast cars and strong trucks differ.', ['Force and work']]] },
     chem: { fp: [['Oxidation', 'Burning is fuel joining with oxygen.', []]],
             next: [['Octane rating', 'Why some fuel knocks at high compression.', ['Oxidation']]] },
+    elec: { fp: [], next: [['Electric motor', 'The other way to turn wheels: compare its torque with the engine you know.', ['Torque']]] },
   },
 };
 const BRIDGES = [['nn', 'calc', 'Gradient rests on Derivative'], ['nn', 'llm', 'Attention is trained by Backpropagation'], ['llm', 'calc', 'Embeddings rest on vectors']];
+
+// Concepts already in each goal's plan, still to be taught in its chat. Second Brain shows them, but the chat teaches them.
+const PLANNED = {
+  nn: { dl: ['Artificial neuron', 'Activation function'], ml: ['Training and test data'] },
+  llm: { nlp: ['Vocabulary'], dl: ['Neural network layer'] },
+};
 
 // ---------- State ----------
 const S = { focus: null, planet: null, removed: {}, knew: {}, quiz: null, hoverPause: false };
@@ -203,7 +220,7 @@ function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >
 const knownIn = (subject) => LEARNED.filter((c) => c.subject === subject);
 const learnedNames = () => new Set(LEARNED.map((c) => c.name));
 function subjectsFor(gid) {
-  const subs = new Set(Object.keys(PLAN[gid] || {}));
+  const subs = new Set([...Object.keys(PLAN[gid] || {}), ...Object.keys(PLANNED[gid] || {})]);
   LEARNED.filter((c) => c.goal === gid).forEach((c) => subs.add(c.subject));
   return [...subs];
 }
@@ -212,10 +229,22 @@ function view(gid, sid) {
   const L = learnedNames();
   const rm = (n) => S.removed[rkey(gid, sid, n)];
   const known = knownIn(sid).filter((c) => !rm(c.name));
-  const fp = p.fp.filter(([n]) => !L.has(n) && !rm(n));
-  const next = p.next.filter(([n]) => !L.has(n) && !rm(n));
+  const planAll = new Set(Object.values(PLANNED[gid] || {}).flat());
+  const plan = ((PLANNED[gid] || {})[sid] || []).filter((n) => !L.has(n));
+  const fp = p.fp.filter(([n]) => !L.has(n) && !rm(n) && !planAll.has(n)); // the chat already covers its plan
+  const next = p.next.filter(([n]) => !L.has(n) && !rm(n) && !planAll.has(n));
   const removed = [...knownIn(sid).map((c) => c.name), ...p.fp.map((x) => x[0]), ...p.next.map((x) => x[0])].filter((n, i, a) => a.indexOf(n) === i && rm(n));
-  return { known, fp, next, removed };
+  const fresh = knownIn(sid).length === 0 && !plan.length && !p.fp.length; // new territory: a subject this goal doesn't need
+  return { known, plan, fp, next, removed, fresh, deeper: !!p.deeper };
+}
+// Goals that still need a concept (first principle or next): learning it once helps all of them.
+function sharedGoals(name) {
+  const L = learnedNames(); if (L.has(name)) return [];
+  return GOALS.filter((g) => Object.entries(PLAN[g.id] || {}).some(([sid, p]) => [...p.fp, ...p.next].some(([n]) => n === name) && !S.removed[rkey(g.id, sid, name)])).map((g) => g.id);
+}
+function connections() {
+  const names = new Set(); GOALS.forEach((g) => Object.values(PLAN[g.id] || {}).forEach((p) => [...p.fp, ...p.next].forEach(([n]) => names.add(n))));
+  return [...names].map((n) => ({ n, gs: sharedGoals(n) })).filter((x) => x.gs.length > 1);
 }
 const planetR = (sid) => 15 + 7.5 * Math.sqrt(knownIn(sid).length); // bigger = more of the subject known
 
@@ -293,14 +322,16 @@ function buildPlanets() {
       root.addEventListener('click', (e) => { e.stopPropagation(); openPlanet(sid); });
       root.addEventListener('mouseenter', () => (S.hoverPause = true));
       root.addEventListener('mouseleave', () => (S.hoverPause = false));
-      P.push({ sid, orbitR, ring, root, halo, body, sub, a0: i * 2.3 + .6, w: .16 / (1 + i * .45), r, rDraw: r });
+      const fresh = view(S.focus, sid).fresh;
+      if (fresh) { body.setAttribute('stroke-dasharray', '3 3'); body.setAttribute('fill-opacity', '.35'); halo.setAttribute('opacity', '.05'); }
+      P.push({ sid, orbitR, ring, root, halo, body, sub, a0: i * 2.3 + .6, w: .16 / (1 + i * .45), r, rDraw: r, fresh });
     });
   updatePlanetLabels();
 }
 function updatePlanetLabels() {
   P.forEach((p) => {
     const v = view(S.focus, p.sid);
-    const parts = [`${v.known.length} known`]; if (v.fp.length) parts.push(`${v.fp.length} to learn`); if (v.next.length) parts.push(`${v.next.length} next`);
+    const parts = v.fresh ? ['New territory'] : [`${v.known.length} known`]; if (v.plan.length) parts.push(`${v.plan.length} in plan`); if (v.fp.length) parts.push(`${v.fp.length} to learn`); if (v.next.length) parts.push(`${v.next.length} next`);
     p.sub.textContent = parts.join(' · ');
     p.r = planetR(p.sid);
   });
@@ -361,7 +392,7 @@ function frame(now) {
       p.rDraw += (p.r - p.rDraw) * k;
       const ang = p.a0 + p.w * orbitT, R = p.orbitR * spread;
       p.x = c.x + R * Math.cos(ang); p.y = c.y + R * Math.sin(ang);
-      p.ring.setAttribute('cx', c.x); p.ring.setAttribute('cy', c.y); p.ring.setAttribute('r', R);       const op = (S.planet ? (S.planet === p.sid ? 1 - zoomP : .05) : 1) * spread;
+      p.ring.setAttribute('cx', c.x); p.ring.setAttribute('cy', c.y); p.ring.setAttribute('r', R);       const op = (S.planet ? (S.planet === p.sid ? 1 - zoomP : .05) : p.fresh ? .7 : 1) * spread;
       p.root.setAttribute('transform', `translate(${p.x},${p.y})`);
       p.root.setAttribute('opacity', op.toFixed(3));
       p.ring.setAttribute('opacity', (S.planet ? .2 : 1) * spread);
@@ -393,15 +424,19 @@ function buildZoom() {
     const d = el('g', { class: 'cdot', 'data-name': name }, g);
     let shape;
     if (kind === 'next') { el('circle', { r: 11, fill: '#E2B65A', opacity: .45, filter: 'url(#glow)' }, d); shape = el('circle', { class: 'd', r: 5.5, fill: '#07080D', stroke: '#E2B65A', 'stroke-width': 1.8 }, d); }
+    else if (kind === 'plan') shape = el('circle', { class: 'd', r: 5.5, fill: hexA(goal(S.focus).color, .35), stroke: lighten(goal(S.focus).color, .35), 'stroke-width': 1.4 }, d);
     else if (kind === 'fp') shape = el('circle', { class: 'd', r: 6, fill: '#07080D', stroke: '#CFCAC0', 'stroke-dasharray': '2.5 2.5', 'stroke-width': 1.3 }, d);
     else shape = el('circle', { class: 'd', r: 6.5, fill: color, stroke: '#07080D', 'stroke-width': 1.5 }, d);
-    const t = el('text', { class: 'tiny', 'text-anchor': 'middle', y: -11 }, d); t.textContent = name;
+    if (sharedGoals(name).length > 1) el('circle', { r: 10, fill: 'none', stroke: '#CFCAC0', 'stroke-opacity': .7, 'stroke-width': 1 }, d);
+    const t = el('text', { class: 'tiny', 'text-anchor': 'middle', y: -13 }, d); t.textContent = name;
     d.addEventListener('mouseenter', () => hi(name, true)); d.addEventListener('mouseleave', () => hi(name, false));
     dots.push({ d, kind, idx, n });
   };
   v.known.forEach((c, i) => add(c.name, 'known', c.how === 'taught' ? lighten(goal(c.goal).color, .3) : '#ECE8DF', i, v.known.length));
+  v.plan.forEach((n, i) => add(n, 'plan', null, i, v.plan.length));
   v.fp.forEach(([n], i) => add(n, 'fp', null, i, v.fp.length));
   v.next.forEach(([n], i) => add(n, 'next', null, i, v.next.length));
+  if (v.fresh) { body.setAttribute('stroke-dasharray', '4 5'); body.setAttribute('opacity', '.5'); halo.setAttribute('opacity', '.03'); }
   Z = { g, halo, under, body, ring, title, dots };
 }
 function drawZoom(dt) {
@@ -419,6 +454,7 @@ function drawZoom(dt) {
   Z.dots.forEach((o) => {
     let x, y;
     if (o.kind === 'known') { const rr = Math.sqrt((o.idx + .6) / (o.n + .4)) * .52; const a = o.idx * ga + .4; x = rr * Math.cos(a); y = rr * Math.sin(a); }
+    else if (o.kind === 'plan') { const a = -2.6 + ((o.idx + .5) / o.n) * 2.2; x = .72 * Math.cos(a); y = .7 * Math.sin(a); }
     else if (o.kind === 'fp') { const a = (o.idx / Math.max(1, o.n)) * Math.PI * 2 + 2.2; x = .78 * Math.cos(a); y = .74 * Math.sin(a); }
     else { const a = (o.idx / Math.max(1, o.n)) * Math.PI * 2 - .7 + (Z.spin || 0); x = 1.3 * Math.cos(a); y = 1.3 * Math.sin(a); }
     o.d.setAttribute('transform', `translate(${cx + x * R},${cy + y * R})`);
@@ -440,20 +476,25 @@ function card() {
   const from = (c) => c.how === 'test' ? 'passed a test' : c.how === 'knew' ? 'you said you knew it' : c.goal === S.focus ? 'learned in this chat' : `from “${goal(c.goal).short}”`;
   const rests = (r) => { const L = learnedNames(); const miss = r.filter((x) => !L.has(x)); return miss.length ? `rests on ${miss.join(' and ')}` : 'ready to learn'; };
   const toLearn = [...v.fp, ...v.next];
+  const tags = (nm) => { const gs = sharedGoals(nm).filter((x) => x !== S.focus); return gs.length ? ` <span class="pill" style="color:#9FC6E0;border-color:#34506A">helps ${gs.length + 1} goals</span>` : ''; };
+  const also = (nm) => { const gs = sharedGoals(nm).filter((x) => x !== S.focus); return gs.length ? ` Also needed by “${gs.map((x) => goal(x).short).join('” and “')}”.` : ''; };
   c.innerHTML = `
     <div class="kicker">${esc(sub.name)} · for ${esc(g.short)}</div>
     <h2>${esc(sub.name)}</h2>
-    <div class="counts">${v.known.length} known · ${v.fp.length} first principles · ${v.next.length} next</div>
-    <div class="explain">You know ${n} concept${n === 1 ? '' : 's'} in ${esc(sub.name)} across all your goals; the planet grows with each one. First principles and Next are for this goal only.</div>
-    <div class="sec"><span class="kicker">Known</span></div>
+    <div class="counts">${v.fresh ? `New territory · ${v.next.length} next` : `${v.known.length} known${v.plan.length ? ` · ${v.plan.length} in your plan` : ''} · ${v.fp.length} first principle${v.fp.length === 1 ? '' : 's'} · ${v.next.length} next`}</div>
+    <div class="explain">${v.fresh ? `New territory: “${esc(g.short)}” doesn’t need ${esc(sub.name)}, but it sits right beside what you know. ` : `You know ${n} concept${n === 1 ? '' : 's'} in ${esc(sub.name)} across all your goals; the planet grows with each one. `}First principles and Next are for this goal only.</div>
+    ${v.fresh ? '' : '<div class="sec"><span class="kicker">Known</span></div>'}
     ${v.known.map((k) => `<div class="row" data-name="${esc(k.name)}"><div class="name"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${k.how === 'taught' ? lighten(goal(k.goal).color, .3) : 'var(--ink-2)'}"></span>${esc(k.name)}</div>
-      <div class="why">${from(k)}</div><div class="acts"><button data-rm="${esc(k.name)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing yet.</div>'}
-    <div class="sec"><span class="kicker">First principles</span><span class="pill">to learn</span></div>
-    ${v.fp.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}</div><div class="why">${esc(why)} · ${rests(r)}</div>
-      <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing left: this goal’s basics in ' + esc(sub.name) + ' are covered.</div>'}
+      <div class="why">${from(k)}</div><div class="acts"><button data-rm="${esc(k.name)}">Remove from this goal</button></div></div>`).join('') || (v.fresh ? '' : '<div class="why">Nothing yet.</div>')}
+    ${v.plan.length ? `<div class="sec"><span class="kicker">In your plan</span><span class="pill">the chat teaches these</span></div>
+      ${v.plan.map((nm) => `<div class="row" data-name="${esc(nm)}"><div class="name"><span class="dot" style="width:8px;height:8px;border-radius:50%;border:1.5px solid ${lighten(g.color, .35)}"></span>${esc(nm)}</div><div class="why">Coming up in your “${esc(g.short)}” chat.</div>
+        <div class="acts"><button data-chat="${esc(nm)}">Go to chat</button></div></div>`).join('')}` : ''}
+    ${v.fresh ? '' : `<div class="sec"><span class="kicker">First principles</span><span class="pill">${v.deeper ? 'beneath your plan' : 'to learn'}</span></div>`}
+    ${v.fresh ? '' : v.fp.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}${tags(nm)}</div><div class="why">${esc(why)}${also(nm)} · ${rests(r)}</div>
+      <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || (v.fresh ? '' : `<div class="why">${v.plan.length ? 'Nothing beneath your plan: the chat covers this goal’s basics in ' + esc(sub.name) + '.' : 'Nothing left: this goal’s basics in ' + esc(sub.name) + ' are covered.'}</div>`)}
     ${v.fp.length ? `<div class="btns" style="margin-top:8px"><button class="btn primary" data-test="fp">Test first principles</button><button class="btn" data-learn="fp">Learn first principles</button></div>` : ''}
     <div class="sec"><span class="kicker">Next</span><span class="pill" style="color:#E2B65A;border-color:#6B5526">widens the goal</span></div>
-    ${v.next.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}</div><div class="why">${esc(why)} · ${rests(r)}</div>
+    ${v.next.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}${tags(nm)}</div><div class="why">${esc(why)}${also(nm)} · ${rests(r)}</div>
       <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing next here for now.</div>'}
     ${v.next.length ? `<div class="btns" style="margin-top:8px"><button class="btn primary" data-test="next">Test next</button><button class="btn" data-learn="next">Learn next</button></div>` : ''}
     ${toLearn.length ? '<div class="fine">Test asks one question on each concept in its group. Checking uses a little of your Claude Code usage.</div>' : ''}
@@ -462,6 +503,7 @@ function card() {
   `;
   c.querySelectorAll('.row[data-name]').forEach((r) => { r.onmouseenter = () => hi(r.dataset.name, true); r.onmouseleave = () => hi(r.dataset.name, false); });
   c.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { S.removed[rkey(S.focus, sid, b.dataset.rm)] = true; refresh(); toast(`“${b.dataset.rm}” removed from ${g.short}. It stays in your other goals.`); }));
+  c.querySelectorAll('[data-chat]').forEach((b) => (b.onclick = () => toast(`Opens the “${g.short}” chat, where “${b.dataset.chat}” is coming up in your plan.`)));
   c.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => { delete S.removed[rkey(S.focus, sid, b.dataset.back)]; refresh(); }));
   c.querySelectorAll('[data-knew]').forEach((b) => (b.onclick = () => { learn(b.dataset.knew, sid, 'knew'); refresh(); toast(`“${b.dataset.knew}” is now known. ${sub.name} grew.`); }));
   const GROUP = { fp: ['first principles', v.fp], next: ['next', v.next] };
@@ -516,6 +558,13 @@ function crumbs() {
   $('hint').style.opacity = S.planet ? 0 : 1; $('hint').style.transition = 'opacity .6s';
   clearTimeout(crumbs.t); if (S.focus && !S.planet) crumbs.t = setTimeout(() => ($('hint').style.opacity = 0), 5000);
   $('legend').style.display = S.planet ? 'flex' : 'none';
+  const cs = connections();
+  $('conn').style.display = !S.focus && cs.length ? 'block' : 'none';
+  $('conn').innerHTML = `<div class="kicker">Learn once, helps more than one goal</div>` + cs.map((x) => {
+    const subj = Object.entries(PLAN[x.gs[0]]).find(([, p]) => [...p.fp, ...p.next].some(([n]) => n === x.n))[0];
+    return `<div class="c" data-g="${x.gs[0]}" data-s="${subj}"><b>${esc(x.n)}</b><div>${esc(SUBJECTS[subj].name)} · for ${x.gs.map((gid) => esc(goal(gid).short)).join(' and ')}</div></div>`;
+  }).join('');
+  $('conn').querySelectorAll('.c').forEach((d) => (d.onclick = (e) => { e.stopPropagation(); focusGoal(d.dataset.g); setTimeout(() => openPlanet(d.dataset.s), 900); }));
   $('note').style.opacity = S.planet ? 0 : 1;
   document.querySelectorAll('#sidegoals .side').forEach((d) => d.classList.toggle('on', d.dataset.id === S.focus));
   $('sbLink').classList.toggle('on', !S.focus);
