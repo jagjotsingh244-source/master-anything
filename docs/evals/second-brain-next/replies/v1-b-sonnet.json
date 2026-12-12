@@ -1,0 +1,177 @@
+{
+ "goals": [
+  {
+   "chat": "neural-networks",
+   "next": [
+    {
+     "name": "Stochastic gradient descent",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent and Learning rate: faster training from small random batches of data",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Regularization",
+     "subject": "Machine learning",
+     "why": "builds on your Overfitting and Loss function: penalties that keep a model from memorising",
+     "buildsOn": [
+      "n_06",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Adam optimizer",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent and Learning rate: step sizes that adapt for each weight",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Vanishing gradient",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation and Chain rule: why gradients shrink in deep networks and stall learning",
+     "buildsOn": [
+      "n_05",
+      "n_18"
+     ]
+    },
+    {
+     "name": "Local minimum",
+     "subject": "Math",
+     "why": "builds on your Gradient and Gradient descent: where descent can settle, and why that is not always the best spot",
+     "buildsOn": [
+      "n_02",
+      "n_03"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "how-llms-work",
+   "next": [
+    {
+     "name": "Softmax",
+     "subject": "Deep learning",
+     "why": "builds on your Next-token prediction and Temperature: how raw scores become the odds a token is drawn from",
+     "buildsOn": [
+      "n_10",
+      "n_11"
+     ]
+    },
+    {
+     "name": "Positional encoding",
+     "subject": "Deep learning",
+     "why": "builds on your Attention and Embeddings: how a model knows the order of tokens",
+     "buildsOn": [
+      "n_09",
+      "n_08"
+     ]
+    },
+    {
+     "name": "Fine-tuning",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Training cutoff: adapting a trained model to a new task",
+     "buildsOn": [
+      "n_10",
+      "n_13"
+     ]
+    },
+    {
+     "name": "Reinforcement learning from human feedback",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Loss function: how chat models are steered toward helpful answers",
+     "buildsOn": [
+      "n_10",
+      "n_01"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "calculus-basics",
+   "next": [
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative and Gradient: slope with respect to one variable when a function has many",
+     "buildsOn": [
+      "n_17",
+      "n_02"
+     ]
+    },
+    {
+     "name": "Local minimum",
+     "subject": "Math",
+     "why": "builds on your Derivative and Slope: finding low points where the slope is zero",
+     "buildsOn": [
+      "n_17",
+      "n_15"
+     ]
+    },
+    {
+     "name": "Integral",
+     "subject": "Math",
+     "why": "builds on your Derivative and Limit: adding up tiny pieces, the reverse of differentiating",
+     "buildsOn": [
+      "n_17",
+      "n_16"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "car-engines",
+   "next": [
+    {
+     "name": "Horsepower",
+     "subject": "Physics",
+     "why": "builds on your Torque and Crankshaft: how turning force and speed combine into power",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Heat engine efficiency",
+     "subject": "Physics",
+     "why": "builds on your Combustion and Four-stroke cycle: why most of the fuel's heat is never turned into motion",
+     "buildsOn": [
+      "n_20",
+      "n_19"
+     ]
+    },
+    {
+     "name": "Engine knock",
+     "subject": "Chemistry",
+     "why": "builds on your Compression ratio and Combustion: why fuel can ignite too early and limit power",
+     "buildsOn": [
+      "n_21",
+      "n_20"
+     ]
+    },
+    {
+     "name": "Turbocharging",
+     "subject": "Mechanics",
+     "why": "builds on your Compression ratio and Four-stroke cycle: forcing more air in for more power",
+     "buildsOn": [
+      "n_21",
+      "n_19"
+     ]
+    },
+    {
+     "name": "Valve timing",
+     "subject": "Mechanics",
+     "why": "builds on your Four-stroke cycle and Crankshaft: when valves open to shape the engine's power",
+     "buildsOn": [
+      "n_19",
+      "n_22"
+     ]
+    }
+   ]
+  }
+ ]
+}

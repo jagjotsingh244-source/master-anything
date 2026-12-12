@@ -1,0 +1,182 @@
+{
+ "goals": [
+  {
+   "chat": "neural-networks",
+   "next": [
+    {
+     "name": "Stochastic gradient descent",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent and Loss function: training on small random batches so each step is fast",
+     "buildsOn": [
+      "n_03",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Regularization",
+     "subject": "Machine learning",
+     "why": "builds on your Overfitting and Loss function: adding a penalty to the loss that keeps models from memorising",
+     "buildsOn": [
+      "n_06",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Cross-entropy loss",
+     "subject": "Machine learning",
+     "why": "builds on your Loss function: the standard way to score predictions that are probabilities",
+     "buildsOn": [
+      "n_01"
+     ]
+    },
+    {
+     "name": "Vanishing gradients",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation and Chain rule: why gradients shrink to nothing in deep networks",
+     "buildsOn": [
+      "n_05",
+      "n_18"
+     ]
+    },
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Gradient and Derivative: the slope along one weight at a time, which a gradient is made of",
+     "buildsOn": [
+      "n_02",
+      "n_17"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "how-llms-work",
+   "next": [
+    {
+     "name": "Transformer",
+     "subject": "Deep learning",
+     "why": "builds on your Attention, Embeddings and Next-token prediction: the full architecture that stacks them into an LLM",
+     "buildsOn": [
+      "n_09",
+      "n_08",
+      "n_10"
+     ]
+    },
+    {
+     "name": "Positional encoding",
+     "subject": "Deep learning",
+     "why": "builds on your Embeddings and Attention: how the model knows the order of the tokens",
+     "buildsOn": [
+      "n_08",
+      "n_09"
+     ]
+    },
+    {
+     "name": "Fine-tuning",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction: further training that adapts a trained model to a task",
+     "buildsOn": [
+      "n_10"
+     ]
+    },
+    {
+     "name": "RLHF",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction: how human feedback turns a text predictor into a helpful assistant",
+     "buildsOn": [
+      "n_10"
+     ]
+    },
+    {
+     "name": "Softmax",
+     "subject": "Probability",
+     "why": "builds on your Sampling and temperature and Attention: the function that turns scores into the odds you sample from",
+     "buildsOn": [
+      "n_11",
+      "n_09"
+     ]
+    },
+    {
+     "name": "Retrieval-augmented generation",
+     "subject": "Language and text",
+     "why": "builds on your Context window and Training cutoff: feeding fresh documents into the prompt so the model can use them",
+     "buildsOn": [
+      "n_12",
+      "n_13"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "calculus-basics",
+   "next": [
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative: slopes of functions with many inputs, the step toward gradients",
+     "buildsOn": [
+      "n_17"
+     ]
+    },
+    {
+     "name": "Second derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative: how the slope itself changes, revealing curvature and minimums",
+     "buildsOn": [
+      "n_17"
+     ]
+    },
+    {
+     "name": "Integral",
+     "subject": "Math",
+     "why": "builds on your Limit and Derivative: adding up tiny pieces to find area, the reverse of differentiating",
+     "buildsOn": [
+      "n_16",
+      "n_17"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "car-engines",
+   "next": [
+    {
+     "name": "Horsepower",
+     "subject": "Physics",
+     "why": "builds on your Torque and Crankshaft: torque times rotation speed gives an engine's power",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Turbocharger",
+     "subject": "Mechanics",
+     "why": "builds on your Compression ratio and Combustion: forcing in more air so more fuel burns each stroke",
+     "buildsOn": [
+      "n_21",
+      "n_20"
+     ]
+    },
+    {
+     "name": "Gearbox",
+     "subject": "Mechanics",
+     "why": "builds on your Torque and Crankshaft: trading rotation speed for turning force at the wheels",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Engine knock",
+     "subject": "Chemistry",
+     "why": "builds on your Combustion and Compression ratio: why squeezing too hard makes fuel ignite too early",
+     "buildsOn": [
+      "n_20",
+      "n_21"
+     ]
+    }
+   ]
+  }
+ ]
+}

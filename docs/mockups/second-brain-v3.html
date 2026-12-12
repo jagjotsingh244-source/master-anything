@@ -117,14 +117,12 @@
   <div class="float crumbs" id="crumbs"></div>
   <div class="float legend" id="legend" style="display:none">
     <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#ECE8DF"/></svg>Known</span>
-    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="rgba(164,80,46,.35)" stroke="#C99680" stroke-width="1.3"/></svg>In your plan</span>
-    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#07080D" stroke="#CFCAC0" stroke-dasharray="2 2"/></svg>First principle</span>
     <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#E2B65A" opacity=".35"/><circle cx="7" cy="7" r="3.5" fill="#07080D" stroke="#E2B65A" stroke-width="1.6"/></svg>Next</span>
     <span><svg width="16" height="16"><circle cx="8" cy="8" r="3" fill="#CFCAC0"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="#CFCAC0" stroke-opacity=".7"/></svg>Helps more than one goal</span>
   </div>
   <div class="float conn" id="conn"></div>
   <div class="float hint" id="hint"></div>
-  <div class="note" id="note">Mockup with made-up data. Nothing calls a model: in a test, any answer of six words or more passes.</div>
+  <div class="note" id="note">Learned concepts are made up; every Next concept is a real reply from the proposed Next prompt. Nothing calls a model here: in a test, any answer of six words or more passes.</div>
   <div class="float card" id="card"></div>
   <div class="toast" id="toast"></div>
 </main>
@@ -141,7 +139,6 @@ const SUBJECTS = {
   dl: { name: 'Deep learning', color: '#B0623E' }, prob: { name: 'Probability', color: '#B88A2E' },
   nlp: { name: 'Language and text', color: '#5B7FA6' }, mech: { name: 'Mechanics', color: '#6E7B5A' },
   phys: { name: 'Physics', color: '#8C5A7A' }, chem: { name: 'Chemistry', color: '#A0704A' },
-  opt: { name: 'Optimization', color: '#4E9A72' }, elec: { name: 'Electric machines', color: '#4C86A8' },
 };
 // Learned concepts: name, subject, goal that taught it (how: taught | test | knew)
 const LEARNED = [
@@ -154,47 +151,161 @@ const LEARNED = [
   ['Torque', 'phys', 'eng'], ['Combustion', 'chem', 'eng'],
 ].map(([name, subject, goal]) => ({ name, subject, goal, how: 'taught' }));
 // Per goal, per subject: first principles still to learn, and next concepts. [name, why, restsOn[]]
+// Next concepts: a real reply from the proposed Next prompt (Opus, docs/evals/second-brain-next). [name, why, restsOn]
 const PLAN = {
-  nn: {
-    math: { fp: [['Partial derivative', 'Each weight gets its own slope; the gradient is made of these.', ['Derivative']],
-                 ['Minimum of a function', 'Training is the search for the lowest loss.', []],
-                 ['Vectors and matrices', 'A layer’s weights are a matrix, and its inputs a vector.', []]], deeper: true,
-            next: [['Curvature (second derivative)', 'Why a learning rate that’s too big overshoots: it widens what you know about descent.', ['Partial derivative']]] },
-    ml:   { fp: [],
-            next: [['Regularization', 'The usual fix for the overfitting you learned about.', ['Training and test data']],
-                   ['Mini-batch gradient descent', 'How descent runs on real, large datasets.', []]] },
-    dl:   { fp: [['Weighted sum', 'A neuron adds up its inputs times their weights. Your plan assumes you can.', []]], deeper: true,
-            next: [['Vanishing gradients', 'Why deep networks can stop learning: it follows from the chain rule you know.', ['Activation function']]] },
-    prob: { fp: [['Probability distribution', 'A classifier’s output is one.', []]],
-            next: [['Cross-entropy loss', 'The loss most networks actually use.', ['Probability distribution']]] },
-    opt:  { fp: [], next: [['Momentum', 'Gradient descent that remembers its last step: faster, steadier training. A step into a subject this goal doesn’t need.', ['Gradient descent']]] },
+ "nn": {
+  "ml": {
+   "fp": [],
+   "next": [
+    [
+     "Stochastic gradient descent",
+     "Builds on your Gradient descent and Loss function: training on small random batches so each step is fast.",
+     []
+    ],
+    [
+     "Regularization",
+     "Builds on your Overfitting and Loss function: adding a penalty to the loss that keeps models from memorising.",
+     []
+    ],
+    [
+     "Cross-entropy loss",
+     "Builds on your Loss function: the standard way to score predictions that are probabilities.",
+     []
+    ]
+   ]
   },
-  llm: {
-    nlp:  { fp: [],
-            next: [['Retrieval (RAG)', 'How a model answers from documents past its training cutoff.', ['Embeddings']]] },
-    dl:   { fp: [],
-            next: [['Transformer block', 'Attention plus a layer, repeated: the model’s whole shape.', ['Neural network layer']],
-                   ['Fine-tuning', 'How a general model becomes a support bot.', []]] },
-    prob: { fp: [['Probability distribution', 'Each next token is drawn from one.', []], ['Softmax', 'Turns scores into that distribution.', ['Probability distribution']]],
-            next: [['Perplexity', 'How surprised a model is: the usual measure of a language model.', ['Softmax']]] },
-    math: { fp: [['Vectors and matrices', 'Embeddings are vectors; attention compares them with dot products.', []]], deeper: true,
-            next: [['Cosine similarity', 'How search finds the nearest meaning.', ['Vectors and matrices']]] },
-    ml:   { fp: [['Training data', 'What the model learned from, and why it stops at a cutoff.', []]], next: [] },
+  "dl": {
+   "fp": [],
+   "next": [
+    [
+     "Vanishing gradients",
+     "Builds on your Backpropagation and Chain rule: why gradients shrink to nothing in deep networks.",
+     []
+    ]
+   ]
   },
-  calc: {
-    math: { fp: [['Equation of a line', 'Slope starts here.', []]],
-            next: [['Partial derivative', 'Derivatives with many inputs: the step to machine learning.', ['Derivative']],
-                   ['Integral', 'The other half of calculus: adding up tiny pieces.', ['Limit']]] },
+  "math": {
+   "fp": [],
+   "next": [
+    [
+     "Partial derivative",
+     "Builds on your Gradient and Derivative: the slope along one weight at a time, which a gradient is made of.",
+     []
+    ]
+   ]
+  }
+ },
+ "llm": {
+  "dl": {
+   "fp": [],
+   "next": [
+    [
+     "Transformer",
+     "Builds on your Attention, Embeddings and Next-token prediction: the full architecture that stacks them into an LLM.",
+     []
+    ],
+    [
+     "Positional encoding",
+     "Builds on your Embeddings and Attention: how the model knows the order of the tokens.",
+     []
+    ]
+   ]
   },
-  eng: {
-    mech: { fp: [['Lever and rotation', 'How the crankshaft turns pushes into spin.', []]],
-            next: [['Turbocharging', 'Forcing in more air: compression ratio taken further.', ['Compression ratio']]] },
-    phys: { fp: [['Force and work', 'Torque is force that turns.', []], ['Pressure', 'What combustion makes, and what pushes the piston.', []]],
-            next: [['Power versus torque', 'Why fast cars and strong trucks differ.', ['Force and work']]] },
-    chem: { fp: [['Oxidation', 'Burning is fuel joining with oxygen.', []]],
-            next: [['Octane rating', 'Why some fuel knocks at high compression.', ['Oxidation']]] },
-    elec: { fp: [], next: [['Electric motor', 'The other way to turn wheels: compare its torque with the engine you know.', ['Torque']]] },
+  "ml": {
+   "fp": [],
+   "next": [
+    [
+     "Fine-tuning",
+     "Builds on your Next-token prediction: further training that adapts a trained model to a task.",
+     []
+    ],
+    [
+     "RLHF",
+     "Builds on your Next-token prediction: how human feedback turns a text predictor into a helpful assistant.",
+     []
+    ]
+   ]
   },
+  "prob": {
+   "fp": [],
+   "next": [
+    [
+     "Softmax",
+     "Builds on your Sampling and temperature and Attention: the function that turns scores into the odds you sample from.",
+     []
+    ]
+   ]
+  },
+  "nlp": {
+   "fp": [],
+   "next": [
+    [
+     "Retrieval-augmented generation",
+     "Builds on your Context window and Training cutoff: feeding fresh documents into the prompt so the model can use them.",
+     []
+    ]
+   ]
+  }
+ },
+ "calc": {
+  "math": {
+   "fp": [],
+   "next": [
+    [
+     "Partial derivative",
+     "Builds on your Derivative: slopes of functions with many inputs, the step toward gradients.",
+     []
+    ],
+    [
+     "Second derivative",
+     "Builds on your Derivative: how the slope itself changes, revealing curvature and minimums.",
+     []
+    ],
+    [
+     "Integral",
+     "Builds on your Limit and Derivative: adding up tiny pieces to find area, the reverse of differentiating.",
+     []
+    ]
+   ]
+  }
+ },
+ "eng": {
+  "phys": {
+   "fp": [],
+   "next": [
+    [
+     "Horsepower",
+     "Builds on your Torque and Crankshaft: torque times rotation speed gives an engine's power.",
+     []
+    ]
+   ]
+  },
+  "mech": {
+   "fp": [],
+   "next": [
+    [
+     "Turbocharger",
+     "Builds on your Compression ratio and Combustion: forcing in more air so more fuel burns each stroke.",
+     []
+    ],
+    [
+     "Gearbox",
+     "Builds on your Torque and Crankshaft: trading rotation speed for turning force at the wheels.",
+     []
+    ]
+   ]
+  },
+  "chem": {
+   "fp": [],
+   "next": [
+    [
+     "Engine knock",
+     "Builds on your Combustion and Compression ratio: why squeezing too hard makes fuel ignite too early.",
+     []
+    ]
+   ]
+  }
+ }
 };
 const BRIDGES = [['nn', 'calc', 'Gradient rests on Derivative'], ['nn', 'llm', 'Attention is trained by Backpropagation'], ['llm', 'calc', 'Embeddings rest on vectors']];
 
@@ -231,10 +342,10 @@ function view(gid, sid) {
   const known = knownIn(sid).filter((c) => !rm(c.name));
   const planAll = new Set(Object.values(PLANNED[gid] || {}).flat());
   const plan = ((PLANNED[gid] || {})[sid] || []).filter((n) => !L.has(n));
-  const fp = p.fp.filter(([n]) => !L.has(n) && !rm(n) && !planAll.has(n)); // the chat already covers its plan
+  const fp = []; // first principles are the probe and plan's job (owner, 2026-12-12)
   const next = p.next.filter(([n]) => !L.has(n) && !rm(n) && !planAll.has(n));
   const removed = [...knownIn(sid).map((c) => c.name), ...p.fp.map((x) => x[0]), ...p.next.map((x) => x[0])].filter((n, i, a) => a.indexOf(n) === i && rm(n));
-  const fresh = knownIn(sid).length === 0 && !plan.length && !p.fp.length; // new territory: a subject this goal doesn't need
+  const fresh = false;
   return { known, plan, fp, next, removed, fresh, deeper: !!p.deeper };
 }
 // Goals that still need a concept (first principle or next): learning it once helps all of them.
@@ -309,7 +420,8 @@ function buildPlanets() {
   if (!S.focus) return;
   const gR = G[S.focus].R;
   subjectsFor(S.focus)
-    .sort((a, b) => knownIn(b).length - knownIn(a).length)
+    // Closest orbit = the subject most of this goal's own lessons are in; then by what you know in it.
+    .sort((a, b) => LEARNED.filter((c) => c.goal === S.focus && c.subject === b).length - LEARNED.filter((c) => c.goal === S.focus && c.subject === a).length || knownIn(b).length - knownIn(a).length)
     .forEach((sid, i) => {
       const orbitR = gR + 70 + i * 62;
       const ring = el('circle', { class: 'orbit', r: orbitR }, $('orbits'));
@@ -324,14 +436,14 @@ function buildPlanets() {
       root.addEventListener('mouseleave', () => (S.hoverPause = false));
       const fresh = view(S.focus, sid).fresh;
       if (fresh) { body.setAttribute('stroke-dasharray', '3 3'); body.setAttribute('fill-opacity', '.35'); halo.setAttribute('opacity', '.05'); }
-      P.push({ sid, orbitR, ring, root, halo, body, sub, a0: i * 2.3 + .6, w: .16 / (1 + i * .45), r, rDraw: r, fresh });
+      P.push({ sid, orbitR, ring, root, halo, body, sub, a0: i * 2.3 + .6, w: .09 / (1 + i * .45), r, rDraw: r, fresh });
     });
   updatePlanetLabels();
 }
 function updatePlanetLabels() {
   P.forEach((p) => {
     const v = view(S.focus, p.sid);
-    const parts = v.fresh ? ['New territory'] : [`${v.known.length} known`]; if (v.plan.length) parts.push(`${v.plan.length} in plan`); if (v.fp.length) parts.push(`${v.fp.length} to learn`); if (v.next.length) parts.push(`${v.next.length} next`);
+    const parts = [`${v.known.length} known`]; if (v.next.length) parts.push(`${v.next.length} next`);
     p.sub.textContent = parts.join(' · ');
     p.r = planetR(p.sid);
   });
@@ -433,7 +545,6 @@ function buildZoom() {
     dots.push({ d, kind, idx, n });
   };
   v.known.forEach((c, i) => add(c.name, 'known', c.how === 'taught' ? lighten(goal(c.goal).color, .3) : '#ECE8DF', i, v.known.length));
-  v.plan.forEach((n, i) => add(n, 'plan', null, i, v.plan.length));
   v.fp.forEach(([n], i) => add(n, 'fp', null, i, v.fp.length));
   v.next.forEach(([n], i) => add(n, 'next', null, i, v.next.length));
   if (v.fresh) { body.setAttribute('stroke-dasharray', '4 5'); body.setAttribute('opacity', '.5'); halo.setAttribute('opacity', '.03'); }
@@ -481,23 +592,17 @@ function card() {
   c.innerHTML = `
     <div class="kicker">${esc(sub.name)} · for ${esc(g.short)}</div>
     <h2>${esc(sub.name)}</h2>
-    <div class="counts">${v.fresh ? `New territory · ${v.next.length} next` : `${v.known.length} known${v.plan.length ? ` · ${v.plan.length} in your plan` : ''} · ${v.fp.length} first principle${v.fp.length === 1 ? '' : 's'} · ${v.next.length} next`}</div>
-    <div class="explain">${v.fresh ? `New territory: “${esc(g.short)}” doesn’t need ${esc(sub.name)}, but it sits right beside what you know. ` : `You know ${n} concept${n === 1 ? '' : 's'} in ${esc(sub.name)} across all your goals; the planet grows with each one. `}First principles and Next are for this goal only.</div>
+    <div class="counts">${v.known.length} known · ${v.next.length} next</div>
+    <div class="explain">${v.fresh ? `New territory: “${esc(g.short)}” doesn’t need ${esc(sub.name)}, but it sits right beside what you know. ` : `You know ${n} concept${n === 1 ? '' : 's'} in ${esc(sub.name)} across all your goals; the planet grows with each one. `}Next is for this goal only.</div>
     ${v.fresh ? '' : '<div class="sec"><span class="kicker">Known</span></div>'}
     ${v.known.map((k) => `<div class="row" data-name="${esc(k.name)}"><div class="name"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${k.how === 'taught' ? lighten(goal(k.goal).color, .3) : 'var(--ink-2)'}"></span>${esc(k.name)}</div>
       <div class="why">${from(k)}</div><div class="acts"><button data-rm="${esc(k.name)}">Remove from this goal</button></div></div>`).join('') || (v.fresh ? '' : '<div class="why">Nothing yet.</div>')}
-    ${v.plan.length ? `<div class="sec"><span class="kicker">In your plan</span><span class="pill">the chat teaches these</span></div>
-      ${v.plan.map((nm) => `<div class="row" data-name="${esc(nm)}"><div class="name"><span class="dot" style="width:8px;height:8px;border-radius:50%;border:1.5px solid ${lighten(g.color, .35)}"></span>${esc(nm)}</div><div class="why">Coming up in your “${esc(g.short)}” chat.</div>
-        <div class="acts"><button data-chat="${esc(nm)}">Go to chat</button></div></div>`).join('')}` : ''}
-    ${v.fresh ? '' : `<div class="sec"><span class="kicker">First principles</span><span class="pill">${v.deeper ? 'beneath your plan' : 'to learn'}</span></div>`}
-    ${v.fresh ? '' : v.fp.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}${tags(nm)}</div><div class="why">${esc(why)}${also(nm)} · ${rests(r)}</div>
-      <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || (v.fresh ? '' : `<div class="why">${v.plan.length ? 'Nothing beneath your plan: the chat covers this goal’s basics in ' + esc(sub.name) + '.' : 'Nothing left: this goal’s basics in ' + esc(sub.name) + ' are covered.'}</div>`)}
-    ${v.fp.length ? `<div class="btns" style="margin-top:8px"><button class="btn primary" data-test="fp">Test first principles</button><button class="btn" data-learn="fp">Learn first principles</button></div>` : ''}
-    <div class="sec"><span class="kicker">Next</span><span class="pill" style="color:#E2B65A;border-color:#6B5526">widens the goal</span></div>
-    ${v.next.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}${tags(nm)}</div><div class="why">${esc(why)}${also(nm)} · ${rests(r)}</div>
+    ${v.plan.length ? `<div class="row" style="margin-top:10px"><div class="why" style="color:var(--ink-2)">${v.plan.length} more in ${esc(sub.name)} coming up in your chat: ${v.plan.map(esc).join(', ')}.</div><div class="acts"><button data-chat="${esc(v.plan[0])}">Go to chat</button></div></div>` : ''}
+    <div class="sec"><span class="kicker">Next</span><span class="pill" style="color:#E2B65A;border-color:#6B5526">one step past the goal</span></div>
+    ${v.next.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}${tags(nm)}</div><div class="why">${esc(why)}${also(nm)}</div>
       <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing next here for now.</div>'}
     ${v.next.length ? `<div class="btns" style="margin-top:8px"><button class="btn primary" data-test="next">Test next</button><button class="btn" data-learn="next">Learn next</button></div>` : ''}
-    ${toLearn.length ? '<div class="fine">Test asks one question on each concept in its group. Checking uses a little of your Claude Code usage.</div>' : ''}
+    ${toLearn.length ? '<div class="fine">Test asks one question on each next concept. Checking uses a little of your Claude Code usage.</div>' : ''}
     ${v.removed.length ? `<div class="sec"><span class="kicker">Removed from this goal</span></div>
       ${v.removed.map((nm) => `<div class="row"><div class="name" style="color:var(--muted);font-weight:400">${esc(nm)}</div><div class="acts"><button data-back="${esc(nm)}">Put back</button></div></div>`).join('')}` : ''}
   `;
@@ -554,7 +659,7 @@ function crumbs() {
   else { h += ` › ` + (S.planet ? `<a data-go="goal">${esc(g.short)}</a> › <b>${esc(SUBJECTS[S.planet].name)}</b>` : `<b>${esc(g.short)}</b>`); }
   $('crumbs').innerHTML = h;
   $('crumbs').querySelectorAll('[data-go]').forEach((a) => (a.onclick = (e) => { e.stopPropagation(); a.dataset.go === 'all' ? home() : closePlanet(); }));
-  $('hint').textContent = !S.focus ? 'Click a galaxy to see its subjects. Hover one to read its concepts.' : !S.planet ? 'Each planet is a subject this goal rests on. Bigger means you know more of it. Hover to pause, click to open.' : 'Hover a concept to find it in the card. Escape steps back.';
+  $('hint').textContent = !S.focus ? 'Click a galaxy to see its subjects. Hover one to read its concepts.' : !S.planet ? 'Each planet is a subject of this goal; the closest holds most of its lessons. Bigger means you know more of it. Hover to pause, click to open.' : 'Hover a concept to find it in the card. Escape steps back.';
   $('hint').style.opacity = S.planet ? 0 : 1; $('hint').style.transition = 'opacity .6s';
   clearTimeout(crumbs.t); if (S.focus && !S.planet) crumbs.t = setTimeout(() => ($('hint').style.opacity = 0), 5000);
   $('legend').style.display = S.planet ? 'flex' : 'none';

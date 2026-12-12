@@ -1,0 +1,162 @@
+{
+ "goals": [
+  {
+   "chat": "neural-networks",
+   "next": [
+    {
+     "name": "Stochastic gradient descent",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent: faster training using small random batches of data",
+     "buildsOn": [
+      "n_03"
+     ]
+    },
+    {
+     "name": "Regularization",
+     "subject": "Machine learning",
+     "why": "builds on your Overfitting: ways to keep a model from memorising its training data",
+     "buildsOn": [
+      "n_06"
+     ]
+    },
+    {
+     "name": "Vanishing gradients",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation and Chain rule: why gradients shrink in deep networks and stall learning",
+     "buildsOn": [
+      "n_05",
+      "n_18"
+     ]
+    },
+    {
+     "name": "Optimizers",
+     "subject": "Deep learning",
+     "why": "builds on your Gradient descent and Learning rate: smarter step rules like momentum and Adam",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Cross-entropy loss",
+     "subject": "Machine learning",
+     "why": "builds on your Loss function: the standard loss for classifying and for predicting tokens",
+     "buildsOn": [
+      "n_01"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "how-llms-work",
+   "next": [
+    {
+     "name": "Transformer architecture",
+     "subject": "Deep learning",
+     "why": "builds on your Attention and Embeddings: how attention is stacked into the full model behind LLMs",
+     "buildsOn": [
+      "n_09",
+      "n_08"
+     ]
+    },
+    {
+     "name": "Cross-entropy loss",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Loss function: how the model's guesses are scored during training",
+     "buildsOn": [
+      "n_10",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Fine-tuning",
+     "subject": "Deep learning",
+     "why": "builds on your Next-token prediction: adapting a pretrained model to follow instructions or a task",
+     "buildsOn": [
+      "n_10",
+      "n_13"
+     ]
+    },
+    {
+     "name": "Retrieval-augmented generation",
+     "subject": "Language and text",
+     "why": "builds on your Context window and Training cutoff: feeding in fresh documents the model never saw",
+     "buildsOn": [
+      "n_12",
+      "n_13"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "calculus-basics",
+   "next": [
+    {
+     "name": "Partial derivatives",
+     "subject": "Math",
+     "why": "builds on your Derivative: how a function changes when you nudge just one of many inputs",
+     "buildsOn": [
+      "n_17"
+     ]
+    },
+    {
+     "name": "Integrals",
+     "subject": "Math",
+     "why": "builds on your Derivative and Limit: the reverse of differentiation, adding up tiny pieces",
+     "buildsOn": [
+      "n_17",
+      "n_16"
+     ]
+    },
+    {
+     "name": "Second derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative: how the slope itself changes, revealing curvature",
+     "buildsOn": [
+      "n_17"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "car-engines",
+   "next": [
+    {
+     "name": "Turbocharging",
+     "subject": "Mechanics",
+     "why": "builds on your Compression ratio and Combustion: forcing in more air for more power",
+     "buildsOn": [
+      "n_21",
+      "n_20"
+     ]
+    },
+    {
+     "name": "Power",
+     "subject": "Physics",
+     "why": "builds on your Torque: power is torque times rotation speed",
+     "buildsOn": [
+      "n_23"
+     ]
+    },
+    {
+     "name": "Diesel engine",
+     "subject": "Mechanics",
+     "why": "builds on your Four-stroke cycle and Compression ratio: ignition by compression alone",
+     "buildsOn": [
+      "n_19",
+      "n_21"
+     ]
+    },
+    {
+     "name": "Gearbox",
+     "subject": "Mechanics",
+     "why": "builds on your Torque and Crankshaft: trading speed for turning force at the wheels",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+ "goals": [
+  {
+   "chat": "neural-networks",
+   "next": [
+    {
+     "name": "Regularization",
+     "subject": "Machine learning",
+     "why": "builds on your Overfitting and Loss function: penalties that keep a model from memorising",
+     "buildsOn": [
+      "n_06",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Stochastic gradient descent",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent: faster steps taken on small batches of examples instead of all of them",
+     "buildsOn": [
+      "n_03",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Momentum and Adam optimizer",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent and Learning rate: steps that adapt and settle faster",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Vanishing gradients",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation and Chain rule: why deep networks can stop learning in early layers",
+     "buildsOn": [
+      "n_05",
+      "n_18"
+     ]
+    },
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative and Gradient: the slope along one weight while holding the others still",
+     "buildsOn": [
+      "n_17",
+      "n_02"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "how-llms-work",
+   "next": [
+    {
+     "name": "Positional encoding",
+     "subject": "Deep learning",
+     "why": "builds on your Embeddings and Attention: how the model knows the order of tokens",
+     "buildsOn": [
+      "n_08",
+      "n_09"
+     ]
+    },
+    {
+     "name": "Fine-tuning",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction: further training that turns a raw predictor into an assistant",
+     "buildsOn": [
+      "n_10"
+     ]
+    },
+    {
+     "name": "Reinforcement learning from human feedback",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction: training a model toward answers people prefer",
+     "buildsOn": [
+      "n_10"
+     ]
+    },
+    {
+     "name": "Top-p sampling",
+     "subject": "Probability",
+     "why": "builds on your Sampling and temperature: drawing only from the most likely tokens",
+     "buildsOn": [
+      "n_11"
+     ]
+    },
+    {
+     "name": "Hallucination",
+     "subject": "Language and text",
+     "why": "builds on your Next-token prediction and Training cutoff: why models state fluent things that are false",
+     "buildsOn": [
+      "n_10",
+      "n_13"
+     ]
+    },
+    {
+     "name": "Retrieval-augmented generation",
+     "subject": "Language and text",
+     "why": "builds on your Context window, Embeddings and Training cutoff: feeding fresh documents into the prompt",
+     "buildsOn": [
+      "n_12",
+      "n_08",
+      "n_13"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "calculus-basics",
+   "next": [
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative: slopes of functions with many inputs",
+     "buildsOn": [
+      "n_17",
+      "n_14"
+     ]
+    },
+    {
+     "name": "Second derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative: how the slope itself changes, telling curves from straight lines",
+     "buildsOn": [
+      "n_17"
+     ]
+    },
+    {
+     "name": "Integral",
+     "subject": "Math",
+     "why": "builds on your Limit and Derivative: adding up tiny pieces, the reverse of a derivative",
+     "buildsOn": [
+      "n_16",
+      "n_17"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "car-engines",
+   "next": [
+    {
+     "name": "Horsepower",
+     "subject": "Physics",
+     "why": "builds on your Torque and Crankshaft: torque times engine speed gives power",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Transmission",
+     "subject": "Mechanics",
+     "why": "builds on your Torque and Crankshaft: gears that trade engine speed for turning force at the wheels",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Turbocharger",
+     "subject": "Mechanics",
+     "why": "builds on your Four-stroke cycle and Compression ratio: forcing more air in for more power",
+     "buildsOn": [
+      "n_19",
+      "n_21"
+     ]
+    },
+    {
+     "name": "Engine knock",
+     "subject": "Chemistry",
+     "why": "builds on your Combustion and Compression ratio: why squeezing too hard makes fuel ignite early",
+     "buildsOn": [
+      "n_20",
+      "n_21"
+     ]
+    }
+   ]
+  }
+ ]
+}
