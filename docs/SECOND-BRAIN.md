@@ -11,9 +11,10 @@
   - **Known** (solid dots): what you know in this subject, each marked with the goal it came from.
   - **First principles** (dashed dots): what this goal rests on in this subject that you haven't learned, down to what you know, basics first.
   - **Next** (glowing moons just outside the planet): a few medium steps that build on what you know and widen the goal a little. Not a whole new field: one step out, usually 1 to 3 per planet.
+- **First principles vs Next.** First principles are *below* the goal: what it rests on, so you need them to reach it. Next concepts are *one step past* it: not required, but they build on what you know and widen the goal a little.
 - **The card beside it** lists the three groups. Every concept has **Remove from this goal**, and the ones to learn also have **I know this**. **Test all** asks one question on each concept to learn; each one you pass becomes known and the planet grows. **Learn all** fills in New goal with them, as in v0.7. Removed concepts sit at the bottom with **Put back**.
 
-**A running example.** You learned calculus basics in one chat and how neural networks learn in another. Open *Neural networks*: Math is the biggest planet, because you know six Math concepts (Gradient from this chat, five from *Calculus basics*). Open Math: Partial derivative, Minimum of a function and Vectors and matrices are its first principles; Curvature (second derivative) glows as next. Test all, pass all four, and Math grows to ten.
+**A running example.** You learned calculus basics in one chat and how neural networks learn in another. Open *Neural networks*: Math is the biggest planet, because you know six Math concepts (Gradient from this chat, five from *Calculus basics*). Open Math: Partial derivative, Minimum of a function and Vectors and matrices are its first principles; Curvature (second derivative) glows as next. Test all, pass all four, and Math grows to ten. Fail one and it stays where it was, ready for Learn all.
 
 ## Decisions (owner, 2026-12-12)
 
@@ -24,6 +25,8 @@
 5. The side card has **Remove from this goal** for any concept. It hides the concept for this goal only; it stays known, and stays in your other goals.
 6. **One planet per subject**, shared by every galaxy that needs it: known concepts are the same everywhere and a concept is never counted twice. First principles and Next are worked out per goal, so the same planet shows different ones in different galaxies.
 7. Related galaxies sit close, joined by faint bridges where one goal's idea rests on another's (v0.7 decision 7, kept).
+8. **Second Brain is dark space:** a black, starry background with glowing galaxies and planets. This replaces v0.7 decision 9 (blend with the app's light page); the whole app's UI is being redesigned next, so the rest of the app is left as it is for now.
+9. **Test all tests every concept to learn,** first principles and next together. A pass makes it known and the planet grows; a miss stays where it was (first principle or next), and **Learn all** fills in a new goal with what's left.
 
 ## What changes from v0.7
 
@@ -43,12 +46,7 @@ Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, G
 - **Needs** gains one field per need: `kind`, either `first-principle` or `next`. The prompt asks for next concepts that build on what the learner knows, serve the goal, and stay one step out, at most three per subject per goal. It keeps last time's needs steady, as today.
 - **Removed from this goal** is saved per goal and subject (`goal|subject|concept`), and the app filters it out of that goal's view only. v0.7's Not for me entries load as removed from every goal, so nothing comes back after upgrading.
 - **Planet size** is counted by the app: the number of ideas whose subject is that planet, across all goals. Removing a concept from a goal hides it there but doesn't shrink the planet, because you still know it.
-- **Drawing:** the same SVG and animation loop as v0.7, with no new dependency. Galaxies are seeded spirals of dots in the goal's colour on the app's light page (v0.7 decision 9).
-
-## Open for the owner
-
-- **Light or dark space?** The mockup keeps the app's light page, as v0.7 decision 9 asked. A dark starfield fits "galaxy" better but breaks from the rest of the app.
-- **What Test all covers:** the mockup tests First principles and Next together. Should Next be tested only after its first principles are known?
+- **Drawing:** the same SVG and animation loop as v0.7, with no new dependency. Galaxies are seeded spirals of dots in the goal's colour, on a dark starfield used only inside Second Brain (decision 8).
 
 ---
 

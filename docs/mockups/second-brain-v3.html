@@ -31,7 +31,16 @@
   aside .kicker { color: var(--muted); margin: 18px 10px 6px; }
 
   main { flex: 1; position: relative; overflow: hidden;
-    background: var(--page) radial-gradient(circle, #E9E3D6 1px, transparent 1.2px) 0 0 / 22px 22px; }
+    --page: #07080D; --surface: #12131A; --box: #171923; --box-line: #262938; --ink: #ECE8DF; --ink-2: #CFCAC0;
+    --muted: #8C8A96; --placeholder: #5E5C68; --line: #23252F; --line-strong: #363A4E; --accent: #E58D64; --ok: #84B894;
+    color: var(--ink);
+    background:
+      radial-gradient(1px 1px at 13% 22%, #fff9 50%, transparent 51%), radial-gradient(1px 1px at 71% 14%, #fff8 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 38% 81%, #fffa 50%, transparent 51%), radial-gradient(1px 1px at 88% 63%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 56% 46%, #fff6 50%, transparent 51%), radial-gradient(1.5px 1.5px at 24% 58%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 93% 90%, #fff7 50%, transparent 51%), radial-gradient(1px 1px at 6% 92%, #fff6 50%, transparent 51%),
+      radial-gradient(ellipse 60% 45% at 30% 30%, #1B1830 0%, transparent 70%), radial-gradient(ellipse 55% 40% at 80% 75%, #10202A 0%, transparent 70%),
+      radial-gradient(circle, #ffffff14 0.8px, transparent 1px) 0 0 / 34px 34px, var(--page); }
   svg#map { width: 100%; height: 100%; display: block; }
 
   .label { font: 21px 'Instrument Serif', serif; fill: var(--ink); paint-order: stroke; stroke: var(--page); stroke-width: 5px; pointer-events: none; }
@@ -45,7 +54,7 @@
   .cdot { cursor: default; }
   .cdot.hi circle.d { stroke: var(--ink); stroke-width: 2.2; }
 
-  .float { position: absolute; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(60,50,30,.06); backdrop-filter: blur(6px); }
+  .float { position: absolute; background: rgba(18,19,26,.86); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.4); backdrop-filter: blur(6px); }
   .crumbs { left: 20px; top: 18px; padding: 9px 14px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
   .crumbs a { color: var(--ink-2); cursor: pointer; text-decoration: none; }
   .crumbs a:hover { color: var(--accent); }
@@ -100,9 +109,9 @@
   </svg>
   <div class="float crumbs" id="crumbs"></div>
   <div class="float legend" id="legend" style="display:none">
-    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#33302B"/></svg>Known</span>
-    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#33302B" stroke-dasharray="2 2"/></svg>First principle to learn</span>
-    <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#C49A3A" opacity=".25"/><circle cx="7" cy="7" r="3.5" fill="#fff" stroke="#C49A3A" stroke-width="1.6"/></svg>Next</span>
+    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#ECE8DF"/></svg>Known</span>
+    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#07080D" stroke="#CFCAC0" stroke-dasharray="2 2"/></svg>First principle to learn</span>
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#E2B65A" opacity=".35"/><circle cx="7" cy="7" r="3.5" fill="#07080D" stroke="#E2B65A" stroke-width="1.6"/></svg>Next</span>
   </div>
   <div class="float hint" id="hint"></div>
   <div class="note" id="note">Mockup with made-up data. Nothing calls a model: in Test all, any answer of six words or more passes.</div>
@@ -187,6 +196,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const goal = (id) => GOALS.find((g) => g.id === id);
 const rkey = (g, s, n) => `${g}|${s}|${n}`;
 function rng(seed) { let x = seed; return () => (x = (x * 16807) % 2147483647) / 2147483647; }
+function lighten(hex, t) { const n = parseInt(hex.slice(1), 16), m = (v) => Math.round(v + (255 - v) * t); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`; }
 function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 
 const knownIn = (subject) => LEARNED.filter((c) => c.subject === subject);
@@ -212,8 +222,8 @@ const planetR = (sid) => 15 + 7.5 * Math.sqrt(knownIn(sid).length); // bigger = 
 const defs = $('defs');
 GOALS.forEach((g) => {
   const gr = el('radialGradient', { id: 'core-' + g.id }, defs);
-  el('stop', { offset: '0', 'stop-color': g.color, 'stop-opacity': '.55' }, gr);
-  el('stop', { offset: '.45', 'stop-color': g.color, 'stop-opacity': '.16' }, gr);
+  el('stop', { offset: '0', 'stop-color': lighten(g.color, .25), 'stop-opacity': '.7' }, gr);
+  el('stop', { offset: '.45', 'stop-color': g.color, 'stop-opacity': '.2' }, gr);
   el('stop', { offset: '1', 'stop-color': g.color, 'stop-opacity': '0' }, gr);
 });
 Object.entries(SUBJECTS).forEach(([id, s]) => {
@@ -222,9 +232,9 @@ Object.entries(SUBJECTS).forEach(([id, s]) => {
   el('stop', { offset: '.35', 'stop-color': s.color, 'stop-opacity': '.55' }, gr);
   el('stop', { offset: '1', 'stop-color': s.color, 'stop-opacity': '.95' }, gr);
   const big = el('radialGradient', { id: 'big-' + id, cx: '.38', cy: '.34', r: '.85' }, defs);
-  el('stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '1' }, big);
-  el('stop', { offset: '.6', 'stop-color': s.color, 'stop-opacity': '.13' }, big);
-  el('stop', { offset: '1', 'stop-color': s.color, 'stop-opacity': '.3' }, big);
+  el('stop', { offset: '0', 'stop-color': lighten(s.color, .5), 'stop-opacity': '.45' }, big);
+  el('stop', { offset: '.6', 'stop-color': s.color, 'stop-opacity': '.28' }, big);
+  el('stop', { offset: '1', 'stop-color': s.color, 'stop-opacity': '.55' }, big);
 });
 const glow = el('filter', { id: 'glow', x: '-1', y: '-1', width: '3', height: '3' }, defs);
 el('feGaussianBlur', { stdDeviation: '3' }, glow);
@@ -242,12 +252,12 @@ function buildGalaxies() {
     const rand = rng(gi * 977 + 13);
     for (let i = 0; i < 170; i++) {
       const arm = i % 2, t = Math.pow(rand(), .8), r = 6 + t * R, th = arm * Math.PI + t * 3.4 + (rand() - .5) * .7;
-      el('circle', { cx: r * Math.cos(th), cy: r * Math.sin(th), r: .5 + rand() * 1.3, fill: g.color, opacity: (.25 + rand() * .5) * (1 - t * .5) }, spin);
+      el('circle', { cx: r * Math.cos(th), cy: r * Math.sin(th), r: .5 + rand() * 1.3, fill: lighten(g.color, .2), opacity: (.25 + rand() * .5) * (1 - t * .5) }, spin);
     }
     el('circle', { r: 5, fill: '#fff', opacity: .9 }, spin);
     const stars = concepts.map((c, k) => {
       const t = (k + 1) / (concepts.length + 1), arm = k % 2, r = 14 + t * R * .88, th = arm * Math.PI + t * 3.4;
-      el('circle', { cx: r * Math.cos(th), cy: r * Math.sin(th), r: 3.6, fill: g.color, stroke: '#fff', 'stroke-width': 1.5 }, spin);
+      el('circle', { cx: r * Math.cos(th), cy: r * Math.sin(th), r: 3.6, fill: lighten(g.color, .3), stroke: '#fff', 'stroke-width': 1.5 }, spin);
       return { r, th, c };
     });
     const clabels = el('g', { class: 'clabels' }, root);
@@ -373,7 +383,7 @@ function buildZoom() {
   const sid = S.planet, v = view(S.focus, sid), col = SUBJECTS[sid].color;
   const g = el('g', {}, z);
   const halo = el('circle', { fill: col, opacity: .08 }, g);
-  const under = el('circle', { fill: '#FFFEFB' }, g);
+  const under = el('circle', { fill: '#07080D' }, g);
   const body = el('circle', { fill: `url(#big-${sid})`, stroke: col, 'stroke-opacity': .5 }, g);
   const ring = el('circle', { fill: 'none', stroke: col, 'stroke-opacity': .35, 'stroke-dasharray': '2 6' }, g);
   const title = el('text', { class: 'label', 'text-anchor': 'middle', style: 'font-size:30px' }, g); title.textContent = SUBJECTS[sid].name;
@@ -381,14 +391,14 @@ function buildZoom() {
   const add = (name, kind, color, idx, n) => {
     const d = el('g', { class: 'cdot', 'data-name': name }, g);
     let shape;
-    if (kind === 'next') { el('circle', { r: 11, fill: '#C49A3A', opacity: .22, filter: 'url(#glow)' }, d); shape = el('circle', { class: 'd', r: 5.5, fill: '#fff', stroke: '#C49A3A', 'stroke-width': 1.8 }, d); }
-    else if (kind === 'fp') shape = el('circle', { class: 'd', r: 6, fill: '#fff', stroke: 'var(--ink-2)', 'stroke-dasharray': '2.5 2.5', 'stroke-width': 1.3 }, d);
-    else shape = el('circle', { class: 'd', r: 6.5, fill: color, stroke: '#fff', 'stroke-width': 1.5 }, d);
+    if (kind === 'next') { el('circle', { r: 11, fill: '#E2B65A', opacity: .45, filter: 'url(#glow)' }, d); shape = el('circle', { class: 'd', r: 5.5, fill: '#07080D', stroke: '#E2B65A', 'stroke-width': 1.8 }, d); }
+    else if (kind === 'fp') shape = el('circle', { class: 'd', r: 6, fill: '#07080D', stroke: '#CFCAC0', 'stroke-dasharray': '2.5 2.5', 'stroke-width': 1.3 }, d);
+    else shape = el('circle', { class: 'd', r: 6.5, fill: color, stroke: '#07080D', 'stroke-width': 1.5 }, d);
     const t = el('text', { class: 'tiny', 'text-anchor': 'middle', y: -11 }, d); t.textContent = name;
     d.addEventListener('mouseenter', () => hi(name, true)); d.addEventListener('mouseleave', () => hi(name, false));
     dots.push({ d, kind, idx, n });
   };
-  v.known.forEach((c, i) => add(c.name, 'known', c.how === 'taught' ? goal(c.goal).color : '#33302B', i, v.known.length));
+  v.known.forEach((c, i) => add(c.name, 'known', c.how === 'taught' ? lighten(goal(c.goal).color, .3) : '#ECE8DF', i, v.known.length));
   v.fp.forEach(([n], i) => add(n, 'fp', null, i, v.fp.length));
   v.next.forEach(([n], i) => add(n, 'next', null, i, v.next.length));
   Z = { g, halo, under, body, ring, title, dots };
@@ -435,12 +445,12 @@ function card() {
     <div class="counts">${v.known.length} known · ${v.fp.length} first principles · ${v.next.length} next</div>
     <div class="explain">You know ${n} concept${n === 1 ? '' : 's'} in ${esc(sub.name)} across all your goals; the planet grows with each one. First principles and Next are for this goal only.</div>
     <div class="sec"><span class="kicker">Known</span></div>
-    ${v.known.map((k) => `<div class="row" data-name="${esc(k.name)}"><div class="name"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${k.how === 'taught' ? goal(k.goal).color : 'var(--ink-2)'}"></span>${esc(k.name)}</div>
+    ${v.known.map((k) => `<div class="row" data-name="${esc(k.name)}"><div class="name"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${k.how === 'taught' ? lighten(goal(k.goal).color, .3) : 'var(--ink-2)'}"></span>${esc(k.name)}</div>
       <div class="why">${from(k)}</div><div class="acts"><button data-rm="${esc(k.name)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing yet.</div>'}
     <div class="sec"><span class="kicker">First principles</span><span class="pill">to learn</span></div>
     ${v.fp.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}</div><div class="why">${esc(why)} · ${rests(r)}</div>
       <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing left: this goal’s basics in ' + esc(sub.name) + ' are covered.</div>'}
-    <div class="sec"><span class="kicker">Next</span><span class="pill" style="color:#9A7424;border-color:#E2CC95">widens the goal</span></div>
+    <div class="sec"><span class="kicker">Next</span><span class="pill" style="color:#E2B65A;border-color:#6B5526">widens the goal</span></div>
     ${v.next.map(([nm, why, r]) => `<div class="row" data-name="${esc(nm)}"><div class="name">${esc(nm)}</div><div class="why">${esc(why)} · ${rests(r)}</div>
       <div class="acts"><button data-knew="${esc(nm)}">I know this</button><button data-rm="${esc(nm)}">Remove from this goal</button></div></div>`).join('') || '<div class="why">Nothing next here for now.</div>'}
     <div class="btns"><button class="btn primary" id="testAll" ${toLearn.length ? '' : 'disabled'}>Test all</button><button class="btn" id="learnAll" ${toLearn.length ? '' : 'disabled'}>Learn all</button></div>
