@@ -271,9 +271,21 @@ textarea::placeholder { color: var(--placeholder); }
 /* Second Brain (v0.7, DESIGN.md screen 8): on the app's own page, with a faint dot grid. A soft cloud in
    each goal's colour holds what it taught; dashed clouds hold what the goal in focus still needs. Controls
    float over the map in the app's white cards. Motion after Obsidian's graph view (drift, drag, hover). */
-.brain { overflow: hidden; background: var(--page) radial-gradient(circle, #E9E3D6 1px, transparent 1.2px) 0 0 / 22px 22px; }
+.brain { overflow: hidden; color-scheme: dark;
+  /* Dark space, inside Second Brain only (v0.8 decision 8): the app's colours, night versions. */
+  --page: #06070A; --surface: rgb(18 20 27 / .82); --bubble: rgb(255 255 255 / .07); --ink: #ECE8DF; --ink-2: #CFCAC0; --muted: #8E8A82;
+  --placeholder: #6E6A63; --line: rgb(255 255 255 / .1); --line-strong: rgb(255 255 255 / .16); --box: rgb(255 255 255 / .05); --box-line: rgb(255 255 255 / .1);
+  --accent: #E8A27C; --ok: #8FC7A4;
+  color: var(--ink);
+  background: radial-gradient(1px 1px at 12% 18%, #fff9 50%, transparent), radial-gradient(1px 1px at 78% 12%, #fff7 50%, transparent),
+    radial-gradient(1.5px 1.5px at 64% 34%, #fffa 50%, transparent), radial-gradient(1px 1px at 30% 62%, #fff6 50%, transparent),
+    radial-gradient(1px 1px at 88% 58%, #fff8 50%, transparent), radial-gradient(1px 1px at 46% 8%, #fff7 50%, transparent),
+    radial-gradient(1px 1px at 6% 80%, #fff6 50%, transparent), radial-gradient(1.5px 1.5px at 94% 84%, #fff9 50%, transparent),
+    radial-gradient(1px 1px at 55% 72%, #fff5 50%, transparent), radial-gradient(1px 1px at 22% 40%, #fff7 50%, transparent),
+    radial-gradient(1px 1px at 38% 90%, #fff6 50%, transparent), radial-gradient(1px 1px at 70% 46%, #fff5 50%, transparent),
+    radial-gradient(ellipse at 70% 30%, #10131c 0%, transparent 60%), #06070A; }
 .brain > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
-.brain .float { background: var(--surface); border: .5px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgb(40 30 10 / .07); }
+.brain .float { background: var(--surface); border: .5px solid var(--line); border-radius: 14px; box-shadow: 0 10px 40px rgb(0 0 0 / .4); backdrop-filter: blur(18px); }
 .brain .side { position: absolute; left: 20px; top: 44px; width: 330px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
 .brain .side .row, .brain .card .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .brain .search { display: flex; align-items: center; gap: 9px; padding: 0 12px; height: 40px; color: var(--muted); }
@@ -331,31 +343,48 @@ textarea::placeholder { color: var(--placeholder); }
 .brain .empty h1 { font: 400 40px/1.1 var(--display); margin: 0 0 10px; }
 .brain .empty h1 i { color: var(--muted); }
 .brain .empty p { color: var(--muted); margin: 0; }
-/* The map */
-.brain .cloud { cursor: pointer; transition: opacity .5s ease; }
-.brain .cloud path { stroke-width: 1.2; }
-.brain .cloud.need path { stroke-dasharray: 5 5; }
-.brain .cloud-name { font: 21px var(--display); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--page); stroke-width: 4px; pointer-events: none; }
-.brain .cloud-sub { font: 500 11px var(--ui); fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--page); stroke-width: 4px; pointer-events: none; }
-.brain .need-name { font: 600 10.5px var(--ui); letter-spacing: .1em; text-transform: uppercase; fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--page); stroke-width: 4px; pointer-events: none; }
-.brain .edge { stroke: var(--muted); stroke-opacity: .55; stroke-width: 1.1; fill: none; transition: stroke-opacity .25s, opacity .5s; }
-.brain .edge.cross { stroke: var(--ink-2); stroke-opacity: .5; stroke-width: 1.3; }
-.brain .edge.need { stroke-dasharray: 3 4; stroke-opacity: .45; }
-.brain .node { cursor: grab; transition: opacity .35s; outline: none; }
-.brain .node .dot { fill: var(--ink); stroke: var(--page); stroke-width: 2px; transition: r .2s; }
-.brain .node .ring { r: 0; fill: none; stroke: var(--ink); stroke-width: 1px; }
-.brain .node.shared .ring { r: 8.5px; }
-.brain .node.missing .dot { fill: var(--page); stroke: var(--muted); stroke-width: 1.4px; stroke-dasharray: 2.5 2.5; }
-.brain .node text { font: 500 11px var(--ui); fill: var(--ink-2); text-anchor: middle; paint-order: stroke; stroke: var(--page); stroke-width: 4px; pointer-events: none; }
-.brain .node.missing text { fill: var(--muted); }
-.brain .node:hover .dot, .brain .node:focus-visible .dot { r: 7px; }
-.brain .dim { opacity: .18; }
+/* Galaxies and planets */
+.brain .bridge { stroke: #fff; stroke-opacity: .12; stroke-width: 1; stroke-dasharray: 2 6; transition: opacity .6s; }
+.brain .galaxy { cursor: pointer; transition: opacity .7s ease, transform .9s cubic-bezier(.6,0,.2,1); outline: none; }
+.brain .galaxy .halo { opacity: .1; filter: blur(14px); }
+.brain .galaxy .core { pointer-events: none; }
+.brain .galaxy .star circle { fill: #fff; opacity: .85; }
+.brain .galaxy .star.shared circle { fill: #ffe2c4; opacity: 1; }
+.brain .galaxy .star text { font: 500 10px var(--ui); fill: var(--ink); text-anchor: middle; opacity: 0; pointer-events: none; paint-order: stroke; stroke: #06070A; stroke-width: 3px; transition: opacity .2s; }
+.brain .galaxy .star:hover text { opacity: 1; }
+.brain .galaxy:hover .halo, .brain .galaxy:focus-visible .halo { opacity: .2; }
+.brain .galaxy.sun .star text { display: none; }
+.brain .galaxy-name { font: 22px var(--display); fill: var(--ink); text-anchor: middle; pointer-events: none; }
+.brain .galaxy-sub { font: 500 11px var(--ui); fill: var(--muted); text-anchor: middle; pointer-events: none; }
+.brain .planet { cursor: pointer; outline: none; transition: opacity .6s ease; }
+.brain .planet .atmo { fill: none; stroke-width: 3; stroke-opacity: .35; filter: blur(2px); }
+.brain .planet .ring { fill: none; stroke: #ffd9b0; stroke-opacity: .5; stroke-width: .8; stroke-dasharray: 2 3; }
+.brain .planet:hover .atmo, .brain .planet:focus-visible .atmo { stroke-opacity: .7; }
+.brain .planet-name { font: 500 11.5px var(--ui); fill: var(--ink); text-anchor: middle; pointer-events: none; }
+.brain .planet-sub { font: 500 10px var(--ui); fill: var(--muted); text-anchor: middle; pointer-events: none; }
+.brain .planet.open .planet-name, .brain .planet.open .planet-sub { display: none; }
+.brain .planet .known circle { fill: #fff; opacity: .9; cursor: pointer; }
+.brain .planet .moon .glow { filter: drop-shadow(0 0 2px #ffb27a); }
+.brain .planet .moon .shared { fill: none; stroke: #ffd9b0; stroke-width: .5; }
+.brain .planet .moon text { font: 500 3.2px var(--ui); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: #06070A; stroke-width: .8px; }
+.brain .card .subject { margin-top: 14px; }
+.brain .planet-link { display: flex; align-items: center; gap: 9px; width: 100%; border: 0; background: none; padding: 6px 0; text-align: left; font-size: 13.5px; color: var(--ink); }
+.brain .planet-link .soft { margin-left: auto; font-size: 12px; }
+.brain .planet-link:hover { color: var(--accent); }
+.brain .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.brain .chips button { border: .5px solid var(--line-strong); background: var(--bubble); color: var(--ink-2); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.brain .chips button:hover { color: var(--ink); border-color: var(--muted); }
+.brain .card .next { color: #FFD3AE; }
+.brain .card .helps { margin-left: 8px; font: 500 10.5px var(--ui); color: #FFD3AE; border: .5px solid #FFD3AE66; border-radius: 999px; padding: 1px 7px; }
+.brain .link.plain { text-decoration: none; text-align: left; }
+.brain .shared h4 { font: 600 10.5px/1.4 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.brain .hollow { border-color: #FFD3AE; }
 .brain .gone { opacity: 0 !important; pointer-events: none; }
 @keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
-.brain .arrive { animation: arrive .6s ease both; }
+.brain .arrive { animation: arrive .8s ease both; }
 @media (prefers-reduced-motion: reduce) { .brain *, .brain *::before { animation: none !important; transition: none !important; } }
 /* View .md: the note's Markdown in a sheet, with Copy. */
-.sheet-back { position: absolute; inset: 0; z-index: 5; background: rgb(255 254 251 / .7); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; }
+.sheet-back { position: absolute; inset: 0; z-index: 5; background: color-mix(in srgb, var(--page) 70%, transparent); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; }
 .sheet { position: relative; width: min(640px, calc(100% - 60px)); max-height: calc(100% - 80px); display: flex; flex-direction: column;
   background: var(--surface); border: .5px solid var(--line); border-radius: 12px; box-shadow: 0 12px 40px rgb(40 30 10 / .12); }
 .sheet header { display: flex; align-items: center; gap: 10px; padding: 12px 44px 12px 16px; border-bottom: .5px solid var(--line); font-size: 13px; color: var(--muted); }

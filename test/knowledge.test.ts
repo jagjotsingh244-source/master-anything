@@ -1,4 +1,4 @@
-// Goal rename and delete, the plan's evidence from the probe, and Second Brain (v0.7, on
+// Goal rename and delete, the plan's evidence from the probe, and Second Brain (v0.8, on
 // learnharness's mechanism; docs/SECOND-BRAIN.md). Its calls use the fake CLI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMessage, createGoal, listGoals, openGoal, renameGoal, saveGoal } from '../src/main/storage/index.ts';
 import { evidence, parsePlan } from '../src/main/plan/index.ts';
-import { forget, idle, know, knowledge, markdown, merge, notForMe, parseFound, removeGoal, simplify, type Store, test as testMe, update } from '../src/main/knowledge/index.ts';
+import { forget, idle, know, knowledge, markdown, merge, parseFound, remove, removeGoal, simplify, type Store, test as testMe, update } from '../src/main/knowledge/index.ts';
 import { fakeCli } from './fake.ts';
 
 const fake = fakeCli();
@@ -102,14 +102,14 @@ test('merge: new ideas get ids, chain ends resolve or drop, and a redundant chai
 const none = JSON.stringify({ goals: [] });
 const brainCtx = (r: string) => ({ root: r, cli: 'claude' as const, prompts });
 
-test("update: nothing runs after a lesson; Update reads the lesson with the learner's replies, keeps their notes, joins goals, then works out the needs once", async () => {
+test("update: nothing runs after a lesson; Update reads the lesson with the learner's replies, keeps their notes, joins goals, then works out what's next once", async () => {
   const r = root();
   const a = taught(r, 'Understand how LLMs work', llm, ['A token is a piece of a word.', 'Right. ```explore\n<script>big()</script>\n``` Tokens fill the context window.']);
   assert.equal(knowledge(r).pending, 1, 'the known concept and the skipped one were never taught');
   fake.replies({ extract: JSON.stringify({ ideas: [{ id: 'p1', name: 'Token', statement: 'An LLM reads text as tokens, pieces of words.', blob: 'Machine learning',
       inYourWords: 'Text gets cut into tokens before the model sees it.', atFirst: 'Thought a token was a whole word; it is often a piece of one.' },
     { id: 'p2', name: 'Context window', statement: 'A model attends to a fixed number of tokens at once.', blob: 'Machine learning', inYourWords: '' }],
-    chains: [{ premises: ['p1'], conclusion: 'p2' }] }), needs: none });
+    chains: [{ premises: ['p1'], conclusion: 'p2' }] }), next: none });
   fake.reset();
   const changes: string[] = [];
   update(brainCtx(r), () => changes.push(knowledge(r).adding ?? 'done'));
@@ -117,11 +117,11 @@ test("update: nothing runs after a lesson; Update reads the lesson with the lear
   await idle();
   const calls = fake.calls();
   assert.deepEqual(calls.map((c) => c.input.match(/You are (\w+ \w+)/)![1]), ['building a', 'working out'],
-    'one Extract, nothing to match against, then Needs once');
+    'one Extract, nothing to match against, then Next once');
   assert.match(calls[0].input, /Concept just taught: Tokens/);
   assert.match(calls[0].input, /Tutor: A token is a piece of a word\.[\s\S]*Learner: My answer is B\.[\s\S]*Tutor: Right\. \[an interactive explorable\] Tokens fill/);
   assert.doesNotMatch(calls[0].input, /big\(\)/);
-  assert.deepEqual(changes, ['Adding “Tokens”… 1 of 1', 'Working out what your goals need…', 'done']);
+  assert.deepEqual(changes, ['Adding “Tokens”… 1 of 1', 'Working out where each goal can go next…', 'done']);
   let s = store(r);
   const ctx = s.ideas.find((n) => n.name === 'Context window')!;
   const tok = s.ideas.find((n) => n.name === 'Token')!;
@@ -141,7 +141,7 @@ test("update: nothing runs after a lesson; Update reads the lesson with the lear
   const b = taught(r, 'Build my first AI agent', '# Plan: Build my first AI agent\n\n- [x] The agent loop: model, tool, repeat\n', ['An agent calls the model in a loop.']);
   fake.replies({ extract: JSON.stringify({ ideas: [{ id: 'p1', name: 'Context limit', statement: 'A model attends to only a fixed number of tokens at once.', inYourWords: 'It can only look at so much.' },
     { id: 'p2', name: 'Agent loop', statement: 'An agent calls the model, runs the tool it asks for, and repeats.' }], chains: [{ premises: ['p1'], conclusion: 'p2' }] }),
-    match: JSON.stringify({ links: [{ id: 'p1', linkTo: ctx.id }, { id: 'p2', linkTo: 'n_000000' }] }), needs: none });
+    match: JSON.stringify({ links: [{ id: 'p1', linkTo: ctx.id }, { id: 'p2', linkTo: 'n_000000' }] }), next: none });
   fake.reset();
   update(brainCtx(r), () => {});
   await idle();
@@ -163,7 +163,7 @@ test("update: nothing runs after a lesson; Update reads the lesson with the lear
   fake.reset();
   update(brainCtx(r), () => {});
   await idle();
-  assert.equal(fake.calls().length, 0, 'nothing new: Update makes no call once the needs are saved');
+  assert.equal(fake.calls().length, 0, 'nothing new: Update makes no call once the next concepts are saved');
 });
 
 test('the first update after upgrading redoes the lessons already in the brain; kept ideas stay', async () => {
@@ -174,59 +174,74 @@ test('the first update after upgrading redoes the lessons already in the brain; 
     kept: { 'kept:pg:1': { name: 'Postgres', color: '#5E7D6A' } } }));
   assert.deepEqual([knowledge(r).pending, knowledge(r).ideas.length], [1, 2], 'until Update, the old picture stays and the lesson counts as not added');
   fake.replies({ extract: JSON.stringify({ ideas: [{ id: 'p1', name: 'Token', statement: 'An LLM reads text as tokens.', blob: 'Machine learning' }], chains: [] }),
-    needs: none });
+    next: none });
   update(brainCtx(r), () => {});
   await idle();
   const s = store(r);
   assert.deepEqual(s.ideas.map((n) => [n.name, n.blob]), [['n_k', undefined], ['Token', 'Machine learning']], 'the lesson is redone; the kept idea stays');
 });
 
-test('Needs: what it reads, how its reply lands, and what the app takes away (known, learned, Not for me)', async () => {
+test('Next: what it reads, how its reply lands, and what the app takes away (known, learned, in a plan, removed, over the caps)', async () => {
   const r = root();
   const a = taught(r, 'Understand how LLMs work', llm, ['A token is a piece of a word.']);
-  const need = (name: string, restsOn: string[] = [], subject = 'Math') => ({ name, subject, why: `your Token rests on ${name}`, restsOn, for: ['n_000000'] });
+  const n = (name: string, subject = 'Machine learning') => ({ name, subject, why: `builds on your Token: ${name}`, buildsOn: ['n_000000'] });
   fake.replies({ extract: JSON.stringify({ ideas: [{ id: 'p1', name: 'Token', statement: 'An LLM reads text as tokens.', blob: 'Machine learning' }], chains: [] }),
-    needs: JSON.stringify({ goals: [{ chat: a, needs: [need('Vectors'), need('Dot product', ['vectors', 'Nope']), need('Embeddings', [], 'Machine learning'),
-      need('Probability'), need('token'), { name: '', subject: 'Math' }] }, { chat: 'not-a-chat', needs: [need('Elsewhere')] }] }) });
+    next: JSON.stringify({ goals: [{ chat: a, next: [n('Positional encoding'), n('Embeddings'), n('Attention'), n('tokens'), n('Sampling'), n('Byte pair encoding'),
+      n('Positional encodings'), n('Softmax', 'Math'), n('Tokenizer training'), n('Layer norm'), { name: '', subject: 'Math' }],
+      upcoming: [{ name: 'Attention', subject: 'Machine learning' }] }, { chat: 'not-a-chat', next: [n('Elsewhere')] }] }) });
   update(brainCtx(r), () => {});
   await idle();
-  const [, call] = fake.calls().slice(-2);
+  const call = fake.calls().at(-1)!;
+  assert.match(call.input, /You are working out where each of a learner's goals can go next/);
   assert.match(call.input, /Chat [^\n]+: Understand how LLMs work\n  1\. Tokens \(taught\)\n  2\. Embeddings \(already known\)\n  3\. Sampling \(skipped\)\n  4\. Attention \(not taught yet\)\n  Ideas it taught: n_\w+ Token/);
   assert.match(call.input, /Concepts the learner already knew:\n- Embeddings/);
-  assert.match(call.input, /Subjects already in use: Machine learning\n\nNeeds saved last time:\n\[\]/);
-  assert.deepEqual(store(r).needs!.map((n) => [n.name, n.for]), [['Vectors', []], ['Dot product', []], ['Embeddings', []], ['Probability', []], ['token', []]],
-    'only the learner\'s goals; a link to an idea the brain lacks is dropped');
-  const names = () => knowledge(r).needs.map((n) => n.name);
-  assert.deepEqual(names(), ['Vectors', 'Dot product', 'Probability'], 'an already known concept and an idea the brain holds (any case) are taken away');
-  assert.deepEqual(knowledge(r).needs[1].restsOn, ['vectors'], 'rests on: only needs still there');
+  assert.match(call.input, /Subjects already in use: Machine learning\n\nNext concepts saved last time:\n\[\]/);
+  assert.deepEqual(store(r).next!.map((x) => x.name).slice(0, 3), ['Positional encoding', 'Embeddings', 'Attention'], 'only the learner\'s goals; a plural of a name already given is the same concept');
+  assert.ok(store(r).next!.every((x) => !x.buildsOn.length), 'a link to an idea the brain lacks is dropped');
+  const names = () => knowledge(r).next.map((x) => x.name);
+  assert.deepEqual(names(), ['Positional encoding', 'Byte pair encoding', 'Softmax', 'Tokenizer training'],
+    'known, in a plan, or an idea (any case or plural) is taken away; then at most 3 per subject');
+  assert.deepEqual(knowledge(r).coming, [{ goal: a, name: 'Attention', subject: 'Machine learning' }], 'what the plan still teaches, with the subject Next gave it');
   assert.equal(knowledge(r).ready, true);
-  // Not for me: gone at once, told to the next update; Put back returns it.
-  notForMe(r, 'probability');
-  assert.deepEqual([names(), knowledge(r).skip], [['Vectors', 'Dot product'], ['probability']]);
-  // I know this: the need becomes an idea of its goal, and what rested on it is ready.
-  know(r, a, 'vectors');
-  const v = store(r).ideas.find((n) => n.name === 'Vectors')!;
-  assert.deepEqual([v.from, v.by, v.blob], [[a], 'said', 'Math']);
-  assert.deepEqual([names(), knowledge(r).needs[0].restsOn], [['Dot product'], []]);
+  // Remove from this goal: gone at once, told to the next update; Put back returns it.
+  remove(r, a, 'softmax');
+  assert.deepEqual([names(), knowledge(r).removed], [['Positional encoding', 'Byte pair encoding', 'Tokenizer training'], [{ goal: a, name: 'softmax' }]]);
+  // I know this: the next concept becomes an idea of its goal.
+  know(r, a, 'positional encoding');
+  const v = store(r).ideas.find((x) => x.name === 'Positional encoding')!;
+  assert.deepEqual([v.from, v.by, v.blob], [[a], 'said', 'Machine learning']);
+  assert.deepEqual(names(), ['Byte pair encoding', 'Tokenizer training', 'Layer norm'], 'and a concept over the cap moves up');
   assert.match(markdown(r, v.id), /you said you knew it/);
   taught(r, 'Learn linear algebra', '# Plan: Learn linear algebra\n\n- [x] Matrices: x\n', ['A matrix is a grid of numbers.']);
   fake.reset();
   update(brainCtx(r), () => {});
   await idle();
   const calls = fake.calls(), [extract, again] = [calls[0], calls.at(-1)!];
-  assert.match(extract.input, /Blobs Second Brain already has: Machine learning, Math\n/, "Extract is offered every subject, also the needs'");
-  assert.match(again.input, /Topics the learner said they don't want to learn:\n- probability/);
-  notForMe(r, 'Probability', true);
-  assert.deepEqual(knowledge(r).skip, [], 'Put back');
+  assert.match(extract.input, /Blobs Second Brain already has: Machine learning, Math\n/, "Extract is offered every subject, also the next concepts'");
+  assert.match(again.input, /Topics the learner said they don't want to learn:\n- softmax \(for Understand how LLMs work\)/);
+  assert.match(again.input, /Next concepts saved last time:\n\[\{"chat":/);
+  remove(r, a, 'Softmax', true);
+  assert.deepEqual(knowledge(r).removed, [], 'Put back');
 });
 
-test('Test me: one Test call marks the answers; a concept passed joins its goal and leaves every goal\'s needs', async () => {
+test("v0.7's Not for me loads as removed from every goal, and Put back from any goal undoes it", () => {
+  const r = root();
+  const a = goal(r, 'Learn RAG', '# Plan: Learn RAG\n\n- [x] Tokens: x\n');
+  writeFileSync(join(r, 'graph.json'), JSON.stringify({ version: 2, covered: {}, kept: {}, chains: [], ideas: [], skip: ['Probability'],
+    next: [{ goal: a, name: 'Probability', subject: 'Math', why: 'x', buildsOn: [] }, { goal: a, name: 'Reranking', subject: 'Search', why: 'y', buildsOn: [] }] }));
+  assert.deepEqual([knowledge(r).removed, knowledge(r).next.map((x) => x.name)], [[{ goal: '*', name: 'Probability' }], ['Reranking']]);
+  remove(r, a, 'probability', true);
+  assert.deepEqual(knowledge(r).next.map((x) => x.name), ['Probability', 'Reranking']);
+});
+
+test('Test next: one Test call marks the answers; a concept passed joins its goal, follows from what it builds on, and leaves every goal\'s next', async () => {
   const r = root();
   const a = goal(r, 'Learn RAG', '# Plan: Learn RAG\n\n- [x] Tokens: x\n'), b = goal(r, 'How networks learn', '# Plan: Nets\n\n- [x] Loss: x\n');
-  const need = (goal: string, name: string) => ({ goal, name, subject: 'Math', why: `${name} is needed`, restsOn: [], for: ['n_tok'] });
+  const next = (goal: string, name: string) => ({ goal, name, subject: 'Math', why: `builds on your Token: ${name}`, buildsOn: ['n_tok'] });
   writeFileSync(join(r, 'graph.json'), JSON.stringify({ version: 2, covered: {}, kept: {}, chains: [],
     ideas: [{ id: 'n_tok', name: 'Token', statement: 'x', aliases: [], from: [a] }, { id: 'n_loss', name: 'Loss', statement: 'y', aliases: [], from: [b] }],
-    needs: [need(a, 'Matrices'), need(a, 'Probability'), need(b, 'Matrices')] }));
+    next: [next(a, 'Matrices'), next(a, 'Probability'), next(b, 'Matrices')] }));
+  assert.deepEqual(knowledge(r).next.filter((x) => x.name === 'Matrices').map((x) => x.goal), [a, b], 'a concept next for two goals: learn once, helps both');
   fake.replies({ test: JSON.stringify({ results: [{ name: 'matrices', pass: true, why: 'You explained what it does.', statement: 'A matrix maps vectors to vectors.', inYourWords: 'A grid that turns vectors into vectors.' },
     { name: 'Probability', pass: true, why: 'Empty.' }] }) });
   fake.reset();
@@ -235,13 +250,13 @@ test('Test me: one Test call marks the answers; a concept passed joins its goal 
   assert.deepEqual(results, [{ name: 'Matrices', pass: true, why: 'You explained what it does.' }, { name: 'Probability', pass: false, why: 'Empty.' }],
     'an empty answer never passes');
   const [call] = fake.calls();
-  assert.match(call.input, /Goal: Learn RAG\nIdeas it taught: Token\n\n## Matrices\nWhy the goal needs it: Matrices is needed\nQuestion: Q1\?\nAnswer: A grid[\s\S]*Answer: \(no answer\)/);
-  const m = store(r).ideas.find((n) => n.name === 'Matrices')!;
-  assert.deepEqual([m.from, m.by, m.statement, m.mine], [[a], 'test', 'A matrix maps vectors to vectors.', 'A grid that turns vectors into vectors.']);
-  assert.ok(store(r).chains.some((c) => c.premises[0] === m.id && c.conclusion === 'n_tok'), 'it links to what rests on it');
-  assert.deepEqual(knowledge(r).needs.map((n) => [n.goal, n.name]), [[a, 'Probability']], "passed once, it leaves every goal's needs");
+  assert.match(call.input, /Goal: Learn RAG\nIdeas it taught: Token\n\n## Matrices\nWhat it builds on: builds on your Token: Matrices\nQuestion: Q1\?\nAnswer: A grid[\s\S]*Answer: \(no answer\)/);
+  const m = store(r).ideas.find((x) => x.name === 'Matrices')!;
+  assert.deepEqual([m.from, m.by, m.statement, m.mine, m.blob], [[a], 'test', 'A matrix maps vectors to vectors.', 'A grid that turns vectors into vectors.', 'Math']);
+  assert.ok(store(r).chains.some((c) => c.premises[0] === 'n_tok' && c.conclusion === m.id), 'it follows from what it builds on');
+  assert.deepEqual(knowledge(r).next.map((x) => [x.goal, x.name]), [[a, 'Probability']], "passed once, it leaves every goal's next; a miss stays next");
   assert.match(markdown(r, m.id), /passed a test[\s\S]*## In your words\nA grid that turns/);
-  await assert.rejects(testMe(brainCtx(r), a, [{ name: 'Matrices', question: 'q', answer: 'x' }]), /no longer needed/);
+  await assert.rejects(testMe(brainCtx(r), a, [{ name: 'Matrices', question: 'q', answer: 'x' }]), /no longer next/);
   fake.replies({ test: 'no idea' });
   await assert.rejects(testMe(brainCtx(r), a, [{ name: 'Probability', question: 'q', answer: 'x' }]), /couldn't be marked/);
 });
@@ -279,7 +294,7 @@ test('delete: the folder goes to the trash; its ideas stay only if kept, and ide
   await assert.rejects(removeGoal(r, '../x', true, trash), /not there/);
   forget(r, kept.id);
   assert.deepEqual(knowledge(r), { sources: [{ id: listGoals(r)[0].slug, name: 'Learn Rust', color: '#A4502E' }], ideas: [], chains: [], pending: 0, adding: undefined,
-    needs: [], ready: false, skip: [] },
+    next: [], coming: [], removed: [], ready: false },
     'a kept goal can leave the graph later');
 });
 

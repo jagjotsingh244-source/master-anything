@@ -37,7 +37,7 @@ declare global {
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
-    forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; notForMe(name: string, back?: boolean): Promise<Knowledge>; know(goal: string, name: string): Promise<Knowledge>;
+    forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; removeConcept(goal: string, name: string, back?: boolean): Promise<Knowledge>; know(goal: string, name: string): Promise<Knowledge>;
     test(goal: string, answers: { name: string; question: string; answer: string }[]): Promise<{ results: Result[]; k: Knowledge }>;
     note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
     onPartial(f: (slug: string, text: string) => void): () => void;

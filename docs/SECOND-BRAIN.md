@@ -1,6 +1,6 @@
-# Second Brain v0.8: galaxies and planets (proposed)
+# Second Brain v0.8: galaxies and planets
 
-> Status: **proposed, not built.** Talked through with the owner on 2026-12-12. Clickable mockup: `docs/mockups/second-brain-v3.html` (the learned concepts are made up; every Next concept is a real model reply). The AI step was tested before any UI was built: `docs/evals/second-brain-next/`. Nothing below changes the app until the owner approves it. The v0.7 design that is built today follows after this section.
+> Status: **built** (2026-12-12), with an interim look until the UI redesign. Talked through with the owner on 2026-12-12. Clickable mockup: `docs/mockups/second-brain-v3.html` (the learned concepts are made up; every Next concept is a real model reply). The AI step was tested before any UI was built: `docs/evals/second-brain-next/`. The functionality below stays when the look is redesigned. The v0.7 design follows after this section, for history.
 
 ## In plain words
 
@@ -48,7 +48,7 @@ Second Brain is a map of what you know and where each goal can go next. The chat
 
 Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, Go to chat, .md export; search; probe, plan and teaching never read Second Brain.
 
-## How it works (proposed)
+## How it works
 
 - **Next replaces Needs** as the call made once per Update. Its prompt is `docs/evals/second-brain-next/next.md`; it gets the same context as Needs today (goals with their plans' concepts and status, every idea, concepts already known, lessons waiting, topics set aside, subjects in use) plus the next concepts saved last time. It gives back, per goal, each next concept's `name`, `subject`, `why` and `buildsOn` (idea ids).
 - **The app filters, as today:** anything that is an idea (by name or another name), already known, in any goal's plan, or removed from this goal.
