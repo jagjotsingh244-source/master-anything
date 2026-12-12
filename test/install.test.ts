@@ -57,7 +57,11 @@ test('the macOS connect block writes cli and cliPath and keeps lastGoal', { skip
 });
 
 test('README covers install, workflow and design choices, and links the pinned INSTALL.md (AC-8, NFR-6)', () => {
-  for (const h of ['Install', 'How it works', 'Design choices']) assert.match(readme, new RegExp(`^## ${h}$`, 'm'), h);
+  // Workflow and design choices live under Engineering decisions: one section per phase, plus the why.
+  assert.match(readme, /^## Install$/m, 'Install');
+  assert.match(readme, /^# Engineering decisions$/m, 'Engineering decisions');
+  for (const h of ['Why a CLI', 'Context engineering', 'Phase 1', 'Phase 2', 'Phase 3', 'Phase 4', 'Second Brain'])
+    assert.match(readme, new RegExp(`^## ${h}`, 'm'), h);
   assert.ok(readme.includes(`https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v${version}/INSTALL.md`));
   assert.match(readme, /learnharness/);
 });
