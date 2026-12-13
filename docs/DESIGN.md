@@ -84,7 +84,7 @@ Teaching type, like a good magazine page: the story opens with a drop cap (Instr
 - **Your turn:** the question the learner answers now is set apart by a hairline, under a "YOUR TURN" kicker, in weight 500.
 - **Sources:** a footnote at the end of the box, 12.5px Inter, muted, above a hairline.
 - **Reply being written:** shows word by word with a soft accent caret; diagrams draw when it is done.
-- **Plan path:** the plan drawn as a path to the goal (screen 3). Concepts to learn sit on a 2px vertical line in order; what the learner already knows branches off it on a dotted stub; the goal is the last stop.
+- **Plan tree** (owner, 2026-12-13): the plan drawn as the goal breaking down (screen 3). The goal sits on the left; its main parts branch from it on soft curves, and their parts from them (up to three levels, from the indentation in `plan.md`). Each concept is a small glass card with its teaching number, name and one line of why; done shows a filled check, now an `accent` ring and NOW, known and skipped a dashed card with KNOWN or SKIPPED. Branches already walked are darker. In a narrow panel it becomes an indented tree with curved elbows.
 - **Menu:** a white card with a hairline border and a 10px radius, at the pointer. Items are 14px with a 15px icon; a destructive item is in `error`.
 - **Icons:** Tabler outline icons, 14–18px.
 - **Borders:** 0.5px hairlines. No shadows or gradients.

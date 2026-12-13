@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMessage, createGoal, openGoal } from '../src/main/storage/index.ts';
 import { recordAnswer } from '../src/main/probe/index.ts';
-import { advance, parsePlan, readPlan } from '../src/main/plan/index.ts';
+import { advance, parsePlan, planMd, readPlan } from '../src/main/plan/index.ts';
 import { fakeCli, questions } from './fake.ts';
 
 const prompts = join(import.meta.dirname, '..', 'prompts');
@@ -22,9 +22,9 @@ const plan = `# Plan: Kubernetes for my new job
 
 test('plan.md is read as done, known and remaining concepts', () => {
   assert.deepEqual(parsePlan(plan), { title: 'Kubernetes for my new job', concepts: [
-    { name: 'Containers', why: 'you explained why an app runs the same everywhere', done: true, known: true, skipped: false },
-    { name: 'Pods', why: 'the unit your app runs in, and what happens when it crashes', done: false, known: false, skipped: false },
-    { name: 'Deployments', why: 'how your team keeps apps running and rolls out new versions', done: false, known: false, skipped: false },
+    { name: 'Containers', why: 'you explained why an app runs the same everywhere', done: true, known: true, skipped: false, depth: 0 },
+    { name: 'Pods', why: 'the unit your app runs in, and what happens when it crashes', done: false, known: false, skipped: false, depth: 0 },
+    { name: 'Deployments', why: 'how your team keeps apps running and rolls out new versions', done: false, known: false, skipped: false, depth: 0 },
   ] });
   assert.equal(parsePlan('Sure, here it is:\n```markdown\n' + plan + '```').concepts.length, 3);
   assert.throws(() => parsePlan(plan + 'Good luck!\n'), /wrong shape \("Good luck!"\)/);
@@ -35,6 +35,18 @@ test('plan.md is read as done, known and remaining concepts', () => {
   assert.deepEqual(parsePlan('# Plan: LLMs\n\n- [x] Tokens: pieces of text (already known)\n' +
     '- [ ] Attention: query, key and value: how "it" finds "animal"\n- [ ] Sampling: why: two colons\n', map).concepts.map((k) => [k.name, k.why]),
     [['Tokens', 'pieces of text'], ['Attention: query, key and value', 'how "it" finds "animal"'], ['Sampling', 'why: two colons']]);
+});
+
+test('plan.md levels: each concept sits under the one above it, as the plan is drawn', () => {
+  const md = '# Plan: Machine learning\n\n- [ ] Supervised learning: learning from labelled examples\n' +
+    '  - [ ] Linear regression: predicting a number\n  - [ ] Logistic regression: predicting a yes or no\n' +
+    '- [ ] Unsupervised learning: finding structure without labels\n  - [ ] k-nearest neighbours: grouping by closeness\n';
+  const p = parsePlan(md);
+  assert.deepEqual(p.concepts.map((k) => [k.name, k.depth]), [['Supervised learning', 0], ['Linear regression', 1],
+    ['Logistic regression', 1], ['Unsupervised learning', 0], ['k-nearest neighbours', 1]]);
+  assert.equal(planMd(p), md, 'written back with the same levels');
+  // a level never jumps, and never goes past three
+  assert.deepEqual(parsePlan('# Plan: X\n\n    - [ ] A: a\n- [ ] B: b\n  - [ ] C: c\n    - [ ] D: d\n      - [ ] E: e\n').concepts.map((k) => k.depth), [0, 0, 1, 2, 2]);
 });
 
 test('the plan prompt is the agreed plan.md section', () => {

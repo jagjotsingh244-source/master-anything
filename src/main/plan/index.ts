@@ -11,26 +11,30 @@ import { covers, words } from '../words.ts';
 
 // known: ticked by the plan call; skipped: ticked when the learner skipped it in teaching.
 // probe: the learner's answer on this concept, added for the window only (evidence()).
-export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
+// depth: how far it sits under the goal (0 a main part of it, 1 a part of the concept above, at most 2).
+export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; depth: number; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
 export interface Plan { title: string; concepts: Concept[] }
 
-const line = /^- \[( |x)\] (.+?): (.+)$/;
+const line = /^( *)- \[( |x)\] (.+?): (.+)$/;
 
-// Throws unless every line is the title or "- [ ] Name: why" / "- [x] Name: why".
+// Throws unless every line is the title or "- [ ] Name: why" / "- [x] Name: why", indented two spaces
+// for each level under the concept above it (a plan written before levels is all at the top).
 // map: the probe's concept names. A name may hold ": " itself ("Attention: query, key and
 // value"), so a line that starts with one of them, then ": ", keeps that whole name.
 export function parsePlan(md: string, map: string[] = []): Plan {
-  const lines = md.replace(/^[\s\S]*?(?=^# Plan:)/m, '').replace(/```\s*$/, '').trim().split('\n');
+  const lines = md.replace(/^[\s\S]*?(?=^# Plan:)/m, '').replace(/```\s*$/, '').trim().split('\n').map((l) => l.replace(/\s+$/, '').replace(/\t/g, '  '));
   const title = lines[0]?.match(/^# Plan: (.+)$/)?.[1];
   const concepts: Concept[] = [];
-  for (const l of lines.slice(1).map((l) => l.trim()).filter(Boolean)) {
+  for (const l of lines.slice(1).filter((l) => l.trim())) {
     const m = l.match(line);
-    if (!m) throw new Error(`The plan came back in the wrong shape ("${l}"). Try again.`);
-    const long = map.find((n) => n.length > m[2].length && `${m[2]}: ${m[3]}`.startsWith(n + ': '));
-    const [name, why] = long ? [long, `${m[2]}: ${m[3]}`.slice(long.length + 2)] : [m[2], m[3]];
-    const tag = m[1] === 'x' ? why.match(/\s*\((already known|skipped)\)$/) : null;
-    concepts.push({ name, why: tag ? why.slice(0, tag.index) : why, done: m[1] === 'x',
-      known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped' });
+    if (!m) throw new Error(`The plan came back in the wrong shape ("${l.trim()}"). Try again.`);
+    const long = map.find((n) => n.length > m[3].length && `${m[3]}: ${m[4]}`.startsWith(n + ': '));
+    const [name, why] = long ? [long, `${m[3]}: ${m[4]}`.slice(long.length + 2)] : [m[3], m[4]];
+    const tag = m[2] === 'x' ? why.match(/\s*\((already known|skipped)\)$/) : null;
+    // a level never jumps: a line can sit at most one under the line before it
+    const depth = Math.min(Math.floor(m[1].length / 2), (concepts.at(-1)?.depth ?? -1) + 1, 2);
+    concepts.push({ name, why: tag ? why.slice(0, tag.index) : why, done: m[2] === 'x',
+      known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped', depth });
   }
   if (!title || !concepts.length) throw new Error('The plan came back in the wrong shape. Try again.');
   return { title, concepts };
@@ -38,7 +42,7 @@ export function parsePlan(md: string, map: string[] = []): Plan {
 
 const planFile = ({ root, slug }: { root: string; slug: string }) => join(root, slug, 'plan.md');
 export const planMd = (plan: Plan) => `# Plan: ${plan.title}\n\n` + plan.concepts.map((k) =>
-  `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n';
+  `${'  '.repeat(k.depth ?? 0)}- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n';
 
 // Tick concept i as learned or skipped: the only progress record (FR-8).
 export function tick(g: { root: string; slug: string }, i: number, skipped = false): Plan {

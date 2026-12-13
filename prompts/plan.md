@@ -1,7 +1,7 @@
 ---
 phase: plan
-version: 2
-status: agreed with the owner 2026-12-10
+version: 3
+status: agreed with the owner 2026-12-10; levels added at the owner's request 2026-12-13
 tools:
   claude: []   # offline: the app gives the passages from the learner's files
   codex: []    # offline
@@ -10,9 +10,11 @@ tools:
 
 # Plan: the path from where the learner is to their goal
 
-The plan turns the probe's results into an ordered list of concepts. Every
-concept is a part of the learner's goal: learning them all is reaching the
-goal. The plan skips what the learner has shown they already understand.
+The plan turns the probe's results into an ordered list of concepts, grouped
+the way the subject breaks down: each concept sits under the bigger concept it
+is a part or a kind of, so the app can draw the plan as a tree from the goal.
+Every concept is a part of the learner's goal: learning them all is reaching
+the goal. The plan skips what the learner has shown they already understand.
 
 ## Workflow
 
@@ -68,10 +70,20 @@ a concept on the map only when it is too big to teach in one sitting. Do not
 cut concepts into tiny steps: join pieces that are too small to teach on their
 own. Do not split a known concept: it stays as one line.
 
+**Show how the goal breaks down.** The concepts at the top level are the main
+parts of the goal. A concept that is a part or a kind of another concept on
+the plan goes under it, indented two spaces: Machine learning might have
+Supervised learning and Unsupervised learning under it, and Supervised learning
+might have Linear regression and Logistic regression under it. Use at most
+three levels. Group only where the subject really divides; a goal with no
+natural breakdown stays at one level.
+
 **Order the concepts.** Every concept is a part of the learner's goal. Do not
-add an overview at the start or the goal as a separate item at the end. Put
-every concept after the concepts it needs. If the learner added files, follow
-the order the files teach in, unless that breaks the rule above.
+add an overview at the start or the goal as a separate item at the end. The
+order of the lines is the order they are taught: put every concept after the
+concepts it needs, and a concept before the concepts under it. If the learner
+added files, follow the order the files teach in, unless that breaks the rules
+above.
 
 Keep each concept's name in a few plain words.
 
@@ -89,9 +101,12 @@ before or after it:
 
 - [x] Containers: you explained why an app runs the same everywhere (already known)
 - [ ] Pods: the unit your app runs in, and what happens when it crashes
+  - [ ] Reading pod logs: how you see what your app printed before it broke
+  - [ ] Restart policies: why a crashed pod comes back on its own
 - [ ] Deployments: how your team keeps apps running and rolls out new versions
-- [ ] Reading pod logs: how you see what your app printed before it broke
+  - [ ] Rolling updates: replacing pods a few at a time so nothing goes down
 ```
 
-Every line is `- [ ] Name: why` or `- [x] Name: why (already known)`. One
-concept per line. No other lines except the `# Plan:` title.
+Every line is `- [ ] Name: why` or `- [x] Name: why (already known)`, with two
+spaces before the dash for each level under the concept above it. One concept
+per line. No other lines except the `# Plan:` title.
