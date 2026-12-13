@@ -32,7 +32,7 @@ Every learning goal is one chat in the sidebar, and it moves through four steps:
 
 Prompt: [`prompts/probe.md`](prompts/probe.md). Code: [`src/main/probe/index.ts`](src/main/probe/index.ts).
 
-![Probe question 3 of 13: what attention does when the model links "it" to "animal", with four options, I don't know, a confidence slider set to Unsure and the learner's reason](docs/screenshots/probe.png)
+![Probe question 3 of 13, about what attention does when the model links "it" to "animal": the learner picks an option, moves the confidence slider to Fairly sure, types a reason, and the card shows Right before question 4](docs/screenshots/probe.webp)
 
 The probe only measures. It never teaches, because teaching in the middle of a test would contaminate what it measures.
 
@@ -54,7 +54,7 @@ Confidence and reasoning are there because a right answer alone doesn't show und
 
 Prompt: [`prompts/plan.md`](prompts/plan.md). Code: [`src/main/plan/index.ts`](src/main/plan/index.ts).
 
-![The plan in the chat: 9 concepts to learn and 6 already known, each with how it serves the goal and what the probe showed](docs/screenshots/plan.png)
+![The plan arrives after the last probe question: 9 concepts to learn and 6 already known, laid out under the goal with each concept below the ones it builds on, ending at Start learning](docs/screenshots/plan.webp)
 
 One call turns the probe into a plan. A concept counts as known only when all three hold: your answer was right, you were Fairly sure or Certain, and your reasoning shows you understand why. A right answer with low confidence stays on the path. So does a concept nobody asked about.
 
@@ -83,7 +83,7 @@ Every concept is taught twice over: first its logic in everyday life, then the r
 
 #### Stage 1: the story
 
-![A teaching story under the concept "Why some languages need more tokens": a sign shop whose stamp box has whole-word stamps for English but single letters for Gurmukhi, so the same sign costs three times more in Punjabi](docs/screenshots/teach-story.png)
+![A teaching story under the concept "Why some text needs more tokens": a print shop has whole-word stamps for common words but single letters for an order code, so the shorter label costs three times more. The learner types why, and the tutor confirms it](docs/screenshots/teach-story.webp)
 
 The tutor tells an everyday story of about 80 to 120 words whose outcome depends on the concept's logic. It uses no technical terms and doesn't name the concept. If your probe answer showed a mistaken idea, the story is aimed where that idea breaks. Then it asks two things: what do you think will happen, and what would you choose, and why.
 
@@ -97,7 +97,7 @@ Every reply is judged on your **reasoning**, not your answer. A right answer wit
 
 The lesson starts by naming the concept and mapping your story onto it, starting from your own words: "the queue at the counter in the story is what engineers call a buffer…". Then it teaches the concept properly, uses your files' examples and quotes them with their source, and ends with one technical question.
 
-![The tutor explains embeddings with latitude and longitude, then draws a pretend map of meaning where the customer's "send them back and get my money" lands next to the refund policy](docs/screenshots/teach-diagram.png)
+![The tutor writes a lesson on embeddings with latitude and longitude, then draws a pretend map of meaning where the customer's "send them back and get my money" lands next to the refund policy](docs/screenshots/teach-diagram.webp)
 
 Every technical question asks you to predict what a system does, choose between approaches, or find what goes wrong, in a situation you haven't seen. Never "What is…?". A wrong answer gets the technical part explained again from a different angle, so it isn't a repeat, followed by a new question. "I don't know" counts as wrong at this stage, because the logic is already in place.
 
@@ -118,7 +118,7 @@ If a message of yours states a lasting preference ("use cricket examples"), the 
 
 The reply that first teaches a concept includes one visual, unless the idea has no shape. The model picks the kind: a Mermaid diagram, a Mermaid chart with numbers labelled real or illustrative, a small SVG drawing in the app's colours, a real image from a web page it read, or an **explorable**, a small interactive. Formulas are LaTeX, rendered with KaTeX.
 
-![An explorable the tutor wrote: a temperature dial over the odds of "14", "7" and "60" days, with how many of 2,000 customers would hear "60 days"](docs/screenshots/explorable.png)
+![An explorable the tutor wrote: the learner drags a temperature dial and the odds of "14", "7" and "60" days change, with how many of 2,000 customers would hear "60 days", then types an answer](docs/screenshots/explorable.webp)
 
 Two of those need the code to step in:
 
@@ -131,7 +131,7 @@ Only the technical stage may use the web, and its search terms name the topic on
 
 Prompt: [`prompts/final.md`](prompts/final.md). Code: [`src/main/final/index.ts`](src/main/final/index.ts).
 
-![Question 1 of 6: the team lead wants temperature 0 to stop the bot inventing policies; the learner's answer and the start of the feedback](docs/screenshots/final.png)
+![Question 1 of 6: the team lead wants temperature 0 to stop the bot inventing policies. The learner types an answer and the feedback is written](docs/screenshots/final.webp)
 
 Teaching checks each concept alone. The final challenge checks whether they work together, on situations you haven't seen. The code decides the shape of the set:
 
@@ -145,13 +145,15 @@ Each answer gets one round of feedback, with no correction loop, and hidden mark
 
 Then the code works out the result. A concept is shaky if any question marked it shaky. **Goal reached** means nothing is shaky, **Almost there** means at most a quarter of the plan (rounded up) is shaky, and **Not yet** means more than that. The model writes the report around that verdict, with the evidence for each concept and what to revisit. **New challenge** writes a fresh set and is told the earlier questions, so it doesn't repeat them.
 
-![The goal report: Almost there, a summary, then each concept marked solid or shaky with the evidence](docs/screenshots/report.png)
+![The goal report being written: Almost there, a summary, then each concept marked solid or shaky with the evidence, and New challenge](docs/screenshots/report.webp)
 
 ### 5. Second Brain
 
 Prompt: [`prompts/graph.md`](prompts/graph.md). Code: [`src/main/knowledge/index.ts`](src/main/knowledge/index.ts). Design: [`docs/SECOND-BRAIN.md`](docs/SECOND-BRAIN.md).
 
 The chat's job is to get you to your goal. Second Brain's job is to look across your goals and one step past them. Each goal is a galaxy whose stars are the concepts you learned in that chat, and related goals sit close together. Open a goal and its subjects orbit as planets, each sized by how much of that subject you know across all goals. Open a planet and you see what you know there and a few **next** concepts: medium steps one past the goal, built on what you know.
+
+![Second Brain: four goals as galaxies on a starry sky. Opening How LLMs work shows its next concept and its subjects as planets, and opening a planet lists what you know there and what comes next](docs/screenshots/second-brain.webp)
 
 Its look in this version is interim, and a full redesign is coming. The behaviour below is what stays.
 
@@ -233,7 +235,7 @@ Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp
 ### How it was checked
 
 - `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Second Brain: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. The sandbox test builds and opens the real app.
-- The screenshots come from one live run with Claude Code. The learner was a developer whose support bot forgets order numbers, costs about three times more in Punjabi and Hindi, and sometimes makes up refund policies. The goal was "Understand how LLMs like ChatGPT and Claude work", with two of their own files. Everything the tutor says in the shots is what Claude Code wrote; the learner's side was typed by a script. The clarifying question took 4 s, thirteen probe questions 54 s, the plan 17 s, a story 11 s, and a reply with its chart 28 s.
+- The clips are a staged session in the built window, recorded frame by frame and sped up where the tutor writes; while you type, the clip zooms in on the box. The learner is a developer whose support bot forgets order numbers, costs about three times more on tickets full of order codes, and sometimes makes up refund policies, with the goal "Understand how LLMs like ChatGPT and Claude work" and two of their own files. The tutor's words are modelled on an earlier live run with Claude Code, but in the clips they are scripted, as is the learner's side.
 - Earlier versions were driven through the built app with real mouse and key events. One of those runs found that the window's drag strip swallowed clicks on the top of the top-bar buttons, which is fixed.
 - The requirements are in [SPEC.md](SPEC.md) and the agreed look in [docs/DESIGN.md](docs/DESIGN.md).
 
