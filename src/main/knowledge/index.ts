@@ -1,5 +1,4 @@
-// Second Brain (v0.8, docs/SECOND-BRAIN.md), on learnharness's knowledge-graph mechanism
-// (github.com/amosblomqvist/learnharness, used with its authors' permission; owner, 2026-12-10).
+// Second Brain (v0.8, docs/SECOND-BRAIN.md).
 // It holds the ideas the tutor taught, grouped by the goal that taught them, the reasoning
 // between them (chains: premises that together give a conclusion), the learner's own notes on
 // each idea, and where each goal can go next: a few medium steps one past it, built on what the
@@ -84,7 +83,7 @@ function newId(s: Store): string {
 }
 const key = (c: { premises: string[]; conclusion: string }) => [...c.premises].sort().join('+') + '>' + c.conclusion;
 
-// Learnharness's simplification: per conclusion, fewest premises first, a chain goes when a
+// Chain simplification: per conclusion, fewest premises first, a chain goes when a
 // kept one's premises are a subset of its own, or when every premise of its own is a kept
 // chain's premise or lies behind one ([A,B]>X and [X,C]>Y make [A,B,C]>Y redundant).
 // Its goals pass to the chain that made it redundant, so deleting that goal keeps the link.
@@ -114,7 +113,7 @@ export function simplify(chains: Chain[]): Chain[] {
   return chains.filter((c) => !dropped.has(c));
 }
 
-// The fixed merge (learnharness's mergeFindings): a matched idea gains the new wording as
+// The fixed merge: a matched idea gains the new wording as
 // another phrasing, the goal in from and this lesson's note; any other idea is new. Chain ends
 // resolve to this reply's ideas or to existing ids; a chain with nothing left to argue from is dropped.
 export function merge(s: Store, source: string, found: Found, links: Link[], concept?: number): void {

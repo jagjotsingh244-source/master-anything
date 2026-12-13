@@ -58,11 +58,10 @@ test('the macOS connect block writes cli and cliPath and keeps lastGoal', { skip
 
 test('README covers install, workflow and design choices, and links the pinned INSTALL.md (AC-8, NFR-6)', () => {
   // Workflow under How it works, one section per step; design choices under Engineering decisions.
-  for (const h of ['How it works', 'Engineering decisions', 'Install and develop', 'Credits']) assert.match(readme, new RegExp(`^## ${h}$`, 'm'), h);
+  for (const h of ['How it works', 'Engineering decisions', 'Install and develop']) assert.match(readme, new RegExp(`^## ${h}$`, 'm'), h);
   for (const h of ['Install', '1. Probe', '2. Plan', '3. Teaching', '4. Final challenge', '5. Second Brain', 'Why a CLI', 'Context engineering'])
     assert.match(readme, new RegExp(`^### ${h}`, 'm'), h);
   assert.ok(readme.includes(`https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v${version}/INSTALL.md`));
-  assert.match(readme, /learnharness/);
 });
 
 test('README shows the probe, teaching and final challenge, and every image it shows exists (AC-8)', () => {

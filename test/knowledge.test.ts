@@ -1,5 +1,5 @@
-// Goal rename and delete, the plan's evidence from the probe, and Second Brain (v0.8, on
-// learnharness's mechanism; docs/SECOND-BRAIN.md). Its calls use the fake CLI.
+// Goal rename and delete, the plan's evidence from the probe, and Second Brain (v0.8,
+// docs/SECOND-BRAIN.md). Its calls use the fake CLI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

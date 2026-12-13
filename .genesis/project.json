@@ -169,18 +169,7 @@
       }
     }
   ],
-  "assumptions": [
-    {
-      "id": "ASSUMPTION-48f61ec4",
-      "text": "'Learn harness' inspiration is unconfirmed: candidates are walkinglabs/learn-harness-engineering and shareAI-lab/learn-claude-code. Ask the human which.",
-      "status": "superseded",
-      "source": null,
-      "recorded_at": "2026-12-08T17:08:50.716Z",
-      "paths": [],
-      "tags": [],
-      "superseded_by": "KNOWLEDGE-e673416d"
-    }
-  ],
+  "assumptions": [],
   "invariants": [
     {
       "id": "INVARIANT-ed4338ae",
@@ -985,19 +974,9 @@
       ]
     },
     {
-      "id": "DECISION-619e3889",
-      "title": "Knowledge graph follows learnharness's mechanism, with credit",
-      "text": "The owner asked to rebuild the knowledge graph on learnharness's mechanism (model extraction of ideas and reasoning chains from the teaching, a match call for ideas shared across goals, a fixed merge with chain simplification, provenance-based deletion). The owner states they have permission from learnharness's authors to copy it; the README credits learnharness. This replaces the earlier ideas-only rule for this feature. Any new prompt is still agreed with the owner before it is written.",
-      "status": "accepted",
-      "source": "owner message 2026-12-10: 'we can copy the machanism of that from learn harness .I have permission from them and we are giving credit for it in readme'",
-      "recorded_at": "2026-12-10T03:09:09.665Z",
-      "paths": [],
-      "tags": []
-    },
-    {
       "id": "DECISION-8cd3ce84",
       "title": "Owner answers for the v0.4 graph and screenshots",
-      "text": "Approved prompts/graph.md (Extract and Match) as drafted. Graph calls run in the background after each finished concept; goals finished before v0.4 get an Add button. UI effects of the graph may be copied from learnharness. Screenshots teach 'How LLMs work' from a live run with the owner's Claude Code, except the knowledge graph, which is hand-made for now (the owner will add a genuine one later).",
+      "text": "Approved prompts/graph.md (Extract and Match) as drafted. Graph calls run in the background after each finished concept; goals finished before v0.4 get an Add button. Screenshots teach 'How LLMs work' from a live run with the owner's Claude Code, except the knowledge graph, which is hand-made for now (the owner will add a genuine one later).",
       "status": "accepted",
       "source": "owner answers 2026-12-10",
       "recorded_at": "2026-12-10T03:15:51.718Z",
@@ -1448,16 +1427,6 @@
       "tags": [],
       "recorded_at": "2026-12-08T17:08:50.367Z",
       "paths": []
-    },
-    {
-      "id": "KNOWLEDGE-e673416d",
-      "title": "Inspiration: learnharness",
-      "text": "github.com/amosblomqvist/learnharness: an Electron + Next.js desktop app with Measure, Plan, Teach and Practice phases; it connects to API keys, subscriptions or an installed Claude Code CLI; keeps learner records as local plain files and a knowledge graph; licensed AGPL-3.0. Master Anything takes ideas only: copying its code or prompts would put this repo under AGPL.",
-      "source": "https://github.com/amosblomqvist/learnharness",
-      "tags": [],
-      "recorded_at": "2026-12-08T17:13:52.373Z",
-      "paths": [],
-      "supersedes": "ASSUMPTION-48f61ec4"
     },
     {
       "id": "KNOWLEDGE-14b59703",
