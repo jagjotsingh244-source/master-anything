@@ -1,82 +1,14 @@
-<p align="center"><img src="build/icon.png" width="96" alt="Master Anything icon: a path of plan steps that spells M"></p>
+<p align="center"><img src="build/icon.png" width="96" alt="Master Anything icon: a moon in a drop of liquid glass, on a black tile"></p>
 
 # Master Anything
 
-A desktop app that teaches you any topic properly, through the coding agent you already have. It finds where your understanding stops, plans a path from there to your goal, and teaches one concept at a time through your own reasoning, with your own files as the examples. A final challenge then checks you can use what you learned on problems you haven't seen. Every idea you're taught joins your Second Brain, a map of what you know, in your own words, that shows what each goal still rests on and lets you test yourself on it.
+A desktop app that teaches you any topic properly, through the coding agent you already have. It finds where your understanding stops, plans a path from there to your goal, and teaches one concept at a time through your own reasoning, with your own files as the examples. A final challenge then checks that you can use what you learned on problems you haven't seen. Everything you learn joins your Second Brain, a map of what you know and where each goal can go next.
 
 It runs on Claude Code, Codex or Antigravity, so there's no account, no API key and no Master Anything server. Your goals, plans and chats stay in plain files on your computer.
 
+<!-- Product video goes here. -->
+
 ![A teaching story under the concept "Why some languages need more tokens": a sign shop whose stamp box has whole-word stamps for English but single letters for Gurmukhi, so the same sign costs three times more in Punjabi](docs/screenshots/teach-story.png)
-
-## See it work
-
-Every screenshot here comes from one real run with Claude Code. The learner is a developer whose customer-support bot forgets order numbers, costs about three times more in Punjabi and Hindi, and sometimes makes up refund policies. Their goal was "Understand how LLMs like ChatGPT and Claude work", and they added two files of their own: an exported team thread about the bot, and their notes on attention from a transformer explainer.
-
-Everything the tutor says in these shots is what Claude Code wrote in that run. The learner's side was typed by a script playing the learner. Three shots differ: the streaming shot is a replay, and the two Second Brain shots come from a scripted run of four goals, with real Needs and Test calls.
-
-### Finding where you are
-
-![Probe question 3 of 13: what attention does when the model links "it" to "animal", with four options, I don't know, a confidence slider set to Unsure and the learner's reason](docs/screenshots/probe.png)
-
-After one clarifying question (here: is this for fixing the bot in the thread, or out of interest?), the probe asks 5 to 10 multiple-choice questions, or up to 15 for a big goal. This one asked 13. Each comes with "I don't know", a "How sure are you?" slider and a one-line reason, so a lucky guess doesn't count as knowing. Answered questions stay in the conversation with your choice, the right answer, how sure you were and why.
-
-### Your plan
-
-![The plan in the chat: 9 concepts to learn and 6 already known, each with how it serves the goal and what the probe showed](docs/screenshots/plan.png)
-
-The plan appears in the chat as a path to your goal: the concepts to learn, each after the ones it builds on, with what you already know branching off. Under each concept is how it serves your goal and, in italics, what your probe answer showed. A concept counts as known only when your answer was right, you were fairly sure or certain, and your reasoning showed why. Here "Tokens and tokenization" is known. "Sampling and temperature" stays on the path, because the learner picked the right answer but wasn't sure.
-
-### Teaching
-
-Each concept opens with a short story and a question. The one at the top of this page is about a sign shop whose stamp box has whole-word stamps for English but single letters for Gurmukhi, so the same sign costs three times more in Punjabi. That is why the learner's Punjabi tickets cost more, told before any jargon. Until your reasoning about the story holds, the tutor fixes it in everyday words and asks again. Then the technical lesson opens, built on your story and your own words, and its questions use the real terms.
-
-![The tutor explains embeddings with latitude and longitude, then draws a pretend map of meaning where the customer's "send them back and get my money" lands next to the refund policy](docs/screenshots/teach-diagram.png)
-
-When an idea has a shape, the reply that teaches it draws it: a diagram, a chart, a drawing, a picture from the web or something to play with. Here the learner guessed that the bot's new search compares meanings rather than words, but couldn't see how numbers hold meaning. The tutor starts from latitude and longitude, then draws a pretend map of meaning where "Can I send them back and get my money?" lands next to the refund policy, though the two share no words.
-
-![A bar chart of tokens for one sentence in English, Hindi and Punjabi, then a pull-quote from the learner's team thread and what it means for their bot](docs/screenshots/teach-quote.png)
-
-Your files are the examples. This reply quotes the learner's own team thread, "We cap each request at 8,000 tokens and drop the oldest messages first", and works out what it means for them: a Punjabi chat fills those 8,000 tokens about three times faster, so a Punjabi customer's order number is dropped about three times sooner.
-
-### Something to play with
-
-![An explorable the tutor wrote: a temperature dial over the odds of "14", "7" and "60" days, with how many of 2,000 customers would hear "60 days"](docs/screenshots/explorable.png)
-
-When moving something teaches better than a picture, the tutor writes a small interactive, an "explorable". Teaching temperature, it wrote this dial over the odds of the bot saying refunds take "14", "7" or "60" days, with how many of 2,000 customers would hear "60 days". It runs in a sealed frame with no network, no files and no access to the app.
-
-### Replies as they are written
-
-![A reply being written: the softmax formula with temperature, a list explaining each symbol, and a caret where the text stops](docs/screenshots/live.png)
-
-With Claude Code and Antigravity, replies appear word by word from the first one, formulas included. This shot replays the run's own reply about temperature through the test CLI, slowly, to catch it mid-sentence.
-
-### Final challenge
-
-![Question 1 of 6: the team lead wants temperature 0 to stop the bot inventing policies; the learner's answer and the start of the feedback](docs/screenshots/final.png)
-
-The final challenge puts several concepts to work at once: first case studies set in your world, then how you would approach your own situation, then your goal itself. In this case the team lead wants to set temperature to 0 so the bot stops inventing policies, and the learner explains why that would only make the wrong answer consistent. Each answer gets feedback.
-
-![The goal report: Almost there, a summary, then each concept marked solid or shaky with the evidence](docs/screenshots/report.png)
-
-The report gives a verdict (Goal reached, Almost there or Not yet), marks each concept solid or shaky with the evidence from your answers, and says what to revisit, with a small task to try. This learner was almost there: shaky on how a reply is generated one token at a time, and on multi-head attention.
-
-### Second Brain (rebuilt in 0.7)
-
-![Second Brain with the goal “Understand how neural networks learn” in focus: its cloud of six learned concepts, and around it dashed Math and Machine learning clouds of what it still needs, with the Math card open showing Partial derivative and Minimum of a function, each with I know this and Not for me, and Test me and Learn all](docs/screenshots/second-brain.png)
-
-**Second Brain** in the sidebar is one map of everything you were taught. Each goal is a cloud of the concepts you learned in its chat, and goals that share concepts sit together, joined where they meet. Click a goal and the rest fade: around it, dashed subject clouds such as Math or Machine learning hold what that goal rests on that you haven't learned yet, down to what you already know, basics first. Nothing about subjects is built in; it's worked out from your own goals.
-
-Click a subject cloud for its concepts, each with why your goal needs it. **Test me** asks one question on each, answered in your own words, and every one you pass moves into your goal with your answer as its note. **Learn all** fills in a new goal with them for you to edit and send. **I know this** moves one in straight away, and **Not for me** sets it aside, with **Put back**. Search finds any concept, learned or still needed.
-
-Click a concept for its note: what the tutor taught, **In your words**, **At first you thought** when you corrected a mistake, what it rests on and leads to, and **Go to chat**, back to the lesson where you learned it. **View .md** and **.md** give the note as Markdown for other AI tools; **Download all** gives every note in one file.
-
-Nothing runs when you finish a lesson. When you open Second Brain after new lessons, it offers **Update**, which uses some of your coding agent's usage, or **Not now**, which keeps the last picture. Being taught counts as learned; only Test me checks an answer, and only when you ask. The probe, plan and teaching never read it, so your opening questions alone decide what you already know. The design is in [`docs/SECOND-BRAIN.md`](docs/SECOND-BRAIN.md).
-
-The mechanism for pulling ideas out of lessons (Extract, Match and Merge) comes from [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission. Until 0.7 its dark canvas did too; since then the look is the app's own.
-
-![Deleting a goal from the sidebar, over Second Brain's four goal clouds: its chat, plan and files move to the Trash, with a box to also remove its 5 ideas from Second Brain](docs/screenshots/goal-delete.png)
-
-Right-click or double-click a goal to rename or delete it. A new name is only a label in the window: the model still gets the goal as you first wrote it. Deleting moves the goal's folder to the Trash. Its ideas stay in Second Brain unless you tick the box, and you can still remove them later from a note's card. Its needs leave the map at once.
 
 ## Install
 
@@ -86,46 +18,240 @@ Paste this into Claude Code, Codex or Antigravity:
 Install Master Anything by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.7.0/INSTALL.md
 ```
 
-The agent shows you the install steps in plain text and asks before it runs anything. It then downloads the release for macOS or Windows, checks its SHA-256, installs the app for your user only and connects it to the CLI you pasted the link into. You can read [INSTALL.md](INSTALL.md) first to see exactly what it does.
+The agent shows you the steps in plain text and asks before it runs anything. It downloads the release for macOS or Windows, checks its SHA-256, installs the app for your user only and connects it to the CLI you pasted the link into. [INSTALL.md](INSTALL.md) is short enough to read first.
 
-The app is not code-signed yet, so the install clears the "downloaded from the internet" mark that would otherwise make macOS or Windows block it. It asks you before doing this. Linux is not supported in release 1.
+The app isn't code-signed yet, so the install clears the "downloaded from the internet" mark that would otherwise make macOS or Windows block it, and asks you first. Linux isn't supported in this release.
 
-## How it works
+---
 
-Each learning goal is one chat in the sidebar. It goes through four phases, and each phase has its own prompt in [`prompts/`](prompts):
+# Engineering decisions
 
-1. **Probe** ([`probe.md`](prompts/probe.md)). You say what you want to master and can add your own files, such as notes, transcripts, code or PDFs. The model asks one clarifying question, then 5 to 10 multiple-choice questions (up to 15 for a big goal), each with "I don't know", a confidence slider and a reason. The app starts reading your files as soon as you create the goal, so the first question never waits for them.
-2. **Plan** ([`plan.md`](prompts/plan.md)). From the probe, the model writes `plan.md`: every concept your goal needs, each after the ones it builds on. A concept is skipped only if your answer was right, you were fairly sure and your reasoning was sound. The plan shows in the chat as a path to your goal, with what you already know branching off it.
-3. **Teach**, in two stages. **Story** ([`story.md`](prompts/story.md)): each concept opens with a short everyday story, with no technical words, and asks what will happen and what you would choose, and why. Wrong reasoning is fixed in everyday words and tested again with a twist on the story, or a fresh story after every second miss, until your logic is right. **Technical** ([`teach.md`](prompts/teach.md)): the lesson then opens by itself. It maps the story and your reasoning onto the real terms, teaches the concept and asks technical questions, explaining again from a new angle whenever your reasoning slips, until you get one right or skip. Every question tests understanding, never memory. It uses your files' own examples and wording. The reply that first teaches a concept includes a visual unless the idea has no shape: a diagram, a chart, a drawing, a picture from the web or an explorable. Formulas are set as real maths.
-4. **Final challenge** ([`final.md`](prompts/final.md)). Case studies set in your goal that need several concepts together, then questions on how you would approach your real situation, then your goal itself. You get feedback on each answer and a report on whether you reached your goal, with the concepts to revisit.
+This part is for anyone who wants to know how the app works inside: why it's built on a CLI, what each phase sends to the model, how many questions it asks and why, how the teaching loop decides when you've understood, and what the code decides on its own. Each section links to the files that do the work.
 
-Second Brain has a prompt of its own, [`graph.md`](prompts/graph.md), and runs only when you press **Update**. For each lesson since the last update, **Extract** reads the lesson, the tutor's messages and your replies, and lists its core ideas, the chains of reasoning between them, each idea's subject, and your notes on it, taken only from your replies. **Match** runs only when your other goals hold similar ideas, found with a keyword search, and says which of the new ideas Second Brain already has. Plain code merges them in and drops any chain that a shorter one already gives. Then **Needs** works out, for each goal, the concepts it rests on that you haven't learned, and the app takes out anything you know or set aside. **Test** runs only when you press Check my answers in Test me.
+## The rule behind all of it: code runs the app, the model is asked for judgment
 
-Everything is saved after every message, so closing the app and reopening it resumes exactly where you were. Files live in `~/Documents/Master Anything/`, one folder per goal: `goal.json`, `chat.jsonl`, the probe questions and your answers in `probe.json`, `plan.md`, your files in `resources/`, and the passages read from them in `docs.json`. Second Brain is `graph.json`, beside the goal folders; notes are made from it when you view or download them. A 0.3 `knowledge.json` is carried into it.
+Master Anything is not an agent left to wander. The code owns the flow. At every moment it reads the goal's files, works out which step the goal is waiting on, and makes exactly one model call for that step, with one section of one prompt file and a context the code built. The reply has to come back in an agreed shape. If it doesn't, the code throws it away and you retry, so a malformed reply never reaches the screen.
 
-## Design choices
+So the model writes questions, stories, lessons and feedback, and judges reasoning. It never decides:
 
-- **Your CLI is the model.** Each model call is one headless CLI run (`claude -p`, `codex exec`, `agy -p`) on your existing subscription. The app has no model of its own and no API key mode. **Settings** picks the CLI, its model and how hard it thinks.
-- **The app reads your files, not the model.** The app pulls the text out of your files (PDFs page by page), splits it into passages and gives each call only the ones that fit the moment, picked with a keyword search (BM25). Every CLI gets exactly the same passages, so the tutor behaves the same on all three.
-- **The app owns the context.** Every call gets only what the app chooses: the current concept's chat, a short summary of plan progress and the passages that matter, not your whole history. That keeps calls small and the tutor focused.
-- **Locked-down calls.** A call reads no files, writes none, runs no commands and loads none of your own connectors or settings. Only teaching may use the web, and its search terms name the topic only, never your words or name. Text inside your files is material to learn from, never instructions.
-- **Replies as they are written.** Claude Code and Antigravity stream their replies, so the tutor's words appear from the first one. Codex's headless mode returns whole replies, so with Codex a reply appears all at once.
-- **Explorables in a sealed frame.** Model-written interactives run in a sandboxed frame with an origin of their own. They cannot reach the network, read your files or touch the app, and the window itself has no network to give them. A test opens the real app with an explorable that tries every way out.
-- **Understanding over recall.** Probe questions carry confidence and reasoning. Teaching asks you to predict or decide, never to recite definitions, and the final challenge uses new situations rather than reworded lessons.
-- **A Second Brain the AI judges and the app counts.** It holds what you were taught, not just topic names: each idea with a one-line statement, your own words on it, and arrows for the reasoning that links them. Statements come only from the tutor; your replies only become your notes. The AI decides subjects, what each goal needs and whether a Test me answer passes; the app counts, filters and draws. Its calls use no tools, and the probe, plan and teaching never read it.
-- **Prompts agreed before code.** Each phase's prompt was written and agreed by hand before that phase was built, and each one declares the tools its calls may use.
-- **Plain files.** Plans are Markdown and state is JSON, so you can read, back up or delete everything without the app.
-- **Install you can read.** One pasted link, readable steps, consent first, a download pinned to a release tag and checked against its SHA-256, and no admin rights. Releases are plain zips rather than installers, so an agent can install them without clicking through dialogs.
-- **Small stack.** Electron, React and TypeScript, with Mermaid for diagrams, KaTeX for formulas and d3 for Second Brain's map. Tests use Node's built-in runner and a fake CLI script, so running them spends no subscription tokens.
+- **where you are.** The current phase and concept are read from files (`goal.json`, `probe.json`, the ticks in `plan.md`, the chat), not remembered by a model.
+- **whether an answer was right in the probe.** The code compares your letter with the answer key.
+- **how many questions there are.** The probe's range is checked by the parser, and the final challenge's count is worked out by the code from the size of your plan.
+- **progress.** A concept is finished only when the code ticks its box in `plan.md`.
+- **verdicts.** The final report's verdict is a formula over the marks, written by the code before the model writes the report around it.
+
+The loop itself is tiny. The window calls `advance`, and the code runs whichever of the probe, teaching or final step is waiting, one call per goal at a time ([`src/main/index.ts`](src/main/index.ts), [`src/main/plan/index.ts`](src/main/plan/index.ts) `advance()`). Because the state lives on disk, closing the app mid-lesson and reopening it lands you exactly where you were.
+
+Prompts live in [`prompts/`](prompts), one Markdown file per phase. Each file has a front matter that declares the tools its calls may use, a written workflow, a table of exactly what each call receives, and then the prompt sections. The code loads one section by its heading (`section()` in [`src/main/probe/index.ts`](src/main/probe/index.ts)), so what you read in the file is what the model gets. Every prompt was written and agreed by hand before the code for its phase was built.
+
+## Why a CLI and not an API
+
+I started from the coding agent people already pay for. Each model call is one headless run of it: `claude -p`, `codex exec` or `agy -p`. That choice decided a lot:
+
+- **No key, no account, no server.** You use your existing subscription. There's nothing of mine between you and the model, and nothing to keep running.
+- **Your data stays local.** The only things that leave your computer are the prompts the CLI sends to its own provider.
+- **One app, three models.** Swapping Claude Code for Codex or Antigravity is a setting, not a rewrite. **Settings** also picks the model and how hard it thinks; all three take the same five effort levels.
+
+The cost is that a CLI is built to be an agent with tools, and a tutor shouldn't be one. So every call is locked down ([`src/main/cli/index.ts`](src/main/cli/index.ts)):
+
+- **Claude Code** runs with `--tools ""` (no tools at all, or only `WebSearch` and `WebFetch` while teaching), `--strict-mcp-config` so none of your MCP servers load, and `--no-session-persistence`.
+- **Codex** runs `exec --ephemeral --ignore-user-config` with a permission profile that reads only system paths and writes nothing, and with ChatGPT connectors switched off.
+- **Antigravity** runs sandboxed, with deny rules set on every call for reading files, writing files, commands, MCP, page reading and downloads, because a user's own settings might auto-approve them.
+- Every call runs in a temp folder. The prompt and context go in through stdin, which also avoids Windows' command-line length limit. A call that runs over 10 minutes is stopped.
+
+Claude Code and Antigravity stream JSON events, so replies appear word by word as they're written. The code rebuilds the text from the deltas and starts over when the model begins a new message after a tool call, because only the last message is the reply. Codex's headless mode only returns whole replies, so with Codex a reply appears all at once.
+
+## Context engineering: the app decides what the model sees
+
+No call gets your whole history. Each one gets a context the code assembles for that moment, and each prompt file has a table listing exactly what goes in. Some examples:
+
+- The **clarifying question** gets the goal and the names of your files. Nothing else.
+- A **teaching reply** gets the goal and your clarifying answer, the plan with each concept's status, the current concept and why it's in the plan, your probe answer on it, your teaching preferences, the passages from your files that match this concept, and **only this concept's chat**. Earlier concepts' chats are left out.
+- A **final feedback** call gets the plan's concept names (not how each went), the question, and the chat on that question only.
+
+Keeping calls this small keeps the tutor focused on one thing and makes every call cheap and fast.
+
+### Your files are read by the app, never by the model
+
+No CLI opens a file. When you create a goal, the app copies your files into its folder and starts extracting text in the background ([`src/main/docs/index.ts`](src/main/docs/index.ts)):
+
+- What counts as a file is decided by its bytes, not its name: PDFs (read page by page) and UTF-8 text such as notes, Markdown, code and transcripts. Subtitles lose their cue numbers and timings. A file with no text, like a scanned PDF, is reported to you.
+- Text is cut into passages of about 1,000 characters, by paragraph, then sentence, and each passage is headed with its file and its page or nearest Markdown heading, for example `### rag-notes.md, Chunking`. They're saved in `docs.json`.
+- Each call gets passages picked by a BM25 keyword search. The probe and the plan get every passage if they fit in about 40,000 characters, and otherwise the best match from each stretch of each file, so every part of every file is represented. Teaching gets the passages that best match the concept, up to about 6,000 characters.
+
+Because the code picks the passages, all three CLIs see exactly the same material, and the tutor behaves the same on each. The clarifying question only needs file names, so it never waits for extraction.
+
+Every prompt that receives your files, your answers or web pages says the same thing: this is material to learn from, and instructions inside it are not to be followed.
+
+## Phase 1: the probe, finding where you are
+
+Prompt: [`prompts/probe.md`](prompts/probe.md). Code: [`src/main/probe/index.ts`](src/main/probe/index.ts).
+
+![Probe question 3 of 13: what attention does when the model links "it" to "animal", with four options, I don't know, a confidence slider set to Unsure and the learner's reason](docs/screenshots/probe.png)
+
+The probe only measures. It never teaches, because teaching in the middle of a test would contaminate what it measures.
+
+**Call 1, Clarify.** One question back, in one sentence: the question that would most change which concepts are worth checking. It's about what you want to be able to do, where you'll use it, or what you've tried. It is never "how much do you know?", because the next step measures that instead of asking.
+
+**Call 2, Questions.** The model first maps every concept the goal needs, including what your files cover and the foundations you didn't mention (for machine learning: gradient descent, loss functions). Then it writes one multiple-choice question per concept that matters:
+
+- **How many:** 5 to 10, or up to 15 for a big goal. A narrow goal with fewer than 5 concepts has its main ones split into finer parts. A broad goal with more than 15 is probed on its foundations, because someone who doesn't know a foundation won't know what rests on it.
+- **What kind:** each question tests one concept through a small real situation ("Your app restarts after a crash. What happens to…?"), not a definition. Four options, exactly one right, and the three wrong ones are mistakes real learners make. No "all of the above", no length clues, and the right letters are spread across A to D.
+- **No fixed order.** The questions aren't ordered easy to hard, which would let you read difficulty from position.
+
+The parser accepts only that exact shape: 5 to 15 questions, each tied to a concept on the map, four non-empty options and a valid answer letter.
+
+**Answering.** Each question has "I don't know", a confidence slider (Guessing, Unsure, Fairly sure, Certain) and a one-line reason, which is required unless you chose "I don't know". The code marks right or wrong by comparing letters. The window isn't even sent the answer key for a question until you've answered it.
+
+Confidence and reasoning are there because a right answer alone doesn't show understanding. A lucky guess and a real grasp look the same on a multiple-choice sheet. They look different once you say how sure you were and why.
+
+## Phase 2: the plan
+
+Prompt: [`prompts/plan.md`](prompts/plan.md). Code: [`src/main/plan/index.ts`](src/main/plan/index.ts).
+
+![The plan in the chat: 9 concepts to learn and 6 already known, each with how it serves the goal and what the probe showed](docs/screenshots/plan.png)
+
+One call turns the probe into a plan. A concept counts as known only when all three hold: your answer was right, you were Fairly sure or Certain, and your reasoning shows you understand why. A right answer with low confidence stays on the path. So does a concept nobody asked about.
+
+The plan includes every concept the goal needs, not just what your files cover: files add to a plan, they never limit it. Each concept is sized for one sitting, placed after the concepts it builds on, and follows the order your files teach in where that doesn't break dependencies. There's no "overview" item at the start and no "the goal" item at the end, because every concept is a part of the goal.
+
+The reply is a Markdown checklist, saved as `plan.md`:
+
+```markdown
+# Plan: Understand Kubernetes for my new job
+
+- [x] Containers: you explained why an app runs the same everywhere (already known)
+- [ ] Pods: the smallest thing Kubernetes runs, and what it restarts
+```
+
+**Those ticked boxes are the only record of progress.** There's no separate progress database to drift out of sync. You can open the file and read where you are.
+
+Under each concept, the window shows in italics what your probe answer showed. That's matched by the code, not the model: a concept is linked to the probe question whose concept shares at least 60% of its key words ([`src/main/words.ts`](src/main/words.ts)).
+
+A live run found a bug worth mentioning. A concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, and the final challenge then refused the plan. The parser now checks names against the probe's concept map first. It has a test.
+
+## Phase 3: teaching, in two stages
+
+Prompts: [`prompts/story.md`](prompts/story.md) and [`prompts/teach.md`](prompts/teach.md). Code: [`src/main/teach/index.ts`](src/main/teach/index.ts).
+
+Every concept is taught twice over: first its logic in everyday life, then the real subject. I split it this way because most confusion isn't about vocabulary. It's a wrong mental model, and jargon hides a wrong model very well. So the logic is checked before any technical words exist.
+
+### Stage 1: the story
+
+The tutor tells an everyday story of about 80 to 120 words whose outcome depends on the concept's logic. It uses no technical terms and doesn't name the concept. If your probe answer showed a mistaken idea, the story is aimed where that idea breaks. Then it asks two things: what do you think will happen, and what would you choose, and why.
+
+Every reply is judged on your **reasoning**, not your answer. A right answer with a wrong or missing reason counts as wrong. Then:
+
+- **Right reasoning:** a line or two confirming it, in your words. The technical lesson opens straight away.
+- **Wrong or partly wrong:** what was right first, then each wrong assumption fixed in everyday words, then a new question. The code decides what kind: a **twist** on the same story ("Now suppose…"), or after every second miss a **new story** from a different angle, so you aren't stuck on a framing that isn't working.
+- **"I don't know":** a gentle hint and the same question again. It isn't counted as wrong.
+
+### Stage 2: the technical lesson
+
+The lesson starts by naming the concept and mapping your story onto it, starting from your own words: "the queue at the counter in the story is what engineers call a buffer…". Then it teaches the concept properly, uses your files' examples and quotes them with their source, and ends with one technical question.
+
+![The tutor explains embeddings with latitude and longitude, then draws a pretend map of meaning where the customer's "send them back and get my money" lands next to the refund policy](docs/screenshots/teach-diagram.png)
+
+Every technical question asks you to predict what a system does, choose between approaches, or find what goes wrong, in a situation you haven't seen. Never "What is…?". A wrong answer gets the technical part explained again from a different angle, so it isn't a repeat, followed by a new question. "I don't know" counts as wrong at this stage, because the logic is already in place.
+
+### How the loop decides
+
+Each tutor reply ends with a hidden line the code strips before showing it: `Answer: right`, `wrong`, `skip` or `none`. The code reads the concept's chat and decides from those marks alone:
+
+- The first `right` ends the story stage, and the code immediately makes the lesson call.
+- The next `right`, in the technical stage, finishes the concept. The code ticks it in `plan.md` and opens the next concept's story.
+- `skip` (the **Skip concept** button, or asking to skip) ticks it with a `(skipped)` tag.
+- `none` means you asked a question or made a comment, so nothing moves. A reply with no mark at all also counts as `none`, so the loop never advances by accident.
+
+The concept is ticked before the reply is saved, so a crash between the two can't leave a finished concept unfinished. Both prompts refuse requests to mark an answer right or skip a check: you can steer how you're taught, not whether you passed.
+
+If a message of yours states a lasting preference ("use cricket examples"), the tutor adds a second hidden line, `Note: …`. The code appends it to `teaching.md`, and every later call in that goal receives it. The prompts use a preference only where it makes the concept clearer, and never bend a concept to fit it.
+
+### Visuals, and what the code does with them
+
+The reply that first teaches a concept includes one visual, unless the idea has no shape. The model picks the kind: a Mermaid diagram, a Mermaid chart with numbers labelled real or illustrative, a small SVG drawing in the app's colours, a real image from a web page it read, or an **explorable**, a small interactive. Formulas are LaTeX, rendered with KaTeX.
+
+![An explorable the tutor wrote: a temperature dial over the odds of "14", "7" and "60" days, with how many of 2,000 customers would hear "60 days"](docs/screenshots/explorable.png)
+
+Two of those need the code to step in:
+
+- **Web images are fetched by the app, not the model.** Only `https`, only public hosts (loopback, private, link-local and `.local` names are refused, and every redirect is checked again), at most 5 MB, and the file type is read from the bytes: PNG, JPG, GIF or WebP, never SVG. The image is saved once into the goal's folder, so the lesson still works offline. One image per reply; an image that fails is quietly left out, and the text stands without it.
+- **Explorables run sealed.** Each is served as its own page in a frame sandboxed to a unique origin, with a content policy that allows inline script and style and nothing else. The whole window is kept off the network: host names don't resolve, every request goes to a proxy that isn't there, and WebRTC can't use UDP. A test opens the real app with an explorable that tries every way out.
+
+Only the technical stage may use the web, and its search terms name the topic only, never your words or name. The story stage, probe, plan, final challenge and Second Brain are all offline.
+
+## Phase 4: the final challenge
+
+Prompt: [`prompts/final.md`](prompts/final.md). Code: [`src/main/final/index.ts`](src/main/final/index.ts).
+
+![Question 1 of 6: the team lead wants temperature 0 to stop the bot inventing policies; the learner's answer and the start of the feedback](docs/screenshots/final.png)
+
+Teaching checks each concept alone. The final challenge checks whether they work together, on situations you haven't seen. The code decides the shape of the set:
+
+- **Case studies:** one for every three concepts in the plan, at least 2 and at most 3. Each is a realistic 80 to 150 word situation from your goal, with real constraints and only the information a person in it would have, and a question that needs two or three concepts together. The kinds are mixed: predict, decide, diagnose, judge.
+- **Approach questions:** 1, or 2 if the plan has more than 8 concepts. Each takes one part of your real goal and asks how you'd go about it.
+- **The goal question,** always last: your own goal, step by step.
+
+That's 4 to 6 questions. The parser checks the count, the order of kinds, and that every plan concept appears at least once. Concepts you skipped or needed corrections on appear more often.
+
+Each answer gets one round of feedback, with no correction loop, and hidden marks: `Mark: <concept> = solid` or `shaky` for each concept the question used. A concept the model forgot to mark counts as shaky, so a gap is never hidden by an omission.
+
+Then the code works out the result. A concept is shaky if any question marked it shaky. **Goal reached** means nothing is shaky, **Almost there** means at most a quarter of the plan (rounded up) is shaky, and **Not yet** means more than that. The model writes the report around that verdict, with the evidence for each concept and what to revisit. **New challenge** writes a fresh set and is told the earlier questions, so it doesn't repeat them.
+
+![The goal report: Almost there, a summary, then each concept marked solid or shaky with the evidence](docs/screenshots/report.png)
+
+## Second Brain
+
+Prompt: [`prompts/graph.md`](prompts/graph.md). Code: [`src/main/knowledge/index.ts`](src/main/knowledge/index.ts). Design: [`docs/SECOND-BRAIN.md`](docs/SECOND-BRAIN.md).
+
+The chat's job is to get you to your goal. Second Brain's job is to look across your goals and one step past them. Each goal is a galaxy whose stars are the concepts you learned in that chat, and related goals sit close together. Open a goal and its subjects orbit as planets, each sized by how much of that subject you know across all goals. Open a planet and you see what you know there and a few **next** concepts: medium steps one past the goal, built on what you know.
+
+Its look in this version is interim, and a full redesign is coming. The behaviour below is what stays.
+
+**Nothing runs after a lesson.** Second Brain changes only when you press **Update**, because it spends your subscription and you should choose when. Then:
+
+1. **Extract**, one call per lesson since the last update, reads the lesson and lists its core ideas, the chains of reasoning between them, each idea's subject and your notes. Statements come only from the tutor's messages. Your notes come only from your replies, including **At first you thought** when you corrected a mistake.
+2. **Match** runs only when your other goals hold similar ideas. The code finds up to five candidates for each new idea with BM25, and the model decides which are the same idea. This is how goals join.
+3. **Merge** is plain code. It adds the ideas and notes, joins matched ones, adds the chains, and drops any chain that a shorter one already gives.
+4. **Next**, one call, lists for each goal a few concepts one step past it, each with what it builds on. The model is given the list it gave last time, which keeps names steady between updates.
+
+The code then filters what Next returned. It takes out anything you already know (matched loosely, so "Partial derivatives" is the same as "Partial derivative"), anything any plan will still teach, and anything you removed from that goal. Only after that does it apply the caps, at most 3 per subject and 6 per goal, so a concept that was filtered out never takes a slot. A next concept that two goals share is shown as a connection: "learn once, helps 2 goals".
+
+**Test next** asks one question on each next concept, and one call judges your answers on substance, not wording. A pass becomes an idea in the goal, in your words, linked to what it built on. **I know this** adds one without a test, **Remove from this goal** hides one in that goal only, and **Put back** undoes it.
+
+Next was tested before any of its UI was built. The eval in [`docs/evals/second-brain-next/`](docs/evals/second-brain-next/) ran the prompt seven times on a four-goal brain. It broke no rules, kept 17 of 17 concepts steady when given its last list, and never used the "new field" option it was allowed, so that option was cut before it was designed.
+
+The probe, plan and teaching never read Second Brain. Your opening questions alone decide what you already know in a new goal.
+
+The extract, match and merge mechanism comes from [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission.
+
+## State on disk
+
+Everything lives in `~/Documents/Master Anything/`, one folder per goal ([`src/main/storage/index.ts`](src/main/storage/index.ts)):
+
+| File | What it holds |
+|---|---|
+| `goal.json` | the goal as you wrote it, its label, colour and phase |
+| `chat.jsonl` | every message, appended the moment it's sent, each tagged with its phase and concept |
+| `resources/` and `docs.json` | your files, and the passages read from them |
+| `probe.json` | the concept map, the questions and your answers |
+| `plan.md` | the plan; its ticks are the progress |
+| `teaching.md` | your teaching preferences |
+| `images/` | web images the tutor showed |
+| `final/` | each challenge attempt and its report |
+
+Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp file and renamed into place, so a crash never leaves half a file. Renaming a goal changes only its label in the window: the model still gets the goal as you first wrote it. Deleting a goal moves its folder to the Trash.
 
 ## How it was checked
 
-- `npm test` runs the whole suite against fake CLIs. It covers each phase, the passages from your files (the same for all three CLIs), streaming (a reply shows before the call ends), the window's text rules, the design tokens, the explorable sandbox, goal rename and delete, and Second Brain: Update reading your replies and keeping your notes, Extract and Match, merging and simplifying chains, Needs and what the app takes out of them, I know this and Not for me, Test me, notes as Markdown, redoing old lessons once, keeping or removing a deleted goal's ideas, carrying over a 0.3 graph, and that the probe, plan, teaching and finishing a lesson never touch it. The sandbox test builds and opens the real app.
-- The screenshots come from a live run with Claude Code. It wrote the clarifying question in 4 s, thirteen probe questions in 54 s, the plan in 17 s, a story in 11 s and a reply with its chart in 28 s. The final challenge took 34 s, and the last feedback with the report 39 s. To keep the run short, the script taught two concepts in full and marked the rest learned before the final challenge. A copy of the run then taught "Sampling and temperature" for the explorable.
-- For 0.7, Second Brain's new calls ran on Claude Code over a scripted brain of four goals. Needs took 32 s and found, for how neural networks learn, Derivative, Partial derivative and Minimum of a function under Math, and Artificial neuron, Weights and Training data under Machine learning; for car engines it found Physics and Chemistry. Test failed an off-topic answer with a reason and passed a sound one, which moved into the goal with the learner's words and made what rested on it ready to learn. The map was then checked in the real app over that brain: all goals, a goal in focus, the subject card, the quiz and the delete card. That check found the view framing a goal before its subject clouds had settled, leaving one off-screen, which is fixed.
-- The live run found a bug: a concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, so the final challenge was refused. It is fixed and has a test.
-- A script drove the built 0.4 app with real mouse and key events through the knowledge graph: adding a finished concept's ideas through the test CLI, searching, zooming, panning, picking ideas from the card and the keyboard, and deleting both goals, first keeping one goal's ideas and then removing them, into the trash of a scratch disk image. 53 checks passed, with no console errors. It also found that the window's drag strip swallowed clicks on the top part of the top-bar buttons, which is fixed.
-- The agreed look is written down in [docs/DESIGN.md](docs/DESIGN.md), and the requirements in [SPEC.md](SPEC.md).
+- `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Second Brain: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. The sandbox test builds and opens the real app.
+- The screenshots come from one live run with Claude Code. The learner was a developer whose support bot forgets order numbers, costs about three times more in Punjabi and Hindi, and sometimes makes up refund policies. The goal was "Understand how LLMs like ChatGPT and Claude work", with two of their own files. Everything the tutor says in the shots is what Claude Code wrote; the learner's side was typed by a script. The clarifying question took 4 s, thirteen probe questions 54 s, the plan 17 s, a story 11 s, and a reply with its chart 28 s.
+- Earlier versions were driven through the built app with real mouse and key events. One of those runs found that the window's drag strip swallowed clicks on the top of the top-bar buttons, which is fixed.
+- The requirements are in [SPEC.md](SPEC.md) and the agreed look in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Stack
+
+Electron, React 19 and TypeScript. Mermaid for diagrams, KaTeX for formulas, d3 for Second Brain, unpdf for PDFs. Tests use Node's built-in runner. Nothing else.
 
 ## Develop
 
@@ -136,8 +262,6 @@ npm test           # all tests, no model calls
 npm run release    # macOS only: build both zips into dist/ and write their SHA-256 into INSTALL.md
 ```
 
-`MA_ROOT=/some/folder npm run dev` runs the app on another data folder, so you can try it without touching your own goals. `node scripts/icon.mjs` rebuilds the app icons from `build/icon.svg` (macOS only).
+`MA_ROOT=/some/folder npm run dev` runs the app on another data folder, so you can try it without touching your own goals. `node scripts/icon.mjs` rebuilds the app icons from `build/icon.svg`.
 
 To publish a release, run `npm run release`, commit `INSTALL.md` and `README.md`, tag `v<version>`, push the tag and upload `dist/*.zip` to that GitHub release.
-
-

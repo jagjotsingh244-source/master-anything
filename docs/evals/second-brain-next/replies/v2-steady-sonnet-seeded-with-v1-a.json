@@ -1,0 +1,191 @@
+{
+ "goals": [
+  {
+   "chat": "neural-networks",
+   "next": [
+    {
+     "name": "Stochastic gradient descent",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent: faster training by stepping on small random batches of data",
+     "buildsOn": [
+      "n_03",
+      "n_04",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Adam optimizer",
+     "subject": "Machine learning",
+     "why": "builds on your Learning rate: step sizes that adapt themselves for each weight",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Regularization",
+     "subject": "Machine learning",
+     "why": "builds on your Overfitting: techniques that keep a model from memorising its training data",
+     "buildsOn": [
+      "n_06",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Vanishing gradient",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation and Chain rule: why gradients shrink in deep networks and stall learning",
+     "buildsOn": [
+      "n_05",
+      "n_18"
+     ]
+    },
+    {
+     "name": "Convolutional neural network",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation: networks designed to learn patterns in images",
+     "buildsOn": [
+      "n_05"
+     ]
+    },
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Gradient and Derivative: how a gradient is made of one slope per weight",
+     "buildsOn": [
+      "n_02",
+      "n_17"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "how-llms-work",
+   "next": [
+    {
+     "name": "Positional encoding",
+     "subject": "Deep learning",
+     "why": "builds on your Attention and Embeddings: how a model knows the order of tokens",
+     "buildsOn": [
+      "n_09",
+      "n_08",
+      "n_07"
+     ]
+    },
+    {
+     "name": "Fine-tuning",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction: adapting a trained model to a specific task",
+     "buildsOn": [
+      "n_10",
+      "n_03",
+      "n_13"
+     ]
+    },
+    {
+     "name": "Reinforcement learning from human feedback",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Sampling: how people's preferences shape a chat model's answers",
+     "buildsOn": [
+      "n_10",
+      "n_11"
+     ]
+    },
+    {
+     "name": "Hallucination",
+     "subject": "Language and text",
+     "why": "builds on your Next-token prediction and Training cutoff: why models confidently state false things",
+     "buildsOn": [
+      "n_10",
+      "n_11",
+      "n_13"
+     ]
+    },
+    {
+     "name": "Retrieval-augmented generation",
+     "subject": "Language and text",
+     "why": "builds on your Context window and Training cutoff: feeding a model fresh documents to answer from",
+     "buildsOn": [
+      "n_12",
+      "n_13",
+      "n_08"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "calculus-basics",
+   "next": [
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative and Slope: slopes for functions with many inputs",
+     "buildsOn": [
+      "n_17",
+      "n_15",
+      "n_02"
+     ]
+    },
+    {
+     "name": "Local minimum",
+     "subject": "Math",
+     "why": "builds on your Derivative: finding the low points of a curve where the slope is zero",
+     "buildsOn": [
+      "n_17",
+      "n_15"
+     ]
+    },
+    {
+     "name": "Integral",
+     "subject": "Math",
+     "why": "builds on your Derivative and Limit: adding up tiny pieces, the reverse of differentiating",
+     "buildsOn": [
+      "n_17",
+      "n_16"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "car-engines",
+   "next": [
+    {
+     "name": "Horsepower",
+     "subject": "Physics",
+     "why": "builds on your Torque and Crankshaft: how turning force and speed combine into power",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Gear ratio",
+     "subject": "Mechanics",
+     "why": "builds on your Torque and Crankshaft: how gears trade engine speed for turning force at the wheels",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Turbocharging",
+     "subject": "Mechanics",
+     "why": "builds on your Compression ratio and Combustion: forcing more air in for more power",
+     "buildsOn": [
+      "n_21",
+      "n_20"
+     ]
+    },
+    {
+     "name": "Engine knock",
+     "subject": "Chemistry",
+     "why": "builds on your Compression ratio and Combustion: why fuel can ignite too early under high squeeze",
+     "buildsOn": [
+      "n_21",
+      "n_20"
+     ]
+    }
+   ]
+  }
+ ]
+}

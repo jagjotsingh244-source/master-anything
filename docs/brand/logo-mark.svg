@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+  <radialGradient id="shellFill" cx=".4" cy=".36" r=".75">
+    <stop offset="0" stop-color="#9A9694" stop-opacity=".5"/>
+    <stop offset=".72" stop-color="#3F3C3B" stop-opacity=".78"/>
+    <stop offset="1" stop-color="#262424" stop-opacity=".95"/>
+  </radialGradient>
+  <radialGradient id="coreFill" cx=".36" cy=".3" r=".85">
+    <stop offset="0" stop-color="#CFC6C2"/>
+    <stop offset=".45" stop-color="#A2958F"/>
+    <stop offset=".8" stop-color="#6F625D"/>
+    <stop offset="1" stop-color="#4A403D"/>
+  </radialGradient>
+  <radialGradient id="shade" cx=".78" cy=".82" r=".75">
+    <stop offset="0" stop-color="#1B1514" stop-opacity=".8"/>
+    <stop offset="1" stop-color="#1B1514" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="warm" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#FF9A4D" stop-opacity=".95"/>
+    <stop offset=".18" stop-color="#E0683A" stop-opacity=".5"/>
+    <stop offset=".55" stop-color="#A4502E" stop-opacity=".22"/>
+    <stop offset="1" stop-color="#A4502E" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="spark" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#FFFBEA"/>
+    <stop offset=".35" stop-color="#FFD58A"/>
+    <stop offset=".7" stop-color="#FF8A3D" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rim" x1="0" y1=".2" x2="1" y2=".8">
+    <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+    <stop offset=".3" stop-color="#fff" stop-opacity=".25"/>
+    <stop offset=".6" stop-color="#fff" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#fff" stop-opacity=".75"/>
+  </linearGradient>
+  <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+    <stop offset=".6" stop-color="#fff" stop-opacity=".10"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="bgFill" cx=".5" cy=".45" r=".75">
+    <stop offset="0" stop-color="#1A1918"/>
+    <stop offset="1" stop-color="#0B0B0B"/>
+  </radialGradient>
+  <clipPath id="clipShell"><path d="M825.0,581.5 C814.8,635.0 816.8,701.3 786.2,741.3 C755.7,781.3 691.9,804.4 641.8,821.6 C591.8,838.7 538.6,846.0 486.1,844.2 C433.7,842.5 371.8,837.2 327.2,811.1 C282.6,785.1 242.9,734.6 218.5,688.0 C194.0,641.5 184.1,584.9 180.6,531.8 C177.2,478.7 177.6,418.1 198.0,369.5 C218.3,321.0 259.7,271.6 302.9,240.5 C346.1,209.4 404.1,191.2 457.1,182.9 C510.0,174.6 570.4,174.5 620.8,190.7 C671.1,206.9 721.2,241.8 759.1,280.0 C796.9,318.3 836.8,370.0 847.8,420.2 C858.8,470.5 835.3,527.9 825.0,581.5Z"/></clipPath>
+  <clipPath id="clipCore"><path d="M755.1,640.4 C728.0,683.4 691.9,724.0 649.4,749.1 C606.9,774.2 548.9,794.1 500.0,791.1 C451.0,788.2 396.5,761.4 355.7,731.4 C314.9,701.3 275.2,657.5 255.3,610.7 C235.5,563.8 225.5,499.8 236.5,450.3 C247.5,400.7 283.7,346.9 321.5,313.4 C359.2,279.8 414.0,258.0 462.8,249.0 C511.6,240.0 565.3,245.1 614.2,259.5 C663.2,273.8 723.5,296.4 756.5,335.0 C789.5,373.6 812.5,440.3 812.2,491.2 C812.0,542.1 782.2,597.5 755.1,640.4Z"/></clipPath>
+  <filter id="marble" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="turbulence" baseFrequency=".0042 .0058" numOctaves="4" seed="9" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .20  0 0 0 0 .17  0 0 0 0 .16  -5.5 0 0 0 1.05" result="veins"/>
+    <feGaussianBlur in="veins" stdDeviation="3.2"/>
+  </filter>
+  <filter id="patches" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".0065" numOctaves="3" seed="21" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .22  0 0 0 0 .18  0 0 0 0 .17  0 0 -3.6 0 2.05"/>
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+  <filter id="cloud" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".009" numOctaves="4" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.35"/>
+    <feGaussianBlur stdDeviation="6"/>
+  </filter>
+  <filter id="wob" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="3" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="hair" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="inner" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+
+<circle cx="512" cy="512" r="420" fill="url(#halo)"/>
+<g filter="url(#wob)">
+  <!-- glass shell -->
+  <path d="M825.0,581.5 C814.8,635.0 816.8,701.3 786.2,741.3 C755.7,781.3 691.9,804.4 641.8,821.6 C591.8,838.7 538.6,846.0 486.1,844.2 C433.7,842.5 371.8,837.2 327.2,811.1 C282.6,785.1 242.9,734.6 218.5,688.0 C194.0,641.5 184.1,584.9 180.6,531.8 C177.2,478.7 177.6,418.1 198.0,369.5 C218.3,321.0 259.7,271.6 302.9,240.5 C346.1,209.4 404.1,191.2 457.1,182.9 C510.0,174.6 570.4,174.5 620.8,190.7 C671.1,206.9 721.2,241.8 759.1,280.0 C796.9,318.3 836.8,370.0 847.8,420.2 C858.8,470.5 835.3,527.9 825.0,581.5Z" fill="url(#shellFill)"/>
+  <g clip-path="url(#clipShell)" opacity=".35"><rect width="1024" height="1024" filter="url(#marble)"/></g>
+  <!-- the shell's inner dark band, where the glass is thickest -->
+  <path d="M825.0,581.5 C814.8,635.0 816.8,701.3 786.2,741.3 C755.7,781.3 691.9,804.4 641.8,821.6 C591.8,838.7 538.6,846.0 486.1,844.2 C433.7,842.5 371.8,837.2 327.2,811.1 C282.6,785.1 242.9,734.6 218.5,688.0 C194.0,641.5 184.1,584.9 180.6,531.8 C177.2,478.7 177.6,418.1 198.0,369.5 C218.3,321.0 259.7,271.6 302.9,240.5 C346.1,209.4 404.1,191.2 457.1,182.9 C510.0,174.6 570.4,174.5 620.8,190.7 C671.1,206.9 721.2,241.8 759.1,280.0 C796.9,318.3 836.8,370.0 847.8,420.2 C858.8,470.5 835.3,527.9 825.0,581.5Z" fill="none" stroke="#141313" stroke-opacity=".55" stroke-width="54" clip-path="url(#clipShell)" filter="url(#inner)"/>
+  <!-- marbled core -->
+  <path d="M755.1,640.4 C728.0,683.4 691.9,724.0 649.4,749.1 C606.9,774.2 548.9,794.1 500.0,791.1 C451.0,788.2 396.5,761.4 355.7,731.4 C314.9,701.3 275.2,657.5 255.3,610.7 C235.5,563.8 225.5,499.8 236.5,450.3 C247.5,400.7 283.7,346.9 321.5,313.4 C359.2,279.8 414.0,258.0 462.8,249.0 C511.6,240.0 565.3,245.1 614.2,259.5 C663.2,273.8 723.5,296.4 756.5,335.0 C789.5,373.6 812.5,440.3 812.2,491.2 C812.0,542.1 782.2,597.5 755.1,640.4Z" fill="url(#coreFill)" opacity=".92"/>
+  <g clip-path="url(#clipCore)"><rect width="1024" height="1024" filter="url(#patches)" opacity=".95"/><rect width="1024" height="1024" filter="url(#marble)" opacity="1"/><rect width="1024" height="1024" filter="url(#cloud)" opacity=".18"/></g>
+  <path d="M755.1,640.4 C728.0,683.4 691.9,724.0 649.4,749.1 C606.9,774.2 548.9,794.1 500.0,791.1 C451.0,788.2 396.5,761.4 355.7,731.4 C314.9,701.3 275.2,657.5 255.3,610.7 C235.5,563.8 225.5,499.8 236.5,450.3 C247.5,400.7 283.7,346.9 321.5,313.4 C359.2,279.8 414.0,258.0 462.8,249.0 C511.6,240.0 565.3,245.1 614.2,259.5 C663.2,273.8 723.5,296.4 756.5,335.0 C789.5,373.6 812.5,440.3 812.2,491.2 C812.0,542.1 782.2,597.5 755.1,640.4Z" fill="url(#shade)"/>
+  <path d="M755.1,640.4 C728.0,683.4 691.9,724.0 649.4,749.1 C606.9,774.2 548.9,794.1 500.0,791.1 C451.0,788.2 396.5,761.4 355.7,731.4 C314.9,701.3 275.2,657.5 255.3,610.7 C235.5,563.8 225.5,499.8 236.5,450.3 C247.5,400.7 283.7,346.9 321.5,313.4 C359.2,279.8 414.0,258.0 462.8,249.0 C511.6,240.0 565.3,245.1 614.2,259.5 C663.2,273.8 723.5,296.4 756.5,335.0 C789.5,373.6 812.5,440.3 812.2,491.2 C812.0,542.1 782.2,597.5 755.1,640.4Z" fill="none" stroke="#2A2626" stroke-opacity=".5" stroke-width="30" clip-path="url(#clipCore)" filter="url(#inner)"/>
+  <path d="M671.5,710.0 C635.4,741.4 588.1,781.1 543.2,785.8 C498.2,790.4 443.4,761.6 401.8,737.9 C360.2,714.2 317.1,682.9 293.6,643.7 C270.0,604.6 259.4,550.0 260.4,503.0 C261.5,455.9 273.7,400.1 299.9,361.5 C326.1,322.9 373.2,290.7 417.6,271.3 C462.1,252.0 521.5,235.3 566.5,245.4 C611.6,255.5 653.8,297.9 687.9,332.1 C722.0,366.4 759.2,406.7 771.2,450.9 C783.3,495.1 776.7,554.1 760.1,597.3 C743.5,640.5 707.7,678.6 671.5,710.0Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" filter="url(#soft)"/>
+  <path d="M755.1,640.4 C728.0,683.4 691.9,724.0 649.4,749.1 C606.9,774.2 548.9,794.1 500.0,791.1 C451.0,788.2 396.5,761.4 355.7,731.4 C314.9,701.3 275.2,657.5 255.3,610.7 C235.5,563.8 225.5,499.8 236.5,450.3 C247.5,400.7 283.7,346.9 321.5,313.4 C359.2,279.8 414.0,258.0 462.8,249.0 C511.6,240.0 565.3,245.1 614.2,259.5 C663.2,273.8 723.5,296.4 756.5,335.0 C789.5,373.6 812.5,440.3 812.2,491.2 C812.0,542.1 782.2,597.5 755.1,640.4Z" fill="none" stroke="url(#rim)" stroke-width="3" opacity=".55" filter="url(#hair)"/>
+  <!-- rim light on the shell -->
+  <path d="M825.0,581.5 C814.8,635.0 816.8,701.3 786.2,741.3 C755.7,781.3 691.9,804.4 641.8,821.6 C591.8,838.7 538.6,846.0 486.1,844.2 C433.7,842.5 371.8,837.2 327.2,811.1 C282.6,785.1 242.9,734.6 218.5,688.0 C194.0,641.5 184.1,584.9 180.6,531.8 C177.2,478.7 177.6,418.1 198.0,369.5 C218.3,321.0 259.7,271.6 302.9,240.5 C346.1,209.4 404.1,191.2 457.1,182.9 C510.0,174.6 570.4,174.5 620.8,190.7 C671.1,206.9 721.2,241.8 759.1,280.0 C796.9,318.3 836.8,370.0 847.8,420.2 C858.8,470.5 835.3,527.9 825.0,581.5Z" fill="none" stroke="url(#rim)" stroke-width="4" opacity=".9" filter="url(#hair)"/>
+  <path d="M825.0,581.5 C814.8,635.0 816.8,701.3 786.2,741.3 C755.7,781.3 691.9,804.4 641.8,821.6 C591.8,838.7 538.6,846.0 486.1,844.2 C433.7,842.5 371.8,837.2 327.2,811.1 C282.6,785.1 242.9,734.6 218.5,688.0 C194.0,641.5 184.1,584.9 180.6,531.8 C177.2,478.7 177.6,418.1 198.0,369.5 C218.3,321.0 259.7,271.6 302.9,240.5 C346.1,209.4 404.1,191.2 457.1,182.9 C510.0,174.6 570.4,174.5 620.8,190.7 C671.1,206.9 721.2,241.8 759.1,280.0 C796.9,318.3 836.8,370.0 847.8,420.2 C858.8,470.5 835.3,527.9 825.0,581.5Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="18" filter="url(#soft)" clip-path="url(#clipShell)"/>
+</g>
+<!-- warm light inside, and the spark -->
+<circle cx="490" cy="522" r="290" fill="url(#warm)" style="mix-blend-mode:screen"/>
+<ellipse cx="486" cy="498" rx="26" ry="32" fill="url(#spark)" filter="url(#glow)"/>
+<ellipse cx="486" cy="498" rx="9" ry="12" fill="#FFF6DD"/>
+</svg>

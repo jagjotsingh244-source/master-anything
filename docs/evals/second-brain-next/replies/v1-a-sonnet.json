@@ -1,0 +1,178 @@
+{
+ "goals": [
+  {
+   "chat": "neural-networks",
+   "next": [
+    {
+     "name": "Stochastic gradient descent",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent and Learning rate: training on small batches so each step is much cheaper",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Adam optimizer",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent and Learning rate: step sizes that adapt for each weight",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Regularization",
+     "subject": "Machine learning",
+     "why": "builds on your Overfitting and Loss function: penalties that keep a model from memorising",
+     "buildsOn": [
+      "n_06",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Vanishing gradient",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation and Chain rule: why gradients shrink in deep networks and stall learning",
+     "buildsOn": [
+      "n_05",
+      "n_18"
+     ]
+    },
+    {
+     "name": "Convolutional neural network",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation: networks built for images that share weights across positions",
+     "buildsOn": [
+      "n_05"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "how-llms-work",
+   "next": [
+    {
+     "name": "Positional encoding",
+     "subject": "Deep learning",
+     "why": "builds on your Tokens and Attention: how the model knows word order",
+     "buildsOn": [
+      "n_07",
+      "n_09"
+     ]
+    },
+    {
+     "name": "Fine-tuning",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Training cutoff: adapting a trained model to a new task or style",
+     "buildsOn": [
+      "n_10",
+      "n_13"
+     ]
+    },
+    {
+     "name": "Reinforcement learning from human feedback",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Loss function: how human preferences shape a chat model's answers",
+     "buildsOn": [
+      "n_10",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Hallucination",
+     "subject": "Language and text",
+     "why": "builds on your Next-token prediction and Sampling: why fluent text can be confidently wrong",
+     "buildsOn": [
+      "n_10",
+      "n_11",
+      "n_13"
+     ]
+    },
+    {
+     "name": "Retrieval-augmented generation",
+     "subject": "Language and text",
+     "why": "builds on your Embeddings and Context window: feeding fresh documents to a model past its cutoff",
+     "buildsOn": [
+      "n_08",
+      "n_12",
+      "n_13"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "calculus-basics",
+   "next": [
+    {
+     "name": "Partial derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative and Gradient: the slope along one variable when a function has many",
+     "buildsOn": [
+      "n_17",
+      "n_02"
+     ]
+    },
+    {
+     "name": "Local minimum",
+     "subject": "Math",
+     "why": "builds on your Derivative and Slope: finding where a curve bottoms out, where the slope is zero",
+     "buildsOn": [
+      "n_17",
+      "n_15"
+     ]
+    },
+    {
+     "name": "Integral",
+     "subject": "Math",
+     "why": "builds on your Derivative and Limit: adding up tiny slices to get area, the reverse of differentiating",
+     "buildsOn": [
+      "n_17",
+      "n_16"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "car-engines",
+   "next": [
+    {
+     "name": "Horsepower",
+     "subject": "Physics",
+     "why": "builds on your Torque and Crankshaft: torque combined with spin speed gives power",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Gear ratio",
+     "subject": "Mechanics",
+     "why": "builds on your Torque and Crankshaft: how a transmission trades speed for turning force",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Turbocharging",
+     "subject": "Mechanics",
+     "why": "builds on your Four-stroke cycle and Compression ratio: forcing more air in for more power",
+     "buildsOn": [
+      "n_19",
+      "n_21"
+     ]
+    },
+    {
+     "name": "Engine knock",
+     "subject": "Chemistry",
+     "why": "builds on your Combustion and Compression ratio: why too much squeeze makes fuel ignite too early",
+     "buildsOn": [
+      "n_20",
+      "n_21"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,177 @@
+{
+ "goals": [
+  {
+   "chat": "neural-networks",
+   "next": [
+    {
+     "name": "Stochastic gradient descent",
+     "subject": "Machine learning",
+     "why": "builds on your Gradient descent: faster training by stepping on small random batches of data",
+     "buildsOn": [
+      "n_03",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Vanishing gradients",
+     "subject": "Deep learning",
+     "why": "builds on your Backpropagation and Chain rule: why the error signal can fade in deep networks",
+     "buildsOn": [
+      "n_05",
+      "n_18",
+      "n_02"
+     ]
+    },
+    {
+     "name": "Regularization",
+     "subject": "Machine learning",
+     "why": "builds on your Overfitting: ways to keep a model from memorising its training data",
+     "buildsOn": [
+      "n_06",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Optimizers",
+     "subject": "Deep learning",
+     "why": "builds on your Learning rate: smarter steps such as momentum and Adam",
+     "buildsOn": [
+      "n_03",
+      "n_04"
+     ]
+    },
+    {
+     "name": "Cross-entropy loss",
+     "subject": "Machine learning",
+     "why": "builds on your Loss function: the standard way to measure error when predicting probabilities",
+     "buildsOn": [
+      "n_01"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "how-llms-work",
+   "next": [
+    {
+     "name": "Transformer architecture",
+     "subject": "Deep learning",
+     "why": "builds on your Attention and Embeddings: how attention layers are stacked into a full model",
+     "buildsOn": [
+      "n_09",
+      "n_08"
+     ]
+    },
+    {
+     "name": "Softmax",
+     "subject": "Probability",
+     "why": "builds on your Sampling and temperature: how raw scores become the odds a token is drawn from",
+     "buildsOn": [
+      "n_11",
+      "n_10"
+     ]
+    },
+    {
+     "name": "Cross-entropy loss",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Loss function: how the model is scored on guessing the next token",
+     "buildsOn": [
+      "n_10",
+      "n_01"
+     ]
+    },
+    {
+     "name": "Fine-tuning",
+     "subject": "Machine learning",
+     "why": "builds on your Next-token prediction and Gradient descent: adapting a trained model to a new task",
+     "buildsOn": [
+      "n_10",
+      "n_03"
+     ]
+    },
+    {
+     "name": "Positional encoding",
+     "subject": "Deep learning",
+     "why": "builds on your Tokens and Attention: how a model knows the order of words",
+     "buildsOn": [
+      "n_07",
+      "n_09"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "calculus-basics",
+   "next": [
+    {
+     "name": "Partial derivatives",
+     "subject": "Math",
+     "why": "builds on your Derivative: slopes when a function has many inputs, as a loss does",
+     "buildsOn": [
+      "n_17",
+      "n_14"
+     ]
+    },
+    {
+     "name": "Integrals",
+     "subject": "Math",
+     "why": "builds on your Limit and Derivative: the reverse of differentiation, adding up tiny pieces",
+     "buildsOn": [
+      "n_16",
+      "n_17"
+     ]
+    },
+    {
+     "name": "Second derivative",
+     "subject": "Math",
+     "why": "builds on your Derivative: how the slope itself bends, which tells curves and valleys apart",
+     "buildsOn": [
+      "n_17",
+      "n_15"
+     ]
+    }
+   ]
+  },
+  {
+   "chat": "car-engines",
+   "next": [
+    {
+     "name": "Power and horsepower",
+     "subject": "Physics",
+     "why": "builds on your Torque and Crankshaft: how turning force and speed combine into power",
+     "buildsOn": [
+      "n_23",
+      "n_22"
+     ]
+    },
+    {
+     "name": "Engine knock",
+     "subject": "Mechanics",
+     "why": "builds on your Compression ratio and Combustion: why squeezing too hard makes fuel ignite early",
+     "buildsOn": [
+      "n_21",
+      "n_20"
+     ]
+    },
+    {
+     "name": "Turbocharging",
+     "subject": "Mechanics",
+     "why": "builds on your Four-stroke cycle and Compression ratio: forcing more air in for more power",
+     "buildsOn": [
+      "n_19",
+      "n_21"
+     ]
+    },
+    {
+     "name": "Thermal efficiency",
+     "subject": "Physics",
+     "why": "builds on your Combustion: how much of the fuel's heat becomes useful work",
+     "buildsOn": [
+      "n_20",
+      "n_21"
+     ]
+    }
+   ]
+  }
+ ]
+}

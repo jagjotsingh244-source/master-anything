@@ -1,3 +1,74 @@
+# Second Brain v0.8: galaxies and planets
+
+> Status: **built** (2026-12-12), with an interim look until the UI redesign. Talked through with the owner on 2026-12-12. Clickable mockup: `docs/mockups/second-brain-v3.html` (the learned concepts are made up; every Next concept is a real model reply). The AI step was tested before any UI was built: `docs/evals/second-brain-next/`. The functionality below stays when the look is redesigned. The v0.7 design follows after this section, for history.
+
+## In plain words
+
+Second Brain is a map of what you know and where each goal can go next. The chat's job is to get you to your goal; Second Brain's job is to look across goals and past them.
+
+- **Every goal chat is a galaxy,** turning slowly. Its stars are the concepts you learned in that chat. Galaxies of related goals sit near each other, joined by faint bridges; an unrelated goal floats on its own.
+- **Click a galaxy** and the others fade. Its **subjects orbit as planets** (Math, Machine learning, Deep learning…). The closest orbit is the subject most of this goal's lessons are in. Subjects aren't built in: the AI names them from your goals.
+- **A bigger planet means you know more of that subject,** from this goal's chat and from your other goals. It's a count, never a score.
+- **Click a planet** and it opens, the orbits stop, and its concepts sit on it:
+  - **Known** (solid dots): what you know in this subject, each marked with the goal it came from.
+  - **Next** (glowing moons just outside): a few medium steps one past the goal, built on what you know. Not needed for the goal, but they widen it.
+  - If the goal's plan still has concepts in this subject, one line says so ("2 more coming up in your chat") with **Go to chat**. The chat teaches them; Second Brain doesn't.
+- **The card beside it:** every concept has **Remove from this goal**; next concepts also have **I know this**. **Test next** asks one question on each; a pass makes it known and the planet grows, a miss stays as next. **Learn next** fills in New goal with what's left.
+- **Learn once, helps more than one goal:** a next concept that two goals share is ringed on its planet, tagged "helps 2 goals", and listed in a small panel on the map of all goals.
+- **Dark space:** Second Brain alone is a dark starfield; the rest of the app keeps its look until the UI redesign.
+
+**A running example (from the eval).** You learned calculus basics in one chat and how neural networks learn in another. Open *Neural networks*: Machine learning orbits closest, because most of its lessons are there; Math is the biggest planet, because you know six Math concepts (Gradient from this chat, five from *Calculus basics*). Open Math: Partial derivative glows as next, "builds on your Gradient and Derivative: the slope along one weight at a time, which a gradient is made of", and it's tagged "helps 2 goals", because *Calculus basics* lists it next too.
+
+## Decisions (owner, 2026-12-12)
+
+1. Goal = a slowly turning galaxy; subjects = planets in circular orbit around the goal you open. The closest orbit is the subject most of the goal's lessons are in.
+2. A planet's size shows how much of that subject you know: plain counts, no percentage or strength score (keeps v0.7's removal of v0.6 strength).
+3. Next concepts move one step past the goal and widen it a little. Medium steps only: at most 3 per subject and 6 per goal, never a new field.
+4. Motion is slow; hovering a planet pauses the orbits, opening one stops them, and the system's reduce-motion setting stops all motion.
+5. **Remove from this goal** on any concept hides it for this goal only; it stays known and stays in your other goals. Put back undoes it.
+6. One planet per subject, shared by every galaxy: known concepts are the same everywhere and never counted twice. Next is worked out per goal.
+7. Related galaxies sit close, joined by faint bridges (v0.7 decision 7, kept).
+8. **Dark space** inside Second Brain only; replaces v0.7 decision 9 until the whole app's UI is redesigned.
+9. **Test next** and **Learn next** (owner, 2026-12-12). A pass makes the concept known and grows the planet; a miss stays as next.
+10. **Second Brain is wider than the chat.** Concepts in a goal's plan are the chat's job: a planet only counts them, with Go to chat. Concepts that help more than one goal are shown as connections.
+11. **No first principles in Second Brain** (owner, 2026-12-12). The probe already maps "the underlying concepts the goal rests on" and asks about foundations (`prompts/probe.md`, Call 2), and the plan teaches every concept not proven known, each after what it needs (`prompts/plan.md`). Listing them again would repeat the chat.
+12. **No new-territory planets.** The eval allowed one per goal in every run and the model never used one, so it's cut rather than designed for.
+
+## What changes from v0.7
+
+| v0.7 | v0.8 |
+|---|---|
+| Goal cloud | Galaxy, slowly turning; concepts are its stars (names on hover) |
+| Dashed subject clouds of needs | Planets in orbit, sized by what you know |
+| **Needs**: what each goal rests on | **Next**: a few concepts one step past each goal. What a goal rests on is the probe and plan's job |
+| Subject card: needs, Test me, Learn all | Planet card: Known (all goals), Next, Test next, Learn next; one line for what the plan still teaches |
+| Not for me (removes from every goal) | **Remove from this goal** (per goal), with Put back |
+| Goal clouds joined where they share ideas | Kept, plus **Learn once, helps more than one goal** for shared next concepts |
+| The app's light page | Dark starfield inside Second Brain |
+
+Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, Go to chat, .md export; search; probe, plan and teaching never read Second Brain.
+
+## How it works
+
+- **Next replaces Needs** as the call made once per Update. Its prompt is `docs/evals/second-brain-next/next.md`; it gets the same context as Needs today (goals with their plans' concepts and status, every idea, concepts already known, lessons waiting, topics set aside, subjects in use) plus the next concepts saved last time. It gives back, per goal, each next concept's `name`, `subject`, `why` and `buildsOn` (idea ids).
+- **The app filters, as today:** anything that is an idea (by name or another name), already known, in any goal's plan, or removed from this goal.
+- **Steady names:** the app always passes last time's list (the eval kept 17 of 17 with it), and compares names loosely (case, plurals) so "Partial derivatives" doesn't become a second concept.
+- **Connections** are a next concept listed under two or more goals. Exact names catch most; the app should also match by meaning, as Match does for ideas, because names can drift.
+- **In your plan** comes from each goal's `plan.md`: concepts not taught yet are counted on their subject's planet, with Go to chat.
+- **Removed from this goal** is saved per goal, subject and concept. v0.7's Not for me entries load as removed from every goal.
+- **Planet size** is counted by the app: ideas whose subject is that planet, across all goals. Removing a concept from a goal hides it there but doesn't shrink the planet.
+- **Drawing:** the same SVG and animation loop as v0.7, no new dependency.
+
+## What the eval showed
+
+Seven runs of the Next prompt on a realistic four-goal brain (Sonnet and Opus; details in `docs/evals/second-brain-next/README.md`):
+- Good, medium-sized, correct concepts every time, each naming what it builds on; no rule breaks.
+- Steady when given last time's list; about 60% overlap between fresh runs without it.
+- New territory: never used, so cut (decision 12).
+- Connections: about one per run across four goals. Real, but thin: expect a few, not a web.
+
+---
+
 # Second Brain (v0.7)
 
 > Status: built in v0.7 on the owner's go-ahead (2026-12-11, "build it and push it and release"), after a clickable mockup (`docs/mockups/second-brain-v2.html`) the owner reviewed. It replaces v0.6's directions, blob strength and Do I know…? (DECISION-a3211892). Extract and Match are unchanged from v0.6; the Needs and Test prompts are new and were reviewed with the build.

@@ -1,12 +1,12 @@
-// Second Brain (v0.7, docs/SECOND-BRAIN.md), on learnharness's knowledge-graph mechanism
+// Second Brain (v0.8, docs/SECOND-BRAIN.md), on learnharness's knowledge-graph mechanism
 // (github.com/amosblomqvist/learnharness, used with its authors' permission; owner, 2026-12-10).
 // It holds the ideas the tutor taught, grouped by the goal that taught them, the reasoning
 // between them (chains: premises that together give a conclusion), the learner's own notes on
-// each idea, and what each goal still needs: what it rests on that the learner hasn't learned,
-// by subject, down to what they know. Nothing runs after a lesson. update() (the learner's
+// each idea, and where each goal can go next: a few medium steps one past it, built on what the
+// learner knows, by subject (the planets). Nothing runs after a lesson. update() (the learner's
 // click) runs, for each lesson taught since the last one, Extract (core ideas, chains, each
 // idea's subject and the learner's notes) and Match (which new ideas the brain already has:
-// how goals join), the fixed merge, then Needs once. Test me sends the learner's answers to
+// how goals join), the fixed merge, then Next once. Test next sends the learner's answers to
 // Test; a concept passed joins the goal. The AI judges; this code only counts (DECISION-SB-P02).
 // The probe, plan and teaching never read any of it (FR-26). prompts/graph.md has every call.
 // All in <root>/graph.json.
@@ -27,21 +27,29 @@ export interface Note { goal: string; concept: number; words?: string; atFirst?:
 // lesson, by passing Test me ('test', with the learner's answer in mine) or by I know this ('said').
 export interface Idea { id: string; name: string; statement: string; aliases: string[]; from: string[]; blob?: string; notes?: Note[]; by?: 'test' | 'said'; mine?: string }
 export interface Chain { premises: string[]; conclusion: string; from: string[] }
-// What a goal still needs, as Needs gave it: restsOn names other needs of the same goal (basics
-// first), for the goal's ideas that rest on it directly.
-export interface Need { goal: string; name: string; subject: string; why: string; restsOn: string[]; for: string[] }
+// Where a goal can go next, as Next gave it: one step past the goal, built on the learner's ideas.
+export interface Next { goal: string; name: string; subject: string; why: string; buildsOn: string[] }
+// A concept a goal's plan will still teach, with the subject Next gave it (none: not named yet).
+export interface Coming { goal: string; name: string; subject?: string }
+// Remove from this goal: hidden in that goal only; goal '*' is every goal (v0.7's Not for me).
+export interface Removed { goal: string; name: string }
 // covered: the concepts (plan indexes) already added, per goal. kept: deleted goals' names.
-// needs: Needs' last reply (none until the first update of v0.7). skip: the topics the learner
-// said Not for me to, by name. A graph.json from before v0.6 has no version.
+// next: Next's last reply (none until the first update of v0.8); subjects: the subjects Next gave
+// the plans' concepts not taught yet, by name. removed: Remove from this goal. needs and skip are
+// v0.7's: needs is no longer read, skip loads as removed from every goal. A graph.json from
+// before v0.6 has no version.
 export interface Store {
   version?: number; ideas: Idea[]; chains: Chain[]; covered: Record<string, number[]>;
-  kept: Record<string, { name: string; color: string }>; needs?: Need[]; skip?: string[];
+  kept: Record<string, { name: string; color: string }>; next?: Next[]; subjects?: Record<string, string>;
+  removed?: Removed[]; needs?: unknown[]; skip?: string[];
 }
 export interface Source { id: string; name: string; color: string; deleted?: boolean }
-// pending: lessons taught but not in the brain yet. adding: what Update is doing now. needs:
-// what each goal still needs, less what the learner has; ready: Needs has run.
+// pending: lessons taught but not in the brain yet. adding: what Update is doing now. next:
+// where each goal can go, less what the learner has or set aside. coming: what each plan still
+// teaches (the chat's job: a planet only counts it). ready: Next has run.
 export interface Knowledge {
-  sources: Source[]; ideas: Idea[]; chains: Chain[]; pending: number; adding?: string; needs: Need[]; ready: boolean; skip: string[];
+  sources: Source[]; ideas: Idea[]; chains: Chain[]; pending: number; adding?: string;
+  next: Next[]; coming: Coming[]; removed: Removed[]; ready: boolean;
 }
 export interface Result { name: string; pass: boolean; why: string }
 // What Extract replies: new ideas with local ids p1, p2…; chain ends are those or existing ids.
@@ -56,7 +64,12 @@ const VERSION = 2;
 const file = (root: string) => join(root, 'graph.json');
 const write = (root: string, s: Store) => writeJson(file(root), s);
 function read(root: string): Store {
-  if (existsSync(file(root))) return readJson(file(root));
+  if (existsSync(file(root))) {
+    const s: Store = readJson(file(root));
+    if (s.skip?.length) s.removed = [...(s.removed ?? []), ...s.skip.map((name) => ({ goal: '*', name }))]; // v0.7's Not for me
+    delete s.skip;
+    return s;
+  }
   const s: Store = { version: VERSION, ideas: [], chains: [], covered: {}, kept: {} };
   // v0.3 kept a deleted goal's plan concepts in knowledge.json: each becomes an idea, its plan line the statement.
   const old = join(root, 'knowledge.json');
@@ -157,7 +170,7 @@ function redo(old: Store): Store {
   const s = structuredClone(old);
   for (const id of new Set([...Object.keys(s.covered), ...s.ideas.flatMap((n) => n.from)])) if (!id.startsWith('kept:')) drop(s, id);
   s.covered = {};
-  delete s.needs;
+  delete s.next;
   s.version = VERSION;
   return s;
 }
@@ -174,11 +187,11 @@ function pending(root: string, s: Store) {
 const pendingNow = (root: string, s: Store) => pending(root, s.version === VERSION ? s : redo(s));
 
 // Concepts the opening questions showed the learner already knew: they count as known
-// (DECISION-SB-KNOWN), so Needs never sends the learner to learn them.
+// (DECISION-SB-KNOWN), so Next never sends the learner to learn them.
 const knownConcepts = (root: string) => listGoals(root).flatMap(({ slug }) => (readPlan({ root, slug })?.concepts ?? []).filter((k) => k.known).map((k) => k.name));
 
 // Update, the learner's click (FR-25): the lessons since the last update one at a time, then
-// Needs once. A lesson whose call fails stays pending for the next Update.
+// Next once. A lesson whose call fails stays pending for the next Update.
 let line: Promise<void> = Promise.resolve();
 let running = false;
 let adding: string | undefined;
@@ -195,10 +208,10 @@ export function update(c: Ctx, changed: () => void): void {
         changed();
         try { await add(c, p.slug, p.i); } catch (e) { console.error(`Second Brain: ${p.slug} concept ${p.i + 1}:`, e); }
       }
-      if (jobs.length || !read(c.root).needs) {
-        adding = 'Working out what your goals need…';
+      if (jobs.length || !read(c.root).next) {
+        adding = 'Working out where each goal can go next…';
         changed();
-        try { await think(c); } catch (e) { console.error('Second Brain: needs:', e); }
+        try { await ahead(c); } catch (e) { console.error('Second Brain: next:', e); }
       }
     } finally {
       adding = undefined;
@@ -233,15 +246,24 @@ export function parseFound(reply: string): Found {
   return { ideas, chains: chains.map((c: Found['chains'][0]) => ({ premises: c.premises, conclusion: c.conclusion })) };
 }
 
-// Needs' reply: each need of a goal the learner has, its links kept to what this reply and the brain hold.
-export function parseNeeds(reply: string, goals: string[], ideas: Set<string>): Need[] {
+// Next's reply: each goal's next concepts, once each, their links kept to ideas the brain holds; and
+// the subjects of the plans' concepts not taught yet.
+export function parseNext(reply: string, goals: string[], ideas: Set<string>): { next: Next[]; subjects: Record<string, string> } {
   const j = json(reply);
-  if (!Array.isArray(j?.goals)) throw new Error("The Needs reply wasn't the JSON asked for.");
-  return j.goals.flatMap((g: Record<string, unknown>) => goals.includes(g?.chat as string) ? list(g.needs).flatMap((n) => {
-    const name = text(n?.name, 120), subject = text(n?.subject, 80);
-    return name && subject ? [{ goal: g.chat as string, name, subject, why: text(n?.why, 300),
-      restsOn: list(n.restsOn).map((x) => text(x, 120)).filter(Boolean), for: list(n.for).filter((id) => ideas.has(id)) }] : [];
-  }).slice(0, 60) : []); // ponytail: no fixed number is asked for; a runaway list is cut, not rejected
+  if (!Array.isArray(j?.goals)) throw new Error("The Next reply wasn't the JSON asked for.");
+  const next: Next[] = [], subjects: Record<string, string> = {};
+  for (const g of j.goals) {
+    if (!goals.includes(g?.chat as string)) continue;
+    const mine: Next[] = [];
+    for (const n of list(g.next)) {
+      const name = text(n?.name, 120), subject = text(n?.subject, 80);
+      if (!name || !subject || mine.length >= 30 || mine.some((m) => alike(m.name, name))) continue; // a runaway list is cut, not rejected
+      mine.push({ goal: g.chat, name, subject, why: text(n?.why, 300), buildsOn: list(n.buildsOn).filter((id) => ideas.has(id)) });
+    }
+    next.push(...mine);
+    for (const u of list(g.upcoming)) { const name = text(u?.name, 120), subject = text(u?.subject, 80); if (name && subject) subjects[name.toLowerCase()] = subject; }
+  }
+  return { next, subjects };
 }
 
 // The five ideas from other goals that share the most words with each new idea (BM25).
@@ -261,7 +283,7 @@ async function add(c: Ctx, slug: string, i: number): Promise<void> {
   const mine = s.ideas.filter((n) => n.from.includes(slug));
   const ids = new Set(mine.map((n) => n.id));
   const so = s.chains.filter((x) => ids.has(x.conclusion) && x.premises.every((p) => ids.has(p)));
-  // Every subject it uses: of ideas and of needs, so one subject keeps one name.
+  // Every subject it uses: of ideas and of next concepts, so one subject keeps one name.
   const blobs = subjects(s);
   const context = `Goal: ${goal.title}\nConcept just taught: ${readPlan({ root: c.root, slug })!.concepts[i].name}\n\n` +
     `Blobs Second Brain already has: ${blobs.join(', ') || '(none yet)'}\n\n` +
@@ -286,71 +308,82 @@ async function add(c: Ctx, slug: string, i: number): Promise<void> {
   write(c.root, s);
 }
 
-const subjects = (s: Store) => [...new Set([...s.ideas.flatMap((n) => (n.blob ? [n.blob] : [])), ...(s.needs ?? []).map((n) => n.subject)])];
+const subjects = (s: Store) => [...new Set([...s.ideas.flatMap((n) => (n.blob ? [n.blob] : [])), ...(s.next ?? []).map((n) => n.subject)])];
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const skipped = (s: Store, name: string) => (s.skip ?? []).some((x) => same(x, name));
+// Names compared loosely (case, spacing, a plural s), so "Partial derivatives" is not a second concept.
+const loose = (x: string) => x.trim().toLowerCase().replace(/\s+/g, ' ').replace(/(?<!s)s$/, '');
+export const alike = (a: string, b: string) => loose(a) === loose(b);
+const gone = (s: Store, goal: string, name: string) => (s.removed ?? []).some((x) => (x.goal === goal || x.goal === '*') && alike(x.name, name));
 
-// Not for me on a need (no model call): it leaves what every goal needs. back puts it back.
-export function notForMe(root: string, name: string, back = false): void {
+// Remove from this goal (decision 5, no model call): the concept is hidden in this goal only; an
+// idea stays known and stays in the learner's other goals. back puts it back.
+export function remove(root: string, goal: string, name: string, back = false): void {
   const s = read(root);
-  s.skip = [...(s.skip ?? []).filter((x) => !same(x, name)), ...(back ? [] : [name.slice(0, 120)])];
+  s.removed = (s.removed ?? []).filter((x) => !((x.goal === goal || (back && x.goal === '*')) && alike(x.name, name)));
+  if (!back) s.removed.push({ goal, name: name.slice(0, 120) });
   write(root, s);
 }
 
-// A need becomes an idea of its goal without a lesson: passed in Test me, or I know this.
-function learn(s: Store, n: Need, statement: string, by: 'test' | 'said', mine?: string): void {
-  if (s.ideas.some((x) => same(x.name, n.name))) return;
+// A next concept becomes an idea of its goal without a lesson: passed in Test next, or I know
+// this. It follows from the ideas it builds on.
+function learn(s: Store, n: Next, statement: string, by: 'test' | 'said', mine?: string): void {
+  if (s.ideas.some((x) => alike(x.name, n.name))) return;
   const id = newId(s);
   s.ideas.push({ id, name: n.name, statement, aliases: [], from: [n.goal], blob: n.subject, by, ...(mine ? { mine } : {}) });
-  for (const to of n.for) s.chains.push({ premises: [id], conclusion: to, from: [n.goal] });
+  const premises = n.buildsOn.filter((p) => s.ideas.some((x) => x.id === p));
+  if (premises.length) s.chains.push({ premises, conclusion: id, from: [n.goal] });
 }
 export function know(root: string, goal: string, name: string): void {
-  const s = read(root), n = s.needs?.find((x) => x.goal === goal && same(x.name, name));
+  const s = read(root), n = nextOf(root, s).find((x) => x.goal === goal && alike(x.name, name));
   if (!n) return;
   learn(s, n, n.why ? `${n.name}: ${n.why}.` : n.name, 'said');
   write(root, s);
 }
 
-// What the learner already knew, what is still waiting and what they said Not for me to, for Needs.
+// What the learner already knew, what is still waiting and what they removed, for Next.
 function aside(root: string, s: Store): string {
   const names = new Map(listGoals(root).map(({ slug, goal }) => [slug, label(goal)]));
   const waiting = pendingNow(root, s).map((p) => `- ${names.get(p.slug)}: ${p.name}`);
+  const removed = (s.removed ?? []).map((x) => `- ${x.name}${x.goal === '*' ? '' : ` (for ${names.get(x.goal) ?? x.goal})`}`);
   return `Concepts the learner already knew:\n${knownConcepts(root).map((k) => `- ${k}`).join('\n') || '(none)'}\n\n` +
     `Lessons taught but not added to the brain yet:\n${waiting.join('\n') || '(none)'}\n\n` +
-    `Topics the learner said they don't want to learn:\n${(s.skip ?? []).map((k) => `- ${k}`).join('\n') || '(none)'}`;
+    `Topics the learner said they don't want to learn:\n${removed.join('\n') || '(none)'}`;
 }
 
-// Needs: what each goal still rests on, by subject, down to what the learner knows.
-async function think(c: Ctx): Promise<void> {
+// Next: where each goal can go one step past itself, built on what the learner knows.
+async function ahead(c: Ctx): Promise<void> {
   const s = read(c.root);
   if (!s.ideas.length) return;
   const goals = listGoals(c.root).map(({ slug, goal }) => ({ slug, goal, plan: readPlan({ root: c.root, slug }) }));
   const chats = goals.map(({ slug, goal, plan }) => `Chat ${slug}: ${goal.title}\n` + (plan?.concepts ?? []).map((k, i) =>
     `  ${i + 1}. ${k.name} (${k.known ? 'already known' : k.skipped ? 'skipped' : k.done ? 'taught' : 'not taught yet'})`).join('\n') +
     `\n  Ideas it taught: ${s.ideas.filter((n) => n.from.includes(slug)).map((n) => `${n.id} ${n.name}`).join('; ') || '(none yet)'}`).join('\n\n');
-  const saved = (s.needs ?? []).map(({ goal, name, subject, restsOn }) => ({ chat: goal, name, subject, restsOn }));
-  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'graph.md'), 'Needs'),
+  const saved = (s.next ?? []).map(({ goal, name, subject }) => ({ chat: goal, name, subject }));
+  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'graph.md'), 'Next'),
     context: `The learner's goals:\n${chats || '(none)'}\n\n${ideasText(s)}\n\n${aside(c.root, s)}\n\n` +
-      `Subjects already in use: ${subjects(s).join(', ') || '(none yet)'}\n\nNeeds saved last time:\n${JSON.stringify(saved)}` });
+      `Subjects already in use: ${subjects(s).join(', ') || '(none yet)'}\n\nNext concepts saved last time:\n${JSON.stringify(saved)}` });
   const now = read(c.root); // goals may have been deleted while the call ran
-  now.needs = parseNeeds(reply, listGoals(c.root).map((g) => g.slug), new Set(now.ideas.map((n) => n.id)));
+  const got = parseNext(reply, listGoals(c.root).map((g) => g.slug), new Set(now.ideas.map((n) => n.id)));
+  now.next = got.next;
+  now.subjects = got.subjects;
+  delete now.needs;
   write(c.root, now);
 }
 
-// Test me (FR-27): the learner's answers to the app's questions, one Test call; each concept
-// passed joins the goal as learned, with the learner's answer as their words.
+// Test next (FR-27): the learner's answers to the app's questions, one Test call; each concept
+// passed joins the goal as learned, with the learner's answer as their words. A miss stays next.
 export async function test(c: Ctx, goal: string, answers: { name: string; question: string; answer: string }[]): Promise<Result[]> {
   const s = read(c.root), g = listGoals(c.root).find((x) => x.slug === goal);
-  const left = needsOf(c.root, s), needs = answers.map((a) => left.find((n) => n.goal === goal && same(n.name, a.name)));
-  if (!g || needs.some((n) => !n)) throw new Error('Those concepts are no longer needed. Update and try again.');
+  const left = nextOf(c.root, s), needs = answers.map((a) => left.find((n) => n.goal === goal && alike(n.name, a.name)));
+  if (!g || needs.some((n) => !n)) throw new Error('Those concepts are no longer next for this goal. Update and try again.');
   const j = json(await ask({ cli: c.cli, prompt: section(join(c.prompts, 'graph.md'), 'Test'),
     context: `Goal: ${g.goal.title}\nIdeas it taught: ${s.ideas.filter((n) => n.from.includes(goal)).map((n) => n.name).join('; ') || '(none yet)'}\n\n` +
-      answers.map((a, i) => `## ${a.name}\nWhy the goal needs it: ${needs[i]!.why}\nQuestion: ${a.question}\nAnswer: ${a.answer.trim().slice(0, 2000) || '(no answer)'}`).join('\n\n') }));
+      answers.map((a, i) => `## ${a.name}\nWhat it builds on: ${needs[i]!.why}\nQuestion: ${a.question}\nAnswer: ${a.answer.trim().slice(0, 2000) || '(no answer)'}`).join('\n\n') }));
   if (!Array.isArray(j?.results)) throw new Error("The test couldn't be marked. Try again.");
   const now = read(c.root);
   const results = answers.map((a) => {
-    const r = j.results.find((x: Record<string, unknown>) => typeof x?.name === 'string' && same(x.name, a.name));
-    const n = needsOf(c.root, now).find((x) => x.goal === goal && same(x.name, a.name));
+    const r = j.results.find((x: Record<string, unknown>) => typeof x?.name === 'string' && alike(x.name, a.name));
+    const n = nextOf(c.root, now).find((x) => x.goal === goal && alike(x.name, a.name));
     const pass = r?.pass === true && !!a.answer.trim() && !!n;
     if (pass) learn(now, n!, text(r.statement, 1000) || a.name, 'test', text(r.inYourWords, 600) || a.answer.slice(0, 600));
     return { name: a.name, pass, why: text(r?.why, 300) || (pass ? 'Passed.' : 'Not yet.') };
@@ -367,7 +400,8 @@ export async function removeGoal(root: string, slug: string, keepIdeas: boolean,
   await trash(dir);
   const s = read(root);
   delete s.covered[slug];
-  s.needs = s.needs?.filter((n) => n.goal !== slug);
+  s.next = s.next?.filter((n) => n.goal !== slug);
+  s.removed = s.removed?.filter((x) => x.goal !== slug);
   if (keepIdeas && s.ideas.some((n) => n.from.includes(slug))) {
     const id = `kept:${slug}:${Date.now()}`;
     for (const x of [...s.ideas, ...s.chains]) x.from = x.from.map((f) => (f === slug ? id : f));
@@ -385,22 +419,34 @@ export function forget(root: string, id: string): void {
   write(root, s);
 }
 
-// What each goal still needs, less what the learner has: an idea of that name in any goal, a
-// concept they already knew, or Not for me. Counted here, with no model call, so a test passed or
-// a goal deleted shows at once. Links to needs gone or ideas gone are dropped.
-export function needsOf(root: string, s: Store): Need[] {
-  const live = new Set(s.ideas.map((n) => n.id)), goals = new Set(listGoals(root).map((g) => g.slug));
-  const had = [...s.ideas.flatMap((n) => [n.name, ...n.aliases]), ...knownConcepts(root)];
-  const left = (s.needs ?? []).filter((n) => goals.has(n.goal) && !skipped(s, n.name) && !had.some((h) => same(h, n.name)));
-  return left.map((n) => ({ ...n, for: n.for.filter((id) => live.has(id)),
-    restsOn: n.restsOn.filter((r) => left.some((m) => m.goal === n.goal && same(m.name, r))) }));
+// Where each goal can go next, less what the learner has or will get: an idea of that name in any
+// goal, any concept in any goal's plan (taught, known or still to come), or one removed from this goal.
+// Counted here, with no model call, so a test passed or a goal deleted shows at once.
+export function nextOf(root: string, s: Store): Next[] {
+  const live = new Set(s.ideas.map((n) => n.id)), goals = listGoals(root).map((g) => g.slug);
+  const had = [...s.ideas.flatMap((n) => [n.name, ...n.aliases]), ...goals.flatMap((slug) => (readPlan({ root, slug })?.concepts ?? []).map((k) => k.name))];
+  const out: Next[] = [];
+  for (const n of s.next ?? []) {
+    if (!goals.includes(n.goal) || gone(s, n.goal, n.name) || had.some((h) => alike(h, n.name))) continue;
+    const mine = out.filter((m) => m.goal === n.goal); // at most 3 per subject and 6 per goal (decision 3)
+    if (mine.length >= 6 || mine.filter((m) => same(m.subject, n.subject)).length >= 3) continue;
+    out.push({ ...n, buildsOn: n.buildsOn.filter((id) => live.has(id)) });
+  }
+  return out;
+}
+
+// What each goal's plan still teaches: the chat's job, so a planet only counts it (decision 10).
+function comingOf(root: string, s: Store): Coming[] {
+  return listGoals(root).flatMap(({ slug }) => (readPlan({ root, slug })?.concepts ?? []).filter((k) => !k.done && !k.known && !k.skipped)
+    .map((k) => { const subject = s.subjects?.[k.name.toLowerCase()]; return { goal: slug, name: k.name, ...(subject ? { subject } : {}) }; }));
 }
 
 export function knowledge(root: string): Knowledge {
   const s = read(root);
   const sources = [...listGoals(root).map(({ slug, goal }) => ({ id: slug, name: label(goal), color: goal.color })),
     ...Object.entries(s.kept).map(([id, k]) => ({ id, ...k, deleted: true }))];
-  return { sources, ideas: s.ideas, chains: s.chains, pending: pendingNow(root, s).length, adding, needs: needsOf(root, s), ready: !!s.needs, skip: s.skip ?? [] };
+  return { sources, ideas: s.ideas, chains: s.chains, pending: pendingNow(root, s).length, adding,
+    next: nextOf(root, s), coming: comingOf(root, s), removed: s.removed ?? [], ready: !!s.next };
 }
 
 // Notes as Markdown, made from graph.json when asked (DECISION-SB-P05): one note with front

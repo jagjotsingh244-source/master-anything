@@ -19,10 +19,10 @@ const api = {
   saveSettings: (s: { cli: string; model: string; effort: string }) => ipcRenderer.invoke('save-settings', s),
   knowledge: () => ipcRenderer.invoke('knowledge'),
   forget: (id: string) => ipcRenderer.invoke('forget', id), // a deleted goal's kept ideas
-  update: () => ipcRenderer.invoke('update'), // add the lessons since the last update, then work out what each goal needs
-  notForMe: (name: string, back?: boolean) => ipcRenderer.invoke('not-for-me', name, back), // Not for me on a need; back: put it back
-  know: (goal: string, name: string) => ipcRenderer.invoke('know', goal, name), // I know this
-  test: (goal: string, answers: { name: string; question: string; answer: string }[]) => ipcRenderer.invoke('test', goal, answers), // Test me
+  update: () => ipcRenderer.invoke('update'), // add the lessons since the last update, then work out where each goal can go next
+  removeConcept: (goal: string, name: string, back?: boolean) => ipcRenderer.invoke('remove-concept', goal, name, back), // Remove from this goal; back: put it back
+  know: (goal: string, name: string) => ipcRenderer.invoke('know', goal, name), // I know this, on a next concept
+  test: (goal: string, answers: { name: string; question: string; answer: string }[]) => ipcRenderer.invoke('test', goal, answers), // Test next
   note: (id: string): Promise<string> => ipcRenderer.invoke('note', id), // one idea's note as Markdown
   saveNote: (id?: string, name?: string): Promise<boolean> => ipcRenderer.invoke('save-note', id, name), // no id: every note
   onGraph: (f: () => void) => {

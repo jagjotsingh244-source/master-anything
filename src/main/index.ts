@@ -11,7 +11,7 @@ import { addMessage, appChoice, appCli, appCliPath, createGoal, saveSettings, la
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, evidence, readPlan } from './plan/index.ts';
-import { forget, know, knowledge, markdown, notForMe, removeGoal, test, update } from './knowledge/index.ts';
+import { forget, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
 
@@ -106,8 +106,8 @@ ipcMain.handle('forget', (_e, id: string) => { forget(root, String(id)); return 
 // the window hears as each lesson goes in.
 const changed = () => { for (const w of BrowserWindow.getAllWindows()) w.webContents.send('graph'); };
 ipcMain.handle('update', () => { update({ root, cli: appCli(root), prompts }, changed); return knowledge(root); });
-// Not for me (and Put back) and I know this on a need: counted at once, no model call. Test me: one Test call.
-ipcMain.handle('not-for-me', (_e, name: string, back?: boolean) => { notForMe(root, String(name), !!back); return knowledge(root); });
+// Remove from this goal (and Put back) and I know this: counted at once, no model call. Test next: one Test call.
+ipcMain.handle('remove-concept', (_e, goal: string, name: string, back?: boolean) => { removeConcept(root, String(goal), String(name), !!back); return knowledge(root); });
 ipcMain.handle('know', (_e, goal: string, name: string) => { know(root, String(goal), String(name)); return knowledge(root); });
 ipcMain.handle('test', async (_e, goal: string, answers: { name: string; question: string; answer: string }[]) => {
   const results = await test({ root, cli: appCli(root), prompts }, String(goal), Array.isArray(answers) ? answers.map((a) => ({ name: String(a?.name), question: String(a?.question), answer: String(a?.answer ?? '') })) : []);
