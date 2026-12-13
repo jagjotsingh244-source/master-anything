@@ -95,12 +95,18 @@ void main() {
   float front = uInv * 1.4 - .14 - p.x / uRes.x + fingers * smoothstep(0., .15, uInv);
   float sweep = smoothstep(-.07, .07, front); // a soft ink bleed; the grain below dithers it
   t *= 1. - .25 * smoothstep(-.3, 0., front) * (1. - sweep) * step(.001, uInv) * step(uInv, .999); // a shadow just ahead
-  float inv = mix(.02, mix(.86, silver, .5), dark);
+  // Turned over, the meeting is tighter: a narrow soft edge with only a little smoke, and the silver side is clean.
+  float tight = 1. - smoothstep(ex - 10., ex + 12. + 8. * vn(p.y / 40.), p.x);
+  tight = max(tight, (1. - smoothstep(ex, ex + 34., p.x)) * wisp * .45);
+  tight = max(tight, step(p.x, uSide - 6.));
+  float inv = mix(.02, .85 - .03 * smoothstep(.3, 1., p.y / uRes.y), tight);
   t = mix(t, inv, sweep);
-  dark = mix(dark, 1. - dark, sweep);
+  dark = mix(dark, 1. - tight, sweep);
+  float clean = sweep * tight; // where the grain eases off
   // 2. grain, per device pixel
   float n = rnd(floor(gl_FragCoord.xy / max(1., uDpr * .75)) + uSeed2.zw);
   float amp = .59 * pow(clamp(4. * t * (1. - t), 0., 1.), 1.77);
+  amp *= 1. - .72 * clean; // a fine, quiet grain on the turned-over silver
   amp = max(amp, .09 * dark); // the dark side keeps a faint silver grain
   o = vec4(vec3(clamp(t + (n - .5) * amp, 0., 1.)), 1.);
 }`;
@@ -216,7 +222,7 @@ export function Field({ inverted = false }: { inverted?: boolean }) {
     const frame = (now: number) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       const to = want.current ? 1 : 0;
-      inv += Math.sign(to - inv) * Math.min(Math.abs(to - inv), dt / .85); // turns over in under a second
+      inv += Math.sign(to - inv) * Math.min(Math.abs(to - inv), dt / 1.1); // turns over in about a second
       if (inv < 1) step(dt, now);
       draw();
       raf = requestAnimationFrame(frame);
