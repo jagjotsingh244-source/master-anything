@@ -244,7 +244,7 @@ Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp
 Paste this into Claude Code, Codex or Antigravity:
 
 ```text
-Install Master Anything by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.7.0/INSTALL.md
+Install Master Anything by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.8.0/INSTALL.md
 ```
 
 The agent shows you the steps in plain text and asks before it runs anything. It downloads the release for macOS or Windows, checks its SHA-256, installs the app for your user only and connects it to the CLI you pasted the link into. [INSTALL.md](INSTALL.md) is short enough to read first.
