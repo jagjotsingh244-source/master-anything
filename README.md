@@ -262,11 +262,13 @@ npm run release    # macOS only: build both zips into dist/ and write their SHA-
 
 `MA_ROOT=/some/folder npm run dev` runs the app on another data folder, so you can try it without touching your own goals. `node scripts/icon.mjs` rebuilds the app icons from `build/icon.svg`.
 
-To publish a release, set the version with `npm version <version> --no-git-tag-version`, run `npm run release`, commit `package.json`, `package-lock.json`, `INSTALL.md` and `README.md`, tag `v<version>`, push the tag and upload `dist/*.zip` to that GitHub release.
+To publish a release from GitHub instead, write `docs/releases/v<version>.md` (its `{{mac}}` and `{{win}}` become the SHA-256), commit it to `main`, and run **Actions › Release › Run workflow** with the version: a GitHub macOS runner builds both zips with `npm run release`, commits the version and hashes to `main`, tags `v<version>` and publishes the release.
+
+To publish a release by hand, set the version with `npm version <version> --no-git-tag-version`, run `npm run release`, commit `package.json`, `package-lock.json`, `INSTALL.md` and `README.md`, tag `v<version>`, push the tag and upload `dist/*.zip` to that GitHub release.
 
 ### Stack
 
-Electron, React 19 and TypeScript. Mermaid for diagrams, KaTeX for formulas, d3 for Second Brain, unpdf for PDFs. Tests use Node's built-in runner. Nothing else.
+Electron, React 19 and TypeScript. Mermaid for diagrams, KaTeX for formulas, unpdf for PDFs; Second Brain is drawn on a canvas by its own small particle engine. Tests use Node's built-in runner. Nothing else.
 
 ## Credits
 
