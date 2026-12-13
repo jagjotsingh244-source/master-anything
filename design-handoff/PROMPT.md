@@ -1,6 +1,6 @@
 # Prompt for the design tool
 
-Paste the text below into the design tool, and attach `DESIGN.md` from this folder. If the tool takes images, also attach the current screenshots from `docs/screenshots/` (probe.png, plan.png, teach-story.png, teach-diagram.png, final.png, report.png), labelled as "the current design, to replace".
+Paste the text below into the design tool, and attach `DESIGN.md` from this folder. If the tool takes images, also attach the current screenshots from `docs/screenshots/` (probe, plan, teach-story, teach-diagram, final and report, as short WebP clips), labelled as "the current design, to replace".
 
 ---
 
