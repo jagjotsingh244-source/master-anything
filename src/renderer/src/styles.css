@@ -443,3 +443,34 @@ textarea::placeholder { color: var(--placeholder); }
 .brain { background: radial-gradient(1px 1px at 12% 18%, #fff7 50%, transparent), radial-gradient(1px 1px at 78% 12%, #fff6 50%, transparent),
   radial-gradient(1.5px 1.5px at 64% 34%, #fff8 50%, transparent), radial-gradient(1px 1px at 30% 62%, #fff5 50%, transparent),
   radial-gradient(1px 1px at 88% 58%, #fff6 50%, transparent), radial-gradient(1px 1px at 55% 72%, #fff5 50%, transparent), transparent; }
+/* Second Brain's sky (cosmos.ts): particle galaxies and planets on one canvas, names laid over it. */
+.brain .cosmos { position: absolute; inset: 0; }
+.brain .cosmos-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+.brain .cosmos-names { position: absolute; inset: 0; pointer-events: none; }
+.brain .cosmos-name { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none;
+  padding: 2px 8px; color: var(--ink); pointer-events: auto; white-space: nowrap; will-change: transform, opacity; border-radius: 8px; }
+.brain .cosmos-name b { font: 400 21px/1.15 var(--display); letter-spacing: .005em; }
+.brain .cosmos-name span { font: 500 11px var(--ui); color: var(--muted); letter-spacing: .02em; }
+.brain .cosmos-name.planet-name b { font: 500 13px/1.2 var(--ui); }
+.brain .cosmos-name.planet-name span { font-size: 10.5px; }
+.brain .cosmos-name:hover b { color: #fff; }
+.brain .cosmos-name:focus-visible { outline: .5px solid rgb(255 255 255 / .25); }
+.brain .secondary { background: rgb(255 255 255 / .07); color: var(--ink); border-color: var(--line-strong); }
+.brain .secondary:hover { background: rgb(255 255 255 / .12); }
+.brain .cosmos-moon { position: absolute; left: 0; top: 0; font: 500 12px var(--ui); color: #FFD9B8; white-space: nowrap; pointer-events: none;
+  text-shadow: 0 0 8px #000, 0 0 2px #000; will-change: transform, opacity; }
+/* Cards slide in from the right and back out; the goal's note steps aside while a planet is open. */
+@keyframes card-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes card-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(28px); } }
+@keyframes body-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.brain .card { animation: card-in .5s cubic-bezier(.2,.75,.2,1) .18s backwards; }
+.brain .card.leaving { animation: card-out .3s cubic-bezier(.5,0,.75,0) both; pointer-events: none; }
+.brain .card .card-body { animation: body-in .35s ease backwards; }
+.brain .note.goal { animation: card-in .5s cubic-bezier(.2,.75,.2,1) .25s backwards; transition: opacity .4s ease, transform .4s ease; }
+.brain .note.goal.away { opacity: 0; transform: translateX(-12px); pointer-events: none; }
+.brain .note.goal h3 { font: 400 22px/1.15 var(--display); margin: 0 0 4px; color: var(--ink); }
+.brain .note.goal .subject { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .brain .card, .brain .card .card-body, .brain .note.goal { animation: none; } }
+/* clear of the window's soft dark edge */
+.brain .side { left: 44px; }
+.brain .hint { left: 44px; }
