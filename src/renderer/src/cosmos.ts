@@ -161,7 +161,7 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
         g.wx += g.vx * dt; g.wy += g.vy * dt;
       }
       if (!focus) g.t = { x: g.wx, y: g.wy, s: 1, a: 1 };
-      else if (g.id === focus) g.t = open ? { x: cx, y: cy, s: 2.2, a: 0 } : { x: cx, y: cy, s: .5, a: .95 };
+      else if (g.id === focus) g.t = { x: cx, y: cy, s: open ? 1.4 : .7, a: 0 }; // it gives way to its planets
       else { const dx = g.wx - cx, dy = g.wy - cy, d = Math.hypot(dx, dy) || 1; g.t = { x: g.wx + dx / d * 260, y: g.wy + dy / d * 160, s: .7, a: 0 }; }
     }
     // Planets orbit the goal in focus on flattened circles, the subject with most lessons nearest.
@@ -206,7 +206,7 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
       const R = galaxyR(g) * s, ci = Math.cos(g.incl), si = Math.sin(g.incl), cr = Math.cos(g.roll), sr = Math.sin(g.roll), pts = g.pts;
       const [tr, tg, tb] = g.tint, grow = clamp(.85 + .15 * s, .7, 1.3);
       for (let i = 0; i < pts.length; i += 6) {
-        const rad = pts[i], th = pts[i + 1] + g.spin * (.42 / (rad + .3)), X = rad * Math.cos(th), Z = rad * Math.sin(th), Y = pts[i + 2];
+        const rad = pts[i], th = pts[i + 1] + g.spin * (.6 / (rad + .3)), X = rad * Math.cos(th), Z = rad * Math.sin(th), Y = pts[i + 2];
         const y1 = Y * ci - Z * si, z1 = Y * si + Z * ci;
         const sx = X * cr - y1 * sr, sy = X * sr + y1 * cr;
         const b = pts[i + 3], blue = pts[i + 4], tw = .62 + .38 * Math.sin(T * (1.2 + b * 2.5) + pts[i + 5]);
@@ -267,7 +267,7 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
     last = now;
     if (!reduced) {
       T += dt; moonSpin += dt * .03;
-      for (const g of galaxies.values()) g.spin += dt * .07;
+      for (const g of galaxies.values()) g.spin += dt * .5; // a visible turn, the core faster than the edge
       if (!hover && !open) orbit += dt;
     }
     aim(dt);
