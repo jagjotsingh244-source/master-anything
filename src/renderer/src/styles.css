@@ -1,11 +1,10 @@
 /* Editorial tokens and components from docs/DESIGN.md and the T1B mockups. */
 :root {
-  --sidebar: #0B0B0C; --page: #F1F1EE; --surface: #F5F5F3; --bubble: #E4E4E0; --selected: #DCDCD8;
-  --ink: #111112; --ink-2: #26262A; --muted: #6E6E6A; --placeholder: #8F8F8A;
-  --line: #CDCDC8; --line-strong: #C2C2BD; --accent: #A4502E; --ok: #5E7D6A; --error: #A32D2D;
-  --box: #EAEAE6; --box-line: #D3D3CE; /* generated text: a soft silver card on the grain */
-  --side-line: #D0D0CB; --side-text: #3E3E3B; --side-muted: #5C5C58; --side-label: #8A8A85; --track: #C9C9C4;
-  --silver: #D6D6D2; /* the page under the grain */
+  --sidebar: #EFEAE0; --page: #FFFEFB; --surface: #FFFFFF; --bubble: #F3EFE6; --selected: #E3DCCE;
+  --ink: #1C1B19; --ink-2: #33302B; --muted: #8A857A; --placeholder: #A8A397;
+  --line: #E4DED1; --line-strong: #DDD7CA; --accent: #A4502E; --ok: #5E7D6A; --error: #A32D2D;
+  --box: #F8F5EE; --box-line: #EAE4D7; /* generated text: a shade darker than the page */
+  --side-line: #E2DCCE; --side-text: #45423B; --side-muted: #625E55; --side-label: #9A9487; --track: #EDE8DD;
   --display: 'Instrument Serif', Georgia, serif;
   --read: 'Newsreader Variable', Georgia, serif;
   --ui: 'Inter Variable', system-ui, sans-serif;
@@ -13,28 +12,16 @@
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
-body { margin: 0; background: radial-gradient(120% 95% at 62% 42%, #E6E6E3 0%, var(--silver) 52%, #B9B9B5 100%) fixed; color: var(--ink); font: 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
 button, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-.app { display: flex; height: 100%; position: relative; }
-/* The backdrop (field.tsx): birds, then grain over the silver, then the dark side with its uneven, dissolving edge. */
-.field { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-.field > * { position: absolute; top: 0; left: 0; }
-.birds { width: 100%; height: 100%; }
-.grain { inset: 0; background: var(--grain-dark) 0 0 / 320px 320px; opacity: .7; mix-blend-mode: multiply; }
-.grain.light { background-image: var(--grain-light); opacity: .55; mix-blend-mode: screen; z-index: 1; }
-.edge { fill: #0B0B0C; overflow: visible; }
-.sidebar, .page, .brain { position: relative; z-index: 1; }
+.app { display: flex; height: 100%; }
 /* Window drag strip: the title bar is hidden (hiddenInset). */
 .app::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 34px; -webkit-app-region: drag; z-index: 1; }
 
 /* Sidebar */
-.sidebar { width: 232px; flex: none; background: none;
-  padding: 52px 14px 16px; display: flex; flex-direction: column; overflow-y: auto; font-size: 14.5px;
-  /* the dark side keeps its own colours; the rest of the window uses the silver tokens above */
-  --side-text: #D6D6D1; --side-muted: #9E9E99; --side-label: #6C6C67; --selected: #26262A; color: #E9E9E5; }
-
-.sidebar .label { color: #6C6C67; }
+.sidebar { width: 232px; flex: none; background: var(--sidebar); border-right: .5px solid var(--side-line);
+  padding: 52px 14px 16px; display: flex; flex-direction: column; overflow-y: auto; font-size: 14.5px; }
 .logo { display: flex; align-items: center; gap: 8px; font: 27px/1 var(--display); margin: 0 0 26px 5px; white-space: nowrap; }
 .mark-logo { flex: none; margin-top: -2px; display: block; }
 .logo i { color: var(--accent); }
@@ -42,7 +29,7 @@ button { cursor: pointer; }
   background: none; text-align: left; color: var(--side-text); }
 .item.new { color: var(--side-muted); }
 .item:hover { background: color-mix(in srgb, var(--selected) 60%, transparent); }
-.item.selected { background: var(--selected); color: #F4F4F1; }
+.item.selected { background: var(--selected); color: var(--ink); }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .label { font-size: 11.5px; letter-spacing: .08em; color: var(--side-label); margin: 16px 0 6px 9px; }
@@ -50,7 +37,7 @@ button { cursor: pointer; }
 /* Main pane */
 .page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .page { position: relative; }
-.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 44px 0 64px; font-size: 13.5px; color: var(--muted); min-height: 46px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 44px 0; font-size: 13.5px; color: var(--muted); min-height: 46px; }
 /* Above the drag strip and out of it, so a top-bar button takes clicks over all of it */
 .top button { position: relative; z-index: 2; -webkit-app-region: no-drag; }
 .slash { margin: 0 6px; color: var(--line-strong); }
