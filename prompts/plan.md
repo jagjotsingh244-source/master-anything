@@ -79,8 +79,8 @@ brackets and hangs straight from the goal. For a goal of Machine learning,
 Supervised learning and Unsupervised learning build on nothing; Linear
 regression and Logistic regression build on Supervised learning; k-means
 clustering builds on Unsupervised learning; and Model evaluation is not a kind
-of machine learning but comes after both kinds, so it builds on Supervised
-learning and Unsupervised learning.
+of machine learning but checks the models themselves, so it builds on Linear
+regression, Logistic regression and k-means clustering.
 
 **Order the concepts.** Every concept is a part of the learner's goal. Do not
 add an overview at the start or the goal as a separate item at the end. The
