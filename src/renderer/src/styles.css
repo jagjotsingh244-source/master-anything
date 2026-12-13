@@ -474,3 +474,6 @@ textarea::placeholder { color: var(--placeholder); }
 /* clear of the window's soft dark edge */
 .brain .side { left: 44px; }
 .brain .hint { left: 44px; }
+/* the goal menu opens over the dark edge: a denser glass so it reads there too */
+.menu { background: linear-gradient(160deg, rgb(250 250 248 / .94), rgb(240 240 237 / .9)); }
+.top { padding-left: 128px; }

@@ -166,9 +166,9 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
     }
     // Planets orbit the goal in focus on flattened circles, the subject with most lessons nearest.
     const ps = [...planets.values()].filter((p) => p.alive), n = ps.length;
-    const fit = Math.min(A * .44, (h * .42) / .6);
+    const fit = Math.min(A * .36, (h * .36) / .6);
     ps.forEach((p, i) => {
-      const r = fit * (n === 1 ? .62 : .42 + .58 * i / (n - 1)), a = p.ang + orbit * .22 * Math.pow(180 / r, 1.2);
+      const r = fit * (n === 1 ? .62 : .42 + .58 * i / (n - 1)), a = p.ang + orbit * .15 * Math.pow(180 / r, 1.2);
       const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .6;
       if (!open) p.t = { x, y, s: 1, a: 1 };
       else if (p.id === open) { const big = clamp(Math.min(A * .3, h * .33), 120, 300); p.t = { x: cx, y: cy, s: big / planetR(p), a: 1 }; }
