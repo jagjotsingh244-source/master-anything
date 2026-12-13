@@ -5,9 +5,13 @@
   --line: #CFCFCA; --line-strong: #BFBFBA; --accent: #A4502E; --ok: #5E7D6A; --error: #A32D2D;
   --side-line: #CFCFCA; --side-text: #3A3A37; --side-muted: #55554F; --side-label: #85857F; --track: #C3C3BE;
   /* frosted glass over the textured backdrop (field.tsx): every block of text sits on it */
-  --glass: rgb(244 244 242 / .64); --glass-learner: rgb(226 226 223 / .66); --glass-inner: rgb(255 255 255 / .42);
-  --glass-edge: rgb(255 255 255 / .62); --glass-blur: blur(26px) saturate(1.04);
-  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 14px 34px -18px rgb(0 0 0 / .28);
+  --glass: linear-gradient(160deg, rgb(255 255 255 / .46), rgb(246 246 244 / .3) 45%, rgb(255 255 255 / .38));
+  --glass-learner: linear-gradient(160deg, rgb(236 236 233 / .5), rgb(214 214 210 / .36));
+  --glass-inner: rgb(255 255 255 / .32);
+  --glass-edge: rgb(255 255 255 / .7); --glass-blur: blur(7px) saturate(1.5) brightness(1.06) contrast(1.04);
+  /* liquid glass: a bright rim on the upper left, a softer one lower right, light caught inside, a lifted shadow */
+  --glass-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / .75), inset -1px -1px 0 rgb(255 255 255 / .35),
+    inset 0 0 22px rgb(255 255 255 / .28), inset 0 -10px 18px -12px rgb(0 0 0 / .12), 0 18px 40px -22px rgb(0 0 0 / .4);
   --display: 'Instrument Serif', Georgia, serif;
   --read: 'Newsreader Variable', Georgia, serif;
   --ui: 'Inter Variable', system-ui, sans-serif;
@@ -409,7 +413,7 @@ textarea::placeholder { color: var(--placeholder); }
 .field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
 .no-field .app { background: linear-gradient(90deg, #070707 232px, #D9D9D6 232px); }
 .sidebar, .page { position: relative; z-index: 1; }
-.sidebar { background: none; border-right: 0; color: #EDEDEA;
+.sidebar { background: none; border-right: 0; color: #EDEDEA; transition: color 1.2s ease;
   --side-text: #D9D9D5; --side-muted: #A2A29D; --side-label: #6F6F6A; --selected: rgb(255 255 255 / .09); }
 .sidebar .item.selected { color: #FAFAF8; box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1); backdrop-filter: blur(10px); }
 .sidebar .item:hover { background: rgb(255 255 255 / .05); }
@@ -423,3 +427,12 @@ textarea::placeholder { color: var(--placeholder); }
   background: var(--glass-inner); border-color: rgb(255 255 255 / .55); }
 .option:hover { background: rgb(255 255 255 / .6); }
 .sheet-back { background: rgb(20 20 20 / .18); backdrop-filter: blur(6px); }
+
+/* Second Brain turns the window over (field.tsx): the sidebar becomes silver, the map black, no birds. */
+.turned .sidebar { color: #141414; --side-text: #262624; --side-muted: #4B4B47; --side-label: #77776F; --selected: rgb(255 255 255 / .4); }
+.turned .sidebar .item.selected { color: #0E0E0E; box-shadow: inset 1px 1px 0 rgb(255 255 255 / .7), 0 8px 20px -12px rgb(0 0 0 / .3); }
+.turned .sidebar .item:hover { background: rgb(255 255 255 / .25); }
+.sidebar .item, .sidebar .label, .sidebar .logo { transition: color 1.2s ease, background .3s ease; }
+.brain { background: radial-gradient(1px 1px at 12% 18%, #fff7 50%, transparent), radial-gradient(1px 1px at 78% 12%, #fff6 50%, transparent),
+  radial-gradient(1.5px 1.5px at 64% 34%, #fff8 50%, transparent), radial-gradient(1px 1px at 30% 62%, #fff5 50%, transparent),
+  radial-gradient(1px 1px at 88% 58%, #fff6 50%, transparent), radial-gradient(1px 1px at 55% 72%, #fff5 50%, transparent), transparent; }

@@ -14,20 +14,22 @@
 import { useEffect, useRef } from 'react';
 
 const SIDE = 232; // sidebar width, as in styles.css
-const MAX = 12;
+const MAX = 18;
 
 const VERT = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
 
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uDpr; uniform float uSide;
+uniform vec2 uRes; uniform float uDpr; uniform float uSide; uniform float uInv;
 uniform vec4 uSeed; uniform vec4 uSeed2;
 uniform int uN; uniform vec4 uB[${MAX}]; uniform vec4 uC[${MAX}];
 out vec4 o;
 
 uint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
 float rnd(vec2 p) { uvec2 q = uvec2(ivec2(p) + ivec2(8192)); return float(pcg(q.x + pcg(q.y))) / 4294967295.; }
+float vn2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(rnd(i), rnd(i + vec2(1, 0)), f.x), mix(rnd(i + vec2(0, 1)), rnd(i + 1.), f.x), f.y); }
 float vn(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(rnd(vec2(i, 17.)), rnd(vec2(i + 1., 17.)), f); }
 
 // Where the dark side ends at height y: slow waves, two wide swells and small imperfections.
@@ -74,11 +76,23 @@ void main() {
     q = vec2(cs * q.x + sn * q.y, -sn * q.x + cs * q.y);
     float a = 1. - smoothstep(-k.y, k.y, bird(q, k.x, k.w));
     float vis = floor(k.z) / 100., near = fract(k.z); // packed: how visible (fading behind bare text), how near
-    t = mix(t, mix(.34, .015, near), a * vis); // far birds are paler, as through haze
+    t = mix(t, mix(.34, .015, near), a * vis * (1. - uInv)); // far birds are paler, as through haze
   }
-  float w = 20. + 9. * sin(p.y * .006 + uSeed2.y) + 8. * (vn(p.y / 53.) - .5);
-  float dark = max(1. - smoothstep(edgeX(p.y) - w, edgeX(p.y) + w * .8, p.x), step(p.x, uSide - 6.));
+  // The meeting of dark and silver: a wide soft blend with smoky wisps reaching into the silver.
+  float ex = edgeX(p.y);
+  float w = 46. + 16. * sin(p.y * .006 + uSeed2.y) + 16. * (vn(p.y / 53.) - .5);
+  float dark = 1. - smoothstep(ex - w * 1.2, ex + w, p.x);
+  float wisp = vn2(vec2(p.x / 70., p.y / 34.) + uSeed.xy) * vn2(p / 19. + uSeed.zw);
+  dark = max(dark, (1. - smoothstep(ex - 20., ex + 150. + 60. * vn(p.y / 90.), p.x)) * (.35 + .5 * wisp) * .75);
+  dark = max(dark, step(p.x, uSide - 6.));
+  float silver = t;
   t = mix(t, .025, dark);
+  // Second Brain: the window turns over, silver on the left and black on the right, in a grainy sweep from the left.
+  float front = uInv * 1.35 - .3 - p.x / uRes.x + .045 * sin(p.y * .011 + uSeed.x) + .03 * (vn(p.y / 23.) - .5);
+  float sweep = smoothstep(-.09, .09, front); // a soft wave; the grain below dithers it, as on the dog's outline
+  float inv = mix(.02, mix(.86, silver, .5), dark);
+  t = mix(t, inv, sweep);
+  dark = mix(dark, 1. - dark, sweep);
   // 2. grain, per device pixel
   float n = rnd(floor(gl_FragCoord.xy / max(1., uDpr * .75)) + uSeed2.zw);
   float amp = .59 * pow(clamp(4. * t * (1. - t), 0., 1.), 1.77);
@@ -95,8 +109,12 @@ function shader(g: WebGL2RenderingContext, type: number, src: string) {
   return s;
 }
 
-export function Field() {
+export function Field({ inverted = false }: { inverted?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const want = useRef(inverted);
+  want.current = inverted;
+  const kick = useRef<() => void>(undefined);
+  useEffect(() => { kick.current?.(); }, [inverted]); // with reduced motion, redraw at once
 
   useEffect(() => {
     const cv = ref.current!;
@@ -115,7 +133,7 @@ export function Field() {
     g.uniform4f(u('uSeed2'), .6 + R() * .25, R() * 6.28, Math.floor(R() * 999), Math.floor(R() * 999));
     g.uniform1f(u('uSide'), SIDE);
 
-    let w = 0, h = 0, raf = 0, last = performance.now();
+    let w = 0, h = 0, raf = 0, last = performance.now(), inv = want.current ? 1 : 0;
     const pointer = { x: -1e4, y: -1e4 };
     const birds: Bird[] = [];
     const size = () => {
@@ -124,8 +142,8 @@ export function Field() {
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       g.viewport(0, 0, cv.width, cv.height);
       g.uniform2f(u('uRes'), w, h); g.uniform1f(u('uDpr'), dpr);
-      if (!birds.length) for (let i = 0; i < 9; i++) {
-        const s = .5 + R() * .65;
+      if (!birds.length) for (let i = 0; i < 16; i++) {
+        const s = .38 + R() * .72;
         birds.push({ x: SIDE + 80 + R() * (w - SIDE - 160), y: 60 + R() * (h - 120), vx: (R() - .5) * 40, vy: (R() - .5) * 40,
           s, phase: R() * 6.28, rate: 5 + R() * 3, glide: R() * 2, dart: 0, heading: 0, hide: 0 });
       }
@@ -184,25 +202,29 @@ export function Field() {
         B.set([b.x, b.y, 4.4 * b.s, b.heading], i * 4);
         C.set([span, .85 / b.s + .55, Math.round((1 - b.hide) * 100) + Math.min(.999, .5 + .5 * near), beat ? .4 + .4 * Math.sin(b.phase) : .15], i * 4);
       });
+      g.uniform1f(u('uInv'), inv);
       g.uniform1i(u('uN'), birds.length); g.uniform4fv(u('uB'), B); g.uniform4fv(u('uC'), C);
       g.drawArrays(g.TRIANGLES, 0, 3);
     };
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const frame = (now: number) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (!document.querySelector('.brain')) step(dt, now);
+      const to = want.current ? 1 : 0;
+      inv += Math.sign(to - inv) * Math.min(Math.abs(to - inv), dt / 1.6); // turns over in 1.6 s
+      if (inv < 1) step(dt, now);
       draw();
       raf = requestAnimationFrame(frame);
     };
     const start = () => {
       cancelAnimationFrame(raf);
-      if (still.matches) { for (let i = 0; i < 90; i++) step(1 / 30, i * 33); draw(); return; }
+      if (still.matches) { inv = want.current ? 1 : 0; for (let i = 0; i < 90; i++) step(1 / 30, i * 33); draw(); return; }
       last = performance.now(); raf = requestAnimationFrame(frame);
     };
     const resize = () => { size(); if (still.matches) draw(); };
     const move = (e: PointerEvent) => { pointer.x = e.clientX; pointer.y = e.clientY; };
     const leave = () => { pointer.x = pointer.y = -1e4; };
     size(); start();
+    kick.current = () => { if (still.matches) start(); };
     addEventListener('resize', resize); addEventListener('pointermove', move); document.addEventListener('pointerleave', leave);
     still.addEventListener('change', start);
     return () => {

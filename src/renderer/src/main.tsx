@@ -202,8 +202,8 @@ function App() {
   };
 
   return (
-    <div className="app">
-      <Field />
+    <div className={'app' + (view === 'knowledge' ? ' turned' : '')}>
+      <Field inverted={view === 'knowledge'} />
       <aside className="sidebar">
         <div className="logo"><Mark /><span>Master <i>Anything</i></span></div>
         <button className={'item new' + (!s.current && view === 'goal' ? ' selected' : '')} onClick={() => open()}>
