@@ -477,30 +477,38 @@ function PlanTree({ plan, goal, now }: { plan: Plan; goal: string; now: number }
   const ups = ks.map((k, i) => (linked ? (k.after?.length ? k.after : [-1]) : [i - 1]));
   const layer: number[] = [];
   ks.forEach((_, i) => { layer[i] = 1 + Math.max(...ups[i].map((p) => (p < 0 ? 0 : layer[p]))); });
-  const rows: number[][] = [[-1]];
-  ks.forEach((_, i) => (rows[layer[i]] ??= []).push(i));
-  const most = Math.max(...rows.map((r) => r.length));
-  const gap = 16, nodeW = Math.max(132, Math.min(210, (width - (most - 1) * gap) / most)), step = nodeW + gap;
-  const inner = Math.max(width, most * step - gap), nodeH = 92, rowH = nodeH + 40;
-  // Each row: as near the middle of each concept's parents as the row's room allows.
-  const x = new Map<number, number>([[-1, inner / 2]]);
-  rows.slice(1).forEach((row) => {
+  const levels: number[][] = [];
+  ks.forEach((_, i) => (levels[layer[i] - 1] ??= []).push(i));
+  // Never wider than the room: a row holds as many cards as fit at a readable width, and a level with
+  // more wraps onto the next row, so a big plan grows taller, not wider.
+  const gap = 16, fit = Math.max(1, Math.floor((width + gap) / (150 + gap)));
+  const cols = Math.min(fit, Math.max(1, ...levels.map((r) => r.length)));
+  const nodeW = Math.min(210, (width - (cols - 1) * gap) / cols), step = nodeW + gap;
+  const inner = width, nodeH = 92, rowH = nodeH + 40;
+  const x = new Map<number, number>([[-1, inner / 2]]), row = new Map<number, number>([[-1, 0]]);
+  let rows = 1;
+  for (const level of levels) {
     const want = (i: number) => ups[i].reduce((t, p) => t + x.get(p)!, 0) / ups[i].length;
-    row.sort((a, b) => want(a) - want(b) || a - b);
-    const mid = row.reduce((t, i) => t + want(i), 0) / row.length;
-    const xs = row.map((_, j) => mid + (j - (row.length - 1) / 2) * step);
-    for (let it = 0; it < 40; it++) {
-      row.forEach((i, j) => { xs[j] += (want(i) - xs[j]) * .3; });
-      for (let j = 1; j < xs.length; j++) xs[j] = Math.max(xs[j], xs[j - 1] + step);
-      xs[xs.length - 1] = Math.min(xs[xs.length - 1], inner - nodeW / 2);
-      for (let j = xs.length - 2; j >= 0; j--) xs[j] = Math.min(xs[j], xs[j + 1] - step);
-      xs[0] = Math.max(xs[0], nodeW / 2);
-      for (let j = 1; j < xs.length; j++) xs[j] = Math.max(xs[j], xs[j - 1] + step);
+    level.sort((a, b) => want(a) - want(b) || a - b);
+    for (let c = 0; c < level.length; c += fit) {
+      const part = level.slice(c, c + fit);
+      // as near the middle of each concept's parents as the row's room allows
+      const mid = part.reduce((t, i) => t + want(i), 0) / part.length;
+      const xs = part.map((_, j) => mid + (j - (part.length - 1) / 2) * step);
+      for (let it = 0; it < 40; it++) {
+        part.forEach((i, j) => { xs[j] += (want(i) - xs[j]) * .3; });
+        for (let j = 1; j < xs.length; j++) xs[j] = Math.max(xs[j], xs[j - 1] + step);
+        xs[xs.length - 1] = Math.min(xs[xs.length - 1], inner - nodeW / 2);
+        for (let j = xs.length - 2; j >= 0; j--) xs[j] = Math.min(xs[j], xs[j + 1] - step);
+        xs[0] = Math.max(xs[0], nodeW / 2);
+        for (let j = 1; j < xs.length; j++) xs[j] = Math.max(xs[j], xs[j - 1] + step);
+      }
+      part.forEach((i, j) => { x.set(i, xs[j]); row.set(i, rows); });
+      rows++;
     }
-    row.forEach((i, j) => x.set(i, xs[j]));
-  });
-  const y = (i: number) => (i < 0 ? 0 : layer[i]) * rowH;
-  const height = rows.length * rowH - 40;
+  }
+  const y = (i: number) => row.get(i)! * rowH;
+  const height = rows * rowH - 40;
   const state = (k: Concept, i: number) => (k.known ? 'known' : k.skipped ? 'skipped' : k.done ? 'done' : i === now ? 'now' : 'todo');
   const path = (p: number, c: number) => {
     const x1 = x.get(p)!, y1 = y(p) + nodeH, x2 = x.get(c)!, y2 = y(c), m = (y1 + y2) / 2;

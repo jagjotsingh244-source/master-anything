@@ -505,13 +505,13 @@ textarea::placeholder { color: var(--placeholder); }
 .ptree .pnode .tag { flex: none; }
 .ptree.narrow .pnode .why { -webkit-line-clamp: 1; }
 /* The graph tree, top to bottom; it scrolls sideways only if a row is wider than its room. */
-.ptree { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+.ptree { overflow: hidden; padding-bottom: 4px; }
 .ptree-in { position: relative; margin: 0 auto; }
 .ptree .pnode.goal { align-items: center; text-align: center; }
 .ptree .pnode.goal .cname { font-size: 18px; }
 /* The Plan button opens the plan in the middle of the window. */
 @keyframes sheet-in { from { opacity: 0; transform: translate(-50%, -47%) scale(.985); } to { opacity: 1; transform: translate(-50%, -50%); } }
-.plan-sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; width: min(980px, calc(100% - 80px));
+.plan-sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; width: min(860px, calc(100% - 80px));
   max-height: calc(100% - 70px); overflow-y: auto; padding: 26px 30px 24px; border-radius: 20px; box-sizing: border-box;
   background: var(--glass); border: .5px solid var(--glass-edge); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow);
   animation: sheet-in .35s cubic-bezier(.2,.75,.2,1) both; }
