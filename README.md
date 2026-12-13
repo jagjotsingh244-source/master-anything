@@ -272,10 +272,6 @@ To publish a release by hand, set the version with `npm version <version> --no-g
 
 Electron, React 19 and TypeScript. Mermaid for diagrams, KaTeX for formulas, unpdf for PDFs; Second Brain is drawn on a canvas by its own small particle engine. Tests use Node's built-in runner. Nothing else.
 
-## Credits
-
-Second Brain's mechanism for pulling ideas out of lessons (Extract, Match and Merge) comes from [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission.
-
 ## License
 
 [MIT](LICENSE)

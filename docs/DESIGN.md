@@ -4,7 +4,7 @@ Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Edi
 
 ## Layout
 
-Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph. v0.4 (2026-12-10) rebuilt the knowledge graph on learnharness's mechanism and look, used with its authors' permission (DECISION-619e3889). v0.5 added Settings: the CLI, its model and thinking level (DECISION-4ec04257). v0.6 turns the knowledge graph into Second Brain (`docs/SECOND-BRAIN.md`, DECISION-SB-01 to SB-12, SB-P01 to SB-P11). v0.7 (2026-12-11) rebuilds Second Brain by goal, on the app's own light page (DECISION-a3211892).
+Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (about 1.2× the T1B mockups). v0.2 (2026-12-10) put all generated text in boxes, kept answered probe questions in the conversation and gave teaching more editorial type (DECISION-0240f5b5), added visuals and formulas (DECISION-42c0fca4) and the app icon (DECISION-92cf5c46). v0.3 (2026-12-10, the owner's requests) added the goal menu, the plan as a path shown in the chat, and the knowledge graph. v0.4 (2026-12-10) rebuilt the knowledge graph around Extract, Match and Merge. v0.5 added Settings: the CLI, its model and thinking level (DECISION-4ec04257). v0.6 turns the knowledge graph into Second Brain (`docs/SECOND-BRAIN.md`, DECISION-SB-01 to SB-12, SB-P01 to SB-P11). v0.7 (2026-12-11) rebuilds Second Brain by goal, on the app's own light page (DECISION-a3211892).
 
 ```
 +-------------+-------------------------------------------+
@@ -49,7 +49,7 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 | `ok` | `#5E7D6A` | CLI connected, success |
 | `warn` | `#BA7517` | CLI reconnecting |
 | `error` | `#A32D2D` | CLI failed |
-The night tokens (v0.4–v0.6, after learnharness) went in v0.7: Second Brain now uses the app's own light tokens.
+The night tokens (v0.4–v0.6) went in v0.7: Second Brain now uses the app's own light tokens.
 
 Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`.
 

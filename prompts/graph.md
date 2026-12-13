@@ -17,9 +17,6 @@ goal, built on what the learner knows. What a goal rests on is the chat's
 job: the probe finds it and the plan teaches it. The design is
 `docs/SECOND-BRAIN.md`.
 
-The update mechanism is learnharness's knowledge graph (an extractor, a
-matcher and a fixed merge), used with its authors' permission.
-
 ## Workflow
 
 Nothing runs after a lesson. When the learner presses **Update**:
