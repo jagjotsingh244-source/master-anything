@@ -88,8 +88,13 @@ void main() {
   float silver = t;
   t = mix(t, .025, dark);
   // Second Brain: the window turns over, silver on the left and black on the right, in a grainy sweep from the left.
-  float front = uInv * 1.35 - .3 - p.x / uRes.x + .045 * sin(p.y * .011 + uSeed.x) + .03 * (vn(p.y / 23.) - .5);
-  float sweep = smoothstep(-.09, .09, front); // a soft wave; the grain below dithers it, as on the dog's outline
+  // uInv is eased already (0 -> 1). The front runs left to right with ink-like fingers that change as
+  // it travels, and a faint shadow runs just ahead of it; the grain below dithers both.
+  float fingers = .06 * (vn2(vec2(p.y / 75., uInv * 1.6)) - .5) + .025 * (vn2(vec2(p.y / 28., uInv * 2.4 + 3.)) - .5)
+    + .025 * sin(p.y * .008 + uSeed.x + uInv * 1.5);
+  float front = uInv * 1.4 - .14 - p.x / uRes.x + fingers * smoothstep(0., .15, uInv);
+  float sweep = smoothstep(-.07, .07, front); // a soft ink bleed; the grain below dithers it
+  t *= 1. - .25 * smoothstep(-.3, 0., front) * (1. - sweep) * step(.001, uInv) * step(uInv, .999); // a shadow just ahead
   float inv = mix(.02, mix(.86, silver, .5), dark);
   t = mix(t, inv, sweep);
   dark = mix(dark, 1. - dark, sweep);
@@ -202,7 +207,8 @@ export function Field({ inverted = false }: { inverted?: boolean }) {
         B.set([b.x, b.y, 4.4 * b.s, b.heading], i * 4);
         C.set([span, .85 / b.s + .55, Math.round((1 - b.hide) * 100) + Math.min(.999, .5 + .5 * near), beat ? .4 + .4 * Math.sin(b.phase) : .15], i * 4);
       });
-      g.uniform1f(u('uInv'), inv);
+      const e = inv < .5 ? 2 * inv * inv : 1 - (-2 * inv + 2) ** 2 / 2; // a gentle ease in and out
+      g.uniform1f(u('uInv'), e);
       g.uniform1i(u('uN'), birds.length); g.uniform4fv(u('uB'), B); g.uniform4fv(u('uC'), C);
       g.drawArrays(g.TRIANGLES, 0, 3);
     };
@@ -210,7 +216,7 @@ export function Field({ inverted = false }: { inverted?: boolean }) {
     const frame = (now: number) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       const to = want.current ? 1 : 0;
-      inv += Math.sign(to - inv) * Math.min(Math.abs(to - inv), dt / 1.6); // turns over in 1.6 s
+      inv += Math.sign(to - inv) * Math.min(Math.abs(to - inv), dt / .85); // turns over in under a second
       if (inv < 1) step(dt, now);
       draw();
       raf = requestAnimationFrame(frame);
