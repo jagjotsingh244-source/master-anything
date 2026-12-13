@@ -6,7 +6,7 @@
 // nothing new here: it sends what the AI judged and what the app counted.
 import { useEffect, useRef, useState } from 'react';
 import { makeCosmos } from './cosmos.ts';
-import { IconCopy, IconDownload, IconFileText, IconSearch, IconX } from '@tabler/icons-react';
+import { IconCheck, IconCopy, IconDownload, IconFileText, IconList, IconPlanet, IconSearch, IconX } from '@tabler/icons-react';
 import type { Idea, Knowledge, Next, Result } from '../../main/knowledge/index.ts';
 
 type Hand = { idea(id: string): void; goal(slug: string): void; planet(goal: string, subject: string): void; empty(): void; right(): number };
@@ -52,6 +52,7 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
   const [later, setLater] = useState(false); // Not now, until Second Brain is opened again
   const [sure, setSure] = useState(false); // removing a deleted goal's ideas asks once more
   const [sheet, setSheet] = useState<{ name: string; md: string; copied?: boolean }>(); // View .md
+  const [mode, setMode] = useState<'sky' | 'list'>('sky'); // List: the same goals, subjects and concepts as rows
   const sky = useRef<HTMLDivElement>(null);
   const map = useRef<ReturnType<typeof makeCosmos>>(undefined);
   const [leaving, setLeaving] = useState<Card>(); // the card just closed, kept a moment to slide out
@@ -168,14 +169,22 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
       // the way back to its chat, Learn next, and any concept not sorted into a subject yet.
       const ps = planetsOf(k, card.goal), mine = k.ideas.filter((n) => home(k, n) === card.goal && !removedFor(k, card.goal, n.name));
       const loose_ = mine.filter((n) => !n.blob), next = k.next.filter((n) => n.goal === card.goal), coming = k.coming.filter((c) => c.goal === card.goal).length;
+      // Lead with the one thing to do next (owner, 2026-12-13); the counts follow as one quiet line.
+      const first = next[0], others = new Set(next.slice(1).map((n) => loose(n.name)).filter((x) => !first || x !== loose(first.name))).size;
+      const counts = `${mine.length} learned · ${ps.length} ${ps.length === 1 ? 'subject' : 'subjects'}${others ? ` · ${others} more next` : ''}${coming > 0 ? ` · ${coming} coming up` : ''}`;
       return (<>
         <h3>{goalName}</h3>
-        <p className="soft">{mine.length} learned · {ps.length} {ps.length === 1 ? 'subject' : 'subjects'}{k.ready ? ` · ${next.length} next` : ''}{coming > 0 ? ` · ${coming} coming up` : ''}</p>
+        {first ? <div className="up">
+          <span className="soft">Next up</span>
+          <button className="link plain up-name" onClick={() => hand.current!.planet(card.goal, first.subject)}>{first.name}</button>
+          {first.why && <p className="soft">{first.why.charAt(0).toUpperCase() + first.why.slice(1)}</p>}
+        </div> : <p className="soft">{counts}</p>}
         {loose_.length > 0 && <div className="subject"><span className="soft">Not sorted yet</span>
           <div className="chips">{loose_.map((n) => <button key={n.id} onClick={() => setCard({ kind: 'idea', id: n.id })}>{n.name}</button>)}</div></div>}
         <div className="row">
-          {next.length > 0 && <button className="primary" onClick={() => learnNext(card.goal, [...new Set(next.map((n) => n.name))])}>Learn next</button>}
+          {first && <button className="primary" onClick={() => learnNext(card.goal, [first.name])}>Learn it</button>}
           {!source(card.goal).deleted && <button className="secondary" onClick={() => onOpen(card.goal)}>Go to chat</button>}</div>
+        {first && <p className="soft counts">{counts}</p>}
       </>);
     }
     if (card.kind === 'planet') {
@@ -254,16 +263,56 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
     </>);
   };
 
+  // List: what the sky shows, as rows you can scan, search and reach with Tab. All goals are columns of
+  // subjects; a goal in focus has a column per subject, next concepts first, then what you know.
+  const listView = () => {
+    if (!focus) {
+      const ids = [...new Set(k.ideas.map((n) => home(k, n)))];
+      return ids.map((id) => {
+        const ps = planetsOf(k, id), n = k.ideas.filter((x) => home(k, x) === id && !removedFor(k, id, x.name)).length;
+        return (<section key={id} className="col">
+          <h3><button className="link plain" onClick={() => hand.current!.goal(id)}><span className="dot" style={{ background: source(id).color }} />{source(id).name}</button>
+            <small>{n} learned</small></h3>
+          {ps.map((p) => <button key={p.subject} className="r" onClick={() => hand.current!.planet(id, p.subject)}>
+            <span className="name">{p.subject}</span><span className="soft">{p.known} known{p.next.length ? <> · <em>{p.next.length} next</em></> : ''}</span></button>)}
+        </section>);
+      });
+    }
+    const cols = planetsOf(k, focus).map((p) => ({ subject: p.subject, next: p.next.map((x) => x.name),
+      coming: k.coming.filter((c) => c.goal === focus && c.subject && alike(c.subject, p.subject)).map((c) => c.name),
+      known: k.ideas.filter((n) => n.blob && alike(n.blob, p.subject) && !(n.from.includes(focus) && removedFor(k, focus, n.name))) }));
+    const loose_ = k.ideas.filter((n) => home(k, n) === focus && !n.blob && !removedFor(k, focus, n.name));
+    if (loose_.length) cols.push({ subject: 'Not sorted yet', next: [], coming: [], known: loose_ });
+    return cols.map((c) => {
+      const all = c.known.length + c.next.length + c.coming.length;
+      return (<section key={c.subject} className="col">
+        <h3><span>{c.subject}</span><small>{c.known.length} known{c.next.length + c.coming.length ? ` · ${c.next.length + c.coming.length} to go` : ''}</small></h3>
+        {all > 0 && <div className="fill"><i style={{ width: `${(c.known.length / all) * 100}%` }} /></div>}
+        {c.next.map((n) => <button key={'n' + n} className="r next" onClick={() => setCard({ kind: 'planet', goal: focus, subject: c.subject })}>
+          <i /><span className="name">{n}</span><em>next</em></button>)}
+        {c.coming.map((n) => <button key={'c' + n} className="r next" onClick={() => onOpen(focus)}><i /><span className="name">{n}</span><em>coming up</em></button>)}
+        {(c.next.length > 0 || c.coming.length > 0) && c.known.length > 0 && <p className="sep">Learned</p>}
+        {c.known.map((n) => <button key={n.id} className="r" onClick={() => setCard({ kind: 'idea', id: n.id })}>
+          <IconCheck size={15} stroke={2} /><span className="name">{n.name}</span></button>)}
+      </section>);
+    });
+  };
+
   return (
-    <main className="page brain">
+    <main className={'page brain' + (mode === 'list' && has ? ' listing' : '') + (card ? ' carded' : '')}>
       {!has ? (
         <div className="empty"><h1>Nothing here <i>yet</i></h1>
           <p>Each goal you learn becomes a galaxy of what you learned. Open one and its subjects orbit as planets, with a few concepts one step past your goal.</p></div>
-      ) : <div ref={sky} className="cosmos" role="group" aria-label="Your Second Brain" />}
+      ) : <div ref={sky} className="cosmos" role="group" aria-label="Your Second Brain" aria-hidden={mode === 'list'} />}
+      {has && mode === 'list' && <div className="list">{listView()}</div>}
       <div className="side">
-        {has && <div className="float search"><IconSearch size={15} stroke={1.75} />
+        {has && <div className="toprow"><div className="float search"><IconSearch size={15} stroke={1.75} />
           <input value={query} placeholder="Find a concept…" aria-label="Find a concept" spellCheck={false}
-            onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }} /></div>}
+            onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }} /></div>
+          <div className="float seg" role="radiogroup" aria-label="Show as">
+            <button role="radio" aria-checked={mode === 'sky'} className={mode === 'sky' ? 'on' : ''} onClick={() => setMode('sky')}><IconPlanet size={15} stroke={1.75} />Sky</button>
+            <button role="radio" aria-checked={mode === 'list'} className={mode === 'list' ? 'on' : ''} onClick={() => setMode('list')}><IconList size={15} stroke={1.75} />List</button>
+          </div></div>}
         {q && <div className="float results">
           {hits.map((n) => <button key={n.id} onClick={() => { setQuery(''); setOpen(undefined); setFocus(home(k, n)); setCard({ kind: 'idea', id: n.id }); }}>
             <span className="dot" style={{ background: source(home(k, n)).color }} />{n.name}<span className="soft">{source(home(k, n)).name}</span></button>)}
@@ -283,14 +332,14 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
           : k.pending > 0 ? <p className="float note">{lessons(k.pending)} not added · <button className="link" onClick={update}>Update</button></p>
           : has && !k.ready ? <div className="float note"><p>Work out where each goal can go next.</p><p className="soft">Uses some of your {cli} usage.</p>
             <div className="row"><button className="primary" onClick={update}>Update</button></div></div> : null}
-        {focus && <div className={'float note goal' + (open ? ' away' : '')} key={focus}>{detail({ kind: 'goal', goal: focus })}</div>}
-        {has && !focus && shared.length > 0 && <div className="float note shared">
+        {focus && mode === 'sky' && <div className={'float note goal' + (open ? ' away' : '')} key={focus}>{detail({ kind: 'goal', goal: focus })}</div>}
+        {has && !focus && mode === 'sky' && shared.length > 0 && <div className="float note shared">
           <h4>Learn once, helps more than one goal</h4>
           {shared.map((n) => <button key={n.name} className="planet-link" onClick={() => hand.current!.planet(n.goal, n.subject)}>
             <span className="hollow" />{n.name}<span className="soft">helps {helps(k, n.name).length} goals</span></button>)}
         </div>}
       </div>
-      {has && <p className="hint">{open ? 'The glowing points are next: one step past this goal · Escape to go back'
+      {has && mode === 'sky' && <p className="hint">{open ? 'The glowing points are next: one step past this goal · Escape to go back'
         : focus ? 'Planets are this goal’s subjects, sized by what you know · click one to open it'
         : 'Each galaxy is a goal · click one to see its subjects'}</p>}
       {(card ?? leaving) && <aside className={'float card' + (card ? '' : ' leaving')}>

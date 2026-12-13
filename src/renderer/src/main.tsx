@@ -81,12 +81,23 @@ function App() {
   const [menu, setMenu] = useState<{ slug: string; x: number; y: number }>(); // the goal menu, at the pointer
   const [renaming, setRenaming] = useState<{ slug: string; text: string }>();
   const [live, setLive] = useState<{ slug: string; text: string }>(); // the reply being written (NFR-7)
+  // Skip concept waits a few seconds with Undo before it ticks the concept (owner, 2026-12-13).
+  const [skipping, setSkipping] = useState<{ slug: string; name: string }>();
   const end = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const planCard = useRef<HTMLElement>(null);
   useEffect(() => { window.api.state().then(setS); }, []);
   useEffect(() => window.api.onPartial((slug, text) => setLive({ slug, text })), []);
   useEffect(() => { setPlanOpen(false); }, [s?.current]); // the plan itself is in the chat
+  useEffect(() => {
+    if (!skipping) return;
+    const { slug } = skipping;
+    const t = setTimeout(() => {
+      setSkipping(undefined);
+      window.api.skip(slug).then((n) => setS((cur) => (cur?.current === slug ? n : cur))).catch((e) => setError(message(e)));
+    }, SKIP_MS);
+    return () => clearTimeout(t);
+  }, [skipping]);
 
   // Run the model call the goal is waiting on, if any (see advance() in src/main/plan).
   const chat = s?.chat ?? [];
@@ -163,8 +174,9 @@ function App() {
   const done = plan?.concepts.filter((k) => k.done).length ?? 0;
   const progress = plan ? done / plan.concepts.length : probe ? probe.answers.length / probe.total : 0;
   const concept = s.teach?.concept ?? -1;
-  const composer = (s.goal?.phase === 'probe' && chat.some((m) => m.role === 'tutor') && !clarified(chat)) ||
-    (teaching && concept >= 0 && !s.teach!.waiting) || (finale && s.final!.question >= 0 && !s.final!.waiting);
+  const skipHere = skipping?.slug === s.current;
+  const composer = !skipHere && ((s.goal?.phase === 'probe' && chat.some((m) => m.role === 'tutor') && !clarified(chat)) ||
+    (teaching && concept >= 0 && !s.teach!.waiting) || (finale && s.final!.question >= 0 && !s.final!.waiting));
   const thinking = finale ? (!s.final!.total || s.final!.reported ? 'Writing your challenge…'
       : s.final!.question < 0 ? 'Writing your report…' : 'Reading your answer…')
     : teaching ? (() => { // the story stage ends on its first right, then the lesson opens (src/main/teach)
@@ -181,7 +193,7 @@ function App() {
   const startLearning = act(window.api.start);
   const newChallenge = async () => { setWorking(true); await act(window.api.retake)(); setWorking(false); };
   const lastTutor = chat.findLastIndex((m) => m.role === 'tutor');
-  const head = (i: number) => plan && <p className="concept-head" id={`concept-${i}`}><span className="kicker">CONCEPT {i + 1} OF {plan.concepts.length}</span>
+  const head = (i: number) => plan && <p className="concept-head" id={`concept-${i}`}><span className="kicker">Concept {i + 1} of {plan.concepts.length}</span>
     <span className="concept-name">{plan.concepts[i]?.name}</span></p>;
 
   // One saved message. Every tutor message sits in a box (owner, DECISION-0240f5b5).
@@ -212,7 +224,7 @@ function App() {
         <button className={'item new' + (view === 'knowledge' ? ' selected' : '')} onClick={() => setView('knowledge')}>
           <IconBrain size={16} stroke={1.75} />Second Brain
         </button>
-        {s.goals.length > 0 && <div className="label">GOALS</div>}
+        {s.goals.length > 0 && <div className="label">Goals</div>}
         {s.goals.map(({ slug, goal }) => renaming?.slug === slug ? (
           <input key={slug} className="item rename" autoFocus value={renaming.text} aria-label="Goal name" maxLength={120}
             onFocus={(e) => e.target.select()} onChange={(e) => setRenaming({ slug, text: e.target.value })}
@@ -267,15 +279,23 @@ function App() {
       ) : (
         <main className="page">
           <header className="top">
-            <span>{s.goal!.name || s.goal!.title}<span className="slash">/</span>
-              {teaching && plan && concept >= 0 ? `${concept + 1} of ${plan.concepts.length}`
-                : finale && s.final!.question >= 0 ? `Final challenge, ${s.final!.question + 1} of ${s.final!.total}` : phaseLabel[s.goal!.phase]}</span>
+            {teaching && plan && concept >= 0 ? <Rail plan={plan} name={s.goal!.name || s.goal!.title} now={concept} onPlan={() => setPlanOpen(true)} />
+              : <span>{s.goal!.name || s.goal!.title}<span className="slash">/</span>
+              {finale && s.final!.question >= 0 ? `Final challenge, ${s.final!.question + 1} of ${s.final!.total}` : phaseLabel[s.goal!.phase]}</span>}
             <span className="actions">
-              {teaching && concept >= 0 && !working && <button className="quiet" onClick={act(window.api.skip)}>Skip concept</button>}
+              {teaching && concept >= 0 && !working && !skipHere && <button className="quiet" onClick={() => {
+                setError(undefined); setPlanOpen(false); setSkipping({ slug: s.current!, name: plan?.concepts[concept]?.name ?? 'this concept' });
+              }}>Skip concept</button>}
               {plan && <button className="secondary" onClick={() => setPlanOpen(true)}>Plan</button>}
             </span>
           </header>
-          <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>
+          {teaching && plan && concept >= 0 ? <div className="progress segs" aria-hidden="true">{plan.concepts.map((k, i) =>
+            <b key={i} className={k.done ? (k.skipped ? 'skipped' : 'done') : i === concept ? 'now' : ''} />)}</div>
+            : <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>}
+          {skipHere && <div className="toast" role="status" key={skipping!.name}>
+            <span>Skipping “{skipping!.name}”</span>
+            <button className="secondary" autoFocus onClick={() => setSkipping(undefined)}>Undo</button>
+            <i style={{ animationDuration: `${SKIP_MS}ms` }} /></div>}
           <div className="chat">
             <div className="learner goal-msg">{s.goal!.title}
               {!!s.files?.names.length && <span className="chips">{s.files.names.map((f) =>
@@ -351,7 +371,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
 
   if (compact && result) return (
     <section className="probe compact">
-      <div className="probe-head"><span className="kicker">QUESTION {index + 1} OF {probe.total}</span>{verdict}</div>
+      <div className="probe-head"><span className="kicker">Question {index + 1} of {probe.total}</span>{verdict}</div>
       <h2 className="question">{q.question}</h2>
       {letters.filter((l) => l === result.choice || l === q.answer).map(option)}
       {result.choice === 'idk' && idk}
@@ -360,7 +380,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
   );
   return (
     <section className="probe" ref={anchor}>
-      <div className="probe-head"><span className="kicker">FINDING WHERE YOU ARE</span><span>{index + 1} of {probe.total}</span></div>
+      <div className="probe-head"><span className="kicker">Finding where you are</span><span>{index + 1} of {probe.total}</span></div>
       <div className="bar"><span style={{ width: `${((index + (result ? 1 : 0)) / probe.total) * 100}%` }} /></div>
       <h2 className="question">{q.question}</h2>
       {letters.map(option)}
@@ -523,7 +543,7 @@ function PlanTree({ plan, goal, now }: { plan: Plan; goal: string; now: number }
         {[-1, ...ks.map((_, i) => i)].map((i) => {
           const style = { left: x.get(i)! - nodeW / 2, top: y(i), width: nodeW, height: nodeH };
           if (i < 0) return (<div key="goal" className="pnode goal" style={style}>
-            <span className="kicker">YOUR GOAL</span><span className="cname">{goal}</span></div>);
+            <span className="kicker">Your goal</span><span className="cname">{goal}</span></div>);
           const k = ks[i], st = state(k, i), probe = said(k);
           return (<div key={i} className={'pnode ' + st} style={style} title={probe}>
             <span className="mark">{st === 'done' ? <IconCheck size={11} stroke={3} /> : i + 1}</span>
@@ -543,7 +563,7 @@ function PlanCard({ plan, goal, now, anchor }: { plan: Plan; goal: string; now: 
   const learn = plan.concepts.length - known;
   return (
     <section className="tutor plan-card" ref={anchor}>
-      <span className="kicker">YOUR PLAN</span>
+      <span className="kicker">Your plan</span>
       <h2>{learn} {learn === 1 ? 'concept' : 'concepts'} to learn{known > 0 && <span className="soft">, {known} you already know</span>}</h2>
       <p>Your goal at the top, and below it what you learn to reach it, each concept under the ones it builds on. The numbers are
         the order you learn them in.{known > 0 && ' What you already know is marked known, so you skip it.'} A concept counts as known only when your probe
@@ -552,6 +572,28 @@ function PlanCard({ plan, goal, now, anchor }: { plan: Plan; goal: string; now: 
       <PlanTree plan={plan} goal={goal} now={now} />
     </section>
   );
+}
+
+// The top bar while learning: the goal, the concept learned last, the one now and the next two, and how
+// many more. Past steps scroll the chat to their lesson; later ones open the plan.
+const SKIP_MS = 6000;
+function Rail({ plan, name, now, onPlan }: { plan: Plan; name: string; now: number; onPlan(): void }) {
+  const ks = plan.concepts;
+  const last = ks.slice(0, now).findLastIndex((k) => k.done && !k.known && !k.skipped);
+  const after = ks.flatMap((k, i) => (i > now && !k.done ? [i] : []));
+  const steps = [...(last >= 0 ? [last] : []), now, ...after.slice(0, 2)];
+  const more = after.length - Math.min(2, after.length);
+  const go = (i: number) => {
+    const at = i <= now && document.getElementById(`concept-${i}`);
+    if (at) at.scrollIntoView({ block: 'start', behavior: 'smooth' }); else onPlan();
+  };
+  return (<nav className="rail" aria-label={`${name}: concept ${now + 1} of ${ks.length}`}>
+    <span className="goal">{name}</span>
+    {steps.map((i) => <button key={i} className={'st ' + (i === now ? 'now' : i < now ? 'done' : 'next')} title={ks[i].why}
+      aria-current={i === now ? 'step' : undefined} onClick={() => go(i)}>
+      {i < now ? <IconCheck size={14} stroke={2} /> : <i />}<span>{ks[i].name}</span></button>)}
+    {more > 0 && <button className="st more" onClick={onPlan} aria-label={`${more} more in your plan`}>+{more}</button>}
+  </nav>);
 }
 
 // The goal menu (right-click or double-click a goal): rename, or delete after saying

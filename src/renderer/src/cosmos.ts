@@ -6,6 +6,11 @@
 // play the same motion forwards and back. Names are HTML buttons laid over the canvas, so they read crisply
 // and take the keyboard.
 
+// A label's counts, "N next" set apart so the next step stands out.
+const subText = (el: Element, sub: string) => el.replaceChildren(...sub.split(/(\d+ next)/).filter(Boolean).map((t) => {
+  if (!/^\d+ next$/.test(t)) return document.createTextNode(t);
+  const e = document.createElement('em'); e.textContent = t; return e;
+}));
 export type Body = { id: string; name: string; sub: string; n: number; color: string };
 export type World = Body & { moons: { name: string; shared: boolean }[] };
 export type Hand = { goal(id: string): void; planet(subject: string): void; empty(): void; right(): number };
@@ -324,7 +329,7 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
         Object.assign(g, b, { alive: true });
         const [r, gg, bb] = rgb(b.color); // a bluish white, touched with the goal's colour
         g.tint = [.86 + .1 * r, .88 + .08 * gg, .95 + .05 * bb];
-        g.el.querySelector('b')!.textContent = b.name; g.el.querySelector('span')!.textContent = b.sub;
+        g.el.querySelector('b')!.textContent = b.name; subText(g.el.querySelector('span')!, b.sub);
         g.el.setAttribute('aria-label', `${b.name}, ${b.sub}`);
       });
       if (goals.some((b) => galaxies.get(b.id)?.c.a === 0)) settle();
@@ -344,7 +349,7 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
         Object.assign(p, b, { alive: true });
         const [r, gg, bb] = rgb(b.color);
         p.tint = [.82 + .18 * r, .82 + .18 * gg, .82 + .18 * bb];
-        p.el.querySelector('b')!.textContent = b.name; p.el.querySelector('span')!.textContent = b.sub;
+        p.el.querySelector('b')!.textContent = b.name; subText(p.el.querySelector('span')!, b.sub);
         p.el.setAttribute('aria-label', `${b.name}, ${b.sub}`);
         if (p.moonEls.map((e) => e.textContent).join('\n') !== b.moons.map((m) => m.name).join('\n')) {
           p.moonEls.forEach((e) => e.remove());

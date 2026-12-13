@@ -525,3 +525,85 @@ textarea::placeholder { color: var(--placeholder); }
 .ptree .pnode .cname .nm { white-space: normal; overflow: visible; }
 .ptree .pnode .tag { display: inline; }
 .ptree .pnode .why { line-height: 1.38; padding-bottom: 0; max-height: calc(2 * 1.38em); }
+
+/* ---- Design pass, 2026-12-13 (owner): sentence-case labels, the step rail, Skip with Undo,
+   Second Brain's next step and List view. ---- */
+.kicker, .rich .kicker, .brain .card .kicker, .brain .card h4, .brain .shared h4, .mark-tag, .ptree .pnode .tag {
+  text-transform: none; letter-spacing: 0; }
+.kicker, .rich .kicker { font-size: 12.5px; font-weight: 500; }
+.brain .card h4, .brain .shared h4 { font-size: 12.5px; font-weight: 500; }
+.ptree .pnode .tag { font-size: 11px; font-weight: 500; }
+.mark-tag { font-size: 11.5px; font-weight: 500; }
+.label { letter-spacing: 0; font-size: 12.5px; }
+
+/* the step rail: the goal, the last concept learned, now, the next two, +more */
+.rail { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; overflow: hidden; margin-right: 16px; }
+.rail .goal { color: var(--ink); font-weight: 500; white-space: nowrap; margin-right: 10px; flex: none; }
+.rail .st { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: none;
+  font: 13.5px var(--ui); color: var(--muted); white-space: nowrap; min-width: 0; flex: 0 1 auto; transition: background-color .15s, color .15s; }
+.rail .st span { overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.rail .st:hover { color: var(--ink); background: rgb(255 255 255 / .35); }
+.rail .st:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.rail .st.done svg { color: var(--ok); flex: none; }
+.rail .st i { width: 7px; height: 7px; border-radius: 50%; flex: none; border: 1.25px solid var(--muted); }
+.rail .st.now { color: var(--ink); background: var(--glass); box-shadow: var(--glass-shadow); border: .5px solid var(--glass-edge); backdrop-filter: var(--glass-blur); }
+.rail .st.now i { background: var(--accent); border-color: var(--accent); }
+.rail .st.more { flex: none; }
+.progress.segs { height: 3px; background: none; display: flex; gap: 3px; }
+.progress.segs b { flex: 1; border-radius: 2px; background: rgb(0 0 0 / .1); transition: background-color .4s; }
+.progress.segs b.done { background: var(--ink); }
+.progress.segs b.skipped { background: var(--track); }
+.progress.segs b.now { background: var(--accent); }
+
+/* Skip concept waits with Undo */
+.page > .toast { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 16px;
+  padding: 8px 8px 8px 16px; border-radius: 12px; background: #1C1C1A; color: #F4F3EF; font-size: 14px; overflow: hidden;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .22); animation: toast-in .22s ease-out both; }
+.page > .toast .secondary { background: #F4F3EF; color: #111; border: 0; height: 30px; padding: 0 12px; }
+.page > .toast i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #A6A6A0; transform-origin: left; animation: toast-time linear both; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes toast-time { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .page > .toast { animation: none; } }
+
+/* Second Brain: the goal's next step, planet labels, Sky / List */
+.brain .note.goal .up { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; }
+.brain .note.goal .up > .soft:first-child { font-size: 12.5px; }
+.brain .note.goal .up-name { font: 400 24px/1.2 var(--display); color: var(--ink); text-align: left; padding: 0; }
+.brain .note.goal .up-name:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.brain .note.goal .up p { font-size: 13px; line-height: 1.45; margin: 2px 0 0; }
+.brain .note.goal .counts { margin: 12px 0 0; padding-top: 10px; border-top: .5px solid var(--line); font-size: 12.5px; }
+.brain .cosmos-name span, .brain .cosmos-name.planet-name span { font-size: 12.5px; color: #B4B4AE; letter-spacing: 0; }
+.brain .cosmos-name em, .brain .list em { font-style: normal; color: #E39B7A; }
+.brain .cosmos-name:focus-visible { outline: 1.5px solid rgb(255 255 255 / .8); outline-offset: 6px; border-radius: 8px; }
+.brain .hint { color: #9C9C96; font-size: 12.5px; }
+.brain .toprow { display: flex; gap: 8px; align-items: center; }
+.brain .toprow .search { flex: 1; min-width: 0; }
+.brain .seg { display: flex; gap: 2px; padding: 3px; height: 40px; box-sizing: border-box; flex: none; }
+.brain .seg button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border: 0; border-radius: 10px; background: none;
+  font: 500 13px var(--ui); color: var(--muted); transition: background-color .15s, color .15s; }
+.brain .seg button:hover { color: var(--ink); }
+.brain .seg button.on { background: rgb(255 255 255 / .12); color: var(--ink); }
+.brain .seg button:focus-visible, .brain .list button:focus-visible { outline: 1.5px solid rgb(255 255 255 / .8); outline-offset: 1px; }
+.brain .cosmos { transition: opacity .3s; }
+.brain.listing .cosmos { opacity: .15; pointer-events: none; }
+.brain.listing .cosmos-names { display: none; }
+.brain .list { position: absolute; left: 44px; right: 32px; top: 150px; bottom: 24px; overflow-y: auto; z-index: 1;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; align-content: start; }
+.brain.carded .list { right: 432px; }
+.brain .list .col { background: rgb(255 255 255 / .04); border-radius: 14px; box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .09); padding: 16px 16px 10px; }
+.brain .list h3 { margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font: 400 20px/1.2 var(--display); color: var(--ink); }
+.brain .list h3 .link { display: inline-flex; align-items: center; gap: 8px; font: inherit; color: inherit; padding: 0; }
+.brain .list h3 .dot { width: 8px; height: 8px; border-radius: 50%; }
+.brain .list h3 small { font: 400 12.5px var(--ui); color: var(--muted); white-space: nowrap; }
+.brain .list .fill { height: 3px; border-radius: 2px; background: rgb(255 255 255 / .1); margin: 4px 0 8px; overflow: hidden; }
+.brain .list .fill i { display: block; height: 100%; background: #E8E6E0; }
+.brain .list .r { display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); height: 36px; margin: 0 -8px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: none; text-align: left; font: 14px var(--ui); color: var(--ink-2); transition: background-color .15s; }
+.brain .list .r:hover { background: rgb(255 255 255 / .07); }
+.brain .list .r .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brain .list .r .soft { font-size: 12.5px; white-space: nowrap; }
+.brain .list .r svg { color: #7FA88A; flex: none; }
+.brain .list .r.next { color: var(--ink); }
+.brain .list .r.next i { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: #E39B7A; flex: none; }
+.brain .list .r em { font-size: 12px; }
+.brain .list .sep { margin: 10px 0 2px; font-size: 12px; color: var(--muted); }
