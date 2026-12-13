@@ -83,6 +83,15 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
     acc = new Float32Array(W * H * 3); mark = new Uint8Array(W * H);
     touched = new Int32Array(W * H); drawn = new Int32Array(W * H); nt = nd = 0;
   };
+  // The sky behind: small stars that twinkle, and now and then a falling star (owner, 2026-12-13).
+  const sr = rng(7), stars: number[][] = [];
+  for (let i = 0; i < 420; i++) { // x, y (0 to 1), radius, brightness, twinkle speed, phase, warmth
+    const big = sr() < .06;
+    stars.push([sr(), sr(), big ? .75 + sr() * .3 : .35 + sr() * .35, big ? .9 + sr() * .3 : .42 + sr() * .4, .4 + sr() * 1.6, sr() * 6.28, sr()]);
+  }
+  type Fall = { x: number; y: number; vx: number; vy: number; t: number; life: number; len: number };
+  const falls: Fall[] = [];
+  let nextFall = 2.2;
   const ro = new ResizeObserver(() => { size(); settle(); });
   ro.observe(box); size();
 
@@ -204,6 +213,36 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
     t.c.x += (t.t.x - t.c.x) * k; t.c.y += (t.t.y - t.c.y) * k; t.c.s += (t.t.s - t.c.s) * k; t.c.a += (t.t.a - t.c.a) * k;
   }
 
+  function sky(dt: number) {
+    const n = Math.min(stars.length, Math.round(w * h / 2600)); // about the same density at any size
+    for (let i = 0; i < n; i++) {
+      const [x, y, rad, b, sp, ph, warm] = stars[i];
+      const tw = reduced ? 1 : .65 + .35 * Math.sin(T * sp + ph);
+      const k = b * tw;
+      dot(x * w, y * h, rad, k * (.88 + .12 * warm), k * .92, k * (1 - .1 * warm));
+    }
+    if (reduced) return;
+    nextFall -= dt;
+    if (nextFall <= 0) { // from the upper part, falling down and to the left or right
+      nextFall = 3 + Math.random() * 5;
+      const dir = Math.random() < .5 ? -1 : 1, a = (.32 + Math.random() * .3), v = 520 + Math.random() * 380;
+      falls.push({ x: w * (.15 + Math.random() * .7), y: h * Math.random() * .4, vx: dir * Math.cos(a) * v, vy: Math.sin(a) * v,
+        t: 0, life: .75 + Math.random() * .5, len: 110 + Math.random() * 110 });
+    }
+    for (let i = falls.length - 1; i >= 0; i--) {
+      const f = falls[i];
+      f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt;
+      if (f.t > f.life) { falls.splice(i, 1); continue; }
+      const u = f.t / f.life, fade = Math.min(1, u * 6) * (1 - u) ** 1.5, v = Math.hypot(f.vx, f.vy), ux = f.vx / v, uy = f.vy / v;
+      const steps = Math.ceil(f.len / .7);
+      for (let j = 0; j < steps; j++) { // the trail thins and dims behind the head
+        const q = j / steps, x = f.x - ux * f.len * q, y = f.y - uy * f.len * q, c = fade * .75 * (1 - q) ** 1.8;
+        dot(x, y, .75 * (1 - q) + .3, c * .95, c * .97, c);
+      }
+      dot(f.x, f.y, 1.1, fade, fade, fade);
+      glow(f.x, f.y, 9, fade * .45, fade * .48, fade * .6);
+    }
+  }
   function paint() {
     for (const g of galaxies.values()) {
       const { x: cx, y: cy, s, a } = g.c;
@@ -282,7 +321,7 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
     for (const p of planets.values()) ease(p, k);
     for (const [id, g] of galaxies) if (!g.alive && g.c.a < .005) { g.el.remove(); galaxies.delete(id); }
     for (const [id, p] of planets) if (!p.alive && p.c.a < .005) { p.el.remove(); p.moonEls.forEach((e) => e.remove()); planets.delete(id); }
-    paint(); flush(); names();
+    sky(dt); paint(); flush(); names();
     raf = requestAnimationFrame(frame);
   }
 
