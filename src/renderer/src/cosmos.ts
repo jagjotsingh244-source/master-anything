@@ -23,16 +23,26 @@ type Thing = { c: Pose; t: Pose; alive: boolean; el: HTMLButtonElement };
 type Galaxy = Body & Thing & { pts: Float32Array; incl: number; roll: number; spin: number; wx: number; wy: number; vx: number; vy: number; wob: number; tint: [number, number, number] };
 type Planet = World & Thing & { pts: Float32Array; seed: number; ang: number; tint: [number, number, number]; goal: string; moonEls: HTMLSpanElement[] };
 
-// A galaxy as in the reference: a bright outer ring, a fainter inner one, and a scatter of loose stars.
+// A galaxy as in the reference: one broad, dense disk of fine speckles from a dark core out to a soft
+// edge, a little denser along two faint arms and a ring two thirds out, with loose stars round it. Each
+// point keeps six numbers: radius, angle, height, brightness, colour (0 white to 1 blue-violet), twinkle.
 function galaxyPts(n: number, seed: number) {
-  const r = rng(seed), g = () => (r() + r() + r() - 1.5) / 1.5, a = new Float32Array(n * 4);
+  const r = rng(seed), g = () => (r() + r() + r() + r() - 2) / 2, a = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) {
     const u = r();
-    const rad = u < .5 ? .8 + g() * .11 : u < .74 ? .5 + g() * .08 : u < .9 ? .18 + r() * .95 : .95 + Math.abs(g()) * .3;
-    a[i * 4] = Math.max(.05, rad);
-    a[i * 4 + 1] = r() * TAU;
-    a[i * 4 + 2] = g() * (u < .74 ? .03 : .07);
-    a[i * 4 + 3] = .28 + .72 * r() ** 1.6;
+    let rad: number, th = r() * TAU;
+    if (u < .9) {
+      rad = .2 + .86 * r() ** .72; // a broad disk with a small dark core
+      if (r() < .2) rad = .62 + g() * .14; // a ring two thirds out
+      if (r() < .22) th = Math.floor(r() * 2) * Math.PI + Math.log(rad + .05) * 2.6 + g() * .5; // two faint arms
+      rad += g() * .05;
+    } else rad = .25 + r() * 1.25; // loose stars
+    a[i * 6] = Math.max(.12, rad);
+    a[i * 6 + 1] = th;
+    a[i * 6 + 2] = g() * (.035 + .05 * Math.max(0, 1 - rad)) + (u >= .9 ? g() * .12 : 0);
+    a[i * 6 + 3] = (.3 + .7 * r() ** 1.8) * (rad > 1.05 ? .7 : 1);
+    a[i * 6 + 4] = r() < .22 ? .45 + .55 * r() : r() * .2;
+    a[i * 6 + 5] = r() * TAU;
   }
   return a;
 }
@@ -139,14 +149,15 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
         g.vx += Math.cos(g.wob * 1.3 + g.incl * 7) * 5 * dt; g.vy += Math.sin(g.wob + g.roll * 5) * 4 * dt;
         for (const o of list) {
           if (o === g) continue;
-          const dx = g.wx - o.wx, dy = (g.wy - o.wy) * 2.1, d = Math.hypot(dx, dy) || 1, room = R + galaxyR(o) + 40;
+          const dx = g.wx - o.wx, dy = (g.wy - o.wy) * 1.45, d = Math.hypot(dx, dy) || 1, room = R + galaxyR(o) + 60;
           if (d < room) { g.vx += dx / d * (room - d) * .9 * dt; g.vy += dy / d * (room - d) * .6 * dt; }
         }
-        const mx = R * .9 + 20, my = R * .45 + 40;
+        const mx = R * .9 + 20;
         if (g.wx < mx) g.vx += (mx - g.wx) * .6 * dt; if (g.wx > w - mx) g.vx -= (g.wx - w + mx) * .6 * dt;
-        if (g.wy < my + 40) g.vy += (my + 40 - g.wy) * .6 * dt; if (g.wy > h - my - 30) g.vy -= (g.wy - h + my + 30) * .6 * dt;
-        const v = Math.hypot(g.vx, g.vy), top = 11;
-        if (v > top) { g.vx *= top / v; g.vy *= top / v; }
+        const top = R * .5 + 50, bottom = h - R * .62 - 80;
+        if (g.wy < top) g.vy += (top - g.wy) * .6 * dt; if (g.wy > bottom) g.vy -= (g.wy - bottom) * .9 * dt;
+        const v = Math.hypot(g.vx, g.vy), fast = 11;
+        if (v > fast) { g.vx *= fast / v; g.vy *= fast / v; }
         g.wx += g.vx * dt; g.wy += g.vy * dt;
       }
       if (!focus) g.t = { x: g.wx, y: g.wy, s: 1, a: 1 };
@@ -170,16 +181,16 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
   function settle() {
     const list = [...galaxies.values()].filter((g) => g.alive);
     room = 1;
-    const need = list.reduce((t, g) => t + (2 * galaxyR(g) + 40) * (galaxyR(g) * .95 + 70), 0);
+    const need = list.reduce((t, g) => t + (2 * galaxyR(g) + 60) * (galaxyR(g) * 1.3 + 80), 0);
     room = clamp(Math.sqrt((w - 60) * (h - 150) * .62 / Math.max(need, 1)), .55, 1);
     for (let it = 0; it < 240; it++) for (const g of list) {
       const R = galaxyR(g);
       for (const o of list) {
         if (o === g) continue;
-        const dx = g.wx - o.wx, dy = (g.wy - o.wy) * 2.1, d = Math.hypot(dx, dy) || 1, room = R + galaxyR(o) + 40;
-        if (d < room) { g.wx += dx / d * (room - d) * .05; g.wy += dy / d * (room - d) * .025; }
+        const dx = g.wx - o.wx, dy = (g.wy - o.wy) * 1.45, d = Math.hypot(dx, dy) || 1, room = R + galaxyR(o) + 60;
+        if (d < room) { g.wx += dx / d * (room - d) * .05; g.wy += dy / d * (room - d) * .04; }
       }
-      g.wx = clamp(g.wx, R * .9 + 20, w - R * .9 - 20); g.wy = clamp(g.wy, R * .45 + 80, h - R * .45 - 70);
+      g.wx = clamp(g.wx, R * .9 + 20, w - R * .9 - 20); g.wy = clamp(g.wy, R * .5 + 50, h - R * .62 - 80);
     }
     for (const g of list) if (g.c.a === 0) { g.c.x = g.wx; g.c.y = g.wy; }
   }
@@ -193,13 +204,16 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
       const { x: cx, y: cy, s, a } = g.c;
       if (a < .004) continue;
       const R = galaxyR(g) * s, ci = Math.cos(g.incl), si = Math.sin(g.incl), cr = Math.cos(g.roll), sr = Math.sin(g.roll), pts = g.pts;
-      const [tr, tg, tb] = g.tint, sz = clamp(.62 + .12 * s, .55, .95);
-      for (let i = 0; i < pts.length; i += 4) {
-        const rad = pts[i], th = pts[i + 1] + g.spin * (.5 / (rad + .25)), X = rad * Math.cos(th), Z = rad * Math.sin(th), Y = pts[i + 2];
+      const [tr, tg, tb] = g.tint, grow = clamp(.85 + .15 * s, .7, 1.3);
+      for (let i = 0; i < pts.length; i += 6) {
+        const rad = pts[i], th = pts[i + 1] + g.spin * (.42 / (rad + .3)), X = rad * Math.cos(th), Z = rad * Math.sin(th), Y = pts[i + 2];
         const y1 = Y * ci - Z * si, z1 = Y * si + Z * ci;
         const sx = X * cr - y1 * sr, sy = X * sr + y1 * cr;
-        const k = pts[i + 3] * a * (.6 + .3 * (z1 + 1));
-        dot(cx + sx * R, cy + sy * R, sz, tr * k, tg * k, tb * k);
+        const b = pts[i + 3], blue = pts[i + 4], tw = .62 + .38 * Math.sin(T * (1.2 + b * 2.5) + pts[i + 5]);
+        const k = b * tw * a * (.75 + .18 * z1) * .95;
+        // white speckles with blue and violet among them, as in the reference
+        const cr_ = tr * (1 - blue) + .5 * blue, cg = tg * (1 - blue) + .52 * blue, cb = tb * (1 - blue) + 1 * blue;
+        dot(cx + sx * R, cy + sy * R, (b > .8 ? 1.05 : .62) * grow, cr_ * k, cg * k, cb * k);
       }
     }
     for (const p of planets.values()) {
@@ -302,14 +316,14 @@ export function makeCosmos(box: HTMLElement, hand: Hand) {
         if (!g) {
           const r = rng(hash(b.id)), ga = i * 2.399963, rr = Math.sqrt(i + .5) / Math.sqrt(goals.length + .5);
           const wx = w / 2 + Math.cos(ga) * rr * w * .34, wy = h / 2 + 20 + Math.sin(ga) * rr * h * .3;
-          g = { ...b, pts: galaxyPts(Math.round(clamp(2200 + 80 * b.n, 2200, 4000)), hash(b.id)), incl: .4 + r() * .1, roll: -.2 - r() * .25,
+          g = { ...b, pts: galaxyPts(Math.round(clamp(9000 + 300 * b.n, 9000, 14000)), hash(b.id)), incl: .44 + r() * .06, roll: -.34 - r() * .1,
             spin: r() * TAU, wx, wy, vx: (r() - .5) * 8, vy: (r() - .5) * 6, wob: r() * 9, tint: [0, 0, 0], alive: true,
             c: { x: wx, y: wy, s: .85, a: 0 }, t: { x: wx, y: wy, s: 1, a: 1 }, el: label('galaxy-name', () => hand.goal(b.id)) };
           galaxies.set(b.id, g);
         }
         Object.assign(g, b, { alive: true });
         const [r, gg, bb] = rgb(b.color); // a bluish white, touched with the goal's colour
-        g.tint = [.74 + .12 * r, .78 + .1 * gg, 1 * .92 + .08 * bb];
+        g.tint = [.86 + .1 * r, .88 + .08 * gg, .95 + .05 * bb];
         g.el.querySelector('b')!.textContent = b.name; g.el.querySelector('span')!.textContent = b.sub;
         g.el.setAttribute('aria-label', `${b.name}, ${b.sub}`);
       });
