@@ -430,9 +430,14 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
 // The whole plan, from the Plan button (FR-8, AC-3).
 function PlanPanel({ plan, goal, now, onClose, onStart }: { plan: Plan; goal: string; now: number; onClose(): void; onStart?(): void }) {
   const done = plan.concepts.filter((k) => k.done).length;
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [onClose]);
   return (<>
     <div className="scrim" onClick={onClose} />
-    <aside className="plan">
+    <aside className="plan-sheet" role="dialog" aria-label="Your plan">
       <button className="close" aria-label="Close plan" onClick={onClose}><IconX size={16} /></button>
       <h2>Your plan</h2>
       <p className="summary">{done} done · {plan.concepts.length - done} to go</p>
@@ -455,9 +460,10 @@ function said(k: Concept): string | undefined {
   return sure ? `In the probe you were right and ${c}, but your reasoning did not show why yet.` : `In the probe you picked the right answer but were ${c}.`;
 }
 
-// The plan as a tree (owner, 2026-12-13): the goal, its main parts, and the parts of those, as the
-// subject breaks down (a concept's depth in plan.md). Numbers are the order they are taught. Where
-// there is room it branches left to right; in a narrow panel it is an indented tree.
+// The plan as a graph tree (owner, 2026-12-13), top to bottom: the goal at the top, and each concept
+// one row below the lowest concept it builds on (plan.md's "builds on"), set near the middle of them
+// with a curve from each. A plan made before "builds on" is one chain, in its order. Numbers are the
+// order the concepts are taught.
 function PlanTree({ plan, goal, now }: { plan: Plan; goal: string; now: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -466,54 +472,51 @@ function PlanTree({ plan, goal, now }: { plan: Plan; goal: string; now: number }
     ro.observe(box.current!);
     return () => ro.disconnect();
   }, []);
-  // Each concept's parent: the nearest concept above it one level up (-1: the goal).
-  const parent: number[] = [];
-  plan.concepts.forEach((k, i) => {
-    let j = i - 1;
-    while (j >= 0 && (plan.concepts[j].depth ?? 0) >= (k.depth ?? 0)) j--;
-    parent.push((k.depth ?? 0) > 0 ? j : -1);
-  });
-  const kids = (p: number) => plan.concepts.map((_, i) => i).filter((i) => parent[i] === p);
-  const levels = Math.max(0, ...plan.concepts.map((k) => k.depth ?? 0)) + 2;
-  const wide = width / levels >= 170;
-  // Where each box goes: x by level; y by leaf rows (wide) or one row each (narrow).
-  const pos = new Map<number, { x: number; y: number }>();
-  const rowH = wide ? 84 : 70, colW = wide ? width / levels : 0, indent = 26;
-  let row = 0;
-  const place = (i: number, level: number): number => {
-    const c = kids(i);
-    if (!wide) { pos.set(i, { x: level * indent, y: row++ * rowH }); c.forEach((k) => place(k, level + 1)); return 0; }
-    const ys = c.map((k) => place(k, level + 1));
-    const y = ys.length ? (ys[0] + ys[ys.length - 1]) / 2 : row++ * rowH;
-    pos.set(i, { x: level * colW, y });
-    return y;
-  };
-  if (width) place(-1, 0);
-  const height = wide ? Math.max(1, row) * rowH : row * rowH;
-  const nodeW = wide ? colW - 26 : 0;
-  const state = (k: Concept, i: number) => (k.known ? 'known' : k.skipped ? 'skipped' : k.done ? 'done' : i === now ? 'now' : 'todo');
-  // Curved branches from a box's right edge (wide) or its marker (narrow) into each child.
-  const path = (p: number, c: number) => {
-    const a = pos.get(p)!, b = pos.get(c)!;
-    if (wide) {
-      const x1 = a.x + nodeW, y1 = a.y + rowH / 2, x2 = b.x, y2 = b.y + rowH / 2, m = (x1 + x2) / 2;
-      return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
+  const ks = plan.concepts;
+  const linked = ks.some((k) => k.after?.length);
+  const ups = ks.map((k, i) => (linked ? (k.after?.length ? k.after : [-1]) : [i - 1]));
+  const layer: number[] = [];
+  ks.forEach((_, i) => { layer[i] = 1 + Math.max(...ups[i].map((p) => (p < 0 ? 0 : layer[p]))); });
+  const rows: number[][] = [[-1]];
+  ks.forEach((_, i) => (rows[layer[i]] ??= []).push(i));
+  const most = Math.max(...rows.map((r) => r.length));
+  const gap = 16, nodeW = Math.max(132, Math.min(210, (width - (most - 1) * gap) / most)), step = nodeW + gap;
+  const inner = Math.max(width, most * step - gap), nodeH = 92, rowH = nodeH + 40;
+  // Each row: as near the middle of each concept's parents as the row's room allows.
+  const x = new Map<number, number>([[-1, inner / 2]]);
+  rows.slice(1).forEach((row) => {
+    const want = (i: number) => ups[i].reduce((t, p) => t + x.get(p)!, 0) / ups[i].length;
+    row.sort((a, b) => want(a) - want(b) || a - b);
+    const mid = row.reduce((t, i) => t + want(i), 0) / row.length;
+    const xs = row.map((_, j) => mid + (j - (row.length - 1) / 2) * step);
+    for (let it = 0; it < 40; it++) {
+      row.forEach((i, j) => { xs[j] += (want(i) - xs[j]) * .3; });
+      for (let j = 1; j < xs.length; j++) xs[j] = Math.max(xs[j], xs[j - 1] + step);
+      xs[xs.length - 1] = Math.min(xs[xs.length - 1], inner - nodeW / 2);
+      for (let j = xs.length - 2; j >= 0; j--) xs[j] = Math.min(xs[j], xs[j + 1] - step);
+      xs[0] = Math.max(xs[0], nodeW / 2);
+      for (let j = 1; j < xs.length; j++) xs[j] = Math.max(xs[j], xs[j - 1] + step);
     }
-    const x1 = a.x + 10, y1 = a.y + 24, x2 = b.x + 2, y2 = b.y + 15;
-    return `M${x1},${y1} V${y2 - 10} Q${x1},${y2} ${x1 + 10},${y2} H${x2}`;
+    row.forEach((i, j) => x.set(i, xs[j]));
+  });
+  const y = (i: number) => (i < 0 ? 0 : layer[i]) * rowH;
+  const height = rows.length * rowH - 40;
+  const state = (k: Concept, i: number) => (k.known ? 'known' : k.skipped ? 'skipped' : k.done ? 'done' : i === now ? 'now' : 'todo');
+  const path = (p: number, c: number) => {
+    const x1 = x.get(p)!, y1 = y(p) + nodeH, x2 = x.get(c)!, y2 = y(c), m = (y1 + y2) / 2;
+    return `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
   };
   return (
-    <div className={'ptree' + (wide ? ' wide' : ' narrow')} ref={box} style={{ height }}>
-      {width > 0 && <>
-        <svg className="branches" width={width} height={height} aria-hidden="true">
-          {plan.concepts.map((k, i) => <path key={i} d={path(parent[i], i)} className={k.done || k.known ? 'walked' : ''} />)}
+    <div className="ptree" ref={box}>
+      {width > 0 && <div className="ptree-in" style={{ width: inner, height }}>
+        <svg className="branches" width={inner} height={height} aria-hidden="true">
+          {ks.flatMap((k, i) => ups[i].map((p) => <path key={i + '-' + p} d={path(p, i)} className={k.done || k.known ? 'walked' : ''} />))}
         </svg>
-        {[-1, ...plan.concepts.map((_, i) => i)].map((i) => {
-          const p = pos.get(i)!, k = plan.concepts[i];
-          const style = { left: p.x, top: p.y, width: wide ? nodeW : `calc(100% - ${p.x}px)`, height: rowH - 12 };
+        {[-1, ...ks.map((_, i) => i)].map((i) => {
+          const style = { left: x.get(i)! - nodeW / 2, top: y(i), width: nodeW, height: nodeH };
           if (i < 0) return (<div key="goal" className="pnode goal" style={style}>
             <span className="kicker">YOUR GOAL</span><span className="cname">{goal}</span></div>);
-          const st = state(k, i), probe = said(k);
+          const k = ks[i], st = state(k, i), probe = said(k);
           return (<div key={i} className={'pnode ' + st} style={style} title={probe}>
             <span className="mark">{st === 'done' ? <IconCheck size={11} stroke={3} /> : i + 1}</span>
             <span className="cname"><span className="nm">{k.name}</span>{st === 'now' && <span className="tag">now</span>}
@@ -521,7 +524,7 @@ function PlanTree({ plan, goal, now }: { plan: Plan; goal: string; now: number }
             <span className="why">{k.why}</span>
           </div>);
         })}
-      </>}
+      </div>}
     </div>
   );
 }
@@ -534,8 +537,8 @@ function PlanCard({ plan, goal, now, anchor }: { plan: Plan; goal: string; now: 
     <section className="tutor plan-card" ref={anchor}>
       <span className="kicker">YOUR PLAN</span>
       <h2>{learn} {learn === 1 ? 'concept' : 'concepts'} to learn{known > 0 && <span className="soft">, {known} you already know</span>}</h2>
-      <p>Your goal, broken into its parts and those into smaller ones. The numbers are the order you learn them in, each after
-        the ones it builds on.{known > 0 && ' What you already know is marked known, so you skip it.'} A concept counts as known only when your probe
+      <p>Your goal at the top, and below it what you learn to reach it, each concept under the ones it builds on. The numbers are
+        the order you learn them in.{known > 0 && ' What you already know is marked known, so you skip it.'} A concept counts as known only when your probe
         answer was right, you were fairly sure or certain, and your reasoning showed why. Anything else stays on the path, even a
         right answer you were unsure of.</p>
       <PlanTree plan={plan} goal={goal} now={now} />

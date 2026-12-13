@@ -22,9 +22,9 @@ const plan = `# Plan: Kubernetes for my new job
 
 test('plan.md is read as done, known and remaining concepts', () => {
   assert.deepEqual(parsePlan(plan), { title: 'Kubernetes for my new job', concepts: [
-    { name: 'Containers', why: 'you explained why an app runs the same everywhere', done: true, known: true, skipped: false, depth: 0 },
-    { name: 'Pods', why: 'the unit your app runs in, and what happens when it crashes', done: false, known: false, skipped: false, depth: 0 },
-    { name: 'Deployments', why: 'how your team keeps apps running and rolls out new versions', done: false, known: false, skipped: false, depth: 0 },
+    { name: 'Containers', why: 'you explained why an app runs the same everywhere', done: true, known: true, skipped: false, after: [] },
+    { name: 'Pods', why: 'the unit your app runs in, and what happens when it crashes', done: false, known: false, skipped: false, after: [] },
+    { name: 'Deployments', why: 'how your team keeps apps running and rolls out new versions', done: false, known: false, skipped: false, after: [] },
   ] });
   assert.equal(parsePlan('Sure, here it is:\n```markdown\n' + plan + '```').concepts.length, 3);
   assert.throws(() => parsePlan(plan + 'Good luck!\n'), /wrong shape \("Good luck!"\)/);
@@ -37,16 +37,20 @@ test('plan.md is read as done, known and remaining concepts', () => {
     [['Tokens', 'pieces of text'], ['Attention: query, key and value', 'how "it" finds "animal"'], ['Sampling', 'why: two colons']]);
 });
 
-test('plan.md levels: each concept sits under the one above it, as the plan is drawn', () => {
+test('plan.md says what each concept builds on, as the plan is drawn', () => {
   const md = '# Plan: Machine learning\n\n- [ ] Supervised learning: learning from labelled examples\n' +
-    '  - [ ] Linear regression: predicting a number\n  - [ ] Logistic regression: predicting a yes or no\n' +
-    '- [ ] Unsupervised learning: finding structure without labels\n  - [ ] k-nearest neighbours: grouping by closeness\n';
+    '- [ ] Linear regression: predicting a number (builds on: Supervised learning)\n' +
+    '- [ ] Unsupervised learning: finding structure without labels\n' +
+    '- [ ] Model evaluation: is the model any good (builds on: Supervised learning; Unsupervised learning)\n' +
+    '- [x] Overfitting: learning the noise (builds on: Model evaluation) (already known)\n';
   const p = parsePlan(md);
-  assert.deepEqual(p.concepts.map((k) => [k.name, k.depth]), [['Supervised learning', 0], ['Linear regression', 1],
-    ['Logistic regression', 1], ['Unsupervised learning', 0], ['k-nearest neighbours', 1]]);
-  assert.equal(planMd(p), md, 'written back with the same levels');
-  // a level never jumps, and never goes past three
-  assert.deepEqual(parsePlan('# Plan: X\n\n    - [ ] A: a\n- [ ] B: b\n  - [ ] C: c\n    - [ ] D: d\n      - [ ] E: e\n').concepts.map((k) => k.depth), [0, 0, 1, 2, 2]);
+  assert.deepEqual(p.concepts.map((k) => [k.name, k.why, k.after]), [['Supervised learning', 'learning from labelled examples', []],
+    ['Linear regression', 'predicting a number', [0]], ['Unsupervised learning', 'finding structure without labels', []],
+    ['Model evaluation', 'is the model any good', [0, 2]], ['Overfitting', 'learning the noise', [3]]]);
+  assert.equal(p.concepts[4].known, true);
+  assert.equal(planMd(p), md, 'written back the same');
+  // names it builds on that are not earlier on the plan are dropped: the graph only points back
+  assert.deepEqual(parsePlan('# Plan: X\n\n- [ ] A: a (builds on: B; Nothing)\n- [ ] B: b (builds on: a)\n').concepts.map((k) => k.after), [[], [0]]);
 });
 
 test('the plan prompt is the agreed plan.md section', () => {
