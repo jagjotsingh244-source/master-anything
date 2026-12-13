@@ -1,7 +1,8 @@
 # Builds and publishes a release on a GitHub macOS runner, the same way `npm run release` does on
 # the owner's Mac: ditto, an ad-hoc codesign seal and a universal (Apple silicon and Intel) app,
 # plus the Windows zip. Start it from Actions > Release > Run workflow, with the version.
-# It sets the version, runs the tests, builds both zips, commits package.json, package-lock.json,
+# It runs the tests, sets the version, builds both zips, runs the tests again (INSTALL.md and
+# README must now point at the new version and hashes), commits package.json, package-lock.json,
 # INSTALL.md and README.md to main, tags v<version> and publishes the release with
 # docs/releases/v<version>.md as its notes ({{mac}} and {{win}} become the zips' SHA-256).
 name: Release
@@ -34,9 +35,11 @@ jobs:
           test -f "docs/releases/v$V.md" || { echo "Write docs/releases/v$V.md first"; exit 1; }
           ! git ls-remote --exit-code --tags origin "v$V" || { echo "v$V is already tagged"; exit 1; }
       - run: npm ci
-      - run: npm version "$V" --no-git-tag-version --allow-same-version
       - run: npm test
+      - run: npm version "$V" --no-git-tag-version --allow-same-version
       - run: npm run release
+      - name: Check INSTALL.md and README now point at this version and its hashes
+        run: npm test
       - name: Commit, tag and publish
         run: |
           mac=$(shasum -a 256 "dist/Master-Anything-$V-mac.zip" | cut -d' ' -f1)
