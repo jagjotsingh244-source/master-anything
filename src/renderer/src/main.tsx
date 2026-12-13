@@ -11,6 +11,7 @@ import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/opsz-italic.css';
 import '@fontsource-variable/inter';
 import 'katex/dist/katex.min.css';
+import { Field } from './field.tsx';
 import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Concept, Plan } from '../../main/plan/index.ts';
@@ -202,6 +203,7 @@ function App() {
 
   return (
     <div className="app">
+      <Field />
       <aside className="sidebar">
         <div className="logo"><Mark /><span>Master <i>Anything</i></span></div>
         <button className={'item new' + (!s.current && view === 'goal' ? ' selected' : '')} onClick={() => open()}>
@@ -244,9 +246,9 @@ function App() {
         onLearn={async (text) => { await open(); setDraft(text); }} /> : !s.current ? (
         <main className="page hero" onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); addFiles([...e.dataTransfer.files].map(window.api.pathOf)); }}>
-          <h1>What do you want to <i>master</i>?</h1>
-          <p className="sub">A topic, a concept, a goal, or your own files.</p>
-          <form className="big" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+          <h1 data-clear>What do you want to <i>master</i>?</h1>
+          <p className="sub" data-clear>A topic, a concept, a goal, or your own files.</p>
+          <form className="big" data-clear onSubmit={(e) => { e.preventDefault(); submit(); }}>
             <textarea value={draft} autoFocus placeholder="Understand recursion well enough to solve tree problems"
               onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} />
             {files.length > 0 && <div className="chips">{files.map((f) => (

@@ -22,28 +22,29 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 +-------------+-------------------------------------------+
 ```
 
-- **Left sidebar** (darker): one-line logo, "New goal", "Second Brain", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). **Settings** sits at the bottom (screen 9).
-- **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
+- **Left sidebar** (dark): one-line logo, "New goal", "Second Brain", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). **Settings** sits at the bottom (screen 9).
+- **Main pane** (silver): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
-- Light theme only. There is no dark mode and no theme toggle.
+- **Silver and dark** (owner, 2026-12-13). The main pane is silver, `#D6D6D2` under a fine film grain, lighter towards the middle. The sidebar is near-black with a faint light grain. Where they meet is never a straight line: an uneven curve whose edge dissolves into grain. Over the silver, a small flock of black birds drawn in characters flies slowly, behind the cards, fading as it passes behind plain text, scattering from the pointer. It rests while Second Brain is open and holds still with the system's reduced-motion setting. All of it is drawn in code (`src/renderer/src/field.tsx`), with no image files.
+- One theme only. There is no theme toggle.
 
 ## Colour tokens
 
 | Token | Value | Use |
 |---|---|---|
-| `sidebar` | `#EFEAE0` | left sidebar |
-| `page` | `#FFFEFB` | main pane |
-| `surface` | `#FFFFFF` | composer, cards, options |
-| `bubble` | `#F3EFE6` | learner messages |
-| `box` | `#F8F5EE` | tutor messages and probe questions: a shade darker than the page |
-| `box-line` | `#EAE4D7` | the box's hairline |
-| `selected` | `#E3DCCE` | active goal in sidebar |
-| `ink` | `#1C1B19` | text, primary buttons, done state |
-| `ink-2` | `#33302B` | tutor body text |
-| `muted` | `#8A857A` | metadata, labels |
-| `placeholder` | `#A8A397` | input placeholders |
-| `line` | `#E4DED1` | hairlines, card borders |
-| `line-strong` | `#DDD7CA` | control borders |
+| `sidebar` | `#0B0B0C` | the dark side: sidebar, with an uneven dissolving edge |
+| `page` | `#F1F1EE` | light text on dark buttons, inputs |
+| `surface` | `#F5F5F3` | composer, cards, options |
+| `bubble` | `#E4E4E0` | learner messages |
+| `box` | `#EAEAE6` | tutor messages and probe questions: a soft silver card on the grain |
+| `box-line` | `#D3D3CE` | the box's hairline |
+| `selected` | `#DCDCD8` | selection on the silver side (the sidebar uses `#26262A`) |
+| `ink` | `#111112` | text, primary buttons, done state |
+| `ink-2` | `#26262A` | tutor body text |
+| `muted` | `#6E6E6A` | metadata, labels |
+| `placeholder` | `#8F8F8A` | input placeholders |
+| `line` | `#CDCDC8` | hairlines, card borders |
+| `line-strong` | `#C2C2BD` | control borders |
 | `accent` | `#A4502E` | the single accent (terracotta) |
 | `ok` | `#5E7D6A` | CLI connected, success |
 | `warn` | `#BA7517` | CLI reconnecting |
