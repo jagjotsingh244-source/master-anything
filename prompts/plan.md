@@ -1,7 +1,7 @@
 ---
 phase: plan
-version: 2
-status: agreed with the owner 2026-12-10
+version: 3
+status: agreed with the owner 2026-12-10; "builds on" added at the owner's request 2026-12-13
 tools:
   claude: []   # offline: the app gives the passages from the learner's files
   codex: []    # offline
@@ -10,9 +10,11 @@ tools:
 
 # Plan: the path from where the learner is to their goal
 
-The plan turns the probe's results into an ordered list of concepts. Every
-concept is a part of the learner's goal: learning them all is reaching the
-goal. The plan skips what the learner has shown they already understand.
+The plan turns the probe's results into an ordered list of concepts, each
+naming the concepts on the plan it builds on, so the app can draw the plan as
+a graph tree from the goal down.
+Every concept is a part of the learner's goal: learning them all is reaching
+the goal. The plan skips what the learner has shown they already understand.
 
 ## Workflow
 
@@ -68,10 +70,24 @@ a concept on the map only when it is too big to teach in one sitting. Do not
 cut concepts into tiny steps: join pieces that are too small to teach on their
 own. Do not split a known concept: it stays as one line.
 
+**Say what each concept builds on.** After a concept's line, name in brackets
+the concepts earlier on the plan that it builds on directly, separated by
+semicolons: `(builds on: Supervised learning; Unsupervised learning)`. Name
+only the direct steps, not everything before them. A concept can build on
+more than one. A concept that builds on nothing else on the plan has no
+brackets and hangs straight from the goal. For a goal of Machine learning,
+Supervised learning and Unsupervised learning build on nothing; Linear
+regression and Logistic regression build on Supervised learning; k-means
+clustering builds on Unsupervised learning; and Model evaluation is not a kind
+of machine learning but checks the models themselves, so it builds on Linear
+regression, Logistic regression and k-means clustering.
+
 **Order the concepts.** Every concept is a part of the learner's goal. Do not
-add an overview at the start or the goal as a separate item at the end. Put
-every concept after the concepts it needs. If the learner added files, follow
-the order the files teach in, unless that breaks the rule above.
+add an overview at the start or the goal as a separate item at the end. The
+order of the lines is the order they are taught: put every concept after the
+concepts it builds on. If the learner
+added files, follow the order the files teach in, unless that breaks the rules
+above.
 
 Keep each concept's name in a few plain words.
 
@@ -88,10 +104,13 @@ before or after it:
 # Plan: Understand Kubernetes for my new job
 
 - [x] Containers: you explained why an app runs the same everywhere (already known)
-- [ ] Pods: the unit your app runs in, and what happens when it crashes
-- [ ] Deployments: how your team keeps apps running and rolls out new versions
-- [ ] Reading pod logs: how you see what your app printed before it broke
+- [ ] Images: how your app is packed so a cluster can run it
+- [ ] Pods: the unit your app runs in, and what happens when it crashes (builds on: Containers; Images)
+- [ ] Reading pod logs: how you see what your app printed before it broke (builds on: Pods)
+- [ ] Deployments: how your team keeps apps running and rolls out new versions (builds on: Pods)
+- [ ] Rolling updates: replacing pods a few at a time so nothing goes down (builds on: Deployments)
 ```
 
-Every line is `- [ ] Name: why` or `- [x] Name: why (already known)`. One
-concept per line. No other lines except the `# Plan:` title.
+Every line is `- [ ] Name: why` or `- [x] Name: why (already known)`, with
+`(builds on: …)` before `(already known)` when the concept builds on others.
+One concept per line. No other lines except the `# Plan:` title.

@@ -11,12 +11,17 @@ import { covers, words } from '../words.ts';
 
 // known: ticked by the plan call; skipped: ticked when the learner skipped it in teaching.
 // probe: the learner's answer on this concept, added for the window only (evidence()).
-export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
+// after: the concepts on the plan it builds on directly, by index, always earlier ones; none means it
+// hangs from the goal. The plan is drawn as that graph, top to bottom.
+export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; after: number[]; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
 export interface Plan { title: string; concepts: Concept[] }
 
 const line = /^- \[( |x)\] (.+?): (.+)$/;
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-// Throws unless every line is the title or "- [ ] Name: why" / "- [x] Name: why".
+// Throws unless every line is the title or "- [ ] Name: why" / "- [x] Name: why", each maybe ending
+// "(builds on: A; B)" before its "(already known)" or "(skipped)". A name it builds on that isn't an
+// earlier concept on the plan is dropped, so the graph only ever points back.
 // map: the probe's concept names. A name may hold ": " itself ("Attention: query, key and
 // value"), so a line that starts with one of them, then ": ", keeps that whole name.
 export function parsePlan(md: string, map: string[] = []): Plan {
@@ -27,10 +32,13 @@ export function parsePlan(md: string, map: string[] = []): Plan {
     const m = l.match(line);
     if (!m) throw new Error(`The plan came back in the wrong shape ("${l}"). Try again.`);
     const long = map.find((n) => n.length > m[2].length && `${m[2]}: ${m[3]}`.startsWith(n + ': '));
-    const [name, why] = long ? [long, `${m[2]}: ${m[3]}`.slice(long.length + 2)] : [m[2], m[3]];
+    let [name, why] = long ? [long, `${m[2]}: ${m[3]}`.slice(long.length + 2)] : [m[2], m[3]];
     const tag = m[1] === 'x' ? why.match(/\s*\((already known|skipped)\)$/) : null;
-    concepts.push({ name, why: tag ? why.slice(0, tag.index) : why, done: m[1] === 'x',
-      known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped' });
+    if (tag) why = why.slice(0, tag.index);
+    const on = why.match(/\s*\(builds on: ([^)]*)\)$/);
+    if (on) why = why.slice(0, on.index);
+    const after = [...new Set((on?.[1].split(';') ?? []).map((n) => concepts.findIndex((k) => same(k.name, n))).filter((i) => i >= 0))];
+    concepts.push({ name, why, done: m[1] === 'x', known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped', after });
   }
   if (!title || !concepts.length) throw new Error('The plan came back in the wrong shape. Try again.');
   return { title, concepts };
@@ -38,7 +46,8 @@ export function parsePlan(md: string, map: string[] = []): Plan {
 
 const planFile = ({ root, slug }: { root: string; slug: string }) => join(root, slug, 'plan.md');
 export const planMd = (plan: Plan) => `# Plan: ${plan.title}\n\n` + plan.concepts.map((k) =>
-  `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n';
+  `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.after?.length ? ` (builds on: ${k.after.map((i) => plan.concepts[i].name).join('; ')})` : ''}` +
+  `${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n';
 
 // Tick concept i as learned or skipped: the only progress record (FR-8).
 export function tick(g: { root: string; slug: string }, i: number, skipped = false): Plan {

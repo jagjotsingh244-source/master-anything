@@ -1,16 +1,15 @@
-// Second Brain (v0.8, docs/SECOND-BRAIN.md): every goal is a slowly turning galaxy whose stars are the
-// concepts its chat taught; related galaxies sit close, joined by faint bridges. Click a galaxy and the
-// others fade while its subjects orbit as planets, the subject most of its lessons are in closest, each
-// sized by how many concepts you know in it. Click a planet and the orbits stop: its known concepts sit
-// on it and its next concepts glow just outside as moons. Dark space, inside Second Brain only (decision
-// 8). The look will be redesigned with the rest of the app; the behaviour here is what was agreed. The
-// main process judges nothing new here: it sends what the AI judged and what the app counted.
+// Second Brain (v0.8, docs/SECOND-BRAIN.md): every goal is a particle galaxy drifting about the window
+// with its name beneath. Click one and it settles in the middle while its subjects come out of it as
+// planets, spheres of points sized by how many concepts you know in them, the subject most of its lessons
+// are in nearest. Click a planet and only it stays: it glides left and grows, its next concepts glow round
+// it as moons, and its card opens on the right. The sky is drawn by cosmos.ts. The main process judges
+// nothing new here: it sends what the AI judged and what the app counted.
 import { useEffect, useRef, useState } from 'react';
-import * as d3 from 'd3';
-import { IconCopy, IconDownload, IconFileText, IconSearch, IconX } from '@tabler/icons-react';
+import { makeCosmos } from './cosmos.ts';
+import { IconCheck, IconCopy, IconDownload, IconFileText, IconList, IconPlanet, IconSearch, IconX } from '@tabler/icons-react';
 import type { Idea, Knowledge, Next, Result } from '../../main/knowledge/index.ts';
 
-type Hand = { idea(id: string): void; goal(slug: string): void; planet(goal: string, subject: string): void; empty(): void; right(): number; hover(on: boolean): void };
+type Hand = { idea(id: string): void; goal(slug: string): void; planet(goal: string, subject: string): void; empty(): void; right(): number };
 type Card = { kind: 'idea'; id: string } | { kind: 'goal'; goal: string } | { kind: 'planet'; goal: string; subject: string }
   | { kind: 'quiz'; goal: string; subject: string; names: string[]; i: number; answers: string[] }
   | { kind: 'checking'; goal: string; subject: string } | { kind: 'results'; goal: string; subject: string; results: Result[]; error?: string };
@@ -42,202 +41,6 @@ export function planetsOf(k: Knowledge, goal: string): Planet[] {
     coming: k.coming.filter((c) => c.goal === goal && c.subject && alike(c.subject, subject)).length,
   })).sort((a, b) => b.mine - a.mine || b.known - a.known);
 }
-const planetR = (p: Planet) => 9 + 4.2 * Math.sqrt(p.known);
-
-// The map, drawn with d3 into the svg: React keeps the cards, d3 the moving picture.
-function makeMap(svg: SVGSVGElement, hand: Hand) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const s = d3.select(svg);
-  s.append('defs').html(`
-    <radialGradient id="sb-core"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#ffe9c9" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9c9" stop-opacity="0"/></radialGradient>
-    <radialGradient id="sb-moon"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffd9b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb27a" stop-opacity="0"/></radialGradient>
-    <radialGradient id="sb-shade" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>`);
-  const root = s.append('g'), gB = root.append('g'), gG = root.append('g'), gP = root.append('g');
-  const zoom = d3.zoom<SVGSVGElement, unknown>().scaleExtent([0.15, 6]).on('zoom', (e) => root.attr('transform', e.transform.toString()));
-  s.call(zoom).on('dblclick.zoom', null).on('click', () => hand.empty());
-  let k: Knowledge, focus: string | undefined, open: string | undefined, anchors = new Map<string, [number, number]>(), placed = '';
-  let size = new Map<string, number>(), ties: [string, string][] = [], planets: Planet[] = [];
-  let paused = false, spin = 0, orbit = 0, last = performance.now(), raf = 0;
-  const color = (id: string) => k.sources.find((x) => x.id === id)?.color ?? '#8A857A';
-
-  // Goals that share ideas or reasoning sit closer; unrelated goals drift apart. Placed once per set of goals.
-  function place(goals: string[]) {
-    const pairs = new Set<string>();
-    for (const c of k.chains) for (const p of c.premises) {
-      const a = k.ideas.find((n) => n.id === p), b = k.ideas.find((n) => n.id === c.conclusion);
-      if (a && b && home(k, a) !== home(k, b)) pairs.add([home(k, a), home(k, b)].sort().join('\n'));
-    }
-    for (const n of k.ideas) for (const f of n.from) if (f !== home(k, n) && goals.includes(f)) pairs.add([home(k, n), f].sort().join('\n'));
-    size = new Map(goals.map((g) => [g, 70 + 26 * Math.sqrt(k.ideas.filter((n) => home(k, n) === g).length)]));
-    ties = [...pairs].map((p) => p.split('\n') as [string, string]).filter(([a, b]) => goals.includes(a) && goals.includes(b));
-    const g = goals.map((id, i) => ({ id, x: Math.cos(i * 2.4) * 260 * Math.sqrt(i), y: Math.sin(i * 2.4) * 200 * Math.sqrt(i) } as d3.SimulationNodeDatum & { id: string }));
-    d3.forceSimulation(g).force('charge', d3.forceManyBody().strength(-3000))
-      .force('collide', d3.forceCollide<d3.SimulationNodeDatum & { id: string }>((d) => size.get(d.id)! + 120))
-      .force('link', d3.forceLink<d3.SimulationNodeDatum & { id: string }, { source: string; target: string }>(ties.map(([source, target]) => ({ source, target })))
-        .id((d) => d.id).distance(420).strength(0.4))
-      .force('x', d3.forceX(0).strength(0.04)).force('y', d3.forceY(0).strength(0.04)).stop().tick(300);
-    anchors = new Map(g.map((n) => [n.id, [n.x!, n.y!]]));
-  }
-  // A concept's place in its galaxy: on one of two arms of a spiral, nearer the core the earlier it was learned.
-  const star = (i: number, n: number, R: number, id: string): [number, number] => {
-    const t = Math.sqrt((i + 0.5) / Math.max(n, 1)), arm = i % 2, a = arm * Math.PI + t * 4.2 + (hash(id) - 0.5) * 0.5;
-    const r = R * (0.16 + 0.78 * t) * (0.92 + hash(id + 'r') * 0.16);
-    return [Math.cos(a) * r, Math.sin(a) * r * 0.62];
-  };
-
-  function draw() {
-    if (!k) return;
-    const goals = [...anchors.keys()];
-    // Bridges between related galaxies.
-    const b = gB.selectAll<SVGLineElement, [string, string]>('line').data(ties, (d) => d.join('>'));
-    b.enter().append('line').attr('class', 'bridge arrive');
-    b.exit().remove();
-    gB.selectAll<SVGLineElement, [string, string]>('line').each(function ([a, c]) {
-      const [x1, y1] = anchors.get(a)!, [x2, y2] = anchors.get(c)!;
-      d3.select(this).attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2).classed('gone', !!focus);
-    });
-    // Galaxies.
-    const g = gG.selectAll<SVGGElement, string>('g.galaxy').data(goals, (d) => d);
-    const ge = g.enter().append('g').attr('class', 'galaxy arrive').attr('tabindex', 0).attr('role', 'button')
-      .on('click', (e, d) => { e.stopPropagation(); hand.goal(d); })
-      .on('keydown', (e: KeyboardEvent, d) => { if (e.key === 'Enter') hand.goal(d); });
-    ge.append('ellipse').attr('class', 'halo');
-    ge.append('g').attr('class', 'disc');
-    ge.append('circle').attr('class', 'core').attr('fill', 'url(#sb-core)');
-    ge.append('text').attr('class', 'galaxy-name');
-    ge.append('text').attr('class', 'galaxy-sub');
-    g.exit().remove();
-    gG.selectAll<SVGGElement, string>('g.galaxy').each(function (id) {
-      const [x, y] = anchors.get(id)!, R = size.get(id)!, el = d3.select(this), c = color(id);
-      const f = focus === id, other = !!focus && !f;
-      el.classed('gone', other).classed('sun', f).attr('transform', `translate(${x},${y}) scale(${f ? 0.45 : 1})`)
-        .attr('aria-label', k.sources.find((s) => s.id === id)?.name ?? 'A deleted goal');
-      el.select('.halo').attr('rx', R * 1.25).attr('ry', R * 0.8).attr('fill', c);
-      el.select('.core').attr('r', R * 0.42);
-      const ideas = k.ideas.filter((n) => home(k, n) === id && !removedFor(k, id, n.name));
-      const st = el.select('.disc').attr('transform', `rotate(${(spin * (0.6 + hash(id) * 0.8)) % 360})`)
-        .selectAll<SVGGElement, Idea>('g.star').data(ideas, (d) => d.id);
-      const se = st.enter().append('g').attr('class', 'star')
-        .on('click', (e, d) => { e.stopPropagation(); hand.idea(d.id); });
-      se.append('circle');
-      se.append('text').attr('y', -7);
-      st.exit().remove();
-      el.select('.disc').selectAll<SVGGElement, Idea>('g.star').each(function (d, i) {
-        const [sx, sy] = star(i, ideas.length, R, d.id), e = d3.select(this);
-        e.attr('transform', `translate(${sx},${sy}) rotate(${-(spin * (0.6 + hash(id) * 0.8)) % 360})`).classed('shared', d.from.length > 1);
-        e.select('circle').attr('r', d.from.length > 1 ? 3 : 2.2);
-        e.select('text').text(d.name);
-      });
-      const src = k.sources.find((s) => s.id === id), next = k.next.filter((n) => n.goal === id).length;
-      el.select('.galaxy-name').attr('y', R * 0.95 + 26).text((src?.name ?? 'A deleted goal') + (src?.deleted ? ' · deleted' : '')).classed('gone', f);
-      el.select('.galaxy-sub').attr('y', R * 0.95 + 44).classed('gone', f)
-        .text(`${ideas.length} learned${k.ready && !src?.deleted ? ` · ${next} next` : ''}`);
-    });
-    // Planets around the goal in focus. No orbit lines: they move on circles you can only see in their motion.
-    const ps = gP.selectAll<SVGGElement, Planet>('g.planet').data(focus ? planets : [], (d) => d.subject);
-    const pe = ps.enter().append('g').attr('class', 'planet arrive').attr('tabindex', 0).attr('role', 'button')
-      .on('click', (e, d) => { e.stopPropagation(); hand.planet(focus!, d.subject); })
-      .on('keydown', (e: KeyboardEvent, d) => { if (e.key === 'Enter') hand.planet(focus!, d.subject); })
-      .on('mouseenter', () => hand.hover(true)).on('mouseleave', () => hand.hover(false));
-    pe.append('circle').attr('class', 'atmo');
-    pe.append('circle').attr('class', 'body');
-    pe.append('circle').attr('class', 'shade').attr('fill', 'url(#sb-shade)');
-    pe.append('circle').attr('class', 'ring');
-    pe.append('g').attr('class', 'known');
-    pe.append('g').attr('class', 'moons');
-    pe.append('text').attr('class', 'planet-name');
-    pe.append('text').attr('class', 'planet-sub');
-    ps.exit().remove();
-    const [fx, fy] = focus ? anchors.get(focus) ?? [0, 0] : [0, 0], inner = focus ? size.get(focus)! * 0.45 + 60 : 0;
-    gP.selectAll<SVGGElement, Planet>('g.planet').each(function (p, i) {
-      const r = inner + 40 + i * 62, speed = 14 / Math.pow(r, 1.1), a = hash(p.subject) * 6.283 + orbit * speed;
-      const R = planetR(p), on = open === p.subject, el = d3.select(this);
-      el.attr('transform', `translate(${fx + Math.cos(a) * r},${fy + Math.sin(a) * r * 0.78})`).classed('gone', !!open && !on).classed('open', on)
-        .attr('aria-label', `${p.subject}, ${p.known} known`);
-      el.select('.atmo').attr('r', R + 3).attr('stroke', p.color);
-      el.select('.body').attr('r', R).attr('fill', p.color);
-      el.select('.shade').attr('r', R);
-      el.select('.ring').attr('r', R + 7).classed('gone', !p.next.some((n) => helps(k, n.name).length > 1));
-      el.select('.planet-name').attr('y', R + 17).text(p.subject);
-      el.select('.planet-sub').attr('y', R + 31).text(`${p.known} known${p.next.length ? ` · ${p.next.length} next` : ''}`);
-      // Opened: known concepts as solid dots on it, next concepts as glowing moons just outside.
-      const known = on ? k.ideas.filter((n) => n.blob && alike(n.blob, p.subject)) : [];
-      const kd = el.select('.known').selectAll<SVGCircleElement, Idea>('circle').data(known, (d) => d.id);
-      kd.enter().append('circle').attr('r', 1.4).on('click', (e, d) => { e.stopPropagation(); hand.idea(d.id); }).append('title');
-      kd.exit().remove();
-      el.select('.known').selectAll<SVGCircleElement, Idea>('circle').each(function (d, j) {
-        const t = (j + 0.5) / known.length, rr = R * 0.72 * Math.sqrt(t), aa = j * 2.4;
-        d3.select(this).attr('cx', Math.cos(aa) * rr).attr('cy', Math.sin(aa) * rr).select('title').text(d.name);
-      });
-      const moons = on ? p.next : [];
-      const md = el.select('.moons').selectAll<SVGGElement, Next>('g.moon').data(moons, (d) => d.name);
-      const me = md.enter().append('g').attr('class', 'moon');
-      me.append('circle').attr('class', 'glow').attr('fill', 'url(#sb-moon)');
-      me.append('circle').attr('class', 'shared');
-      me.append('text');
-      md.exit().remove();
-      el.select('.moons').selectAll<SVGGElement, Next>('g.moon').each(function (d, j) {
-        const aa = -Math.PI / 2 + (j - (moons.length - 1) / 2) * 0.75, rr = R + 9;
-        const e = d3.select(this).attr('transform', `translate(${Math.cos(aa) * rr},${Math.sin(aa) * rr})`);
-        e.select('.glow').attr('r', 3.2);
-        e.select('.shared').attr('r', 4.6).classed('gone', helps(k, d.name).length < 2);
-        e.select('text').attr('x', Math.cos(aa) * 7).attr('y', Math.sin(aa) * 7 - 1).attr('text-anchor', Math.cos(aa) > 0.3 ? 'start' : Math.cos(aa) < -0.3 ? 'end' : 'middle').text(d.name);
-      });
-    });
-  }
-  function loop(now: number) {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    if (!reduced) {
-      spin += dt * 2.2; // degrees a second: slow (decision 4)
-      if (!paused && !open) orbit += dt;
-    }
-    draw();
-    raf = requestAnimationFrame(loop);
-  }
-  function fit() {
-    if (!svg.clientWidth || !anchors.size) return;
-    const w = svg.clientWidth - hand.right(), h = svg.clientHeight;
-    let x0: number, x1: number, y0: number, y1: number;
-    if (focus && open) {
-      const el = gP.selectAll<SVGGElement, Planet>('g.planet').filter((p) => p.subject === open).node();
-      const m = el?.getAttribute('transform')?.match(/translate\(([-\d.]+),([-\d.]+)\)/);
-      const p = planets.find((x) => x.subject === open);
-      if (!m || !p) return;
-      const R = planetR(p) + 60;
-      [x0, x1, y0, y1] = [+m[1] - R, +m[1] + R, +m[2] - R, +m[2] + R];
-    } else if (focus) {
-      const [x, y] = anchors.get(focus) ?? [0, 0], r = size.get(focus)! * 0.45 + 100 + planets.length * 62;
-      [x0, x1, y0, y1] = [x - r, x + r, y - r * 0.78, y + r * 0.78];
-    } else {
-      const xs = [...anchors].map(([id, [x]]) => [x - size.get(id)! * 1.3, x + size.get(id)! * 1.3]).flat();
-      const ys = [...anchors].map(([id, [, y]]) => [y - size.get(id)!, y + size.get(id)! + 60]).flat();
-      [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    }
-    const z = Math.min(open ? 4 : 1.8, 0.9 * Math.min(w / (x1 - x0), (h - 60) / (y1 - y0)));
-    s.transition().duration(900).ease(d3.easeCubicInOut)
-      .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - (z * (x0 + x1)) / 2, h / 2 + 10 - (z * (y0 + y1)) / 2).scale(z));
-  }
-  raf = requestAnimationFrame(loop);
-  return {
-    set(next: Knowledge, f?: string, o?: string) {
-      const refocus = f !== focus || o !== open;
-      k = next; focus = f; open = o;
-      const goals = [...new Set(k.ideas.map((n) => home(k, n)))];
-      const key = goals.join() + '|' + k.ideas.length;
-      const first = !placed;
-      if (key !== placed) { place(goals); placed = key; }
-      planets = focus ? planetsOf(k, focus) : [];
-      draw();
-      if (first || refocus) setTimeout(fit, first ? 100 : 30);
-    },
-    fit,
-    pause(on: boolean) { paused = on; },
-    zoomBy(f: number) { s.transition().call(zoom.scaleBy, f); },
-    stop() { cancelAnimationFrame(raf); s.selectAll('*').remove(); s.on('.zoom', null); },
-  };
-}
-
 type Props = { goals: string; cli: string; onOpen(slug: string, concept?: number): void; onLearn(text: string): void };
 export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
   const [k, setK] = useState<Knowledge>();
@@ -249,17 +52,25 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
   const [later, setLater] = useState(false); // Not now, until Second Brain is opened again
   const [sure, setSure] = useState(false); // removing a deleted goal's ideas asks once more
   const [sheet, setSheet] = useState<{ name: string; md: string; copied?: boolean }>(); // View .md
-  const svg = useRef<SVGSVGElement>(null);
-  const map = useRef<ReturnType<typeof makeMap>>(undefined);
+  const [mode, setMode] = useState<'sky' | 'list'>('sky'); // List: the same goals, subjects and concepts as rows
+  const sky = useRef<HTMLDivElement>(null);
+  const map = useRef<ReturnType<typeof makeCosmos>>(undefined);
+  const [leaving, setLeaving] = useState<Card>(); // the card just closed, kept a moment to slide out
+  const was = useRef<Card>(undefined);
   const hand = useRef<Hand>(undefined);
-  const back = () => { if (open) { setOpen(undefined); setCard(focus ? { kind: 'goal', goal: focus } : undefined); } else if (card && card.kind !== 'goal') setCard(focus ? { kind: 'goal', goal: focus } : undefined); else { setCard(undefined); setFocus(undefined); } };
+  // Back one step: from a concept to its planet, from a planet to its goal's orbits, then to every goal.
+  const back = () => {
+    if (open && card && card.kind !== 'planet' && focus) setCard({ kind: 'planet', goal: focus, subject: open });
+    else if (open) { setOpen(undefined); setCard(undefined); }
+    else if (card) setCard(undefined);
+    else setFocus(undefined);
+  };
   hand.current = {
     idea: (id) => setCard({ kind: 'idea', id }),
-    goal: (slug) => { setOpen(undefined); setFocus(slug); setCard({ kind: 'goal', goal: slug }); },
+    goal: (slug) => { setOpen(undefined); setFocus(slug); setCard(undefined); },
     planet: (goal, subject) => { setFocus(goal); setOpen(subject); setCard({ kind: 'planet', goal, subject }); },
     empty: back,
     right: () => (card ? 400 : 0),
-    hover: (on) => map.current?.pause(on), // hovering a planet pauses the orbits (decision 4)
   };
   useEffect(() => {
     const load = () => window.api.knowledge().then(setK);
@@ -269,15 +80,31 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
   }, [goals]);
   const has = !!k?.ideas.length;
   useEffect(() => {
-    if (!has || !svg.current) return;
-    map.current = makeMap(svg.current, { idea: (id) => hand.current!.idea(id), goal: (g) => hand.current!.goal(g), planet: (g, s) => hand.current!.planet(g, s),
-      empty: () => hand.current!.empty(), right: () => hand.current!.right(), hover: (on) => hand.current!.hover(on) });
-    let t: ReturnType<typeof setTimeout>;
-    const fit = () => { clearTimeout(t); t = setTimeout(() => map.current?.fit(), 150); };
-    addEventListener('resize', fit);
-    return () => { removeEventListener('resize', fit); map.current?.stop(); map.current = undefined; };
+    if (!has || !sky.current) return;
+    map.current = makeCosmos(sky.current, { goal: (g) => hand.current!.goal(g), planet: (s) => hand.current!.planet(focusRef.current!, s),
+      empty: () => hand.current!.empty(), right: () => hand.current!.right() });
+    return () => { map.current?.stop(); map.current = undefined; };
   }, [has]);
-  useEffect(() => { if (k && map.current) map.current.set(k, focus, open); }, [k, focus, open, has]);
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+  useEffect(() => {
+    if (!k || !map.current) return;
+    const goals = [...new Set(k.ideas.map((n) => home(k, n)))].map((id) => {
+      const src = k.sources.find((x) => x.id === id), n = k.ideas.filter((x) => home(k, x) === id && !removedFor(k, id, x.name)).length;
+      const next = k.next.filter((x) => x.goal === id).length;
+      return { id, name: (src?.name ?? 'A deleted goal') + (src?.deleted ? ' · deleted' : ''), n, color: src?.color ?? '#8A857A',
+        sub: `${n} learned${k.ready && !src?.deleted ? ` · ${next} next` : ''}` };
+    });
+    const worlds = focus ? planetsOf(k, focus).map((p) => ({ id: p.subject, name: p.subject, n: p.known, color: p.color,
+      sub: `${p.known} known${p.next.length ? ` · ${p.next.length} next` : ''}`,
+      moons: p.next.map((x) => ({ name: x.name, shared: helps(k, x.name).length > 1 })) })) : [];
+    map.current.set(goals, worlds, focus, open);
+  }, [k, focus, open, has]);
+  useEffect(() => { // a closed card slides out before it goes
+    if (!card && was.current) { setLeaving(was.current); const t = setTimeout(() => setLeaving(undefined), 320); was.current = card; return () => clearTimeout(t); }
+    if (card) setLeaving(undefined);
+    was.current = card;
+  }, [card]);
   useEffect(() => setSure(false), [card]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -301,7 +128,7 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
   const lessons = (n: number) => `${n} ${n === 1 ? 'lesson' : 'lessons'}`;
   const shared = [...new Map(k.next.filter((n) => helps(k, n.name).length > 1).map((n) => [loose(n.name), n])).values()];
 
-  const detail = () => {
+  const detail = (card?: Card) => {
     if (!card) return null;
     if (card.kind === 'idea') {
       const n = k.ideas.find((x) => x.id === card.id);
@@ -338,24 +165,26 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
     }
     const goalName = source(card.goal).name;
     if (card.kind === 'goal') {
-      // Every concept learned in this goal, by subject: what the galaxy's stars are.
+      // The goal in focus, small and to the side: its planets are on the sky, so this keeps only the counts,
+      // the way back to its chat, Learn next, and any concept not sorted into a subject yet.
       const ps = planetsOf(k, card.goal), mine = k.ideas.filter((n) => home(k, n) === card.goal && !removedFor(k, card.goal, n.name));
       const loose_ = mine.filter((n) => !n.blob), next = k.next.filter((n) => n.goal === card.goal), coming = k.coming.filter((c) => c.goal === card.goal).length;
+      // Lead with the one thing to do next (owner, 2026-12-13); the counts follow as one quiet line.
+      const first = next[0], others = new Set(next.slice(1).map((n) => loose(n.name)).filter((x) => !first || x !== loose(first.name))).size;
+      const counts = `${mine.length} learned · ${ps.length} ${ps.length === 1 ? 'subject' : 'subjects'}${others ? ` · ${others} more next` : ''}${coming > 0 ? ` · ${coming} coming up` : ''}`;
       return (<>
-        <span className="kicker">Galaxy</span>
-        <h2>{goalName}</h2>
-        <p className="soft">{mine.length} learned · {ps.length} {ps.length === 1 ? 'subject' : 'subjects'}{k.ready ? ` · ${next.length} next` : ''}</p>
-        {!source(card.goal).deleted && <div className="row"><button className="secondary" onClick={() => onOpen(card.goal)}>Go to chat</button></div>}
-        {ps.filter((p) => p.mine || p.next.length).map((p) => (
-          <div key={p.subject} className="subject">
-            <button className="planet-link" onClick={() => hand.current!.planet(card.goal, p.subject)}>
-              <span className="dot" style={{ background: p.color }} />{p.subject}<span className="soft">{p.mine} here{p.next.length ? ` · ${p.next.length} next` : ''} ›</span></button>
-            <div className="chips">{mine.filter((n) => n.blob && alike(n.blob, p.subject)).map((n) => <button key={n.id} onClick={() => setCard({ kind: 'idea', id: n.id })}>{n.name}</button>)}</div>
-          </div>))}
+        <h3>{goalName}</h3>
+        {first ? <div className="up">
+          <span className="soft">Next up</span>
+          <button className="link plain up-name" onClick={() => hand.current!.planet(card.goal, first.subject)}>{first.name}</button>
+          {first.why && <p className="soft">{first.why.charAt(0).toUpperCase() + first.why.slice(1)}</p>}
+        </div> : <p className="soft">{counts}</p>}
         {loose_.length > 0 && <div className="subject"><span className="soft">Not sorted yet</span>
           <div className="chips">{loose_.map((n) => <button key={n.id} onClick={() => setCard({ kind: 'idea', id: n.id })}>{n.name}</button>)}</div></div>}
-        {coming > 0 && <p className="soft small">{coming} more coming up in your chat.</p>}
-        {next.length > 0 && <div className="row"><button className="primary" onClick={() => learnNext(card.goal, [...new Set(next.map((n) => n.name))])}>Learn next</button></div>}
+        <div className="row">
+          {first && <button className="primary" onClick={() => learnNext(card.goal, [first.name])}>Learn it</button>}
+          {!source(card.goal).deleted && <button className="secondary" onClick={() => onOpen(card.goal)}>Go to chat</button>}</div>
+        {first && <p className="soft counts">{counts}</p>}
       </>);
     }
     if (card.kind === 'planet') {
@@ -434,16 +263,56 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
     </>);
   };
 
+  // List: what the sky shows, as rows you can scan, search and reach with Tab. All goals are columns of
+  // subjects; a goal in focus has a column per subject, next concepts first, then what you know.
+  const listView = () => {
+    if (!focus) {
+      const ids = [...new Set(k.ideas.map((n) => home(k, n)))];
+      return ids.map((id) => {
+        const ps = planetsOf(k, id), n = k.ideas.filter((x) => home(k, x) === id && !removedFor(k, id, x.name)).length;
+        return (<section key={id} className="col">
+          <h3><button className="link plain" onClick={() => hand.current!.goal(id)}><span className="dot" style={{ background: source(id).color }} />{source(id).name}</button>
+            <small>{n} learned</small></h3>
+          {ps.map((p) => <button key={p.subject} className="r" onClick={() => hand.current!.planet(id, p.subject)}>
+            <span className="name">{p.subject}</span><span className="soft">{p.known} known{p.next.length ? <> · <em>{p.next.length} next</em></> : ''}</span></button>)}
+        </section>);
+      });
+    }
+    const cols = planetsOf(k, focus).map((p) => ({ subject: p.subject, next: p.next.map((x) => x.name),
+      coming: k.coming.filter((c) => c.goal === focus && c.subject && alike(c.subject, p.subject)).map((c) => c.name),
+      known: k.ideas.filter((n) => n.blob && alike(n.blob, p.subject) && !(n.from.includes(focus) && removedFor(k, focus, n.name))) }));
+    const loose_ = k.ideas.filter((n) => home(k, n) === focus && !n.blob && !removedFor(k, focus, n.name));
+    if (loose_.length) cols.push({ subject: 'Not sorted yet', next: [], coming: [], known: loose_ });
+    return cols.map((c) => {
+      const all = c.known.length + c.next.length + c.coming.length;
+      return (<section key={c.subject} className="col">
+        <h3><span>{c.subject}</span><small>{c.known.length} known{c.next.length + c.coming.length ? ` · ${c.next.length + c.coming.length} to go` : ''}</small></h3>
+        {all > 0 && <div className="fill"><i style={{ width: `${(c.known.length / all) * 100}%` }} /></div>}
+        {c.next.map((n) => <button key={'n' + n} className="r next" onClick={() => setCard({ kind: 'planet', goal: focus, subject: c.subject })}>
+          <i /><span className="name">{n}</span><em>next</em></button>)}
+        {c.coming.map((n) => <button key={'c' + n} className="r next" onClick={() => onOpen(focus)}><i /><span className="name">{n}</span><em>coming up</em></button>)}
+        {(c.next.length > 0 || c.coming.length > 0) && c.known.length > 0 && <p className="sep">Learned</p>}
+        {c.known.map((n) => <button key={n.id} className="r" onClick={() => setCard({ kind: 'idea', id: n.id })}>
+          <IconCheck size={15} stroke={2} /><span className="name">{n.name}</span></button>)}
+      </section>);
+    });
+  };
+
   return (
-    <main className="page brain">
+    <main className={'page brain' + (mode === 'list' && has ? ' listing' : '') + (card ? ' carded' : '')}>
       {!has ? (
         <div className="empty"><h1>Nothing here <i>yet</i></h1>
           <p>Each goal you learn becomes a galaxy of what you learned. Open one and its subjects orbit as planets, with a few concepts one step past your goal.</p></div>
-      ) : <svg ref={svg} aria-label="Your Second Brain" />}
+      ) : <div ref={sky} className="cosmos" role="group" aria-label="Your Second Brain" aria-hidden={mode === 'list'} />}
+      {has && mode === 'list' && <div className="list">{listView()}</div>}
       <div className="side">
-        {has && <div className="float search"><IconSearch size={15} stroke={1.75} />
+        {has && <div className="toprow"><div className="float search"><IconSearch size={15} stroke={1.75} />
           <input value={query} placeholder="Find a concept…" aria-label="Find a concept" spellCheck={false}
-            onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }} /></div>}
+            onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }} /></div>
+          <div className="float seg" role="radiogroup" aria-label="Show as">
+            <button role="radio" aria-checked={mode === 'sky'} className={mode === 'sky' ? 'on' : ''} onClick={() => setMode('sky')}><IconPlanet size={15} stroke={1.75} />Sky</button>
+            <button role="radio" aria-checked={mode === 'list'} className={mode === 'list' ? 'on' : ''} onClick={() => setMode('list')}><IconList size={15} stroke={1.75} />List</button>
+          </div></div>}
         {q && <div className="float results">
           {hits.map((n) => <button key={n.id} onClick={() => { setQuery(''); setOpen(undefined); setFocus(home(k, n)); setCard({ kind: 'idea', id: n.id }); }}>
             <span className="dot" style={{ background: source(home(k, n)).color }} />{n.name}<span className="soft">{source(home(k, n)).name}</span></button>)}
@@ -463,20 +332,19 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
           : k.pending > 0 ? <p className="float note">{lessons(k.pending)} not added · <button className="link" onClick={update}>Update</button></p>
           : has && !k.ready ? <div className="float note"><p>Work out where each goal can go next.</p><p className="soft">Uses some of your {cli} usage.</p>
             <div className="row"><button className="primary" onClick={update}>Update</button></div></div> : null}
-        {has && !focus && shared.length > 0 && <div className="float note shared">
+        {focus && mode === 'sky' && <div className={'float note goal' + (open ? ' away' : '')} key={focus}>{detail({ kind: 'goal', goal: focus })}</div>}
+        {has && !focus && mode === 'sky' && shared.length > 0 && <div className="float note shared">
           <h4>Learn once, helps more than one goal</h4>
           {shared.map((n) => <button key={n.name} className="planet-link" onClick={() => hand.current!.planet(n.goal, n.subject)}>
             <span className="hollow" />{n.name}<span className="soft">helps {helps(k, n.name).length} goals</span></button>)}
         </div>}
       </div>
-      {has && <p className="hint">{open ? 'Glowing moons are next: one step past this goal · Escape to go back'
+      {has && mode === 'sky' && <p className="hint">{open ? 'The glowing points are next: one step past this goal · Escape to go back'
         : focus ? 'Planets are this goal’s subjects, sized by what you know · click one to open it'
         : 'Each galaxy is a goal · click one to see its subjects'}</p>}
-      {has && <div className="float zoom"><button aria-label="Zoom in" onClick={() => map.current?.zoomBy(1.3)}>＋</button>
-        <button aria-label="Zoom out" onClick={() => map.current?.zoomBy(1 / 1.3)}>−</button><button onClick={() => map.current?.fit()}>Fit</button></div>}
-      {card && <aside className="float card">
+      {(card ?? leaving) && <aside className={'float card' + (card ? '' : ' leaving')}>
         <button className="close" aria-label="Close" onClick={back}><IconX size={15} /></button>
-        {detail()}</aside>}
+        <div className="card-body" key={card ? card.kind + ('id' in card ? card.id : '') : 'gone'}>{detail(card ?? leaving)}</div></aside>}
       {sheet && <div className="sheet-back" onClick={() => setSheet(undefined)} onKeyDown={(e) => { if (e.key === 'Escape') setSheet(undefined); }}>
         <div className="sheet" role="dialog" aria-label={`${sheet.name}.md`} onClick={(e) => e.stopPropagation()}>
           <header><span>{sheet.name}.md</span>

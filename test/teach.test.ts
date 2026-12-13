@@ -54,7 +54,7 @@ test('the teach prompts are the agreed story.md and teach.md, each with Open and
 test('plan.md keeps a (skipped) tag next to (already known)', () => {
   const p = parsePlan(plan.replace('- [ ] Base case: how a recursive function knows when to stop',
     '- [x] Base case: how a recursive function knows when to stop (skipped)'));
-  assert.deepEqual(p.concepts[1], { name: 'Base case', why: 'how a recursive function knows when to stop', done: true, known: false, skipped: true });
+  assert.deepEqual(p.concepts[1], { name: 'Base case', why: 'how a recursive function knows when to stop', done: true, known: false, skipped: true, after: [] });
   assert.equal(planMd(p), plan.replace('- [ ] Base case: how a recursive function knows when to stop',
     '- [x] Base case: how a recursive function knows when to stop (skipped)'));
 });
