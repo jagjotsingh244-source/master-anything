@@ -275,3 +275,7 @@ Electron, React 19 and TypeScript. Mermaid for diagrams, KaTeX for formulas, unp
 ## Credits
 
 Second Brain's mechanism for pulling ideas out of lessons (Extract, Match and Merge) comes from [learnharness](https://github.com/amosblomqvist/learnharness), used with its authors' permission.
+
+## License
+
+[MIT](LICENSE)
