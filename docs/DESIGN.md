@@ -25,25 +25,26 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 - **Left sidebar** (darker): one-line logo, "New goal", "Second Brain", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). **Settings** sits at the bottom (screen 9).
 - **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
-- Light theme only. There is no dark mode and no theme toggle.
+- **Silver Hound** (owner, 2026-12-13, after HorizonX's Silver Hound texture and Lumen dashboard, licensed by the owner). One WebGL layer behind everything (`src/renderer/src/field.tsx`) draws the window as the texture is made: soft-focus tones first (silver, lighter in the middle and darker in the corners; the dark side, whose edge is an uneven soft curve; black birds), then film grain over all of it, strongest in the mid-greys and gone in white and black. The birds move like Lumen's moths: they drift and gather, one darts off now and then, they scatter from the pointer, steer round text that sits straight on the silver and fade if they can't. Every block of text sits on frosted glass (`--glass` tokens), so birds pass behind it as soft shapes. They rest in Second Brain and hold still with reduced motion.
+- One theme only. There is no theme toggle.
 
 ## Colour tokens
 
 | Token | Value | Use |
 |---|---|---|
-| `sidebar` | `#EFEAE0` | left sidebar |
-| `page` | `#FFFEFB` | main pane |
-| `surface` | `#FFFFFF` | composer, cards, options |
-| `bubble` | `#F3EFE6` | learner messages |
-| `box` | `#F8F5EE` | tutor messages and probe questions: a shade darker than the page |
-| `box-line` | `#EAE4D7` | the box's hairline |
-| `selected` | `#E3DCCE` | active goal in sidebar |
-| `ink` | `#1C1B19` | text, primary buttons, done state |
-| `ink-2` | `#33302B` | tutor body text |
-| `muted` | `#8A857A` | metadata, labels |
-| `placeholder` | `#A8A397` | input placeholders |
-| `line` | `#E4DED1` | hairlines, card borders |
-| `line-strong` | `#DDD7CA` | control borders |
+| `sidebar` | `#070707` | left sidebar |
+| `page` | `#F4F4F2` | main pane |
+| `surface` | `#F7F7F5` | composer, cards, options |
+| `bubble` | `#E6E6E3` | learner messages |
+| `box` | `#F1F1EF` | tutor messages and probe questions: a shade darker than the page |
+| `box-line` | `#FFFFFF` | the box's hairline |
+| `selected` | `#DADAD6` | active goal in sidebar |
+| `ink` | `#101011` | text, primary buttons, done state |
+| `ink-2` | `#222224` | tutor body text |
+| `muted` | `#5F5F5B` | metadata, labels |
+| `placeholder` | `#85857F` | input placeholders |
+| `line` | `#CFCFCA` | hairlines, card borders |
+| `line-strong` | `#BFBFBA` | control borders |
 | `accent` | `#A4502E` | the single accent (terracotta) |
 | `ok` | `#5E7D6A` | CLI connected, success |
 | `warn` | `#BA7517` | CLI reconnecting |

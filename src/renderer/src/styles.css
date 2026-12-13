@@ -1,10 +1,13 @@
 /* Editorial tokens and components from docs/DESIGN.md and the T1B mockups. */
 :root {
-  --sidebar: #EFEAE0; --page: #FFFEFB; --surface: #FFFFFF; --bubble: #F3EFE6; --selected: #E3DCCE;
-  --ink: #1C1B19; --ink-2: #33302B; --muted: #8A857A; --placeholder: #A8A397;
-  --line: #E4DED1; --line-strong: #DDD7CA; --accent: #A4502E; --ok: #5E7D6A; --error: #A32D2D;
-  --box: #F8F5EE; --box-line: #EAE4D7; /* generated text: a shade darker than the page */
-  --side-line: #E2DCCE; --side-text: #45423B; --side-muted: #625E55; --side-label: #9A9487; --track: #EDE8DD;
+  --sidebar: #070707; --page: #F4F4F2; --surface: #F7F7F5; --bubble: #E6E6E3; --box: #F1F1EF; --box-line: #FFFFFF; --selected: #DADAD6;
+  --ink: #101011; --ink-2: #222224; --muted: #5F5F5B; --placeholder: #85857F;
+  --line: #CFCFCA; --line-strong: #BFBFBA; --accent: #A4502E; --ok: #5E7D6A; --error: #A32D2D;
+  --side-line: #CFCFCA; --side-text: #3A3A37; --side-muted: #55554F; --side-label: #85857F; --track: #C3C3BE;
+  /* frosted glass over the textured backdrop (field.tsx): every block of text sits on it */
+  --glass: rgb(244 244 242 / .64); --glass-learner: rgb(226 226 223 / .66); --glass-inner: rgb(255 255 255 / .42);
+  --glass-edge: rgb(255 255 255 / .62); --glass-blur: blur(26px) saturate(1.04);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 14px 34px -18px rgb(0 0 0 / .28);
   --display: 'Instrument Serif', Georgia, serif;
   --read: 'Newsreader Variable', Georgia, serif;
   --ui: 'Inter Variable', system-ui, sans-serif;
@@ -12,7 +15,7 @@
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: #070707; color: var(--ink); font: 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
 button, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .app { display: flex; height: 100%; }
@@ -400,3 +403,23 @@ textarea::placeholder { color: var(--placeholder); }
   color: var(--ink); background: var(--page); border: .5px solid var(--line-strong); border-radius: 8px; outline: none; }
 .settings select:focus, .settings input:focus { border-color: var(--accent); }
 .settings .why { margin: -4px 0 18px; }
+
+/* ---- Silver Hound backdrop and frosted glass (owner, 2026-12-13) ---- */
+.app { position: relative; }
+.field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+.no-field .app { background: linear-gradient(90deg, #070707 232px, #D9D9D6 232px); }
+.sidebar, .page { position: relative; z-index: 1; }
+.sidebar { background: none; border-right: 0; color: #EDEDEA;
+  --side-text: #D9D9D5; --side-muted: #A2A29D; --side-label: #6F6F6A; --selected: rgb(255 255 255 / .09); }
+.sidebar .item.selected { color: #FAFAF8; box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1); backdrop-filter: blur(10px); }
+.sidebar .item:hover { background: rgb(255 255 255 / .05); }
+.sidebar .item.rename { background: rgb(255 255 255 / .08); color: #FAFAF8; border-color: rgb(255 255 255 / .2); }
+.top { padding-left: 84px; }
+
+.tutor, .chat > .probe, .composer, .big, .plan, .menu, .sheet, .chat > .learner, .learner {
+  background: var(--glass); border: .5px solid var(--glass-edge); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+.chat > .learner, .learner { background: var(--glass-learner); }
+.option, .reason, .secondary, .chip, .formula, .visual, .rich pre, .rich code, .rich table, .settings select, .settings input {
+  background: var(--glass-inner); border-color: rgb(255 255 255 / .55); }
+.option:hover { background: rgb(255 255 255 / .6); }
+.sheet-back { background: rgb(20 20 20 / .18); backdrop-filter: blur(6px); }

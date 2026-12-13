@@ -11,6 +11,7 @@ import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/opsz-italic.css';
 import '@fontsource-variable/inter';
 import 'katex/dist/katex.min.css';
+import { Field } from './field.tsx';
 import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Concept, Plan } from '../../main/plan/index.ts';
@@ -202,6 +203,7 @@ function App() {
 
   return (
     <div className="app">
+      <Field />
       <aside className="sidebar">
         <div className="logo"><Mark /><span>Master <i>Anything</i></span></div>
         <button className={'item new' + (!s.current && view === 'goal' ? ' selected' : '')} onClick={() => open()}>
