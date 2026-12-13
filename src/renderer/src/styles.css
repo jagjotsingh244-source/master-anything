@@ -413,9 +413,13 @@ textarea::placeholder { color: var(--placeholder); }
 .field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
 .no-field .app { background: linear-gradient(90deg, #070707 232px, #D9D9D6 232px); }
 .sidebar, .page { position: relative; z-index: 1; }
-.sidebar { background: none; border-right: 0; color: #EDEDEA; transition: color .26s ease .34s;
-  --side-text: #D9D9D5; --side-muted: #A2A29D; --side-label: #6F6F6A; --selected: rgb(255 255 255 / .09); }
-.sidebar .item.selected { color: #FAFAF8; box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1); backdrop-filter: blur(10px); }
+/* --turn (0 dark, 1 silver) is set by field.tsx as the Second Brain wave crosses the sidebar, so the text follows it. */
+.sidebar { --t: calc(var(--turn, 0) * 100%); background: none; border-right: 0;
+  color: color-mix(in srgb, #141414 var(--t), #EDEDEA);
+  --side-text: color-mix(in srgb, #262624 var(--t), #D9D9D5); --side-muted: color-mix(in srgb, #4B4B47 var(--t), #A2A29D);
+  --side-label: color-mix(in srgb, #77776F var(--t), #6F6F6A);
+  --selected: color-mix(in srgb, rgb(255 255 255 / .4) var(--t), rgb(255 255 255 / .09)); }
+.sidebar .item.selected { color: color-mix(in srgb, #0E0E0E var(--t), #FAFAF8); box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1); backdrop-filter: blur(10px); }
 .sidebar .item:hover { background: rgb(255 255 255 / .05); }
 .sidebar .item.rename { background: rgb(255 255 255 / .08); color: #FAFAF8; border-color: rgb(255 255 255 / .2); }
 .top { padding-left: 84px; }
@@ -429,10 +433,9 @@ textarea::placeholder { color: var(--placeholder); }
 .sheet-back { background: rgb(20 20 20 / .18); backdrop-filter: blur(6px); }
 
 /* Second Brain turns the window over (field.tsx): the sidebar becomes silver, the map black, no birds. */
-.turned .sidebar { color: #141414; --side-text: #262624; --side-muted: #4B4B47; --side-label: #77776F; --selected: rgb(255 255 255 / .4); }
-.turned .sidebar .item.selected { color: #0E0E0E; box-shadow: inset 1px 1px 0 rgb(255 255 255 / .7), 0 8px 20px -12px rgb(0 0 0 / .3); }
+.turned .sidebar .item.selected { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .7), 0 8px 20px -12px rgb(0 0 0 / .3); }
 .turned .sidebar .item:hover { background: rgb(255 255 255 / .25); }
-.sidebar .item, .sidebar .label, .sidebar .logo { transition: color .26s ease .34s, background .3s ease; }
+.sidebar .item { transition: background .3s ease; }
 /* the map arrives once the black has reached it */
 @keyframes brain-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
 .brain { animation: brain-in .5s cubic-bezier(.2,.7,.2,1) .6s both; }

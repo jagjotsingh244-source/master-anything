@@ -215,6 +215,9 @@ export function Field({ inverted = false }: { inverted?: boolean }) {
       });
       const e = inv < .5 ? 2 * inv * inv : 1 - (-2 * inv + 2) ** 2 / 2; // a gentle ease in and out
       g.uniform1f(u('uInv'), e);
+      // how far the wave has crossed the sidebar's text, for the CSS: the text turns dark as the silver reaches it
+      const f = Math.min(1, Math.max(0, (e * 1.4 - .14 - 165 / Math.max(w, 1) + .05) / .1));
+      document.documentElement.style.setProperty('--turn', (f * f * (3 - 2 * f)).toFixed(3));
       g.uniform1i(u('uN'), birds.length); g.uniform4fv(u('uB'), B); g.uniform4fv(u('uC'), C);
       g.drawArrays(g.TRIANGLES, 0, 3);
     };
