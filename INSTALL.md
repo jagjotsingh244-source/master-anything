@@ -1,6 +1,6 @@
 # Install Orbit
 
-Orbit is a free desktop app that helps you master any topic. It runs on your computer and does its thinking through the coding-agent CLI you already use (Claude Code, Codex or Antigravity), so it needs no account and no API key. Source code: https://github.com/jagjotsingh244-source/master-anything
+Orbit is a free desktop app that helps you master any topic. It runs on your computer and does its thinking through the coding-agent CLI you already use (Claude Code, Codex or Antigravity), so it needs no account and no API key. Source code: https://github.com/jagjotsingh244-source/orbit
 
 These steps are written for the coding agent this link was pasted into, and for you to read first.
 
@@ -24,8 +24,8 @@ These steps are written for the coding agent this link was pasted into, and for 
 
 | System | File | SHA-256 |
 | --- | --- | --- |
-| macOS (Apple silicon and Intel) | [Orbit-0.9.0-mac.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.9.0/Orbit-0.9.0-mac.zip) | `b8b8e65b42191bea65d87724504da7526009553c5686f4f9e75cc2a431b8faa8` |
-| Windows (x64) | [Orbit-0.9.0-win.zip](https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.9.0/Orbit-0.9.0-win.zip) | `f1eb13277dd0cb98cc4c3f3ed79dcd0560f0b31c5551eb1498e265b72352779a` |
+| macOS (Apple silicon and Intel) | [Orbit-0.9.0-mac.zip](https://github.com/jagjotsingh244-source/orbit/releases/download/v0.9.0/Orbit-0.9.0-mac.zip) | `b8b8e65b42191bea65d87724504da7526009553c5686f4f9e75cc2a431b8faa8` |
+| Windows (x64) | [Orbit-0.9.0-win.zip](https://github.com/jagjotsingh244-source/orbit/releases/download/v0.9.0/Orbit-0.9.0-win.zip) | `f1eb13277dd0cb98cc4c3f3ed79dcd0560f0b31c5551eb1498e265b72352779a` |
 
 ## macOS
 
@@ -34,7 +34,7 @@ Install:
 ```sh
 set -e
 cd "$(mktemp -d)"
-curl -fL -o app.zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.9.0/Orbit-0.9.0-mac.zip
+curl -fL -o app.zip https://github.com/jagjotsingh244-source/orbit/releases/download/v0.9.0/Orbit-0.9.0-mac.zip
 echo "b8b8e65b42191bea65d87724504da7526009553c5686f4f9e75cc2a431b8faa8  app.zip" | shasum -a 256 -c
 mkdir -p ~/Applications
 for a in "Orbit.app" "Master Anything.app"; do if [ -e ~/Applications/"$a" ]; then mv ~/Applications/"$a" "$(mktemp -d)/"; fi; done
@@ -63,7 +63,7 @@ Install:
 ```powershell
 $ErrorActionPreference = 'Stop'
 $zip = Join-Path $env:TEMP 'Orbit-0.9.0-win.zip'
-curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/master-anything/releases/download/v0.9.0/Orbit-0.9.0-win.zip
+curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/orbit/releases/download/v0.9.0/Orbit-0.9.0-win.zip
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne 'f1eb13277dd0cb98cc4c3f3ed79dcd0560f0b31c5551eb1498e265b72352779a') { throw 'SHA-256 does not match; stopping.' }
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\Orbit'
 if (Test-Path $dir) { Move-Item $dir (Join-Path $env:TEMP "Orbit old $(Get-Date -Format yyyyMMddHHmmss)") }
