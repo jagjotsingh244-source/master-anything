@@ -121,9 +121,39 @@ function shape(el: HTMLElement, turn: boolean) {
   }
 }
 
+// Words of a reply being written arrive as grain out of focus and settle sharp (owner's reference
+// video, 2026-12-14). born[i]: when character i of the text first showed. A word younger than
+// GRAIN_MS is wrapped in a span whose animation starts that long ago, so every redraw of the reply
+// carries each word's animation on where it was.
+const GRAIN_MS = 900;
+function grain(el: HTMLElement, born: number[], now: number) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) =>
+    n.parentElement?.closest('svg, .katex, figure, pre') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes: Text[] = [];
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) nodes.push(n as Text);
+  let at = 0;
+  for (const n of nodes) {
+    const t = n.data, start = at;
+    at += t.length;
+    if (now - (born[at - 1] ?? now) >= GRAIN_MS) continue; // all of it has settled
+    const out = document.createDocumentFragment();
+    for (const m of t.matchAll(/\S+\s*|\s+/g)) {
+      const age = now - (born[start + m.index!] ?? now);
+      if (age >= GRAIN_MS || !m[0].trim()) { out.append(m[0]); continue; }
+      const s = document.createElement('span');
+      s.className = 'g';
+      s.style.animationDelay = `${-age}ms`;
+      s.textContent = m[0];
+      out.append(s);
+    }
+    n.replaceWith(out);
+  }
+}
+
 // at: the message's place in the chat, which names its explorable (ma-explore://goal/<goal>/<at>).
 export function Rich({ text, slug, className, live, turn, at }: { text: string; slug: string; className: string; live?: boolean; turn?: boolean; at?: number }) {
   const ref = useRef<HTMLDivElement>(null);
+  const born = useRef<number[]>([]);
   const __html = useMemo(() => html(text, slug), [text, slug]); // not re-parsed on every keystroke in the composer
   useEffect(() => {
     const el = ref.current!;
@@ -140,6 +170,12 @@ export function Rich({ text, slug, className, live, turn, at }: { text: string; 
       f.append(frame);
     });
     shape(el, !!turn && !live);
+    if (live) {
+      const now = performance.now(), b = born.current, n = (el.textContent ?? '').length;
+      while (b.length < n) b.push(now);
+      b.length = n;
+      grain(el, b, now);
+    }
   }, [text, live, turn, at, slug]);
   return <div ref={ref} className={className + (live ? ' live' : '')} dangerouslySetInnerHTML={{ __html }} />;
 }

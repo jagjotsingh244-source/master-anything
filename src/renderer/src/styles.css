@@ -645,3 +645,16 @@ textarea::placeholder { color: var(--placeholder); }
 .brain .list .r.next i { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: #E39B7A; flex: none; }
 .brain .list .r em { font-size: 12px; }
 .brain .list .sep { margin: 10px 0 2px; font-size: 12px; color: var(--muted); }
+
+/* A reply being written: each new word arrives as grain out of focus and settles sharp (rich.tsx grain). */
+@property --g { syntax: '<number>'; inherits: false; initial-value: 1; }
+@keyframes grain-in {
+  0% { opacity: 0; filter: blur(6px); --g: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 1; filter: blur(0); --g: 1; }
+}
+.live .g { animation: grain-in 900ms cubic-bezier(.2, .7, .2, 1) both;
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / var(--g)), rgb(0 0 0 / var(--g))),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-size: auto, 96px 96px; -webkit-mask-composite: source-over; }
+@media (prefers-reduced-motion: reduce) { .live .g { animation: none; -webkit-mask-image: none; } }

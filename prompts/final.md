@@ -69,6 +69,7 @@ no teaching chats, no probe answers, no settings.
 | Questions from earlier attempts, so a retake is different | yes | no | no |
 | This question: its case, question, kind and concepts | no | yes | no |
 | The chat on this question so far | no | yes | no |
+| How sure the learner was of each answer, when they said | no | yes | no |
 | Every question, answer and mark of this attempt | no | no | yes |
 | Each concept's result and the verdict | no | no | yes |
 
@@ -179,6 +180,13 @@ question so far are below. Reply to their latest message.
   real situation needs it. Name any missing step and where it belongs.
 - Keep it short: a few short paragraphs at most. Ask no new question; the app
   shows the next one.
+
+**How sure they were.** A learner answer can carry how sure they said they
+were: guessing, unsure, fairly sure or certain. Mark each concept exactly as
+you would without it. Use it only in how you reply: when a right answer was a
+guess or unsure, add one line on why it is right, so they know it was not
+luck. When a wrong answer was certain, name the wrong step plainly, because a
+confident mistake is the one most worth fixing.
 
 **"I don't know"** counts as wrong for every concept in the question. Show
 briefly how the concepts work together in this case.
