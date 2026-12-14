@@ -28,7 +28,7 @@ test('every command block is for macOS (sh) or Windows (powershell)', () => {
 
 test('downloads are pinned to this version and checked against the hash in the Files table', () => {
   const urls = doc.match(/https:\/\/github\.com\/\S+?\.zip/g)!;
-  for (const u of urls) assert.match(u, new RegExp(`/releases/download/v${version}/Master-Anything-${version}-(mac|win)\\.zip$`));
+  for (const u of urls) assert.match(u, new RegExp(`/releases/download/v${version}/Orbit-${version}-(mac|win)\\.zip$`));
   for (const [os, lang] of [['mac', 'sh'], ['win', 'powershell']]) {
     const sha = doc.match(new RegExp(`-${os}\\.zip.*?([0-9a-f]{64})`))![1];
     assert.ok(block(lang, 'curl').includes(sha), `${os} block checks the table's hash`);
@@ -46,7 +46,7 @@ test('connect only names the CLIs the app supports', () => {
 
 test('the macOS connect block writes cli and cliPath and keeps lastGoal', { skip: process.platform !== 'darwin' }, () => {
   const home = mkdtempSync(join(tmpdir(), 'ma-install-'));
-  const root = join(home, 'Documents', 'Master Anything');
+  const root = join(home, 'Documents', 'Orbit');
   mkdirSync(root, { recursive: true });
   writeFileSync(join(root, 'app.json'), '{"lastGoal":"ru"}');
   const code = block('sh', 'plutil').replace(/^open .*$/m, '').replace('cli=claude', 'cli=sh'); // sh stands in for a CLI

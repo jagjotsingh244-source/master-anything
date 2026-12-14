@@ -1,4 +1,4 @@
-# Master Anything: design spec for a redesign
+# Orbit: design spec for a redesign
 
 This describes every screen of the app, what each one must contain and how it behaves today, so a new visual design can cover all of it. The functionality is fixed. The look (colour, type, layout, motion, texture, illustration) is open.
 
@@ -134,7 +134,7 @@ Then **Save**. If the CLI can't run, an error stays inside the sheet.
 
 ## Brand
 
-- **Name:** Master *Anything*.
+- **Name:** Orbit, "Your learning agent".
 - **App icon:** a cratered moon inside a drop of liquid glass, on a black rounded tile. It can stay or be redesigned.
 - **Voice:** sentence case and contractions, verbs first on buttons, never "please" or "successfully".
 

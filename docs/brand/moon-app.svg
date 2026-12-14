@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-<!-- Master Anything app icon (DECISION-moon-logo): a moon in a drop of liquid glass, on a black tile.
+<!-- Orbit app icon (DECISION-moon-logo): a moon in a drop of liquid glass, on a black tile.
      macOS icon grid: an 824px rounded square on a 1024px canvas. Made by docs/brand/moon.mjs. -->
 <defs>
   <radialGradient id="bg" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="#1B1A22"/><stop offset="1" stop-color="#08080B"/></radialGradient>

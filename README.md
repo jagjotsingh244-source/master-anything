@@ -1,16 +1,16 @@
-<p align="center"><img src="build/icon.png" width="96" alt="Master Anything icon: a moon in a drop of liquid glass, on a black tile"></p>
+<p align="center"><img src="build/icon.png" width="96" alt="Orbit icon: a moon in a drop of liquid glass, on a black tile"></p>
 
-# Master Anything
+# Orbit
 
 <!-- Product video goes here. -->
 
 A desktop app that teaches you any topic properly, through the coding agent you already have. It finds where your understanding stops, plans a path from there to your goal, and teaches one concept at a time through your own reasoning, with your own files as the examples. A final challenge then checks that you can use what you learned on problems you haven't seen. Everything you learn joins your Second Brain, a map of what you know and where each goal can go next.
 
-It runs on Claude Code, Codex or Antigravity, so there's no account, no API key and no Master Anything server. Your goals, plans and chats stay in plain files on your computer.
+It runs on Claude Code, Codex or Antigravity, so there's no account, no API key and no Orbit server. Your goals, plans and chats stay in plain files on your computer.
 
 ## Code runs the app; the model is asked for judgment
 
-Master Anything is not an agent left to wander. The code owns the flow. At every moment it reads the goal's files, works out which step the goal is waiting on, and makes exactly one model call for that step, with one section of one prompt file and a context the code built. The reply has to come back in an agreed shape. If it doesn't, the code throws it away and you retry, so a malformed reply never reaches the screen.
+Orbit is not an agent left to wander. The code owns the flow. At every moment it reads the goal's files, works out which step the goal is waiting on, and makes exactly one model call for that step, with one section of one prompt file and a context the code built. The reply has to come back in an agreed shape. If it doesn't, the code throws it away and you retry, so a malformed reply never reaches the screen.
 
 So the model writes questions, stories, lessons and feedback, and judges reasoning. It never decides:
 
@@ -26,13 +26,13 @@ Prompts live in [`prompts/`](prompts), one Markdown file per phase. Each file ha
 
 ## How it works
 
-Every learning goal is one chat in the sidebar, and it moves through four steps: the probe finds where you are, the plan maps the path, teaching takes you one concept at a time, and the final challenge checks it all works together. Second Brain sits beside them, across all your goals.
+Every learning goal is one chat in the sidebar, where a ring round its colour shows how much of its plan you've learned and goals you've reached sit apart. Each goal moves through four steps: the probe finds where you are, the plan maps the path, teaching takes you one concept at a time, and the final challenge checks it all works together. Second Brain sits beside them, across all your goals.
 
 ### 1. Probe: finding where you are
 
 Prompt: [`prompts/probe.md`](prompts/probe.md). Code: [`src/main/probe/index.ts`](src/main/probe/index.ts).
 
-![Probe question 3 of 13, about what attention does when the model links "it" to "animal": the learner picks an option, moves the confidence slider to Fairly sure, types a reason, and the card shows Right before question 4](docs/screenshots/probe.webp)
+![Probe question 3 of 13, about what attention does when the model links "it" to "animal": the learner picks an option, chooses Fairly sure, types a reason, and the card shows Right before question 4](docs/screenshots/probe.webp)
 
 The probe only measures. It never teaches, because teaching in the middle of a test would contaminate what it measures.
 
@@ -46,7 +46,7 @@ The probe only measures. It never teaches, because teaching in the middle of a t
 
 The parser accepts only that exact shape: 5 to 15 questions, each tied to a concept on the map, four non-empty options and a valid answer letter.
 
-**Answering.** Each question has "I don't know", a confidence slider (Guessing, Unsure, Fairly sure, Certain) and a one-line reason, which is required unless you chose "I don't know". The code marks right or wrong by comparing letters. The window isn't even sent the answer key for a question until you've answered it.
+**Answering.** Each question has "I don't know", a confidence choice (Guessing, Unsure, Fairly sure, Certain) and a one-line reason, which is required unless you chose "I don't know". The code marks right or wrong by comparing letters. The window isn't even sent the answer key for a question until you've answered it.
 
 Confidence and reasoning are there because a right answer alone doesn't show understanding. A lucky guess and a real grasp look the same on a multiple-choice sheet. They look different once you say how sure you were and why.
 
@@ -83,7 +83,7 @@ Every concept is taught twice over: first its logic in everyday life, then the r
 
 #### Stage 1: the story
 
-![A teaching story under the concept "Why some text needs more tokens": a print shop has whole-word stamps for common words but single letters for an order code, so the shorter label costs three times more. The learner types why, and the tutor confirms it](docs/screenshots/teach-story.webp)
+![A teaching story under the concept "Why some text needs more tokens": a print shop has whole-word stamps for common words but single letters for an order code, so the shorter label costs three times more. The learner marks the answer Fairly sure, types why, and the tutor confirms it](docs/screenshots/teach-story.webp)
 
 The tutor tells an everyday story of about 80 to 120 words whose outcome depends on the concept's logic. It uses no technical terms and doesn't name the concept. If your probe answer showed a mistaken idea, the story is aimed where that idea breaks. Then it asks two things: what do you think will happen, and what would you choose, and why.
 
@@ -92,6 +92,8 @@ Every reply is judged on your **reasoning**, not your answer. A right answer wit
 - **Right reasoning:** a line or two confirming it, in your words. The technical lesson opens straight away.
 - **Wrong or partly wrong:** what was right first, then each wrong assumption fixed in everyday words, then a new question. The code decides what kind: a **twist** on the same story ("Now suppose…"), or after every second miss a **new story** from a different angle, so you aren't stuck on a framing that isn't working.
 - **"I don't know":** a gentle hint and the same question again. It isn't counted as wrong.
+
+You can also say how sure you are of an answer, as in the probe. It never changes the mark. It changes the reply: a right guess is told why it was right, so you know it wasn't luck, and a mistake you were certain of has its wrong step named plainly.
 
 #### Stage 2: the technical lesson
 
@@ -217,7 +219,7 @@ Every prompt that receives your files, your answers or web pages says the same t
 
 ### State on disk
 
-Everything lives in `~/Documents/Master Anything/`, one folder per goal ([`src/main/storage/index.ts`](src/main/storage/index.ts)):
+Everything lives in `~/Documents/Orbit/`, one folder per goal ([`src/main/storage/index.ts`](src/main/storage/index.ts)):
 
 | File | What it holds |
 |---|---|
@@ -246,7 +248,7 @@ Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp
 Paste this into Claude Code, Codex or Antigravity:
 
 ```text
-Install Master Anything by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.8.0/INSTALL.md
+Install Orbit by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.8.0/INSTALL.md
 ```
 
 The agent shows you the steps in plain text and asks before it runs anything. It downloads the release for macOS or Windows, checks its SHA-256, installs the app for your user only and connects it to the CLI you pasted the link into. [INSTALL.md](INSTALL.md) is short enough to read first.

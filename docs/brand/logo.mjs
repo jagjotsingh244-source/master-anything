@@ -1,4 +1,4 @@
-// Generates the Master Anything orb logo as SVG: a wobbly glass shell around a marbled core with a warm spark.
+// Generates the Orbit orb logo as SVG: a wobbly glass shell around a marbled core with a warm spark.
 // Usage: node docs/brand/logo.mjs docs/brand  (writes logo-icon.svg, logo-mark.svg, logo-icon-small.svg)
 import { writeFileSync } from 'node:fs';
 const out = process.argv[2];

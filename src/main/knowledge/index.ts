@@ -440,6 +440,9 @@ function comingOf(root: string, s: Store): Coming[] {
     .map((k) => { const subject = s.subjects?.[k.name.toLowerCase()]; return { goal: slug, name: k.name, ...(subject ? { subject } : {}) }; }));
 }
 
+// How many ideas Second Brain holds, for the sidebar count; cheap, so every state() can ask.
+export const ideaCount = (root: string) => read(root).ideas.length;
+
 export function knowledge(root: string): Knowledge {
   const s = read(root);
   const sources = [...listGoals(root).map(({ slug, goal }) => ({ id: slug, name: label(goal), color: goal.color })),
@@ -471,5 +474,5 @@ export function markdown(root: string, id?: string): string {
       part('Leads to', [...new Set(s.chains.filter((c) => c.premises.includes(n.id)).map((c) => c.conclusion))].map((x) => `- [[${name(x)}]]`));
   };
   if (id !== undefined) { const n = s.ideas.find((x) => x.id === id); return n ? one(n, '#') + '\n' : ''; }
-  return `# My Second Brain\n\n${s.ideas.length} ideas, exported from Master Anything.\n\n` + s.ideas.map((n) => one(n, '##')).join('\n\n') + '\n';
+  return `# My Second Brain\n\n${s.ideas.length} ideas, exported from Orbit.\n\n` + s.ideas.map((n) => one(n, '##')).join('\n\n') + '\n';
 }

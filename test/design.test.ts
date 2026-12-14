@@ -27,7 +27,7 @@ test('the colour tokens in DESIGN.md are the ones the window uses', () => {
 });
 
 test('probe design keeps the AC-2 controls', () => {
-  for (const w of ["I don't know", 'slider', 'Reasoning'])
+  for (const w of ["I don't know", 'How sure are you?', 'Guessing', 'Certain', 'Reasoning'])
     assert.ok(doc.includes(w), w);
 });
 

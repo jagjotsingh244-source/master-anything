@@ -1,4 +1,4 @@
-# UI design — Master Anything
+# UI design — Orbit
 
 Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Editorial**, which means calm, premium and like a well-made book. Restraint carries the design: lots of space, hairline borders, near-monochrome colour and one accent.
 
@@ -8,10 +8,10 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 
 ```
 +-------------+-------------------------------------------+
-| Master      |  Recursion / 3 of 9               [Plan]  |
-|   Anything  |  ─────────── (progress hairline)          |
+| Orbit       |  Recursion / 3 of 9               [Plan]  |
+|  Your lear… |  ─────────── (progress hairline)          |
 |             |                                           |
-| + New goal  |  chat column (max ~760px, centred)        |
+| + New goal  |  chat column (max ~680px, centred)        |
 | ∴ Second    |                                           |
 |   Brain     |                                           |
 | GOALS       |                                           |
@@ -22,10 +22,10 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 +-------------+-------------------------------------------+
 ```
 
-- **Left sidebar** (darker): one-line logo, "New goal", "Second Brain", then one chat per learning goal, each with its own colour dot. Right-click or double-click a goal for its menu (screen 7). **Settings** sits at the bottom (screen 9).
+- **Left sidebar** (darker; layout D, owner 2026-12-14, from the unslop and ui-ux-pro-max rules): the logo with "Your learning agent" under it; an off-white "New goal" button with its shortcut (⌘N, Ctrl N off the Mac); "Second Brain" with its idea count; then the goals in two groups, **Learning** and **Goal reached** (a report said Goal reached), each group with its count. Every row is 36px with 2px between. A goal's icon is its orbit: the goal colour as a dot in the middle, the share of its plan learned as an arc around it (accent on the open goal, full and dimmed once reached); on the right, the concept being taught ("8/15"), "Plan" or "Final". Right-click or double-click a goal for its menu (screen 7). At the bottom, a strip with a green dot, the CLI and model ("Claude Code · Opus") and a gear opens Settings (screen 9).
 - **Main pane** (lighter): one conversation per goal, which scrolls on its own while the top bar and composer stay put. Probe, plan, teach and final project flow in it, top to bottom.
 - **Top bar:** where you are (`Recursion / 3 of 9`) on the left and a **Plan** button on the right. A hairline under it shows plan progress.
-- **Silver Hound** (owner, 2026-12-13, after HorizonX's Silver Hound texture and Lumen dashboard, licensed by the owner). One WebGL layer behind everything (`src/renderer/src/field.tsx`) draws the window as the texture is made: soft-focus tones first (silver, lighter in the middle and darker in the corners; the dark side, whose edge is an uneven soft curve; black birds), then film grain over all of it, strongest in the mid-greys and gone in white and black. The birds move like Lumen's moths: they drift and gather, one darts off now and then, they scatter from the pointer, steer round text that sits straight on the silver and fade if they can't. The dark and the silver meet in a wide soft blend with smoky wisps reaching into the silver. Every block of text sits on liquid glass (`--glass` tokens: a light tint, little blur, bright rims), so birds pass behind it as soft shapes. Second Brain turns the window over: a soft black wave sweeps in from the left through the grain, the sidebar becomes silver with dark text, the map is black, and there are no birds. It turns back the same way. Everything holds still with reduced motion.
+- **Silver Hound** (owner, 2026-12-13, after HorizonX's Silver Hound texture and Lumen dashboard, licensed by the owner). One WebGL layer behind everything (`src/renderer/src/field.tsx`) draws the window as the texture is made: soft-focus tones first (silver, lighter in the middle and darker in the corners; the dark side, whose edge is an uneven soft curve; black birds), then film grain over all of it, strongest in the mid-greys and gone in white and black. The birds move like Lumen's moths: they drift and gather, one darts off now and then, they scatter from the pointer, steer round text that sits straight on the silver and fade if they can't. The dark and the silver meet in a wide soft blend with smoky wisps reaching into the silver. Every block of text sits on liquid glass (`--glass` tokens: a light tint, little blur, bright rims), so birds pass behind it as soft shapes; they steer round the tutor's boxes and question cards and fade if they can't (owner, 2026-12-14), so nothing crosses the text being read. Second Brain turns the window over: a soft black wave sweeps in from the left through the grain, the sidebar becomes silver with dark text, the map is black, and there are no birds. It turns back the same way. Everything holds still with reduced motion.
 - One theme only. There is no theme toggle.
 
 ## Colour tokens
@@ -53,7 +53,7 @@ The night tokens (v0.4–v0.6) went in v0.7: Second Brain now uses the app's own
 
 Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`.
 
-Use the accent sparingly: for "Anything" in the logo, small section kickers ("Concept 2 of 9", "Finding where you are", "Your turn"), the story's drop cap, the bar beside a pull-quote, list markers, the current concept in the plan, and the goal marker. Never for buttons. Primary buttons are ink.
+Use the accent sparingly: for small section kickers ("Concept 2 of 9", "Finding where you are", "Your turn"), the story's drop cap, the bar beside a pull-quote, list markers, the current concept in the plan, and the goal marker. Never for buttons. Primary buttons are ink.
 
 Diagrams and charts use the same palette: nodes in `bubble` with a hairline border, and chart series in the goal dot colours.
 
@@ -73,7 +73,7 @@ Teaching type, like a good magazine page: the story opens with a drop cap (Instr
 
 ## Components
 
-- **Logo:** `Master Anything` on one line in Instrument Serif, with *Anything* in italics and the accent colour, after a small mark (below).
+- **Logo** (owner, 2026-12-14, renamed from Master Anything): `Orbit` in Instrument Serif at 27px, with "Your learning agent" under it in 12px `side-label`, after a small mark (below).
 - **App icon and mark** (DECISION-moon-logo, owner 2026-12-12, replacing DECISION-92cf5c46's plan-dot M): a cratered moon lit from the upper left, inside a drop of liquid glass with a warm accent caustic, on a black rounded tile. Sources: `build/icon.svg` and `build/icon-small.svg` (64px and below), made by `docs/brand/moon.mjs`; the sidebar uses the small tile (`src/renderer/src/logo.svg`).
 - **Tutor box:** every tutor message and every probe question sits in a `box` fill with a `box-line` hairline and a 16px radius, 18px × 24px padding.
 - **Composer:** a white rounded box (16px radius, hairline border, 15.5px text) containing a placeholder ("Write your reasoning"), an **I don't know** button (bordered, help icon), and a 38px square ink Send button with an up arrow.
@@ -84,7 +84,7 @@ Teaching type, like a good magazine page: the story opens with a drop cap (Instr
 - **Your turn:** the question the learner answers now is set apart by a hairline, under a "Your turn" kicker, in weight 500.
 - **Sources:** a footnote at the end of the box, 12.5px Inter, muted, above a hairline.
 - **Reply being written:** shows word by word with a soft accent caret; diagrams draw when it is done.
-- **Top bar while learning** (owner, 2026-12-13): a step rail. The goal's name in ink, then the concept learned last (a green check), the one now (a small glass chip with an `accent` dot), the next two (hollow dots) and "+5" for the rest. Earlier steps scroll the chat to their lesson; later ones and "+5" open the plan. Under it, the progress line becomes one 3px segment per concept: ink for done, `accent` for now, `track` for skipped and to come.
+- **Top bar while learning** (owner, 2026-12-13): a step rail. The goal's name in ink, then the concept learned last (a green check), the one now (a small glass chip with an `accent` dot and its name, the only step named; the others show their name on hover, owner 2026-12-14), the next two (hollow dots) and "+5" for the rest. Earlier steps scroll the chat to their lesson; later ones and "+5" open the plan. Under it, the progress line becomes one 3px segment per concept: ink for done, `accent` for now, `track` for skipped and to come.
 - **Skip concept waits six seconds with Undo** (owner, 2026-12-13): a dark toast above the composer, "Skipping “Logistic regression”" with **Undo** and a thin line that runs out. The composer hides meanwhile; when the line runs out the concept is ticked as skipped. Delete goal already asks first and moves the goal to the Trash.
 - **Plan tree** (owner, 2026-12-13): the plan drawn as a graph tree, top to bottom (screen 3). The goal sits at the top; each concept sits one row below the lowest concept it builds on (`(builds on: …)` in `plan.md`), placed near the middle of those, with a soft curve from each, so a concept like Model evaluation hangs below Linear regression, Logistic regression and k-means clustering together. Each concept is a small glass card with its teaching number, its name (up to two lines) and one line of why; done shows a filled check, now an `accent` ring and NOW, known and skipped a dashed card. Branches already walked are darker. A plan made before "builds on" is one chain in its order. The **Plan** button opens the same tree in a glass sheet in the middle of the window (Escape or a click outside closes it). The tree never grows wider than its room: a row holds as many cards as fit at about 150px or more, and a level with more wraps onto the next row, so a big plan grows taller instead.
 - **Menu:** a white card with a hairline border and a 10px radius, at the pointer. Items are 14px with a 15px icon; a destructive item is in `error`.
@@ -102,7 +102,7 @@ A centred box (`box` fill, 16px radius), max 480px:
 2. The question in Newsreader at 21px.
 3. Options A–D as cards, each with a round letter badge. The chosen card gets an ink border and a filled ink badge.
 4. **I don't know** as a dashed fifth card with a help icon.
-5. A "How sure are you?" slider with four labelled stops: Guessing, Unsure, Fairly sure, Certain. The current level shows only as the darker label under the slider, with no repeat above it.
+5. "How sure are you?" with four buttons in a row: Guessing, Unsure, Fairly sure, Certain (owner, 2026-12-14). One is chosen at a time, filled in ink; Unsure is chosen to begin with. Arrow keys move the choice. The page's own progress bar is hidden while these questions are asked, so the card's bar is the only one.
 6. A reasoning box with the placeholder "Why did you pick B? One sentence is enough." and **Next** inside it. Reasoning is required, except when "I don't know" is chosen.
 
 Answered questions stay in the conversation above the open one, so the learner can scroll back: a compact box with "QUESTION 3 OF 10", Right or Not quite, the question, the learner's choice and the right answer, and their confidence and reasoning.

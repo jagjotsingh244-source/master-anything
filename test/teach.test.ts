@@ -133,10 +133,11 @@ test('AC-4: the story loops until the reasoning is right, the lesson opens by it
   assert.equal(waiting(g), false);
 
   // Technical answer, wrong: fixed and asked again; the technical chat is kept apart.
-  addMessage(g.root, g.slug, 'learner', 'It prints zero', 1);
+  addMessage(g.root, g.slug, 'learner', 'It prints zero', 1, undefined, undefined, 'Certain');
   fake.replies({ reply: 'Close, but…\n\nWhat would you change…?\n\nAnswer: wrong' });
   await teach(g);
-  assert.match(fake.calls().at(-1)!.input, /Technical chat on this concept so far:\nTutor: That is a base case…[\s\S]*Learner: It prints zero\n\nYou are a patient tutor/);
+  assert.match(fake.calls().at(-1)!.input, /Technical chat on this concept so far:\nTutor: That is a base case…[\s\S]*Learner \(certain\): It prints zero\n\nYou are a patient tutor/,
+    'how sure the learner said they were goes with their answer');
   assert.equal(readPlan(g)!.concepts[1].done, false);
 
   // Technical answer, right: done, ticked, and the next story opens straight away.

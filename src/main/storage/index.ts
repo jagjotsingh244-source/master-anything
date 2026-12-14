@@ -12,7 +12,7 @@
 //   <root>/<slug>/teaching.md       the learner's teaching preferences (src/main/teach)
 //   <root>/<slug>/images/           web images the tutor showed, saved once (src/main/teach)
 //   <root>/<slug>/final/            final challenge attempts and goal reports (src/main/final)
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Choice, Cli } from '../cli/index.ts';
@@ -24,10 +24,30 @@ export const label = (g: Goal) => g.name || g.title;
 // concept: the plan index a teach message belongs to, so each call gets only that concept's chat (FR-14).
 // answer: how a teach reply marked the learner's answer (right, wrong, skip, none).
 // In the final phase, concept is the challenge question's index and attempt the challenge number.
-export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number }
+// sure: how sure the learner said they were of a lesson answer (Guessing, Unsure, Fairly sure, Certain), when they said.
+export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number; sure?: string }
 
 // MA_ROOT: another data folder, for development and the README screenshots.
-export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Master Anything');
+export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Orbit');
+// The folder the app used while it was called Master Anything (up to v0.8).
+export const oldRoot = join(homedir(), 'Documents', 'Master Anything');
+
+// Orbit was called Master Anything: move its goals, Second Brain and settings into the new
+// folder, once. Nothing is overwritten: an entry already in the new folder stays, and so does the
+// old one, so the old folder goes only once it is empty. app.json is merged, the new one's
+// settings first (the install writes the CLI there before the app first opens).
+export function carryOver(root: string, old: string): void {
+  if (!existsSync(old) || old === root) return;
+  mkdirSync(root, { recursive: true });
+  for (const name of readdirSync(old)) {
+    const from = join(old, name), to = join(root, name);
+    if (name === 'app.json' && existsSync(to)) {
+      writeJson(to, { ...readJson(from), ...readJson(to) });
+      renameSync(from, join(root, '.app-from-master-anything.json')); // kept, not deleted
+    } else if (!existsSync(to)) renameSync(from, to);
+  }
+  if (!readdirSync(old).length) rmdirSync(old);
+}
 const colors = ['#A4502E', '#5E7D6A', '#6A6A8E', '#8A6A3E', '#7A5C7A']; // docs/DESIGN.md goal dots
 
 // Temp file + rename, so a crash mid-write never leaves half a JSON file.
@@ -86,10 +106,10 @@ export function openGoal(root: string, slug: string): { goal: Goal; chat: Messag
 }
 
 // ponytail: appendFileSync survives an app crash, not a power cut; add fsync if that ever matters.
-export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number): Message {
+export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number, sure?: string): Message {
   const { phase } = readJson(join(root, slug, 'goal.json')) as Goal;
   const message: Message = { role, text, phase, at: new Date().toISOString(),
-    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }) };
+    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }), ...(sure === undefined ? {} : { sure }) };
   appendFileSync(join(root, slug, 'chat.jsonl'), JSON.stringify(message) + '\n');
   setLastGoal(root, slug);
   return message;

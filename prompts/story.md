@@ -40,6 +40,7 @@ lesson (teach.md) begin.
 | Teaching preferences from `teaching.md` | yes | yes |
 | Passages from the learner's files that best match this concept | yes | yes |
 | This concept's story chat so far | no | yes |
+| How sure the learner was of each answer, when they said | no | yes |
 | If the answer is wrong: `twist` or `new story` | no | yes |
 
 ## Open
@@ -76,6 +77,13 @@ concept. Their goal, their plan, the concept, their quiz answer, their
 teaching preferences, any passages from their files, the story chat so far
 and what to do if the answer is wrong are below. Reply to their latest
 message.
+
+**How sure they were.** A learner answer can carry how sure they said they
+were: guessing, unsure, fairly sure or certain. Mark the answer right or
+wrong exactly as you would without it. Use it only in how you reply: when a
+right answer was a guess or unsure, add one line on why it is right, so they
+know it was not luck. When a wrong answer was certain, name the wrong step
+plainly, because a confident mistake is the one most worth fixing.
 
 **Judge the reasoning, not only the answer.** A right answer with a wrong or
 missing reason (a lucky guess) counts as wrong: say the answer was right,

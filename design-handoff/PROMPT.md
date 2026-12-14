@@ -4,7 +4,7 @@ Paste the text below into the design tool, and attach `DESIGN.md` from this fold
 
 ---
 
-Redesign the complete UI of a desktop learning app called **Master Anything**. The attached DESIGN.md describes every screen, its real copy and its required functions. Keep all of those functions and states. Everything visual is yours to decide: colour, type, layout, texture, illustration and motion.
+Redesign the complete UI of a desktop learning app called **Orbit**. The attached DESIGN.md describes every screen, its real copy and its required functions. Keep all of those functions and states. Everything visual is yours to decide: colour, type, layout, texture, illustration and motion.
 
 **What it is:** a calm, serious tutor. You set a goal ("Understand how LLMs work"). It probes what you know, plans a path, teaches one concept at a time (an everyday story first, then the real lesson with diagrams and formulas), and ends with a challenge. A "Second Brain" view maps everything you've learned across goals. People read and write in it for an hour at a time.
 

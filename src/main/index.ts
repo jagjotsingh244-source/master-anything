@@ -7,13 +7,13 @@ import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 import { type Cli, choose, clis, efforts, models, okModel, version } from './cli/index.ts';
-import { addMessage, appChoice, appCli, appCliPath, createGoal, saveSettings, lastGoal, listGoals, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
+import { addMessage, appChoice, appCli, appCliPath, carryOver, createGoal, saveSettings, lastGoal, listGoals, oldRoot, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, evidence, readPlan } from './plan/index.ts';
-import { forget, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
+import { forget, ideaCount, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
-import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
+import { attempts, final, now, reached, retake, waiting as finalWaiting } from './final/index.ts';
 
 // prompts/ ships inside the packaged app beside out/ (scripts/release.mjs).
 const prompts = join(__dirname, '../../prompts');
@@ -54,7 +54,7 @@ function state(current = lastGoal(root)) {
   const probe = current ? readProbe({ root, slug: current }) : undefined;
   const plan = current ? readPlan({ root, slug: current }) : undefined;
   return {
-    goals: listGoals(root), current, cli: appCli(root), ...appChoice(root), busy: current ? busy.has(current) : false,
+    goals: listGoals(root).map(({ slug, goal }) => ({ slug, goal, ...summary(slug) })), ideas: ideaCount(root), current, cli: appCli(root), ...appChoice(root), busy: current ? busy.has(current) : false,
     ...(current ? openGoal(root, current) : {}),
     probe: probe && { total: probe.questions.length, answers: probe.answers,
       questions: probe.questions.map((q, i) => (i < probe.answers.length ? q : { ...q, answer: undefined })) },
@@ -63,6 +63,11 @@ function state(current = lastGoal(root)) {
     final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
     files: current ? filesNow({ root, slug: current }) : undefined,
   };
+}
+// The sidebar's orbit: concepts learned of the plan's, and whether a report reached the goal.
+function summary(slug: string) {
+  const concepts = readPlan({ root, slug })?.concepts ?? [];
+  return { done: concepts.filter((k) => k.done).length, total: concepts.length, reached: reached({ root, slug }) };
 }
 const conceptNow = (slug: string) => current(readPlan({ root, slug }));
 
@@ -81,14 +86,16 @@ ipcMain.handle('create', (_e, title: string, files: string[] = []) => {
 ipcMain.handle('open', (_e, slug: string) => { setLastGoal(root, slug); return state(slug); });
 // A learner message in teaching belongs to the concept being taught (FR-14),
 // and in the final challenge to the question being answered.
-ipcMain.handle('send', (_e, slug: string, text: string) => {
+const sures = ['Guessing', 'Unsure', 'Fairly sure', 'Certain'];
+ipcMain.handle('send', (_e, slug: string, text: string, sure?: string) => {
   const g = { root, slug };
   if (openGoal(root, slug).goal.phase === 'final') {
     const q = now(g).question;
     return addMessage(root, slug, 'learner', String(text), q >= 0 ? q : undefined, undefined, attempts(g));
   }
   const i = openGoal(root, slug).goal.phase === 'teach' ? conceptNow(slug) : -1;
-  return addMessage(root, slug, 'learner', String(text), i >= 0 ? i : undefined);
+  return addMessage(root, slug, 'learner', String(text), i >= 0 ? i : undefined, undefined, undefined,
+    i >= 0 && sures.includes(sure!) ? sure : undefined); // how sure, on a lesson answer only
 });
 ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return state(slug); });
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
@@ -167,6 +174,9 @@ function explorable(text: string): string | undefined {
   return html;
 }
 
+// Goals saved while the app was called Master Anything come along to the Orbit folder.
+if (!process.env.MA_ROOT) try { carryOver(root, oldRoot); } catch (e) { console.error('Could not move the Master Anything folder:', e); }
+
 app.whenReady().then(async () => {
   await session.defaultSession.setProxy({ proxyRules: 'http://127.0.0.1:9', proxyBypassRules: dev ? '' : '<-loopback>' });
   // The packaged app takes its icon from build/icon.icns; in development, set the dock's.
@@ -188,7 +198,7 @@ app.whenReady().then(async () => {
     return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': explorePolicy } });
   });
   const win = new BrowserWindow({
-    width: 1100, height: 720, minWidth: 720, minHeight: 480, title: 'Master Anything',
+    width: 1100, height: 720, minWidth: 720, minHeight: 480, title: 'Orbit',
     titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 },
     backgroundColor: '#FFFEFB', // no white flash on open
     webPreferences: { preload: join(__dirname, '../preload/index.js') },

@@ -24,7 +24,7 @@ import logoUrl from './logo.svg';
 
 type Shown = Omit<Question, 'answer'> & { answer?: Question['answer'] };
 interface State {
-  goals: { slug: string; goal: Goal }[]; current?: string; cli: string; model?: string; effort?: string; goal?: Goal; chat?: Message[];
+  goals: { slug: string; goal: Goal; done: number; total: number; reached: boolean }[]; ideas: number; current?: string; cli: string; model?: string; effort?: string; goal?: Goal; chat?: Message[];
   probe?: { total: number; answers: Answer[]; questions: Shown[] }; plan?: Plan;
   teach?: { concept: number; waiting: boolean }; // concept: plan index being taught, -1 when none
   final?: { question: number; total: number; attempt: number; reported: boolean; waiting: boolean }; // question -1: none open
@@ -34,7 +34,7 @@ declare global {
   interface Window { api: {
     state(): Promise<State>; pick(): Promise<string[]>; pathOf(f: File): string;
     create(title: string, files: string[]): Promise<State>; open(slug: string): Promise<State>;
-    send(slug: string, text: string): Promise<Message>; advance(slug: string): Promise<State>;
+    send(slug: string, text: string, sure?: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
@@ -64,6 +64,19 @@ const clarified = (chat: Message[]) => {
 
 // The app's mark: a moon in a drop of liquid glass, on a black tile (DECISION-moon-logo,
 // build/icon.svg; made by docs/brand/moon.mjs).
+// A goal in the sidebar: its colour at the centre, the plan learned so far as an orbit around it.
+function Orb({ color, part, now, reached }: { color: string; part: number; now?: boolean; reached?: boolean }) {
+  const r = 7.5, c = 2 * Math.PI * r;
+  return (<svg className={'orb' + (now ? ' now' : '') + (reached ? ' reached' : '')} width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+    <circle className="track" cx="9" cy="9" r={r} />
+    {part > 0 && <circle className="arc" cx="9" cy="9" r={r} strokeDasharray={`${c * Math.min(1, part)} ${c}`} transform="rotate(-90 9 9)" />}
+    <circle cx="9" cy="9" r="3" fill={color} />
+  </svg>);
+}
+// Where a goal is, in a few characters: the concept being taught, or the phase.
+const where = (g: State['goals'][number]) => g.goal.phase === 'teach' && g.total ? `${Math.min(g.done + 1, g.total)}/${g.total}`
+  : g.goal.phase === 'final' ? 'Final' : g.goal.phase === 'plan' ? 'Plan' : '';
+
 function Mark({ size = 26 }: { size?: number }) {
   return <img className="mark-logo" src={logoUrl} width={size} height={size} alt="" aria-hidden="true" />;
 }
@@ -83,6 +96,7 @@ function App() {
   const [live, setLive] = useState<{ slug: string; text: string }>(); // the reply being written (NFR-7)
   // Skip concept waits a few seconds with Undo before it ticks the concept (owner, 2026-12-13).
   const [skipping, setSkipping] = useState<{ slug: string; name: string }>();
+  const [sure, setSure] = useState(-1); // How sure? on a lesson answer: -1 until the learner picks one
   const end = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const planCard = useRef<HTMLElement>(null);
@@ -137,19 +151,31 @@ function App() {
     const box = end.current?.parentElement;
     if (box && liveText && box.scrollHeight - box.scrollTop - box.clientHeight < 160) end.current!.scrollIntoView();
   }, [liveText]);
+  // ⌘N (Ctrl N elsewhere) opens the new goal screen, as the sidebar button says.
+  const newGoal = useRef<() => void>(undefined);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((mac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); newGoal.current?.(); }
+    };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, []);
   if (!s) return null;
 
   const fail = (e: unknown) => setError(message(e));
   const open = async (slug?: string) => {
     setError(undefined); setShown(undefined); setDraft(''); setView('goal');
-    setS(slug ? await window.api.open(slug) : { goals: s.goals, cli: s.cli, model: s.model, effort: s.effort });
+    setS(slug ? await window.api.open(slug) : { goals: s.goals, ideas: s.ideas, cli: s.cli, model: s.model, effort: s.effort });
   };
+  newGoal.current = () => { setSettingsOpen(false); open(); };
   const submit = async (text = draft.trim()) => {
     if (!text) return;
     try {
       if (!s.current) { setS(await window.api.create(text, files)); setFiles([]); setDraft(''); return; }
       setDraft('');
-      const m = await window.api.send(s.current, text);
+      const said = teaching && text !== "I don't know" && sure >= 0 ? confidences[sure] : undefined;
+      const m = await window.api.send(s.current, text, said);
+      setSure(-1);
       setS(teaching || finale ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // the reply is now due
     } catch (e) { fail(e); }
   };
@@ -163,7 +189,7 @@ function App() {
     setMenu({ slug, x: e.clientX || r.left + 24, y: e.clientY || r.bottom });
   };
   // After a rename or delete, stay where the learner is: the same goal, or the new goal screen.
-  const stay = (n: State) => setS(n.current === s.current ? n : { goals: n.goals, cli: n.cli, model: n.model, effort: n.effort });
+  const stay = (n: State) => setS(n.current === s.current ? n : { goals: n.goals, ideas: n.ideas, cli: n.cli, model: n.model, effort: n.effort });
   const saveName = async () => {
     const r = renaming!;
     setRenaming(undefined);
@@ -198,7 +224,7 @@ function App() {
 
   // One saved message. Every tutor message sits in a box (owner, DECISION-0240f5b5).
   const say = (m: Message, i: number) => {
-    if (m.role === 'learner') return <p key={i} className="learner">{m.text}</p>;
+    if (m.role === 'learner') return <p key={i} className="learner">{m.text}{m.sure && <small className="said-sure">{m.sure}</small>}</p>;
     if (m.phase === 'plan' && plan) return <PlanCard key={i} plan={plan} goal={s.goal!.title} now={teaching ? concept : -1} anchor={planCard} />;
     const turn = composer && !working && i === lastTutor;
     if (m.phase === 'final') {
@@ -217,31 +243,38 @@ function App() {
     <div className={'app' + (view === 'knowledge' ? ' turned' : '')}>
       <Field inverted={view === 'knowledge'} />
       <aside className="sidebar">
-        <div className="logo"><Mark /><span>Master <i>Anything</i></span></div>
-        <button className={'item new' + (!s.current && view === 'goal' ? ' selected' : '')} onClick={() => open()}>
-          <IconPlus size={16} stroke={1.75} />New goal
+        <div className="logo"><Mark /><div><span>Orbit</span><small>Your learning agent</small></div></div>
+        <button className={'new-goal' + (!s.current && view === 'goal' ? ' selected' : '')} onClick={() => open()}>
+          <IconPlus size={16} stroke={1.75} />New goal<kbd>{mac ? '⌘N' : 'Ctrl N'}</kbd>
         </button>
-        <button className={'item new' + (view === 'knowledge' ? ' selected' : '')} onClick={() => setView('knowledge')}>
-          <IconBrain size={16} stroke={1.75} />Second Brain
+        <button className={'item' + (view === 'knowledge' ? ' selected' : '')} onClick={() => setView('knowledge')}>
+          <span className="ico"><IconBrain size={16} stroke={1.75} /></span><span className="name">Second Brain</span>
+          {s.ideas > 0 && <span className="meta">{s.ideas}</span>}
         </button>
-        {s.goals.length > 0 && <div className="label">Goals</div>}
-        {s.goals.map(({ slug, goal }) => renaming?.slug === slug ? (
-          <input key={slug} className="item rename" autoFocus value={renaming.text} aria-label="Goal name" maxLength={120}
-            onFocus={(e) => e.target.select()} onChange={(e) => setRenaming({ slug, text: e.target.value })}
-            onBlur={(e) => (e.currentTarget.dataset.cancel ? setRenaming(undefined) : saveName())}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') e.currentTarget.dataset.cancel = 'yes';
-              if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
-            }} />
-        ) : (
-          <button key={slug} className={'item' + (view === 'goal' && slug === s.current ? ' selected' : '') + (menu?.slug === slug ? ' menu-open' : '')}
-            title={goal.name ? goal.title : undefined} onClick={() => open(slug)}
-            onContextMenu={(e) => showMenu(e, slug)} onDoubleClick={(e) => showMenu(e, slug)}>
-            <span className="dot" style={{ background: goal.color }} /><span className="name">{goal.name || goal.title}</span>
-          </button>
-        ))}
-        <button className={'item new settings-item' + (settingsOpen ? ' selected' : '')} onClick={() => setSettingsOpen(true)}>
-          <IconSettings size={16} stroke={1.75} />Settings
+        {([['Learning', s.goals.filter((g) => !g.reached)], ['Goal reached', s.goals.filter((g) => g.reached)]] as const).map(([title, goals]) =>
+          goals.length > 0 && <div key={title} className="group">
+            <div className="label"><span>{title}</span><span className="meta">{goals.length}</span></div>
+            {goals.map((g) => { const { slug, goal } = g; const now = view === 'goal' && slug === s.current; return renaming?.slug === slug ? (
+              <input key={slug} className="item rename" autoFocus value={renaming.text} aria-label="Goal name" maxLength={120}
+                onFocus={(e) => e.target.select()} onChange={(e) => setRenaming({ slug, text: e.target.value })}
+                onBlur={(e) => (e.currentTarget.dataset.cancel ? setRenaming(undefined) : saveName())}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') e.currentTarget.dataset.cancel = 'yes';
+                  if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+                }} />
+            ) : (
+              <button key={slug} className={'item' + (now ? ' selected' : '') + (g.reached ? ' reached' : '') + (menu?.slug === slug ? ' menu-open' : '')}
+                title={goal.name ? goal.title : undefined} onClick={() => open(slug)}
+                onContextMenu={(e) => showMenu(e, slug)} onDoubleClick={(e) => showMenu(e, slug)}>
+                <span className="ico"><Orb color={goal.color} part={g.reached ? 1 : g.total ? g.done / g.total : 0} now={now} reached={g.reached} /></span>
+                <span className="name">{goal.name || goal.title}</span>
+                {!g.reached && where(g) && <span className="meta">{where(g)}</span>}
+              </button>
+            ); })}
+          </div>)}
+        <button className={'foot' + (settingsOpen ? ' selected' : '')} onClick={() => setSettingsOpen(true)} aria-label="Settings">
+          <span className="live" /><span className="cli">{providers.find(([id]) => id === s.cli)?.[1] ?? 'AI'}{s.model && <em> · {short(s.model)}</em>}</span>
+          <span className="gear"><IconSettings size={16} stroke={1.75} /></span>
         </button>
       </aside>
       {settingsOpen && <SettingsPanel s={s} onClose={() => setSettingsOpen(false)} onSaved={(n) => { setS(n); setSettingsOpen(false); }} />}
@@ -291,7 +324,7 @@ function App() {
           </header>
           {teaching && plan && concept >= 0 ? <div className="progress segs" aria-hidden="true">{plan.concepts.map((k, i) =>
             <b key={i} className={k.done ? (k.skipped ? 'skipped' : 'done') : i === concept ? 'now' : ''} />)}</div>
-            : <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>}
+            : s.goal!.phase !== 'probe' && <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>}
           {skipHere && <div className="toast" role="status" key={skipping!.name}>
             <span>Skipping “{skipping!.name}”</span>
             <button className="secondary" autoFocus onClick={() => setSkipping(undefined)}>Undo</button>
@@ -323,6 +356,7 @@ function App() {
             <div ref={end} />
           </div>
           {composer && !working && (
+            <>{teaching && <Sure value={sure} onChange={(i) => setSure(i === sure ? -1 : i)} small />}
             <form className="composer" onSubmit={(e) => { e.preventDefault(); submit(); }}>
               <textarea value={draft} rows={1} autoFocus placeholder="Write your answer"
                 onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} />
@@ -330,7 +364,7 @@ function App() {
                 <IconHelpCircle size={16} stroke={1.75} />I don't know
               </button>
               <button className="send" aria-label="Send" disabled={!draft.trim()}><IconArrowUp size={18} stroke={2} /></button>
-            </form>
+            </form></>
           )}
           {plan && planOpen && <PlanPanel plan={plan} goal={s.goal!.title} now={teaching ? concept : -1} onClose={() => setPlanOpen(false)}
             onStart={s.goal!.phase === 'plan' ? startLearning : undefined} />}
@@ -350,7 +384,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
   const q = probe.questions[index];
   const result = probe.answers[index];
   const [choice, setChoice] = useState<string | undefined>(result?.choice);
-  const [confidence, setConfidence] = useState(1); // ponytail: starts at "Unsure" so an untouched slider never skips a concept
+  const [confidence, setConfidence] = useState(1); // ponytail: starts at "Unsure" so an untouched choice never skips a concept
   const [reasoning, setReasoning] = useState('');
   const ready = !!choice && (choice === 'idk' || !!reasoning.trim());
   const next = () => ready && onAnswer({ choice: choice!, confidence: confidences[confidence], reasoning });
@@ -389,10 +423,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
         <p className={'verdict ' + (result.right ? 'ok' : 'no')}>{result.right ? 'Right.' : `Not quite. The answer is ${q.answer}.`}</p>
         {onContinue && <div className="row"><button className="primary" autoFocus onClick={onContinue}>Continue</button></div>}
       </>) : (<>
-        <label className="sure">How sure are you?
-          <input type="range" min={0} max={3} step={1} value={confidence} onChange={(e) => setConfidence(+e.target.value)} />
-          <span className="stops">{confidences.map((c, i) => <span key={c} className={i === confidence ? 'on' : ''}>{c}</span>)}</span>
-        </label>
+        <Sure value={confidence} onChange={setConfidence} />
         <div className="reason">
           <textarea rows={2} value={reasoning} onChange={(e) => setReasoning(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); next(); } }}
@@ -402,6 +433,29 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
       </>)}
     </section>
   );
+}
+
+const mac = /Mac/.test(navigator.platform);
+// "claude-opus-4-1" or "opus" reads as Opus in the sidebar footer.
+const short = (model: string) => { const w = model.match(/opus|sonnet|haiku|fable|gpt[-\w.]*|gemini[-\w.]*/i)?.[0] ?? model;
+  return w[0].toUpperCase() + w.slice(1); };
+// How sure are you? Four buttons, one chosen (a radio group: arrow keys move the choice).
+// small: the optional row over a lesson's composer, where none is chosen until the learner picks one.
+function Sure({ value, onChange, small }: { value: number; onChange(i: number): void; small?: boolean }) {
+  const keys = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const i = Math.max(0, Math.min(confidences.length - 1, Math.max(value, 0) + (value < 0 ? 0 : d)));
+    onChange(i);
+    (e.currentTarget.children[i] as HTMLElement)?.focus();
+  };
+  const id = small ? 'csure-label' : 'sure-label';
+  return (<div className={small ? 'csure' : 'sure'}><span id={id}>{small ? 'How sure?' : 'How sure are you?'}</span>
+    <div className="conf" role="radiogroup" aria-labelledby={id} onKeyDown={keys}>
+      {confidences.map((c, i) => <button key={c} type="button" role="radio" aria-checked={i === value} tabIndex={i === Math.max(value, 0) ? 0 : -1}
+        className={i === value ? 'on' : ''} onClick={() => onChange(i)}>{c}</button>)}
+    </div></div>);
 }
 
 // Settings (DECISION-4ec04257): which CLI runs every call, its model and thinking level.
@@ -589,9 +643,10 @@ function Rail({ plan, name, now, onPlan }: { plan: Plan; name: string; now: numb
   };
   return (<nav className="rail" aria-label={`${name}: concept ${now + 1} of ${ks.length}`}>
     <span className="goal">{name}</span>
-    {steps.map((i) => <button key={i} className={'st ' + (i === now ? 'now' : i < now ? 'done' : 'next')} title={ks[i].why}
+    {steps.map((i) => <button key={i} className={'st ' + (i === now ? 'now' : i < now ? 'done' : 'next')}
+      title={i === now ? ks[i].why : ks[i].name} aria-label={i === now ? undefined : ks[i].name}
       aria-current={i === now ? 'step' : undefined} onClick={() => go(i)}>
-      {i < now ? <IconCheck size={14} stroke={2} /> : <i />}<span>{ks[i].name}</span></button>)}
+      {i < now ? <IconCheck size={14} stroke={2} /> : <i />}{i === now && <span>{ks[i].name}</span>}</button>)}
     {more > 0 && <button className="st more" onClick={onPlan} aria-label={`${more} more in your plan`}>+{more}</button>}
   </nav>);
 }

@@ -1,4 +1,4 @@
-# Product specification — Master Anything
+# Product specification — Orbit
 
 > Status: draft. A coding agent must not implement product code until this specification is approved through Genesis.
 
@@ -6,7 +6,7 @@
 
 ## Problem
 
-People who want to learn a topic, concept or goal, from scratch or from their own material, get generic courses or chatbot answers. Those don't start from what the learner already knows. They don't order concepts from the big picture down, and they check memory instead of understanding. Master Anything is a lightweight learning harness. It measures where a learner's understanding ends, builds an ordered plan to their goal, and teaches each concept through reasoning until the learner actually understands it. It runs on the learner's existing coding-agent subscription (Claude Code, Codex or Antigravity), so it needs no separate model account.
+People who want to learn a topic, concept or goal, from scratch or from their own material, get generic courses or chatbot answers. Those don't start from what the learner already knows. They don't order concepts from the big picture down, and they check memory instead of understanding. Orbit is a lightweight learning harness. It measures where a learner's understanding ends, builds an ordered plan to their goal, and teaches each concept through reasoning until the learner actually understands it. It runs on the learner's existing coding-agent subscription (Claude Code, Codex or Antigravity), so it needs no separate model account.
 
 ## Users
 
@@ -16,13 +16,13 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 ## Functional requirements
 
 ### Install and connect
-- FR-1: A learner can paste one install link into Claude Code, Codex or Antigravity, and that agent installs the Master Anything desktop app on the learner's machine.
+- FR-1: A learner can paste one install link into Claude Code, Codex or Antigravity, and that agent installs the Orbit desktop app on the learner's machine.
 - FR-2: During install, the agent connects the desktop app to the CLI it is running in, so model calls run through that CLI and the learner's existing subscription. The app needs no API key.
 
 ### Probe
 - FR-3: The first probe question captures the learner's goal (topic, concept, goal or supplied resources).
 - FR-4: A learner can supply their own resources as input to the probe, the plan and teaching. Text files (Markdown, notes, transcripts, code) and PDFs count. The app extracts their text once, in the background, and gives each call the passages it needs, the same way for every CLI.
-- FR-5: Every later probe question is multiple choice with four options and an "I don't know" option, plus a confidence slider and a reasoning box. Reasoning is optional when "I don't know" is selected. Answered questions stay in the conversation with the learner's choice and the right answer.
+- FR-5: Every later probe question is multiple choice with four options and an "I don't know" option, plus a confidence choice (four buttons: Guessing, Unsure, Fairly sure, Certain; a slider before 2026-12-14) and a reasoning box. Reasoning is optional when "I don't know" is selected. Answered questions stay in the conversation with the learner's choice and the right answer.
 - FR-6: Probe questions measure the learner's current knowledge of the concepts the goal or the supplied resources require.
 
 ### Plan
@@ -58,7 +58,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 
 ## Non-functional requirements
 
-- NFR-1: (privacy) Learner data and files never leave the machine except in model calls made through the learner's own CLI. There is no Master Anything server, account or telemetry. Teaching calls may also send topic-only search terms and page requests through the CLI's own web tools; these never include the learner's words, name or preferences.
+- NFR-1: (privacy) Learner data and files never leave the machine except in model calls made through the learner's own CLI. There is no Orbit server, account or telemetry. Teaching calls may also send topic-only search terms and page requests through the CLI's own web tools; these never include the learner's words, name or preferences.
 - NFR-2: (durability) The app saves state locally after every message the learner sends, in every phase. Closing it at any point loses at most the message still being typed, and reopening resumes from there.
 - NFR-3: (install trust) Before running, the install instructions behind the link are plain, human-readable text that the agent shows the learner, and it asks for the learner's consent before installing anything.
 - NFR-4: (readability) Every phase prompt is human-readable Markdown, agreed with the owner before it is written, and published in the repo.
@@ -87,7 +87,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 ## Acceptance criteria
 
 - AC-1: On clean macOS and Windows machines, for each of Claude Code, Codex and Antigravity (signed in), pasting the install link leads to the desktop app installed and connected after the learner gives consent, with no manual steps beyond consent.
-- AC-2: A learner who states a goal completes the probe. Every non-goal question shows four options, "I don't know", a confidence slider and a reasoning box, and the form submits with an empty reasoning box only when "I don't know" is selected.
+- AC-2: A learner who states a goal completes the probe. Every non-goal question shows four options, "I don't know", a confidence choice and a reasoning box, and the form submits with an empty reasoning box only when "I don't know" is selected.
 - AC-3: After the probe, a plan file exists listing the goal's concepts, each after the concepts it needs, and the app shows done/remaining status.
 - AC-4: For a concept, the app shows a story and a free-text question. A deliberately wrong answer produces a correction and another attempt, and choosing skip moves on.
 - AC-5: Every model call's context for a concept contains only that concept's chat, a plan-progress summary and passages from the learner's files for that concept (checked from a logged request).

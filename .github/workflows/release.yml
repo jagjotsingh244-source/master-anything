@@ -42,8 +42,8 @@ jobs:
         run: npm test
       - name: Commit, tag and publish
         run: |
-          mac=$(shasum -a 256 "dist/Master-Anything-$V-mac.zip" | cut -d' ' -f1)
-          win=$(shasum -a 256 "dist/Master-Anything-$V-win.zip" | cut -d' ' -f1)
+          mac=$(shasum -a 256 "dist/Orbit-$V-mac.zip" | cut -d' ' -f1)
+          win=$(shasum -a 256 "dist/Orbit-$V-win.zip" | cut -d' ' -f1)
           sed -e "s/{{mac}}/$mac/g" -e "s/{{win}}/$win/g" "docs/releases/v$V.md" > notes.md
           git config user.name jagjotsingh244-source
           git config user.email 302407828+jagjotsingh244-source@users.noreply.github.com
@@ -51,5 +51,5 @@ jobs:
           git commit -m "Release v$V"
           git tag "v$V"
           git push origin HEAD:main "v$V"
-          gh release create "v$V" "dist/Master-Anything-$V-mac.zip" "dist/Master-Anything-$V-win.zip" \
-            --title "Master Anything $V" --notes-file notes.md --verify-tag
+          gh release create "v$V" "dist/Orbit-$V-mac.zip" "dist/Orbit-$V-win.zip" \
+            --title "Orbit $V" --notes-file notes.md --verify-tag
