@@ -440,6 +440,9 @@ function comingOf(root: string, s: Store): Coming[] {
     .map((k) => { const subject = s.subjects?.[k.name.toLowerCase()]; return { goal: slug, name: k.name, ...(subject ? { subject } : {}) }; }));
 }
 
+// How many ideas Second Brain holds, for the sidebar count; cheap, so every state() can ask.
+export const ideaCount = (root: string) => read(root).ideas.length;
+
 export function knowledge(root: string): Knowledge {
   const s = read(root);
   const sources = [...listGoals(root).map(({ slug, goal }) => ({ id: slug, name: label(goal), color: goal.color })),

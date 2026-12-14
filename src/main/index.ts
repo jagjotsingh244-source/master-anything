@@ -11,9 +11,9 @@ import { addMessage, appChoice, appCli, appCliPath, createGoal, saveSettings, la
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, evidence, readPlan } from './plan/index.ts';
-import { forget, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
+import { forget, ideaCount, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
 import { current, skip, start, teach, waiting } from './teach/index.ts';
-import { attempts, final, now, retake, waiting as finalWaiting } from './final/index.ts';
+import { attempts, final, now, reached, retake, waiting as finalWaiting } from './final/index.ts';
 
 // prompts/ ships inside the packaged app beside out/ (scripts/release.mjs).
 const prompts = join(__dirname, '../../prompts');
@@ -54,7 +54,7 @@ function state(current = lastGoal(root)) {
   const probe = current ? readProbe({ root, slug: current }) : undefined;
   const plan = current ? readPlan({ root, slug: current }) : undefined;
   return {
-    goals: listGoals(root), current, cli: appCli(root), ...appChoice(root), busy: current ? busy.has(current) : false,
+    goals: listGoals(root).map(({ slug, goal }) => ({ slug, goal, ...summary(slug) })), ideas: ideaCount(root), current, cli: appCli(root), ...appChoice(root), busy: current ? busy.has(current) : false,
     ...(current ? openGoal(root, current) : {}),
     probe: probe && { total: probe.questions.length, answers: probe.answers,
       questions: probe.questions.map((q, i) => (i < probe.answers.length ? q : { ...q, answer: undefined })) },
@@ -63,6 +63,11 @@ function state(current = lastGoal(root)) {
     final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
     files: current ? filesNow({ root, slug: current }) : undefined,
   };
+}
+// The sidebar's orbit: concepts learned of the plan's, and whether a report reached the goal.
+function summary(slug: string) {
+  const concepts = readPlan({ root, slug })?.concepts ?? [];
+  return { done: concepts.filter((k) => k.done).length, total: concepts.length, reached: reached({ root, slug }) };
 }
 const conceptNow = (slug: string) => current(readPlan({ root, slug }));
 

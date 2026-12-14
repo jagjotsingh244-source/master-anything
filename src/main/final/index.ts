@@ -7,7 +7,7 @@
 //   attempt-N.json  { questions, marks }  marks[i] is null until question i is answered
 //   report-N.md     the goal report with its verdict
 // Chat messages carry the attempt and, in `concept`, the question index.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ask } from '../cli/index.ts';
 import { addMessage, openGoal, readJson, writeJson, type Message } from '../storage/index.ts';
@@ -32,6 +32,9 @@ export const attempts = (g: G) => existsSync(dir(g))
 export const readAttempt = (g: G, n = attempts(g)): Attempt | undefined =>
   n > 0 ? readJson(attemptFile(g, n)) : undefined;
 export const reported = (g: G, n = attempts(g)) => n > 0 && existsSync(reportFile(g, n));
+// Has any report reached the goal? The sidebar lists such goals under Goal reached.
+export const reached = (g: G) => Array.from({ length: attempts(g) }, (_, i) => reportFile(g, i + 1))
+  .some((f) => existsSync(f) && /^## Goal reached$/m.test(readFileSync(f, 'utf8')));
 
 // Case studies, one for every three concepts, 2 or 3; approach questions, 1, or 2
 // past 8 concepts; then the goal question: 4 to 6 in all (final.md workflow).

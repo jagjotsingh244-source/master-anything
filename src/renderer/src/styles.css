@@ -28,18 +28,47 @@ button { cursor: pointer; }
 
 /* Sidebar */
 .sidebar { width: 232px; flex: none; background: var(--sidebar); border-right: .5px solid var(--side-line);
-  padding: 52px 14px 16px; display: flex; flex-direction: column; overflow-y: auto; font-size: 14.5px; }
-.logo { display: flex; align-items: center; gap: 8px; font: 27px/1 var(--display); margin: 0 0 26px 5px; white-space: nowrap; }
+  padding: 46px 10px 0; display: flex; flex-direction: column; overflow-y: auto; font-size: 13.5px; }
+.logo { display: flex; align-items: center; gap: 10px; margin: 0 0 20px 8px; white-space: nowrap; }
+.logo > div { display: flex; flex-direction: column; }
+.logo span { font: 27px/1 var(--display); }
+.logo small { font-size: 12px; color: var(--side-label); margin-top: 6px; }
 .mark-logo { flex: none; margin-top: -2px; display: block; }
 .logo i { color: var(--accent); }
-.item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 1px; border: 0; border-radius: 7px;
+/* One row height (36px, 2px apart) for every sidebar row; the 18px icon column holds a goal's orbit. */
+.item { display: flex; align-items: center; gap: 10px; height: 36px; flex: none; padding: 0 10px; margin-bottom: 2px; border: 0; border-radius: 8px;
   background: none; text-align: left; color: var(--side-text); }
-.item.new { color: var(--side-muted); }
 .item:hover { background: color-mix(in srgb, var(--selected) 60%, transparent); }
 .item.selected { background: var(--selected); color: var(--ink); }
+.item .ico { width: 18px; flex: none; display: grid; place-items: center; color: var(--side-label); }
+.item .name { flex: 1; min-width: 0; }
+.item.reached { color: var(--side-label); }
+.sidebar .meta { font: 11.5px/18px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--side-label); }
+.item.selected .meta { color: var(--side-text); }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-.label { font-size: 11.5px; letter-spacing: .08em; color: var(--side-label); margin: 16px 0 6px 9px; }
+.group { display: flex; flex-direction: column; }
+.sidebar .label { display: flex; justify-content: space-between; font-size: 12px; color: var(--side-label); margin: 24px 10px 8px; }
+.orb .track, .orb .arc { fill: none; stroke-width: 1.5; }
+.orb .track { stroke: var(--orb-track); }
+.orb .arc { stroke: var(--side-text); stroke-linecap: round; }
+.orb.now .arc { stroke: var(--orb-now); }
+.orb.reached .arc { stroke: var(--side-label); }
+.orb.reached circle:last-child { opacity: .55; }
+.new-goal { display: flex; align-items: center; gap: 8px; height: 36px; flex: none; padding: 0 12px; margin-bottom: 8px; border: 0; border-radius: 10px;
+  background: var(--new-bg); color: var(--new-ink); font-weight: 500; text-align: left; }
+.new-goal:hover { background: color-mix(in srgb, var(--new-bg) 88%, var(--new-ink)); }
+.new-goal.selected { box-shadow: 0 0 0 2px color-mix(in srgb, var(--new-bg) 30%, transparent); }
+.new-goal kbd { margin-left: auto; font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: color-mix(in srgb, var(--new-ink) 62%, var(--new-bg));
+  border: .5px solid color-mix(in srgb, var(--new-ink) 20%, transparent); border-radius: 5px; padding: 3px 5px; }
+/* The CLI in use, and Settings: the whole strip is the button. */
+.foot { margin: auto -10px 0; display: flex; align-items: center; gap: 10px; height: 48px; flex: none; padding: 0 12px 0 20px; border: 0;
+  border-top: .5px solid var(--hair); background: none; color: var(--side-text); font-size: 12.5px; text-align: left; }
+.foot .live { width: 6px; height: 6px; border-radius: 50%; background: #4cc38a; flex: none; }
+.foot .cli { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foot em { font-style: normal; color: var(--side-label); }
+.foot .gear { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--side-label); }
+.foot:hover .gear, .foot.selected .gear { background: var(--selected); color: var(--side-text); }
 
 /* Main pane */
 .page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -400,7 +429,6 @@ textarea::placeholder { color: var(--placeholder); }
 .sheet pre { margin: 0; padding: 14px 16px; overflow: auto; font: 12.5px/1.55 ui-monospace, Menlo, monospace; color: var(--ink-2); white-space: pre-wrap; }
 
 /* Settings (DECISION-4ec04257): a sheet like the plan panel */
-.settings-item { margin-top: auto; }
 .settings { z-index: 4; }
 .settings label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
 .settings select, .settings input { display: block; width: 100%; margin-top: 5px; padding: 8px 10px; font: inherit; font-size: 14.5px;
@@ -416,11 +444,15 @@ textarea::placeholder { color: var(--placeholder); }
 /* --turn (0 dark, 1 silver) is set by field.tsx as the Second Brain wave crosses the sidebar, so the text follows it. */
 .sidebar { --t: calc(var(--turn, 0) * 100%); background: none; border-right: 0;
   color: color-mix(in srgb, #141414 var(--t), #EDEDEA);
-  --side-text: color-mix(in srgb, #262624 var(--t), #D9D9D5); --side-muted: color-mix(in srgb, #4B4B47 var(--t), #A2A29D);
-  --side-label: color-mix(in srgb, #77776F var(--t), #6F6F6A);
-  --selected: color-mix(in srgb, rgb(255 255 255 / .4) var(--t), rgb(255 255 255 / .09)); }
-.sidebar .item.selected { color: color-mix(in srgb, #0E0E0E var(--t), #FAFAF8); box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1); backdrop-filter: blur(10px); }
-.sidebar .item:hover { background: rgb(255 255 255 / .05); }
+  --side-text: color-mix(in srgb, #262624 var(--t), #a1a1a6); --side-muted: color-mix(in srgb, #4B4B47 var(--t), #a1a1a6);
+  --side-label: color-mix(in srgb, #5f5f5a var(--t), #85858b);
+  --selected: color-mix(in srgb, rgb(255 255 255 / .4) var(--t), #232325);
+  --new-bg: color-mix(in srgb, #161616 var(--t), #ededed); --new-ink: color-mix(in srgb, #EDEDEA var(--t), #141415);
+  --orb-track: color-mix(in srgb, rgb(20 20 20 / .16) var(--t), rgb(237 237 237 / .14));
+  --orb-now: color-mix(in srgb, #A4502E var(--t), #E39B7A);
+  --hair: color-mix(in srgb, rgb(20 20 20 / .12) var(--t), rgb(237 237 237 / .08)); }
+.sidebar .item.selected { color: color-mix(in srgb, #0E0E0E var(--t), #ededed); box-shadow: inset 0 0 0 .5px rgb(237 237 237 / .08), inset 0 .5px 0 rgb(237 237 237 / .1); backdrop-filter: blur(10px); }
+.sidebar .item:hover { background: color-mix(in srgb, rgb(255 255 255 / .25) var(--t), #19191b); }
 .sidebar .item.rename { background: rgb(255 255 255 / .08); color: #FAFAF8; border-color: rgb(255 255 255 / .2); }
 .top { padding-left: 84px; }
 
@@ -434,8 +466,7 @@ textarea::placeholder { color: var(--placeholder); }
 
 /* Second Brain turns the window over (field.tsx): the sidebar becomes silver, the map black, no birds. */
 .turned .sidebar .item.selected { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .7), 0 8px 20px -12px rgb(0 0 0 / .3); }
-.turned .sidebar .item:hover { background: rgb(255 255 255 / .25); }
-.sidebar .item { transition: background .3s ease; }
+.sidebar .item, .new-goal, .foot .gear { transition: background-color .2s ease, color .2s ease; }
 /* the map arrives once the black has reached it */
 @keyframes brain-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
 .brain { animation: brain-in .5s cubic-bezier(.2,.7,.2,1) .6s both; }

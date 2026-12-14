@@ -3,12 +3,12 @@
 // Uses a fake CLI (test/fake.ts), so no tokens are spent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMessage, createGoal, openGoal, saveGoal } from '../src/main/storage/index.ts';
 import { parsePlan } from '../src/main/plan/index.ts';
-import { count, final, now, parseChallenge, parseFeedback, readAttempt, results, retake, waiting } from '../src/main/final/index.ts';
+import { count, final, now, parseChallenge, parseFeedback, reached, readAttempt, results, retake, waiting } from '../src/main/final/index.ts';
 import { fakeCli } from './fake.ts';
 
 const prompts = join(import.meta.dirname, '..', 'prompts');
@@ -196,4 +196,20 @@ test('New challenge: a fresh set after the report, which knows the earlier quest
   assert.match(fake.calls()[0].input, /Questions from earlier attempts:\n- Riya has ₹2 lakh\.\.\. FD or savings account\?/);
   assert.equal(finalChat(g).at(-1)!.attempt, 2);
   assert.ok(existsSync(join(g.root, g.slug, 'final', 'report-1.md')), 'the earlier report stays');
+});
+
+test('a goal counts as reached once any report says Goal reached, for the sidebar', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ma-reached-'));
+  const slug = createGoal(root, 'Save for a second oven');
+  const g = { root, slug }, dir = join(root, slug, 'final');
+  assert.equal(reached(g), false);
+  mkdirSync(dir, { recursive: true });
+  const attempt = (n: number, verdict: string) => {
+    writeFileSync(join(dir, `attempt-${n}.json`), '{"questions":[],"marks":[]}');
+    writeFileSync(join(dir, `report-${n}.md`), `# Goal report, attempt ${n}\n\n## ${verdict}\n\nText.\n`);
+  };
+  attempt(1, 'Almost there');
+  assert.equal(reached(g), false);
+  attempt(2, 'Goal reached');
+  assert.equal(reached(g), true);
 });
