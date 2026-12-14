@@ -243,7 +243,7 @@ function App() {
     <div className={'app' + (view === 'knowledge' ? ' turned' : '')}>
       <Field inverted={view === 'knowledge'} />
       <aside className="sidebar">
-        <div className="logo"><Mark /><div><span>Master <i>Anything</i></span><small>Your learning agent</small></div></div>
+        <div className="logo"><Mark /><div><span>Orbit</span><small>Your learning agent</small></div></div>
         <button className={'new-goal' + (!s.current && view === 'goal' ? ' selected' : '')} onClick={() => open()}>
           <IconPlus size={16} stroke={1.75} />New goal<kbd>{mac ? '⌘N' : 'Ctrl N'}</kbd>
         </button>

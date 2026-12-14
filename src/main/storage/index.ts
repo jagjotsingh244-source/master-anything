@@ -12,7 +12,7 @@
 //   <root>/<slug>/teaching.md       the learner's teaching preferences (src/main/teach)
 //   <root>/<slug>/images/           web images the tutor showed, saved once (src/main/teach)
 //   <root>/<slug>/final/            final challenge attempts and goal reports (src/main/final)
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Choice, Cli } from '../cli/index.ts';
@@ -28,7 +28,26 @@ export const label = (g: Goal) => g.name || g.title;
 export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number; sure?: string }
 
 // MA_ROOT: another data folder, for development and the README screenshots.
-export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Master Anything');
+export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Orbit');
+// The folder the app used while it was called Master Anything (up to v0.8).
+export const oldRoot = join(homedir(), 'Documents', 'Master Anything');
+
+// Orbit was called Master Anything: move its goals, Second Brain and settings into the new
+// folder, once. Nothing is overwritten: an entry already in the new folder stays, and so does the
+// old one, so the old folder goes only once it is empty. app.json is merged, the new one's
+// settings first (the install writes the CLI there before the app first opens).
+export function carryOver(root: string, old: string): void {
+  if (!existsSync(old) || old === root) return;
+  mkdirSync(root, { recursive: true });
+  for (const name of readdirSync(old)) {
+    const from = join(old, name), to = join(root, name);
+    if (name === 'app.json' && existsSync(to)) {
+      writeJson(to, { ...readJson(from), ...readJson(to) });
+      renameSync(from, join(root, '.app-from-master-anything.json')); // kept, not deleted
+    } else if (!existsSync(to)) renameSync(from, to);
+  }
+  if (!readdirSync(old).length) rmdirSync(old);
+}
 const colors = ['#A4502E', '#5E7D6A', '#6A6A8E', '#8A6A3E', '#7A5C7A']; // docs/DESIGN.md goal dots
 
 // Temp file + rename, so a crash mid-write never leaves half a JSON file.

@@ -34,7 +34,6 @@ button { cursor: pointer; }
 .logo span { font: 27px/1 var(--display); }
 .logo small { font-size: 12px; color: var(--side-label); margin-top: 6px; }
 .mark-logo { flex: none; margin-top: -2px; display: block; }
-.logo i { color: var(--accent); }
 /* One row height (36px, 2px apart) for every sidebar row; the 18px icon column holds a goal's orbit. */
 .item { display: flex; align-items: center; gap: 10px; height: 36px; flex: none; padding: 0 10px; margin-bottom: 2px; border: 0; border-radius: 8px;
   background: none; text-align: left; color: var(--side-text); }

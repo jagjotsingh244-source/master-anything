@@ -1,16 +1,16 @@
-<p align="center"><img src="build/icon.png" width="96" alt="Master Anything icon: a moon in a drop of liquid glass, on a black tile"></p>
+<p align="center"><img src="build/icon.png" width="96" alt="Orbit icon: a moon in a drop of liquid glass, on a black tile"></p>
 
-# Master Anything
+# Orbit
 
 <!-- Product video goes here. -->
 
 A desktop app that teaches you any topic properly, through the coding agent you already have. It finds where your understanding stops, plans a path from there to your goal, and teaches one concept at a time through your own reasoning, with your own files as the examples. A final challenge then checks that you can use what you learned on problems you haven't seen. Everything you learn joins your Second Brain, a map of what you know and where each goal can go next.
 
-It runs on Claude Code, Codex or Antigravity, so there's no account, no API key and no Master Anything server. Your goals, plans and chats stay in plain files on your computer.
+It runs on Claude Code, Codex or Antigravity, so there's no account, no API key and no Orbit server. Your goals, plans and chats stay in plain files on your computer.
 
 ## Code runs the app; the model is asked for judgment
 
-Master Anything is not an agent left to wander. The code owns the flow. At every moment it reads the goal's files, works out which step the goal is waiting on, and makes exactly one model call for that step, with one section of one prompt file and a context the code built. The reply has to come back in an agreed shape. If it doesn't, the code throws it away and you retry, so a malformed reply never reaches the screen.
+Orbit is not an agent left to wander. The code owns the flow. At every moment it reads the goal's files, works out which step the goal is waiting on, and makes exactly one model call for that step, with one section of one prompt file and a context the code built. The reply has to come back in an agreed shape. If it doesn't, the code throws it away and you retry, so a malformed reply never reaches the screen.
 
 So the model writes questions, stories, lessons and feedback, and judges reasoning. It never decides:
 
@@ -217,7 +217,7 @@ Every prompt that receives your files, your answers or web pages says the same t
 
 ### State on disk
 
-Everything lives in `~/Documents/Master Anything/`, one folder per goal ([`src/main/storage/index.ts`](src/main/storage/index.ts)):
+Everything lives in `~/Documents/Orbit/`, one folder per goal ([`src/main/storage/index.ts`](src/main/storage/index.ts)):
 
 | File | What it holds |
 |---|---|
@@ -246,7 +246,7 @@ Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp
 Paste this into Claude Code, Codex or Antigravity:
 
 ```text
-Install Master Anything by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.8.0/INSTALL.md
+Install Orbit by following https://raw.githubusercontent.com/jagjotsingh244-source/master-anything/v0.8.0/INSTALL.md
 ```
 
 The agent shows you the steps in plain text and asks before it runs anything. It downloads the release for macOS or Windows, checks its SHA-256, installs the app for your user only and connects it to the CLI you pasted the link into. [INSTALL.md](INSTALL.md) is short enough to read first.

@@ -1,4 +1,4 @@
-// Generates the Master Anything moon logo: a cratered moon inside a drop of liquid glass.
+// Generates the Orbit moon logo: a cratered moon inside a drop of liquid glass.
 // Usage: node docs/brand/moon.mjs docs/brand  (writes moon-icon.svg, moon-mark.svg, moon-icon-small.svg and
 // moon-app.svg and moon-app-small.svg, the app icon on the macOS grid; copy them to build/icon.svg and
 // build/icon-small.svg, then run node scripts/icon.mjs)
@@ -99,4 +99,4 @@ writeFileSync(`${out}/moon-icon.svg`, svg());
 writeFileSync(`${out}/moon-mark.svg`, svg({ bg: false }));
 writeFileSync(`${out}/moon-icon-small.svg`, svg({ small: true }));
 writeFileSync(`${out}/moon-app-small.svg`, svg({ grid: true, small: true }));
-writeFileSync(`${out}/moon-app.svg`, svg({ grid: true }).replace('<defs>', '<!-- Master Anything app icon (DECISION-moon-logo): a moon in a drop of liquid glass, on a black tile.\n     macOS icon grid: an 824px rounded square on a 1024px canvas. Made by docs/brand/moon.mjs. -->\n<defs>'));
+writeFileSync(`${out}/moon-app.svg`, svg({ grid: true }).replace('<defs>', '<!-- Orbit app icon (DECISION-moon-logo): a moon in a drop of liquid glass, on a black tile.\n     macOS icon grid: an 824px rounded square on a 1024px canvas. Made by docs/brand/moon.mjs. -->\n<defs>'));

@@ -1,10 +1,10 @@
 // Goal folders, save-after-every-message and resume (FR-16, FR-17, NFR-2, AC-6).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFileSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addMessage, createGoal, lastGoal, listGoals, openGoal, saveGoal } from '../src/main/storage/index.ts';
+import { addMessage, carryOver, createGoal, lastGoal, listGoals, openGoal, saveGoal } from '../src/main/storage/index.ts';
 
 const fresh = () => mkdtempSync(join(tmpdir(), 'ma-storage-'));
 
@@ -50,4 +50,24 @@ test('no goals yet means nothing to resume', () => {
   const root = fresh();
   assert.equal(lastGoal(root), undefined);
   assert.deepEqual(listGoals(join(root, 'missing')), []);
+});
+
+test('goals saved as Master Anything move to the Orbit folder; nothing is overwritten', () => {
+  const home = fresh(), old = join(home, 'Master Anything'), root = join(home, 'Orbit');
+  const a = createGoal(old, 'Learn recursion');
+  writeFileSync(join(old, 'graph.json'), '{"ideas":[]}');
+  writeFileSync(join(old, 'app.json'), JSON.stringify({ lastGoal: a, cli: 'codex', model: 'm' }));
+  mkdirSync(root); // the install writes the CLI first
+  writeFileSync(join(root, 'app.json'), JSON.stringify({ cli: 'claude', cliPath: '/bin/claude' }));
+  carryOver(root, old);
+  assert.deepEqual(listGoals(root).map((g) => g.slug), [a]);
+  assert.ok(existsSync(join(root, 'graph.json')));
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')), { lastGoal: a, cli: 'claude', model: 'm', cliPath: '/bin/claude' });
+  assert.equal(existsSync(old), false, 'the empty old folder goes');
+
+  const again = join(home, 'Master Anything'); // a clash: both folders have the goal
+  createGoal(again, 'Learn recursion');
+  carryOver(root, again);
+  assert.ok(existsSync(join(again, a)), 'a clashing entry stays where it was');
+  carryOver(root, join(home, 'nothing here')); // no old folder: nothing happens
 });

@@ -474,5 +474,5 @@ export function markdown(root: string, id?: string): string {
       part('Leads to', [...new Set(s.chains.filter((c) => c.premises.includes(n.id)).map((c) => c.conclusion))].map((x) => `- [[${name(x)}]]`));
   };
   if (id !== undefined) { const n = s.ideas.find((x) => x.id === id); return n ? one(n, '#') + '\n' : ''; }
-  return `# My Second Brain\n\n${s.ideas.length} ideas, exported from Master Anything.\n\n` + s.ideas.map((n) => one(n, '##')).join('\n\n') + '\n';
+  return `# My Second Brain\n\n${s.ideas.length} ideas, exported from Orbit.\n\n` + s.ideas.map((n) => one(n, '##')).join('\n\n') + '\n';
 }

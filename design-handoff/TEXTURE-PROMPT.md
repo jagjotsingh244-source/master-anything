@@ -1,4 +1,4 @@
-# Prompt: Silver Hound texture and Lumen-style birds for Master Anything
+# Prompt: Silver Hound texture and Lumen-style birds for Orbit
 
 **Attach to the design tool:**
 1. The Silver Hound texture image you downloaded (licensed through your HorizonX membership).
@@ -10,7 +10,7 @@ Paste everything below the line.
 
 ---
 
-Redesign the desktop app **Master Anything** (a calm tutor that teaches any topic; every screen and its text are in the attached DESIGN.md) around two licensed assets I've attached: the **Silver Hound texture image** and the **Lumen animation video**. Keep every function and state in DESIGN.md. The look comes from these two assets.
+Redesign the desktop app **Orbit** (a calm tutor that teaches any topic; every screen and its text are in the attached DESIGN.md) around two licensed assets I've attached: the **Silver Hound texture image** and the **Lumen animation video**. Keep every function and state in DESIGN.md. The look comes from these two assets.
 
 ## 1. The texture covers the whole window
 

@@ -7,7 +7,7 @@ import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 import { type Cli, choose, clis, efforts, models, okModel, version } from './cli/index.ts';
-import { addMessage, appChoice, appCli, appCliPath, createGoal, saveSettings, lastGoal, listGoals, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
+import { addMessage, appChoice, appCli, appCliPath, carryOver, createGoal, saveSettings, lastGoal, listGoals, oldRoot, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
 import { type Call, readProbe, recordAnswer } from './probe/index.ts';
 import { docs, filesNow, readable } from './docs/index.ts';
 import { advance, evidence, readPlan } from './plan/index.ts';
@@ -174,6 +174,9 @@ function explorable(text: string): string | undefined {
   return html;
 }
 
+// Goals saved while the app was called Master Anything come along to the Orbit folder.
+if (!process.env.MA_ROOT) try { carryOver(root, oldRoot); } catch (e) { console.error('Could not move the Master Anything folder:', e); }
+
 app.whenReady().then(async () => {
   await session.defaultSession.setProxy({ proxyRules: 'http://127.0.0.1:9', proxyBypassRules: dev ? '' : '<-loopback>' });
   // The packaged app takes its icon from build/icon.icns; in development, set the dock's.
@@ -195,7 +198,7 @@ app.whenReady().then(async () => {
     return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': explorePolicy } });
   });
   const win = new BrowserWindow({
-    width: 1100, height: 720, minWidth: 720, minHeight: 480, title: 'Master Anything',
+    width: 1100, height: 720, minWidth: 720, minHeight: 480, title: 'Orbit',
     titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 },
     backgroundColor: '#FFFEFB', // no white flash on open
     webPreferences: { preload: join(__dirname, '../preload/index.js') },

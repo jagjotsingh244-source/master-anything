@@ -1,4 +1,4 @@
-# Product specification — Master Anything
+# Product specification — Orbit
 
 > Status: draft. A coding agent must not implement product code until this specification is approved through Genesis.
 
@@ -6,7 +6,7 @@
 
 ## Problem
 
-People who want to learn a topic, concept or goal, from scratch or from their own material, get generic courses or chatbot answers. Those don't start from what the learner already knows. They don't order concepts from the big picture down, and they check memory instead of understanding. Master Anything is a lightweight learning harness. It measures where a learner's understanding ends, builds an ordered plan to their goal, and teaches each concept through reasoning until the learner actually understands it. It runs on the learner's existing coding-agent subscription (Claude Code, Codex or Antigravity), so it needs no separate model account.
+People who want to learn a topic, concept or goal, from scratch or from their own material, get generic courses or chatbot answers. Those don't start from what the learner already knows. They don't order concepts from the big picture down, and they check memory instead of understanding. Orbit is a lightweight learning harness. It measures where a learner's understanding ends, builds an ordered plan to their goal, and teaches each concept through reasoning until the learner actually understands it. It runs on the learner's existing coding-agent subscription (Claude Code, Codex or Antigravity), so it needs no separate model account.
 
 ## Users
 
@@ -16,7 +16,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 ## Functional requirements
 
 ### Install and connect
-- FR-1: A learner can paste one install link into Claude Code, Codex or Antigravity, and that agent installs the Master Anything desktop app on the learner's machine.
+- FR-1: A learner can paste one install link into Claude Code, Codex or Antigravity, and that agent installs the Orbit desktop app on the learner's machine.
 - FR-2: During install, the agent connects the desktop app to the CLI it is running in, so model calls run through that CLI and the learner's existing subscription. The app needs no API key.
 
 ### Probe
@@ -58,7 +58,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 
 ## Non-functional requirements
 
-- NFR-1: (privacy) Learner data and files never leave the machine except in model calls made through the learner's own CLI. There is no Master Anything server, account or telemetry. Teaching calls may also send topic-only search terms and page requests through the CLI's own web tools; these never include the learner's words, name or preferences.
+- NFR-1: (privacy) Learner data and files never leave the machine except in model calls made through the learner's own CLI. There is no Orbit server, account or telemetry. Teaching calls may also send topic-only search terms and page requests through the CLI's own web tools; these never include the learner's words, name or preferences.
 - NFR-2: (durability) The app saves state locally after every message the learner sends, in every phase. Closing it at any point loses at most the message still being typed, and reopening resumes from there.
 - NFR-3: (install trust) Before running, the install instructions behind the link are plain, human-readable text that the agent shows the learner, and it asks for the learner's consent before installing anything.
 - NFR-4: (readability) Every phase prompt is human-readable Markdown, agreed with the owner before it is written, and published in the repo.

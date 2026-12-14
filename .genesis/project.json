@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "project": {
-    "name": "Master Anything",
+    "name": "Orbit",
     "mode": "init",
     "profile": "production",
     "objective": "A desktop (Electron) app that helps one person master any topic through a guided, personalised learning path.",

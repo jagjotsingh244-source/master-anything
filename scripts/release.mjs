@@ -7,8 +7,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
-const name = 'Master Anything';
-const zip = (os) => `dist/Master-Anything-${version}-${os}.zip`;
+const name = 'Orbit';
+const zip = (os) => `dist/Orbit-${version}-${os}.zip`;
 // ditto keeps the .app's symlinks; the --no flags keep macOS metadata (._ files) out of the zips.
 const ditto = (src, dest) => execFileSync('ditto', ['-c', '-k', '--norsrc', '--noextattr', '--noacl', '--noqtn', '--keepParent', src, dest]);
 
@@ -27,12 +27,12 @@ execFileSync('codesign', ['--force', '--deep', '--sign', '-', `${mac}/${name}.ap
 execFileSync('codesign', ['--verify', '--deep', '--strict', `${mac}/${name}.app`]);
 ditto(`${mac}/${name}.app`, zip('mac'));
 const [win] = await packager({ ...opts, platform: 'win32', arch: 'x64' });
-renameSync(win, `dist/${name}`); // the zip unpacks to "Master Anything\"
+renameSync(win, `dist/${name}`); // the zip unpacks to "Orbit\"
 ditto(`dist/${name}`, zip('win'));
 
 // INSTALL.md is fetched at the v<version> tag, so its links and hashes must match this build.
 // Each OS's old hash is read from its row in the Files table and replaced everywhere.
-const pin = (f) => readFileSync(f, 'utf8').replace(/(v|Master-Anything-)\d+\.\d+\.\d+/g, `$1${version}`);
+const pin = (f) => readFileSync(f, 'utf8').replace(/(v|Orbit-)\d+\.\d+\.\d+/g, `$1${version}`);
 writeFileSync('README.md', pin('README.md'));
 let doc = pin('INSTALL.md');
 for (const os of ['mac', 'win']) {

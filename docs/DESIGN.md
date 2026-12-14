@@ -1,4 +1,4 @@
-# UI design — Master Anything
+# UI design — Orbit
 
 Agreed with the owner in the T1B design session on 2026-12-09. Style name: **Editorial**, which means calm, premium and like a well-made book. Restraint carries the design: lots of space, hairline borders, near-monochrome colour and one accent.
 
@@ -8,8 +8,8 @@ Sizes were enlarged by the owner on 2026-12-09 after seeing the first build (abo
 
 ```
 +-------------+-------------------------------------------+
-| Master      |  Recursion / 3 of 9               [Plan]  |
-|   Anything  |  ─────────── (progress hairline)          |
+| Orbit       |  Recursion / 3 of 9               [Plan]  |
+|  Your lear… |  ─────────── (progress hairline)          |
 |             |                                           |
 | + New goal  |  chat column (max ~680px, centred)        |
 | ∴ Second    |                                           |
@@ -53,7 +53,7 @@ The night tokens (v0.4–v0.6) went in v0.7: Second Brain now uses the app's own
 
 Goal dot colours rotate through muted hues: `#A4502E`, `#5E7D6A`, `#6A6A8E`, `#8A6A3E`, `#7A5C7A`.
 
-Use the accent sparingly: for "Anything" in the logo, small section kickers ("Concept 2 of 9", "Finding where you are", "Your turn"), the story's drop cap, the bar beside a pull-quote, list markers, the current concept in the plan, and the goal marker. Never for buttons. Primary buttons are ink.
+Use the accent sparingly: for small section kickers ("Concept 2 of 9", "Finding where you are", "Your turn"), the story's drop cap, the bar beside a pull-quote, list markers, the current concept in the plan, and the goal marker. Never for buttons. Primary buttons are ink.
 
 Diagrams and charts use the same palette: nodes in `bubble` with a hairline border, and chart series in the goal dot colours.
 
@@ -73,7 +73,7 @@ Teaching type, like a good magazine page: the story opens with a drop cap (Instr
 
 ## Components
 
-- **Logo:** `Master Anything` on one line in Instrument Serif, with *Anything* in italics and the accent colour, after a small mark (below).
+- **Logo** (owner, 2026-12-14, renamed from Master Anything): `Orbit` in Instrument Serif at 27px, with "Your learning agent" under it in 12px `side-label`, after a small mark (below).
 - **App icon and mark** (DECISION-moon-logo, owner 2026-12-12, replacing DECISION-92cf5c46's plan-dot M): a cratered moon lit from the upper left, inside a drop of liquid glass with a warm accent caustic, on a black rounded tile. Sources: `build/icon.svg` and `build/icon-small.svg` (64px and below), made by `docs/brand/moon.mjs`; the sidebar uses the small tile (`src/renderer/src/logo.svg`).
 - **Tutor box:** every tutor message and every probe question sits in a `box` fill with a `box-line` hairline and a 16px radius, 18px × 24px padding.
 - **Composer:** a white rounded box (16px radius, hairline border, 15.5px text) containing a placeholder ("Write your reasoning"), an **I don't know** button (bordered, help icon), and a 38px square ink Send button with an up arrow.
