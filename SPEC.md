@@ -22,7 +22,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 ### Probe
 - FR-3: The first probe question captures the learner's goal (topic, concept, goal or supplied resources).
 - FR-4: A learner can supply their own resources as input to the probe, the plan and teaching. Text files (Markdown, notes, transcripts, code) and PDFs count. The app extracts their text once, in the background, and gives each call the passages it needs, the same way for every CLI.
-- FR-5: Every later probe question is multiple choice with four options and an "I don't know" option, plus a confidence slider and a reasoning box. Reasoning is optional when "I don't know" is selected. Answered questions stay in the conversation with the learner's choice and the right answer.
+- FR-5: Every later probe question is multiple choice with four options and an "I don't know" option, plus a confidence choice (four buttons: Guessing, Unsure, Fairly sure, Certain; a slider before 2026-12-14) and a reasoning box. Reasoning is optional when "I don't know" is selected. Answered questions stay in the conversation with the learner's choice and the right answer.
 - FR-6: Probe questions measure the learner's current knowledge of the concepts the goal or the supplied resources require.
 
 ### Plan
@@ -87,7 +87,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 ## Acceptance criteria
 
 - AC-1: On clean macOS and Windows machines, for each of Claude Code, Codex and Antigravity (signed in), pasting the install link leads to the desktop app installed and connected after the learner gives consent, with no manual steps beyond consent.
-- AC-2: A learner who states a goal completes the probe. Every non-goal question shows four options, "I don't know", a confidence slider and a reasoning box, and the form submits with an empty reasoning box only when "I don't know" is selected.
+- AC-2: A learner who states a goal completes the probe. Every non-goal question shows four options, "I don't know", a confidence choice and a reasoning box, and the form submits with an empty reasoning box only when "I don't know" is selected.
 - AC-3: After the probe, a plan file exists listing the goal's concepts, each after the concepts it needs, and the app shows done/remaining status.
 - AC-4: For a concept, the app shows a story and a free-text question. A deliberately wrong answer produces a correction and another attempt, and choosing skip moves on.
 - AC-5: Every model call's context for a concept contains only that concept's chat, a plan-progress summary and passages from the learner's files for that concept (checked from a logged request).
