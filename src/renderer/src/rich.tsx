@@ -92,7 +92,7 @@ async function draw(fig: HTMLElement) {
 // Editorial touches on the rendered reply: a bold-only paragraph reads as a
 // heading, "Question 2 of 6" as a kicker, Sources as a footnote; the question
 // to answer (the last paragraph with a "?", among the last two blocks) is set
-// apart, under YOUR TURN when it is the learner's turn now; report marks
+// apart, under Your turn when it is the learner's turn now; report marks
 // "(solid)" and "(shaky)" become tags.
 function shape(el: HTMLElement, turn: boolean) {
   el.querySelectorAll(':scope > .turn').forEach((k) => k.remove()); // from an earlier pass, when it was the learner's turn
@@ -109,7 +109,7 @@ function shape(el: HTMLElement, turn: boolean) {
     .find((b) => b.tagName === 'P' && !b.classList.contains('sources') && !b.classList.contains('qnum') && text(b).includes('?')) : undefined;
   if (ask) {
     ask.classList.add('ask');
-    if (turn) ask.insertAdjacentHTML('beforebegin', '<p class="kicker turn">YOUR TURN</p>');
+    if (turn) ask.insertAdjacentHTML('beforebegin', '<p class="kicker turn">Your turn</p>');
   }
   for (const p of blocks) if (p.tagName === 'P' && p !== ask && boldOnly(p) && short(p) && !p.classList.contains('qnum')) p.classList.add('lead');
   if (!el.classList.contains('report')) return;

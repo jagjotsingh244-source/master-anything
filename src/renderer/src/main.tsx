@@ -321,7 +321,7 @@ function App() {
           </header>
           {teaching && plan && concept >= 0 ? <div className="progress segs" aria-hidden="true">{plan.concepts.map((k, i) =>
             <b key={i} className={k.done ? (k.skipped ? 'skipped' : 'done') : i === concept ? 'now' : ''} />)}</div>
-            : <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>}
+            : s.goal!.phase !== 'probe' && <div className="progress"><span style={{ width: `${progress * 100}%` }} /></div>}
           {skipHere && <div className="toast" role="status" key={skipping!.name}>
             <span>Skipping “{skipping!.name}”</span>
             <button className="secondary" autoFocus onClick={() => setSkipping(undefined)}>Undo</button>
@@ -380,7 +380,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
   const q = probe.questions[index];
   const result = probe.answers[index];
   const [choice, setChoice] = useState<string | undefined>(result?.choice);
-  const [confidence, setConfidence] = useState(1); // ponytail: starts at "Unsure" so an untouched slider never skips a concept
+  const [confidence, setConfidence] = useState(1); // ponytail: starts at "Unsure" so an untouched choice never skips a concept
   const [reasoning, setReasoning] = useState('');
   const ready = !!choice && (choice === 'idk' || !!reasoning.trim());
   const next = () => ready && onAnswer({ choice: choice!, confidence: confidences[confidence], reasoning });
@@ -419,10 +419,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
         <p className={'verdict ' + (result.right ? 'ok' : 'no')}>{result.right ? 'Right.' : `Not quite. The answer is ${q.answer}.`}</p>
         {onContinue && <div className="row"><button className="primary" autoFocus onClick={onContinue}>Continue</button></div>}
       </>) : (<>
-        <label className="sure">How sure are you?
-          <input type="range" min={0} max={3} step={1} value={confidence} onChange={(e) => setConfidence(+e.target.value)} />
-          <span className="stops">{confidences.map((c, i) => <span key={c} className={i === confidence ? 'on' : ''}>{c}</span>)}</span>
-        </label>
+        <Sure value={confidence} onChange={setConfidence} />
         <div className="reason">
           <textarea rows={2} value={reasoning} onChange={(e) => setReasoning(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); next(); } }}
@@ -434,11 +431,28 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
   );
 }
 
-// Settings (DECISION-4ec04257): which CLI runs every call, its model and thinking level.
 const mac = /Mac/.test(navigator.platform);
 // "claude-opus-4-1" or "opus" reads as Opus in the sidebar footer.
 const short = (model: string) => { const w = model.match(/opus|sonnet|haiku|fable|gpt[-\w.]*|gemini[-\w.]*/i)?.[0] ?? model;
   return w[0].toUpperCase() + w.slice(1); };
+// How sure are you? Four buttons, one chosen (a radio group: arrow keys move the choice).
+function Sure({ value, onChange }: { value: number; onChange(i: number): void }) {
+  const keys = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const i = Math.max(0, Math.min(confidences.length - 1, value + d));
+    onChange(i);
+    (e.currentTarget.children[i] as HTMLElement)?.focus();
+  };
+  return (<div className="sure"><span id="sure-label">How sure are you?</span>
+    <div className="conf" role="radiogroup" aria-labelledby="sure-label" onKeyDown={keys}>
+      {confidences.map((c, i) => <button key={c} type="button" role="radio" aria-checked={i === value} tabIndex={i === value ? 0 : -1}
+        className={i === value ? 'on' : ''} onClick={() => onChange(i)}>{c}</button>)}
+    </div></div>);
+}
+
+// Settings (DECISION-4ec04257): which CLI runs every call, its model and thinking level.
 const providers = [['claude', 'Claude Code'], ['codex', 'Codex'], ['agy', 'Antigravity']];
 const thinking = [['', 'CLI default'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['xhigh', 'Extra high'], ['max', 'Max']];
 function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onSaved(n: State): void }) {
@@ -623,9 +637,10 @@ function Rail({ plan, name, now, onPlan }: { plan: Plan; name: string; now: numb
   };
   return (<nav className="rail" aria-label={`${name}: concept ${now + 1} of ${ks.length}`}>
     <span className="goal">{name}</span>
-    {steps.map((i) => <button key={i} className={'st ' + (i === now ? 'now' : i < now ? 'done' : 'next')} title={ks[i].why}
+    {steps.map((i) => <button key={i} className={'st ' + (i === now ? 'now' : i < now ? 'done' : 'next')}
+      title={i === now ? ks[i].why : ks[i].name} aria-label={i === now ? undefined : ks[i].name}
       aria-current={i === now ? 'step' : undefined} onClick={() => go(i)}>
-      {i < now ? <IconCheck size={14} stroke={2} /> : <i />}<span>{ks[i].name}</span></button>)}
+      {i < now ? <IconCheck size={14} stroke={2} /> : <i />}{i === now && <span>{ks[i].name}</span>}</button>)}
     {more > 0 && <button className="st more" onClick={onPlan} aria-label={`${more} more in your plan`}>+{more}</button>}
   </nav>);
 }

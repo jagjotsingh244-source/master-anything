@@ -163,9 +163,9 @@ export function Field({ inverted = false }: { inverted?: boolean }) {
     // Lumen's moths, as birds: each wanders, keeps its room, drifts with the others and
     // round a slowly moving point near the middle; one darts off now and then; all scatter
     // from the pointer; the silver side's edges turn them back.
-    // Text that sits straight on the silver, not on glass: birds steer round it, and fade if they can't.
-    const bare = () => [...document.querySelectorAll('.page h1, .sub, .print, .top, .concept-head, [data-clear]')]
-      .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+    // Text that sits straight on the silver, and the tutor's boxes (owner, 2026-12-14): birds steer round it, and fade if they can't.
+    const bare = () => [...document.querySelectorAll('.page h1, .sub, .print, .top, .concept-head, .tutor, .chat > .probe, [data-clear]')]
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height && r.bottom > 0 && r.top < innerHeight);
     const step = (dt: number, now: number) => {
       const rects = bare();
       const lamp = { x: SIDE + (w - SIDE) * (.5 + .18 * Math.sin(now / 9000)), y: h * (.45 + .15 * Math.cos(now / 11000)) };
