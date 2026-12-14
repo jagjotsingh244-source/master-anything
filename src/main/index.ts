@@ -91,11 +91,12 @@ ipcMain.handle('send', (_e, slug: string, text: string, sure?: string) => {
   const g = { root, slug };
   if (openGoal(root, slug).goal.phase === 'final') {
     const q = now(g).question;
-    return addMessage(root, slug, 'learner', String(text), q >= 0 ? q : undefined, undefined, attempts(g));
+    return addMessage(root, slug, 'learner', String(text), q >= 0 ? q : undefined, undefined, attempts(g),
+      q >= 0 && sures.includes(sure!) ? sure : undefined); // how sure, on a challenge answer
   }
   const i = openGoal(root, slug).goal.phase === 'teach' ? conceptNow(slug) : -1;
   return addMessage(root, slug, 'learner', String(text), i >= 0 ? i : undefined, undefined, undefined,
-    i >= 0 && sures.includes(sure!) ? sure : undefined); // how sure, on a lesson answer only
+    i >= 0 && sures.includes(sure!) ? sure : undefined); // how sure, on a lesson answer
 });
 ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return state(slug); });
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });

@@ -173,7 +173,7 @@ function App() {
     try {
       if (!s.current) { setS(await window.api.create(text, files)); setFiles([]); setDraft(''); return; }
       setDraft('');
-      const said = teaching && text !== "I don't know" && sure >= 0 ? confidences[sure] : undefined;
+      const said = (teaching || finale) && text !== "I don't know" && sure >= 0 ? confidences[sure] : undefined;
       const m = await window.api.send(s.current, text, said);
       setSure(-1);
       setS(teaching || finale ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // the reply is now due
@@ -356,7 +356,7 @@ function App() {
             <div ref={end} />
           </div>
           {composer && !working && (
-            <>{teaching && <Sure value={sure} onChange={(i) => setSure(i === sure ? -1 : i)} small />}
+            <>{(teaching || finale) && <Sure value={sure} onChange={(i) => setSure(i === sure ? -1 : i)} small />}
             <form className="composer" onSubmit={(e) => { e.preventDefault(); submit(); }}>
               <textarea value={draft} rows={1} autoFocus placeholder="Write your answer"
                 onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} />

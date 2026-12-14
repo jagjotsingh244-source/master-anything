@@ -122,7 +122,7 @@ export function context(g: G, call: 'Challenge' | 'Feedback' | 'Report'): string
   if (call === 'Feedback') {
     const i = a.marks.indexOf(null);
     return `${base(g, plan, false)}\n\nThis question:\n${show(a.questions[i])}\n\nChat on this question:\n` +
-      questionChat(chat, n, i).slice(1).map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Learner'}: ${m.text}`).join('\n\n');
+      questionChat(chat, n, i).slice(1).map((m) => `${m.role === 'tutor' ? 'Tutor' : `Learner${m.sure ? ` (${m.sure.toLowerCase()})` : ''}`}: ${m.text}`).join('\n\n');
   }
   const r = results(plan, a);
   const answered = a.questions.map((q, i) => `${show(q)}\nLearner's answer: ${

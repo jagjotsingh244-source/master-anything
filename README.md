@@ -93,7 +93,7 @@ Every reply is judged on your **reasoning**, not your answer. A right answer wit
 - **Wrong or partly wrong:** what was right first, then each wrong assumption fixed in everyday words, then a new question. The code decides what kind: a **twist** on the same story ("Now suppose…"), or after every second miss a **new story** from a different angle, so you aren't stuck on a framing that isn't working.
 - **"I don't know":** a gentle hint and the same question again. It isn't counted as wrong.
 
-You can also say how sure you are of an answer, as in the probe. It never changes the mark. It changes the reply: a right guess is told why it was right, so you know it wasn't luck, and a mistake you were certain of has its wrong step named plainly.
+You can also say how sure you are of an answer, as in the probe and the final challenge. It never changes the mark. It changes the reply: a right guess is told why it was right, so you know it wasn't luck, and a mistake you were certain of has its wrong step named plainly.
 
 #### Stage 2: the technical lesson
 

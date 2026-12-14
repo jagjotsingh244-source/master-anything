@@ -47,8 +47,8 @@ function goal(cli: 'claude' | 'codex' | 'agy' = 'claude') {
   return g;
 }
 const finalChat = (g: { root: string; slug: string }) => openGoal(g.root, g.slug).chat.filter((m) => m.phase === 'final');
-const answer = (g: { root: string; slug: string }, text: string) =>
-  addMessage(g.root, g.slug, 'learner', text, now(g).question, undefined, now(g).attempt);
+const answer = (g: { root: string; slug: string }, text: string, sure?: string) =>
+  addMessage(g.root, g.slug, 'learner', text, now(g).question, undefined, now(g).attempt, sure);
 const plan = parsePlan(planMd);
 
 test('the final prompt is the agreed final.md, with Challenge, Feedback and Report sections', () => {
@@ -133,11 +133,11 @@ test('AC-7: challenge offered, each answer gets feedback, the report names conce
   // Feedback gets only this question and its chat.
   fake.reset();
   fake.replies({ feedback: 'Inflation eats it.\n\nMark: Inflation = shaky\nMark: Risk and return = solid' });
-  answer(g, 'She is fine');
+  answer(g, 'She is fine', 'Certain');
   await final(g);
   const c2 = fake.calls()[0].input;
   assert.match(c2, /This question:\nKind: predict\nConcepts: Inflation, Risk and return\nCase: Prices jump 8%\.\.\.\nQuestion: What happens to her plan\?/);
-  assert.match(c2, /Chat on this question:\nLearner: She is fine/);
+  assert.match(c2, /Chat on this question:\nLearner \(certain\): She is fine/, 'how sure the learner was goes with the answer');
   assert.doesNotMatch(c2, /FD-1-ANSWER|What is an FD|SECRET-TEACH-STORY|status:/);
 
   // An approach question has no case: just the question on the learner's own goal.
