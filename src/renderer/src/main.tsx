@@ -34,7 +34,7 @@ declare global {
   interface Window { api: {
     state(): Promise<State>; pick(): Promise<string[]>; pathOf(f: File): string;
     create(title: string, files: string[]): Promise<State>; open(slug: string): Promise<State>;
-    send(slug: string, text: string): Promise<Message>; advance(slug: string): Promise<State>;
+    send(slug: string, text: string, sure?: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
@@ -96,6 +96,7 @@ function App() {
   const [live, setLive] = useState<{ slug: string; text: string }>(); // the reply being written (NFR-7)
   // Skip concept waits a few seconds with Undo before it ticks the concept (owner, 2026-12-13).
   const [skipping, setSkipping] = useState<{ slug: string; name: string }>();
+  const [sure, setSure] = useState(-1); // How sure? on a lesson answer: -1 until the learner picks one
   const end = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const planCard = useRef<HTMLElement>(null);
@@ -172,7 +173,9 @@ function App() {
     try {
       if (!s.current) { setS(await window.api.create(text, files)); setFiles([]); setDraft(''); return; }
       setDraft('');
-      const m = await window.api.send(s.current, text);
+      const said = teaching && text !== "I don't know" && sure >= 0 ? confidences[sure] : undefined;
+      const m = await window.api.send(s.current, text, said);
+      setSure(-1);
       setS(teaching || finale ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // the reply is now due
     } catch (e) { fail(e); }
   };
@@ -221,7 +224,7 @@ function App() {
 
   // One saved message. Every tutor message sits in a box (owner, DECISION-0240f5b5).
   const say = (m: Message, i: number) => {
-    if (m.role === 'learner') return <p key={i} className="learner">{m.text}</p>;
+    if (m.role === 'learner') return <p key={i} className="learner">{m.text}{m.sure && <small className="said-sure">{m.sure}</small>}</p>;
     if (m.phase === 'plan' && plan) return <PlanCard key={i} plan={plan} goal={s.goal!.title} now={teaching ? concept : -1} anchor={planCard} />;
     const turn = composer && !working && i === lastTutor;
     if (m.phase === 'final') {
@@ -353,6 +356,7 @@ function App() {
             <div ref={end} />
           </div>
           {composer && !working && (
+            <>{teaching && <Sure value={sure} onChange={(i) => setSure(i === sure ? -1 : i)} small />}
             <form className="composer" onSubmit={(e) => { e.preventDefault(); submit(); }}>
               <textarea value={draft} rows={1} autoFocus placeholder="Write your answer"
                 onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} />
@@ -360,7 +364,7 @@ function App() {
                 <IconHelpCircle size={16} stroke={1.75} />I don't know
               </button>
               <button className="send" aria-label="Send" disabled={!draft.trim()}><IconArrowUp size={18} stroke={2} /></button>
-            </form>
+            </form></>
           )}
           {plan && planOpen && <PlanPanel plan={plan} goal={s.goal!.title} now={teaching ? concept : -1} onClose={() => setPlanOpen(false)}
             onStart={s.goal!.phase === 'plan' ? startLearning : undefined} />}
@@ -436,18 +440,20 @@ const mac = /Mac/.test(navigator.platform);
 const short = (model: string) => { const w = model.match(/opus|sonnet|haiku|fable|gpt[-\w.]*|gemini[-\w.]*/i)?.[0] ?? model;
   return w[0].toUpperCase() + w.slice(1); };
 // How sure are you? Four buttons, one chosen (a radio group: arrow keys move the choice).
-function Sure({ value, onChange }: { value: number; onChange(i: number): void }) {
+// small: the optional row over a lesson's composer, where none is chosen until the learner picks one.
+function Sure({ value, onChange, small }: { value: number; onChange(i: number): void; small?: boolean }) {
   const keys = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    const i = Math.max(0, Math.min(confidences.length - 1, value + d));
+    const i = Math.max(0, Math.min(confidences.length - 1, Math.max(value, 0) + (value < 0 ? 0 : d)));
     onChange(i);
     (e.currentTarget.children[i] as HTMLElement)?.focus();
   };
-  return (<div className="sure"><span id="sure-label">How sure are you?</span>
-    <div className="conf" role="radiogroup" aria-labelledby="sure-label" onKeyDown={keys}>
-      {confidences.map((c, i) => <button key={c} type="button" role="radio" aria-checked={i === value} tabIndex={i === value ? 0 : -1}
+  const id = small ? 'csure-label' : 'sure-label';
+  return (<div className={small ? 'csure' : 'sure'}><span id={id}>{small ? 'How sure?' : 'How sure are you?'}</span>
+    <div className="conf" role="radiogroup" aria-labelledby={id} onKeyDown={keys}>
+      {confidences.map((c, i) => <button key={c} type="button" role="radio" aria-checked={i === value} tabIndex={i === Math.max(value, 0) ? 0 : -1}
         className={i === value ? 'on' : ''} onClick={() => onChange(i)}>{c}</button>)}
     </div></div>);
 }

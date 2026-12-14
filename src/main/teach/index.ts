@@ -187,7 +187,7 @@ export async function context(c: Call, i: number, stage?: 'story' | 'lesson' | '
   if (!stage) return out;
   const mine = conceptChat(chat, i);
   const end = storyEnd(mine);
-  const said = (ms: Message[]) => ms.map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Learner'}: ${m.text}`).join('\n\n');
+  const said = (ms: Message[]) => ms.map((m) => `${m.role === 'tutor' ? 'Tutor' : `Learner${m.sure ? ` (${m.sure.toLowerCase()})` : ''}`}: ${m.text}`).join('\n\n');
   out += `\n\nStory chat on this concept:\n${said(end < 0 ? mine : mine.slice(0, end + 1))}`;
   if (stage === 'technical') out += `\n\nTechnical chat on this concept so far:\n${said(mine.slice(end + 1))}`;
   if (stage === 'story') { // every second miss on the story brings a fresh one (story.md)

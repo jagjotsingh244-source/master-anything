@@ -24,7 +24,8 @@ export const label = (g: Goal) => g.name || g.title;
 // concept: the plan index a teach message belongs to, so each call gets only that concept's chat (FR-14).
 // answer: how a teach reply marked the learner's answer (right, wrong, skip, none).
 // In the final phase, concept is the challenge question's index and attempt the challenge number.
-export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number }
+// sure: how sure the learner said they were of a lesson answer (Guessing, Unsure, Fairly sure, Certain), when they said.
+export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number; sure?: string }
 
 // MA_ROOT: another data folder, for development and the README screenshots.
 export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Master Anything');
@@ -86,10 +87,10 @@ export function openGoal(root: string, slug: string): { goal: Goal; chat: Messag
 }
 
 // ponytail: appendFileSync survives an app crash, not a power cut; add fsync if that ever matters.
-export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number): Message {
+export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number, sure?: string): Message {
   const { phase } = readJson(join(root, slug, 'goal.json')) as Goal;
   const message: Message = { role, text, phase, at: new Date().toISOString(),
-    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }) };
+    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }), ...(sure === undefined ? {} : { sure }) };
   appendFileSync(join(root, slug, 'chat.jsonl'), JSON.stringify(message) + '\n');
   setLastGoal(root, slug);
   return message;
