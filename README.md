@@ -81,20 +81,22 @@ Under each concept, the window shows in italics what your probe answer showed. T
 
 A live run found a bug worth mentioning. A concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, and the final challenge then refused the plan. The parser now checks names against the probe's concept map first. It has a test.
 
-### 3. Teaching, in two stages, part by part
+### 3. Teaching: one story, then the technical lesson
 
 Prompts: [`prompts/outline.md`](prompts/outline.md), [`prompts/story.md`](prompts/story.md) and [`prompts/teach.md`](prompts/teach.md). Code: [`src/main/teach/index.ts`](src/main/teach/index.ts).
 
 Every concept is taught twice over: first its logic in everyday life, then the real subject. I split it this way because most confusion isn't about vocabulary. It's a wrong mental model, and jargon hides a wrong model very well. So the logic is checked before any technical words exist.
 
-#### The outline: parts, and what each must cover
+The plan sizes every concept so its logic fits **one story**. The technical side can still have several pieces, and those are what get split, never the story.
+
+#### The outline: what the lesson must cover, and its parts
 
 When a concept starts, one outline call reads its pages from your files and does two things:
 
-- **It splits the concept into its moving parts.** A simple concept is one part. One with several separate ideas, like attention (why a word looks at others, scores from query and key, blending the values), gets up to four, each building on the ones before.
-- **It lists what each part must cover**: every definition, formula, step, rule, exception and worked example on those pages, each with its page, plus what the plan's depth needs that the pages leave out, marked `(beyond your files)`.
+- **It lists what the lesson must cover**: every definition, formula, step, rule, exception and worked example on those pages, each with its page, plus what the plan's depth needs that the pages leave out, marked `(beyond your files)`.
+- **It splits the technical lesson only where the concept holds separate technical pieces.** Most concepts are one part. A concept on finding the right passage, say, covers keyword search with BM25 and vector search with embeddings, so it gets two technical parts, at most four. A concept is never split just to make it smaller.
 
-Each part then gets its own story and its own technical lesson, and the lessons must cover every point on the list. The heading says "Concept 8 of 15 · part 2 of 3", chips show the parts done, now and still to come, and the top bar says which part you're on. **Skip concept** still skips the whole concept.
+The concept's one story comes first. Then each part gets its own technical lesson and question, starting from where the part before left off, and the lessons must cover every point on the list. The heading over each lesson says "Concept 8 of 15 · part 2 of 3", chips show the parts done, now and still to come, and the top bar says which part you're on. **Skip concept** still skips the whole concept.
 
 #### Stage 1: the story
 
@@ -114,6 +116,8 @@ You can also say how sure you are of an answer, as in the probe and the final ch
 
 The lesson starts by naming the concept and mapping your story onto it, starting from your own words: "the queue at the counter in the story is what engineers call a buffer…". Then it teaches the concept properly, uses your files' examples and quotes them with their source, and ends with one technical question.
 
+It's written for someone meeting the concept for the first time: each term is explained in plain words before the lesson relies on it, one step builds on the next, and nothing is assumed that the plan hasn't taught or you haven't shown. The plan's depth decides how far a lesson goes, never how much it assumes.
+
 ![The tutor writes a lesson on embeddings with latitude and longitude, then draws a pretend map of meaning where the customer's "send them back and get my money" lands next to the refund policy](docs/screenshots/teach-diagram.webp)
 
 Every technical question asks you to predict what a system does, choose between approaches, or find what goes wrong, in a situation you haven't seen. Never "What is…?". A wrong answer gets the technical part explained again from a different angle, so it isn't a repeat, followed by a new question. "I don't know" counts as wrong at this stage, because the logic is already in place.
@@ -122,8 +126,8 @@ Every technical question asks you to predict what a system does, choose between 
 
 Each tutor reply ends with a hidden line the code strips before showing it: `Answer: right`, `wrong`, `skip` or `none`. The code reads the concept's chat and decides from those marks alone:
 
-- The first `right` ends a part's story stage, and the code immediately makes the lesson call.
-- The next `right`, in the technical stage, finishes the part, and the next part's story opens. After the last part, the code ticks the concept in `plan.md` and opens the next concept's story.
+- The first `right` ends the story stage, and the code immediately makes the lesson call for the first part.
+- A `right` in the technical stage finishes that part, and the next part's lesson opens straight away, with no new story. After the last part (most concepts have one), the code ticks the concept in `plan.md` and opens the next concept's story.
 - `skip` (the **Skip concept** button, or asking to skip) ticks it with a `(skipped)` tag.
 - `none` means you asked a question or made a comment, so nothing moves. A reply with no mark at all also counts as `none`, so the loop never advances by accident.
 
@@ -217,7 +221,7 @@ Claude Code and Antigravity stream JSON events, so replies appear word by word a
 No call gets your whole history. Each one gets a context the code assembles for that moment, and each prompt file has a table listing exactly what goes in. Some examples:
 
 - The **clarifying question** gets the goal and the names of your files. Nothing else.
-- A **teaching reply** gets the goal and your clarifying answer, the plan with each concept's status and its depth line, the current concept and why it's in the plan, the part being taught with the points it must cover and the parts before it, your probe answer on it, your teaching preferences, this concept's pages from your files, and **only this part's chat**. Earlier concepts' and parts' chats are left out.
+- A **teaching reply** gets the goal and your clarifying answer, the plan with each concept's status and its depth line, the current concept and why it's in the plan, in a lesson the part being taught with the points it must cover and the parts before it, your probe answer on it, your teaching preferences, this concept's pages from your files, the concept's story chat, and **only this part's technical chat**. Earlier concepts' chats and earlier parts' lessons are left out.
 - A **final feedback** call gets the plan's concept names (not how each went), the question, and the chat on that question only.
 
 Keeping calls this small keeps the tutor focused on one thing and makes every call cheap and fast.
@@ -247,7 +251,7 @@ Everything lives in `~/Documents/Orbit/`, one folder per goal ([`src/main/storag
 | `resources/` and `docs.json` | your files, and the passages read from them |
 | `probe.json` | the concept map, the questions and your answers |
 | `plan.md` | the plan, with its depth line and each concept's pages; its ticks are the progress |
-| `outlines/` | each concept's parts and the points each must cover |
+| `outlines/` | what each concept's lesson must cover, and its technical parts |
 | `looks/` | each page looked at, and what was read from it |
 | `teaching.md` | your teaching preferences |
 | `images/` | web images the tutor showed, and the diagrams cut out of your pages |
@@ -257,7 +261,7 @@ Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp
 
 ### How it was checked
 
-- `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Second Brain: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. It also covers the plan's depth and pages, removing and changing concepts before learning, outlines and teaching part by part, which pages are looked at, figures cut out and shown, and pictures reaching each CLI. The sandbox test builds and opens the real app.
+- `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Second Brain: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. It also covers the plan's depth and pages, changing the plan before learning, outlines, one story per concept with a lesson per technical part, which pages are looked at, figures cut out and shown, and pictures reaching each CLI. The sandbox test builds and opens the real app.
 - Looking at pages was also run for real: a handwritten PDF page was drawn in Electron's hidden window, read by Claude Code, and its diagram cut out by the box it gave.
 - The clips are a staged session in the built window, recorded frame by frame and sped up where the tutor writes; while you type, the clip zooms in on the box. The learner is a developer whose support bot forgets order numbers, costs about three times more on tickets full of order codes, and sometimes makes up refund policies, with the goal "Understand how LLMs like ChatGPT and Claude work" and two of their own files. The tutor's words are modelled on an earlier live run with Claude Code, but in the clips they are scripted, as is the learner's side.
 - Earlier versions were driven through the built app with real mouse and key events. One of those runs found that the window's drag strip swallowed clicks on the top of the top-bar buttons, which is fixed.

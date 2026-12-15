@@ -55,9 +55,11 @@ test('the prompts carry the agreed wording', () => {
   const md = (f: string) => readFileSync(join(prompts, f), 'utf8');
   assert.match(md('plan.md'), /\*\*Say where it comes from\.\*\*[\s\S]*\*\*Say how deep to go\.\*\*/);
   assert.match(md('plan.md'), /\n## Change\n[\s\S]*Reply with the whole plan/);
-  assert.match(md('outline.md'), /\*\*Split the concept into its moving parts\.\*\*[\s\S]*at most 4/);
+  assert.match(md('outline.md'), /\*\*Split the technical teaching only where it has separate pieces\.\*\*[\s\S]*at most 4/);
   assert.match(md('look.md'), /\*\*Copy out the text\*\*[\s\S]*`Box: left, top, width, height`/);
-  for (const f of ['story.md', 'teach.md']) assert.match(md(f), /\*\*Parts\.\*\* The concept may be taught in parts\./, f);
+  assert.match(md('teach.md'), /\*\*Parts\.\*\* The story covered the whole concept's logic once\./);
+  assert.match(md('teach.md'), /Write for someone meeting this concept for the first time/);
+  assert.match(md('story.md'), /one\n?\s*story stage per concept/);
   assert.match(md('teach.md'), /\*\*Their diagrams\.\*\*[\s\S]*`\[figure: <its name>\]`/);
 });
 
@@ -96,48 +98,66 @@ test('the outline is read into 1 to 4 parts with their points; any other shape i
   assert.deepEqual(parseOutline('', 'Attention'), [{ name: 'Attention', points: [] }]);
 });
 
-test('a concept with moving parts is taught part by part: each its own story and lesson, done after the last', async () => {
+test('one story per concept, then a lesson for each technical part, done after the last', async () => {
   const g = await goal();
   start(g);
-  writeFileSync(join(g.root, g.slug, 'resources', 'notes.pdf'), pdf(['Intro to the course and its weeks', 'Query and key vectors give scores',
-    'Softmax turns the scores into weights']));
-  fake.replies({ outline: '## Part 1: Scores from query and key\n- query and key vectors (page 2)\n## Part 2: Blending the values\n- softmax weights (page 3)',
+  writeFileSync(join(g.root, g.slug, 'resources', 'notes.pdf'), pdf(['Intro to the course and its weeks', 'BM25 scores keywords',
+    'Vectors find meaning']));
+  fake.replies({ outline: '## Part 1: Keyword search with BM25\n- BM25 scores (page 2)\n## Part 2: Vector search\n- embeddings (page 3)',
     open: 'Story one.\n\nWhat happens?' });
   await teach(g);
-  const [outline, story1] = fake.calls();
-  assert.match(outline.input, /Depth: exam level[\s\S]*Concept: Attention: how a word takes meaning[\s\S]*### notes.pdf, page 2\nQuery and key/);
+  const [outline, story] = fake.calls();
+  assert.match(outline.input, /Depth: exam level[\s\S]*Concept: Attention: how a word takes meaning[\s\S]*### notes.pdf, page 2\nBM25 scores/);
   assert.deepEqual(outline.argv.slice(outline.argv.indexOf('--tools'), outline.argv.indexOf('--tools') + 2), ['--tools', ''], 'the outline call is offline');
-  assert.match(story1.input, /Depth: exam level[\s\S]*Part now: part 1 of 2: Scores from query and key\nPoints to cover in this part:\n- query and key vectors \(page 2\)\nParts before it: none/);
-  assert.match(story1.input, /its own pages first:\n### notes.pdf, page 2\nQuery and key vectors give scores\n\n### notes.pdf, page 3/);
+  assert.doesNotMatch(story.input, /Part now/, 'the story covers the whole concept');
+  assert.match(story.input, /Depth: exam level/);
+  assert.match(story.input, /its own pages first:\n### notes.pdf, page 2\nBM25 scores keywords\n\n### notes.pdf, page 3/);
   assert.ok(existsSync(join(g.root, g.slug, 'outlines', '1.md')));
-  assert.deepEqual(partsNow(g), { names: ['Scores from query and key', 'Blending the values'], now: 0 });
+  assert.deepEqual(partsNow(g), { names: ['Keyword search with BM25', 'Vector search'], now: 0 });
 
   const say = async (text: string, reply: Record<string, string>) => { addMessage(g.root, g.slug, 'learner', text, 1); fake.replies(reply); await teach(g); };
   await say('It picks the closest', { story: 'Right.\n\nAnswer: right' });
   fake.replies({ lesson: 'Lesson one.\n\nQuestion?' });
   await teach(g);
-  await say('q times k', { reply: 'Yes.\n\nAnswer: right' });
+  assert.match(fake.calls().at(-1)!.input, /Part now: part 1 of 2: Keyword search with BM25\nPoints to cover in this part:\n- BM25 scores \(page 2\)\nParts before it: none/);
+  await say('Rare words count more', { reply: 'Yes.\n\nAnswer: right' });
   assert.equal(readPlan(g)!.concepts[1].done, false, 'a part done is not the concept done');
   assert.equal(waiting(g), true, 'the next part opens by itself');
   assert.deepEqual(partsNow(g)!.now, 1);
-  fake.replies({ open: 'Story two.\n\nWhat happens?' });
+  fake.replies({ open: 'NOT A STORY', lesson: 'Lesson two.\n\nQuestion?' });
   await teach(g);
-  const story2 = fake.calls().at(-1)!;
-  assert.match(story2.input, /Part now: part 2 of 2: Blending the values\nPoints to cover in this part:\n- softmax weights \(page 3\)\nParts before it: part 1: Scores from query and key \(learned\)/);
+  const lesson2 = fake.calls().at(-1)!.input;
+  assert.match(lesson2, /reasoned correctly about an everyday story/, 'the next part goes straight to its lesson, with no new story');
+  assert.match(lesson2, /Part now: part 2 of 2: Vector search\nPoints to cover in this part:\n- embeddings \(page 3\)\nParts before it: part 1: Keyword search with BM25 \(learned\)/);
+  assert.match(lesson2, /Story chat on this concept:\nTutor: Story one\./, 'the one story is the bridge for every part');
   const chat = openGoal(g.root, g.slug).chat.filter((m) => m.phase === 'teach');
   assert.equal(chat.at(-1)!.part, 1);
   assert.equal(chat[0].part, undefined, 'part 1 is part 0, stored as nothing');
 
-  await say('They blend', { story: 'Right.\n\nAnswer: right' });
-  fake.replies({ lesson: 'Lesson two.\n\nQuestion?' });
-  await teach(g);
-  addMessage(g.root, g.slug, 'learner', 'Weights add to 1', 1);
-  fake.replies({ reply: 'Yes.\n\nAnswer: right' });
+  addMessage(g.root, g.slug, 'learner', 'Wrong idea', 1);
+  fake.replies({ reply: 'Not quite.\n\nAgain?\n\nAnswer: wrong' });
   await teach(g);
   const last = fake.calls().at(-1)!.input;
-  assert.match(last, /Story chat on this part:\nTutor: Story two\./, 'only this part\'s chat');
-  assert.doesNotMatch(last, /Story one\./);
+  assert.match(last, /Technical chat on this part so far:\nTutor: Lesson two\.[\s\S]*Learner: Wrong idea\n\nYou are a patient tutor/, 'only this part\'s technical chat');
+  assert.doesNotMatch(last.split('Technical chat on this part so far:')[1], /Lesson one\./);
+  await say('Close meanings sit close', { reply: 'Yes.\n\nAnswer: right' });
   assert.equal(readPlan(g)!.concepts[1].done, true, 'done after its last part');
+});
+
+test('a concept with one technical piece is one story and one lesson, as before', async () => {
+  const g = await goal();
+  start(g);
+  fake.replies({ outline: '## Part 1: Attention\n- scores', open: 'Story.\n\nWhat happens?' });
+  await teach(g);
+  addMessage(g.root, g.slug, 'learner', 'Because', 1);
+  fake.replies({ story: 'Right.\n\nAnswer: right' });
+  await teach(g);
+  fake.replies({ lesson: 'Lesson.\n\nQuestion?' });
+  await teach(g);
+  addMessage(g.root, g.slug, 'learner', 'Answer', 1);
+  fake.replies({ reply: 'Yes.\n\nAnswer: right' });
+  await teach(g);
+  assert.equal(readPlan(g)!.concepts[1].done, true);
 });
 
 test('before learning, the learner types a change and the plan is rewritten', async () => {

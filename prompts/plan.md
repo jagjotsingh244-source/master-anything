@@ -75,7 +75,10 @@ if their files do not cover it. Files add to the plan; they never limit it.
 time, so each concept is one meaningful idea that fills a single sitting. Split
 a concept on the map only when it is too big to teach in one sitting. Do not
 cut concepts into tiny steps: join pieces that are too small to teach on their
-own. Do not split a known concept: it stays as one line.
+own. Size each concept so its logic can be shown in one everyday story; its
+technical teaching may still have several pieces, such as keyword search and
+vector search in one concept on finding the right passage. Do not split a
+known concept: it stays as one line.
 
 **Say what each concept builds on.** After a concept's line, name in brackets
 the concepts earlier on the plan that it builds on directly, separated by

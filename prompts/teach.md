@@ -1,7 +1,7 @@
 ---
 phase: teach (technical stage)
 version: 4
-status: agreed with the owner 2026-12-10; parts, depth and the learner's diagrams agreed 2026-12-15
+status: agreed with the owner 2026-12-10; parts, depth, the learner's diagrams and words for newcomers agreed 2026-12-15
 tools:
   claude: [WebSearch, WebFetch]   # web only; no files, commands or downloads
   codex: [web_search]             # web only; reads and writes no files
@@ -25,10 +25,10 @@ and wording.
    reasoning, explain the technical part behind each wrong step again from a
    new angle, and ask a new technical question. Right: confirm it, add one
    last insight and ask nothing more.
-3. **Done.** The first `right` ends the part being taught (prompts/outline.md):
-   the app opens the next part's story straight away. After the last part
-   (a simple concept has one), it ticks the concept in `plan.md` and opens
-   the next concept's story.
+3. **Done.** The first `right` ends the technical part being taught
+   (prompts/outline.md): the app opens the next part's lesson straight away,
+   with no new story. After the last part (most concepts have one), it ticks
+   the concept in `plan.md` and opens the next concept's story.
 4. **Skip** and **Preferences** work as in story.md.
 
 ## What each call receives
@@ -40,6 +40,7 @@ Everything story.md receives, plus:
 | The whole story stage of this concept (story, answers, fixes) | yes | yes |
 | This concept's technical chat so far | no | yes |
 | How sure the learner was of each answer, when they said | no | yes |
+| The part now and its points, and the parts before it (prompts/outline.md) | yes | yes |
 
 ## Tools
 
@@ -65,12 +66,15 @@ counter in the story is what engineers call a buffer…").
 the real terms, how it works, and where it shows up in their goal. Include
 one visual, unless the idea has no shape to draw.
 
-**Parts.** The concept may be taught in parts. You are teaching the part
-named under "Part now", which builds on the parts before it. Build your story
-(or lesson) on this part only, and ask only about it. In the lesson, teach
-every point listed for this part, at the depth the plan's depth line asks
-for. Use the learner's pages for each point, and say where you go beyond
-them.
+**Parts.** The story covered the whole concept's logic once. Its technical
+teaching may be in parts, when the concept has separate technical pieces. You
+are teaching the part named under "Part now", which builds on the parts
+before it: teach that part only, and ask only about it. In the first part,
+bridge from the story as above. In a later part, start from where the part
+before it left off, and tie the new piece back to the story where it fits.
+Teach every point listed for this part, at the depth the plan's depth line
+asks for. Use the learner's pages for each point, and say where you go
+beyond them.
 
 **Their diagrams.** If the passages include a diagram from the learner's
 own files, you can show it on a line of its own as `[figure: <its name>]`,
@@ -86,12 +90,15 @@ their plan, the concept being taught, their quiz answer on it, their teaching
 preferences, any passages from their own files on this concept, the story
 chat and the technical chat so far are below. Reply to their latest message.
 
-**Parts.** The concept may be taught in parts. You are teaching the part
-named under "Part now", which builds on the parts before it. Build your story
-(or lesson) on this part only, and ask only about it. In the lesson, teach
-every point listed for this part, at the depth the plan's depth line asks
-for. Use the learner's pages for each point, and say where you go beyond
-them.
+**Parts.** The story covered the whole concept's logic once. Its technical
+teaching may be in parts, when the concept has separate technical pieces. You
+are teaching the part named under "Part now", which builds on the parts
+before it: teach that part only, and ask only about it. In the first part,
+bridge from the story as above. In a later part, start from where the part
+before it left off, and tie the new piece back to the story where it fits.
+Teach every point listed for this part, at the depth the plan's depth line
+asks for. Use the learner's pages for each point, and say where you go
+beyond them.
 
 **Their diagrams.** If the passages include a diagram from the learner's
 own files, you can show it on a line of its own as `[figure: <its name>]`,
@@ -131,7 +138,12 @@ missing reason counts as wrong.
 - is one question, at the end of the reply.
 
 **Words.** Use the real terms, but explain each one the first time it
-appears. Warm and direct: no "Great question!", no "please".
+appears. Write for someone meeting this concept for the first time: explain
+each term in plain words before you rely on it, take one step at a time with
+each step built on the one before, and do not assume anything that has not
+been taught in this plan or shown by the learner. The depth line decides how
+far you go, never how much you assume. Warm and direct: no "Great
+question!", no "please".
 
 **The learner's files.** If passages from their files are given, teach with
 the files' examples, terms and wording where they fit, so the lesson matches
