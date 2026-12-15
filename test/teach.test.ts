@@ -191,7 +191,6 @@ test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz an
     'Goal: Recursion for tree problems\nClarifying question: Where will you use recursion?\nLearner\'s answer: Interview tree questions\n\n' +
     'Plan:\n- Functions calling functions: already known\n- Base case: skipped\n- Recursive case: now\n\n' +
     'Concept now: Recursive case: how each call makes the problem smaller\n\n' +
-    'Part now: part 1 of 1: The whole idea\nPoints to cover in this part:\n- what it is\nParts before it: none\n\n' +
     'Quiz answer on this concept: ' + JSON.stringify({ question: 'Question 3?', options: { A: 'a', B: 'b', C: 'c', D: 'd' },
       correct: 'B', choice: "I don't know", right: false, confidence: 'Guessing', reasoning: '' }, null, 2) + '\n\n' +
     'Teaching preferences:\n- use cricket examples where they fit\n\n' +

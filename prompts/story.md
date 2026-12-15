@@ -1,7 +1,7 @@
 ---
 phase: teach (story stage)
 version: 2
-status: agreed with the owner 2026-12-10; parts and depth agreed 2026-12-15
+status: agreed with the owner 2026-12-10; depth agreed 2026-12-15; one story per concept (owner, 2026-12-15)
 tools: none   # story calls are offline: no web, files, commands or downloads
 ---
 
@@ -15,8 +15,10 @@ lesson (teach.md) begin.
 
 ## Workflow
 
-1. **Open** (one model call). A story and one logic question. When the
-   concept is taught in parts (prompts/outline.md), each part starts here.
+1. **Open** (one model call). A story and one logic question. There is one
+   story stage per concept: the plan sizes each concept so its logic fits one
+   story. When its technical teaching is in parts (prompts/outline.md), the
+   parts all come after it, in the technical lesson.
 2. **Reply** (one call per learner message). The tutor judges the reasoning:
    - **Right** reasoning: confirm it in a line or two. The app then opens
      the technical lesson straight away.
@@ -40,7 +42,6 @@ lesson (teach.md) begin.
 | The learner's probe answer for this concept, if there was one | yes | yes |
 | Teaching preferences from `teaching.md` | yes | yes |
 | The plan's depth line | yes | yes |
-| The part now and its points, and the parts before it (prompts/outline.md) | yes | yes |
 | Passages from the learner's files: this concept's own pages first, then the best-matching rest, up to about 30,000 characters | yes | yes |
 | This concept's story chat so far | no | yes |
 | How sure the learner was of each answer, when they said | no | yes |
@@ -71,13 +72,6 @@ their answer. Tell them "I don't know" is a fine answer.
 them to predict and to choose in a situation they have not seen. Never ask
 anything they could answer from memory.
 
-**Parts.** The concept may be taught in parts. You are teaching the part
-named under "Part now", which builds on the parts before it. Build your story
-(or lesson) on this part only, and ask only about it. In the lesson, teach
-every point listed for this part, at the depth the plan's depth line asks
-for. Use the learner's pages for each point, and say where you go beyond
-them.
-
 Reply with the story and the question only.
 
 ## Reply
@@ -87,13 +81,6 @@ concept. Their goal, their plan, the concept, their quiz answer, their
 teaching preferences, any passages from their files, the story chat so far
 and what to do if the answer is wrong are below. Reply to their latest
 message.
-
-**Parts.** The concept may be taught in parts. You are teaching the part
-named under "Part now", which builds on the parts before it. Build your story
-(or lesson) on this part only, and ask only about it. In the lesson, teach
-every point listed for this part, at the depth the plan's depth line asks
-for. Use the learner's pages for each point, and say where you go beyond
-them.
 
 **How sure they were.** A learner answer can carry how sure they said they
 were: guessing, unsure, fairly sure or certain. Mark the answer right or

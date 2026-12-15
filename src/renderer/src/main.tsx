@@ -216,11 +216,10 @@ function App() {
     (teaching && concept >= 0 && !s.teach!.waiting) || (finale && s.final!.question >= 0 && !s.final!.waiting));
   const thinking = finale ? (!s.final!.total || s.final!.reported ? 'Writing your challenge…'
       : s.final!.question < 0 ? 'Writing your report…' : 'Reading your answer…')
-    : teaching ? (() => { // each part's story stage ends on its first right, then the lesson opens (src/main/teach)
-      const mine = chat.filter((m) => m.phase === 'teach' && m.concept === concept && (m.part ?? 0) === (s.teach!.parts?.now ?? 0));
-      const right = mine.findIndex((m) => m.role === 'tutor' && m.answer === 'right');
-      return !chat.some((m) => m.phase === 'teach' && m.concept === concept) && !s.teach!.parts ? 'Reading your pages…'
-        : !mine.length ? 'Writing your story…' : right >= 0 && right === mine.length - 1 ? 'Writing your lesson…' : 'Thinking…';
+    : teaching ? (() => { // one story per concept, then a lesson per part (src/main/teach): a lesson is due after a tutor message
+      const mine = chat.filter((m) => m.phase === 'teach' && m.concept === concept);
+      return !mine.length ? (s.teach!.parts ? 'Writing your story…' : 'Reading your pages…')
+        : mine.at(-1)!.role === 'tutor' ? 'Writing your lesson…' : 'Thinking…';
     })()
     : reviewing ? 'Changing your plan…'
     : !chat.some((m) => m.role === 'tutor') ? 'Thinking…'
@@ -232,15 +231,18 @@ function App() {
   const startLearning = act(window.api.start);
   const newChallenge = async () => { setWorking(true); await act(window.api.retake)(); setWorking(false); };
   const lastTutor = chat.findLastIndex((m) => m.role === 'tutor');
-  // The reply being written starts a part: a concept's first story, or the next part's.
-  const fresh = teaching && concept >= 0 && !chat.some((m) => m.phase === 'teach' && m.concept === concept && (m.part ?? 0) === (s.teach!.parts?.now ?? 0));
-  // A concept's heading, at the start of each of its parts: "Concept 5 of 15 · part 2 of 3", and the parts
-  // as chips (done, now, to come) when there is more than one.
-  const head = (i: number, part = 0) => {
+  // The reply being written starts the concept (its story) or, when the last message is the tutor's, a part's lesson.
+  const mineNow = teaching && concept >= 0 ? chat.filter((m) => m.phase === 'teach' && m.concept === concept) : [];
+  const fresh = teaching && concept >= 0 && !mineNow.length;
+  const lessonNext = teaching && concept >= 0 && mineNow.at(-1)?.role === 'tutor';
+  // A concept's heading over its story (part -1: the story covers the whole concept), and, when its lesson is in
+  // parts, over each part's lesson: "Concept 5 of 15 · part 2 of 3", with the parts as chips (done, now, to come).
+  const head = (i: number, part = -1) => {
     const parts = s.teach?.outlines[i] ?? (i === concept ? s.teach?.parts?.names : undefined);
     const many = !!parts && parts.length > 1;
-    return plan && <div className="concept-head" id={part ? undefined : `concept-${i}`}>
-      <span className="kicker">Concept {i + 1} of {plan.concepts.length}{many && ` · part ${part + 1} of ${parts!.length}`}</span>
+    if (part >= 0 && !many) return null;
+    return plan && <div className="concept-head" id={part < 0 ? `concept-${i}` : undefined}>
+      <span className="kicker">Concept {i + 1} of {plan.concepts.length}{many && part >= 0 && ` · part ${part + 1} of ${parts!.length}`}</span>
       <span className="concept-name">{plan.concepts[i]?.name}</span>
       {many && <span className="parts" aria-label={`Part ${part + 1} of ${parts!.length}: ${parts![part]}`}>{parts!.map((p, j) =>
         <span key={j} className={'p' + (j < part ? ' done' : j === part ? ' now' : '')}>{j < part && <IconCheck size={11} stroke={2.5} />}{p}</span>)}</span>}
@@ -261,11 +263,15 @@ function App() {
       return <Rich key={i} text={m.text} slug={s.current!} className={'tutor rich' + kind} turn={turn} at={i} />;
     }
     if (m.phase !== 'teach') return <Rich key={i} text={m.text} slug={s.current!} className="tutor rich" turn={turn} at={i} />;
-    const part = m.part ?? 0;
-    const first = m.concept !== undefined && chat.findIndex((x) => x.phase === 'teach' && x.concept === m.concept && (x.part ?? 0) === part) === i;
+    const mine = m.concept === undefined ? [] : chat.map((x, j) => [x, j] as const).filter(([x]) => x.phase === 'teach' && x.concept === m.concept);
+    const story = mine[0]?.[1] === i; // the concept's first message is its story
+    const right = mine.find(([x]) => x.role === 'tutor' && x.answer === 'right' && !x.part)?.[1] ?? Infinity;
+    const lessonStart = m.part ? mine.find(([x]) => x.part === m.part)?.[1] === i // a later part's first message is its lesson
+      : i > right && mine.find(([x, j]) => j > right && x.role === 'tutor')?.[1] === i; // part 1's lesson follows the story's right answer
     return (<div key={i} className="turn">
-      {first && head(m.concept!, part)}
-      <Rich text={m.text} slug={s.current!} className={'tutor rich' + (first ? ' story' : '')} turn={turn} at={i} />
+      {story && head(m.concept!)}
+      {lessonStart && head(m.concept!, m.part ?? 0)}
+      <Rich text={m.text} slug={s.current!} className={'tutor rich' + (story ? ' story' : '')} turn={turn} at={i} />
     </div>);
   };
 
@@ -382,7 +388,7 @@ function App() {
             {reviewing && !working && <div className="row start"><button className="primary" onClick={startLearning}>Start learning</button></div>}
             {finale && s.final!.reported && !working && <div className="row start"><button className="primary" onClick={newChallenge}>New challenge</button></div>}
             {working && (liveText ? (<div className="turn">
-              {fresh && head(concept, s.teach!.parts?.now ?? 0)}
+              {fresh ? head(concept) : lessonNext && head(concept, s.teach!.parts?.now ?? 0)}
               <Rich text={liveText} slug={s.current!} className={'tutor rich' + (fresh ? ' story' : '')} live />
             </div>) : <p className="thinking">{thinking}</p>)}
             {error && <p className="error">{error} <button className="link" onClick={() => setError(undefined)}>Try again</button></p>}
