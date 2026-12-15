@@ -658,3 +658,21 @@ textarea::placeholder { color: var(--placeholder); }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   -webkit-mask-size: auto, 96px 96px; -webkit-mask-composite: source-over; }
 @media (prefers-reduced-motion: reduce) { .live .g { animation: none; -webkit-mask-image: none; } }
+
+/* 0.10: a concept's parts (prompts/outline.md), the plan review, and pages being looked at */
+.concept-head .parts { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 2px; }
+.concept-head .parts .p { display: inline-flex; align-items: center; gap: 5px; font: 12.5px/1 var(--ui); padding: 7px 10px; border-radius: 99px;
+  color: var(--muted); background: var(--glass-inner); border: .5px solid rgb(255 255 255 / .55); }
+.concept-head .parts .p.done { color: var(--ink-2); }
+.concept-head .parts .p.done svg { color: var(--ok); }
+.concept-head .parts .p.now { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.rail .st .part { font-style: normal; color: var(--muted); white-space: nowrap; flex: none; margin-left: -2px; }
+.plan-card .depth { margin: -6px 0 16px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.plan-card .depth .kicker { display: inline; margin-right: 8px; }
+.plan-card .review { margin: 16px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
+.ptree .pnode .drop { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; opacity: .55; }
+.ptree .pnode:hover .drop, .ptree .pnode .drop:focus-visible { opacity: 1; }
+.ptree .pnode .drop:hover { background: rgb(0 0 0 / .06); color: var(--ink); }
+.notice.soft { color: var(--muted); }
+.ptree .pnode:has(.drop) .cname { padding-right: 16px; }

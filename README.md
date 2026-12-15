@@ -60,26 +60,41 @@ One call turns the probe into a plan. A concept counts as known only when all th
 
 The plan includes every concept the goal needs, not just what your files cover: files add to a plan, they never limit it. Each concept is sized for one sitting, placed after the concepts it builds on, and follows the order your files teach in where that doesn't break dependencies. There's no "overview" item at the start and no "the goal" item at the end, because every concept is a part of the goal.
 
+The plan also says **how deep to go**, in one line worked out from your goal, your clarifying answer and your files. When a file shows what's expected, such as an exam syllabus or a course's past questions, the plan follows it and names it. And each concept your files cover says **which pages teach it**, so its lessons start from those pages.
+
 The reply is a Markdown checklist, saved as `plan.md`:
 
 ```markdown
 # Plan: Understand Kubernetes for my new job
 
+Depth: working understanding, enough to deploy and debug your team's apps
+
 - [x] Containers: you explained why an app runs the same everywhere (already known)
-- [ ] Pods: the smallest thing Kubernetes runs, and what it restarts
+- [ ] Pods: the smallest thing Kubernetes runs, and what it restarts (pages: k8s-onboarding.pdf 3–5) (builds on: Containers)
 ```
 
 **Those ticked boxes are the only record of progress.** There's no separate progress database to drift out of sync. You can open the file and read where you are.
+
+**You review it before you start.** Orbit asks whether you want to change or remove anything. Each concept has a ✕ that takes it off the plan, with no model call. Or type a change ("go deeper on the maths", "add Helm charts"), and one Change call rewrites the plan by the same rules; you can do that as often as you like until you press **Start learning**.
 
 Under each concept, the window shows in italics what your probe answer showed. That's matched by the code, not the model: a concept is linked to the probe question whose concept shares at least 60% of its key words ([`src/main/words.ts`](src/main/words.ts)).
 
 A live run found a bug worth mentioning. A concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, and the final challenge then refused the plan. The parser now checks names against the probe's concept map first. It has a test.
 
-### 3. Teaching, in two stages
+### 3. Teaching, in two stages, part by part
 
-Prompts: [`prompts/story.md`](prompts/story.md) and [`prompts/teach.md`](prompts/teach.md). Code: [`src/main/teach/index.ts`](src/main/teach/index.ts).
+Prompts: [`prompts/outline.md`](prompts/outline.md), [`prompts/story.md`](prompts/story.md) and [`prompts/teach.md`](prompts/teach.md). Code: [`src/main/teach/index.ts`](src/main/teach/index.ts).
 
 Every concept is taught twice over: first its logic in everyday life, then the real subject. I split it this way because most confusion isn't about vocabulary. It's a wrong mental model, and jargon hides a wrong model very well. So the logic is checked before any technical words exist.
+
+#### The outline: parts, and what each must cover
+
+When a concept starts, one outline call reads its pages from your files and does two things:
+
+- **It splits the concept into its moving parts.** A simple concept is one part. One with several separate ideas, like attention (why a word looks at others, scores from query and key, blending the values), gets up to four, each building on the ones before.
+- **It lists what each part must cover**: every definition, formula, step, rule, exception and worked example on those pages, each with its page, plus what the plan's depth needs that the pages leave out, marked `(beyond your files)`.
+
+Each part then gets its own story and its own technical lesson, and the lessons must cover every point on the list. The heading says "Concept 8 of 15 · part 2 of 3", chips show the parts done, now and still to come, and the top bar says which part you're on. **Skip concept** still skips the whole concept.
 
 #### Stage 1: the story
 
@@ -107,8 +122,8 @@ Every technical question asks you to predict what a system does, choose between 
 
 Each tutor reply ends with a hidden line the code strips before showing it: `Answer: right`, `wrong`, `skip` or `none`. The code reads the concept's chat and decides from those marks alone:
 
-- The first `right` ends the story stage, and the code immediately makes the lesson call.
-- The next `right`, in the technical stage, finishes the concept. The code ticks it in `plan.md` and opens the next concept's story.
+- The first `right` ends a part's story stage, and the code immediately makes the lesson call.
+- The next `right`, in the technical stage, finishes the part, and the next part's story opens. After the last part, the code ticks the concept in `plan.md` and opens the next concept's story.
 - `skip` (the **Skip concept** button, or asking to skip) ticks it with a `(skipped)` tag.
 - `none` means you asked a question or made a comment, so nothing moves. A reply with no mark at all also counts as `none`, so the loop never advances by accident.
 
@@ -122,7 +137,9 @@ The reply that first teaches a concept includes one visual, unless the idea has 
 
 ![An explorable the tutor wrote: the learner drags a temperature dial and the odds of "14", "7" and "60" days change, with how many of 2,000 customers would hear "60 days", then types an answer](docs/screenshots/explorable.webp)
 
-Two of those need the code to step in:
+It can also show **your own diagrams**. When a lesson's passages include a figure from your files, the tutor writes `[figure: its name]` on a line of its own, and the code puts in the picture it cut out of your page, captioned with the file and page. A name the code has no picture for is left out.
+
+Two of the visuals need the code to step in:
 
 - **Web images are fetched by the app, not the model.** Only `https`, only public hosts (loopback, private, link-local and `.local` names are refused, and every redirect is checked again), at most 5 MB, and the file type is read from the bytes: PNG, JPG, GIF or WebP, never SVG. The image is saved once into the goal's folder, so the lesson still works offline. One image per reply; an image that fails is quietly left out, and the text stands without it.
 - **Explorables run sealed.** Each is served as its own page in a frame sandboxed to a unique origin, with a content policy that allows inline script and style and nothing else. The whole window is kept off the network: host names don't resolve, every request goes to a proxy that isn't there, and WebRTC can't use UDP. A test opens the real app with an explorable that tries every way out.
@@ -200,7 +217,7 @@ Claude Code and Antigravity stream JSON events, so replies appear word by word a
 No call gets your whole history. Each one gets a context the code assembles for that moment, and each prompt file has a table listing exactly what goes in. Some examples:
 
 - The **clarifying question** gets the goal and the names of your files. Nothing else.
-- A **teaching reply** gets the goal and your clarifying answer, the plan with each concept's status, the current concept and why it's in the plan, your probe answer on it, your teaching preferences, the passages from your files that match this concept, and **only this concept's chat**. Earlier concepts' chats are left out.
+- A **teaching reply** gets the goal and your clarifying answer, the plan with each concept's status and its depth line, the current concept and why it's in the plan, the part being taught with the points it must cover and the parts before it, your probe answer on it, your teaching preferences, this concept's pages from your files, and **only this part's chat**. Earlier concepts' and parts' chats are left out.
 - A **final feedback** call gets the plan's concept names (not how each went), the question, and the chat on that question only.
 
 Keeping calls this small keeps the tutor focused on one thing and makes every call cheap and fast.
@@ -209,9 +226,11 @@ Keeping calls this small keeps the tutor focused on one thing and makes every ca
 
 No CLI opens a file. When you create a goal, the app copies your files into its folder and starts extracting text in the background ([`src/main/docs/index.ts`](src/main/docs/index.ts)):
 
-- What counts as a file is decided by its bytes, not its name: PDFs (read page by page) and UTF-8 text such as notes, Markdown, code and transcripts. Subtitles lose their cue numbers and timings. A file with no text, like a scanned PDF, is reported to you.
+- What counts as a file is decided by its bytes, not its name: PDFs (read page by page), photos of your notes (PNG or JPG), and UTF-8 text such as notes, Markdown, code and transcripts. Subtitles lose their cue numbers and timings.
 - Text is cut into passages of about 1,000 characters, by paragraph, then sentence, and each passage is headed with its file and its page or nearest Markdown heading, for example `### rag-notes.md, Chunking`. They're saved in `docs.json`.
-- Each call gets passages picked by a BM25 keyword search. The probe and the plan get every passage if they fit in about 40,000 characters, and otherwise the best match from each stretch of each file, so every part of every file is represented. Teaching gets the passages that best match the concept, up to about 6,000 characters.
+- Each call gets passages picked by a BM25 keyword search. The probe and the plan get every passage if they fit in about 40,000 characters, and otherwise the best match from each stretch of each file, so every part of every file is represented. Teaching gets the concept's own pages first, as the plan named them, then the best matches from the rest, up to about 30,000 characters.
+
+**Pictures and handwriting.** Text extraction misses what's drawn or handwritten, so after the text is read, the app finds the PDF pages with under 50 characters of text (scanned, handwritten or drawn) or a tenth or more covered by pictures, and takes each photo you added as one such page. Adding the files is your permission: there's no extra question. Each page is drawn as a picture on your computer, in a hidden window with the same PDF.js that reads the text, and sent once through your CLI with [`prompts/look.md`](prompts/look.md). The reply copies out the handwriting (formulas in LaTeX, `[unclear]` rather than a guess) and describes each diagram with every label and number, plus where it sits on the page. That text becomes passages with its page, like the PDF's own, and each diagram is cut out of the page into the goal's `images/` so a lesson can show it. A page is looked at once and remembered, at most 100 pages per goal. It runs in the background, so no call waits for it. Claude Code gets the picture inside its stream-json message and Codex with `-i`; Antigravity can't take pictures headless, so with it the app reads text only and tells you why.
 
 Because the code picks the passages, all three CLIs see exactly the same material, and the tutor behaves the same on each. The clarifying question only needs file names, so it never waits for extraction.
 
@@ -227,16 +246,19 @@ Everything lives in `~/Documents/Orbit/`, one folder per goal ([`src/main/storag
 | `chat.jsonl` | every message, appended the moment it's sent, each tagged with its phase and concept |
 | `resources/` and `docs.json` | your files, and the passages read from them |
 | `probe.json` | the concept map, the questions and your answers |
-| `plan.md` | the plan; its ticks are the progress |
+| `plan.md` | the plan, with its depth line and each concept's pages; its ticks are the progress |
+| `outlines/` | each concept's parts and the points each must cover |
+| `looks/` | each page looked at, and what was read from it |
 | `teaching.md` | your teaching preferences |
-| `images/` | web images the tutor showed |
+| `images/` | web images the tutor showed, and the diagrams cut out of your pages |
 | `final/` | each challenge attempt and its report |
 
 Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp file and renamed into place, so a crash never leaves half a file. Renaming a goal changes only its label in the window: the model still gets the goal as you first wrote it. Deleting a goal moves its folder to the Trash.
 
 ### How it was checked
 
-- `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Second Brain: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. The sandbox test builds and opens the real app.
+- `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Second Brain: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. It also covers the plan's depth and pages, removing and changing concepts before learning, outlines and teaching part by part, which pages are looked at, figures cut out and shown, and pictures reaching each CLI. The sandbox test builds and opens the real app.
+- Looking at pages was also run for real: a handwritten PDF page was drawn in Electron's hidden window, read by Claude Code, and its diagram cut out by the box it gave.
 - The clips are a staged session in the built window, recorded frame by frame and sped up where the tutor writes; while you type, the clip zooms in on the box. The learner is a developer whose support bot forgets order numbers, costs about three times more on tickets full of order codes, and sometimes makes up refund policies, with the goal "Understand how LLMs like ChatGPT and Claude work" and two of their own files. The tutor's words are modelled on an earlier live run with Claude Code, but in the clips they are scripted, as is the learner's side.
 - Earlier versions were driven through the built app with real mouse and key events. One of those runs found that the window's drag strip swallowed clicks on the top of the top-bar buttons, which is fixed.
 - The requirements are in [SPEC.md](SPEC.md) and the agreed look in [docs/DESIGN.md](docs/DESIGN.md).

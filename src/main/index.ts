@@ -1,18 +1,19 @@
 // Electron main process: one window, and IPC over the goal-folder storage
 // and the probe, plan, teach and final phases.
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron';
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, delimiter, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
-import { type Cli, choose, clis, efforts, models, okModel, version } from './cli/index.ts';
+import { type Cli, ask, choose, clis, efforts, models, okModel, version } from './cli/index.ts';
 import { addMessage, appChoice, appCli, appCliPath, carryOver, createGoal, saveSettings, lastGoal, listGoals, oldRoot, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
-import { type Call, readProbe, recordAnswer } from './probe/index.ts';
-import { docs, filesNow, readable } from './docs/index.ts';
-import { advance, evidence, readPlan } from './plan/index.ts';
+import { type Call, readProbe, recordAnswer, section } from './probe/index.ts';
+import { docs, filesNow, readable, setEyes } from './docs/index.ts';
+import { advance, changePlan, evidence, readPlan, removeConcept as dropConcept } from './plan/index.ts';
 import { forget, ideaCount, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
-import { current, skip, start, teach, waiting } from './teach/index.ts';
+import { current, partsNow, readOutline, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, reached, retake, waiting as finalWaiting } from './final/index.ts';
 
 // prompts/ ships inside the packaged app beside out/ (scripts/release.mjs).
@@ -59,7 +60,9 @@ function state(current = lastGoal(root)) {
     probe: probe && { total: probe.questions.length, answers: probe.answers,
       questions: probe.questions.map((q, i) => (i < probe.answers.length ? q : { ...q, answer: undefined })) },
     plan: plan && probe ? evidence(plan, probe) : plan,
-    teach: current ? { concept: conceptNow(current), waiting: waiting({ root, slug: current }) } : undefined,
+    // parts: the concept now's parts and which is taught; outlines: each concept's part names, once outlined.
+    teach: current ? { concept: conceptNow(current), waiting: waiting({ root, slug: current }), parts: partsNow({ root, slug: current }),
+      outlines: plan?.concepts.map((k, i) => readOutline({ root, slug: current }, i, k.name)?.map((p) => p.name) ?? null) ?? [] } : undefined,
     final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
     files: current ? filesNow({ root, slug: current }) : undefined,
   };
@@ -73,11 +76,12 @@ const conceptNow = (slug: string) => current(readPlan({ root, slug }));
 
 ipcMain.handle('state', () => state());
 ipcMain.handle('pick', async () => (await dialog.showOpenDialog({ properties: ['openFile', 'multiSelections'] })).filePaths);
-// Text files and PDFs only, for every CLI (FR-4); their text is read in the
-// background from here on, so the clarifying question never waits for it.
+// Text files, PDFs and pictures (PNG, JPG), for every CLI (FR-4); their text is read in the
+// background from here on, so the clarifying question never waits for it. Pages with
+// pictures or handwriting are looked at after that (setEyes, below).
 ipcMain.handle('create', (_e, title: string, files: string[] = []) => {
   const bad = files.filter((f) => !readable(f));
-  if (bad.length) throw new Error(`Can't read ${bad.map((f) => basename(f)).join(', ')}. Add text files (Markdown, notes, transcripts, code) or PDFs.`);
+  if (bad.length) throw new Error(`Can't read ${bad.map((f) => basename(f)).join(', ')}. Add text files (Markdown, notes, transcripts, code), PDFs or pictures (PNG, JPG).`);
   const slug = createGoal(root, String(title).trim());
   for (const f of files) copyFileSync(f, join(root, slug, 'resources', basename(f)));
   docs({ root, slug }).catch(() => {}); // a failed read is retried by the call that needs it
@@ -96,9 +100,16 @@ ipcMain.handle('send', (_e, slug: string, text: string, sure?: string) => {
   }
   const i = openGoal(root, slug).goal.phase === 'teach' ? conceptNow(slug) : -1;
   return addMessage(root, slug, 'learner', String(text), i >= 0 ? i : undefined, undefined, undefined,
-    i >= 0 && sures.includes(sure!) ? sure : undefined); // how sure, on a lesson answer
+    i >= 0 && sures.includes(sure!) ? sure : undefined, i >= 0 ? partsNow(g)?.now : undefined); // how sure, on a lesson answer; its part
 });
 ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return state(slug); });
+// Plan review, before learning starts (prompts/plan.md "Review"): ✕ on a concept takes it off;
+// a typed change is one Change call.
+ipcMain.handle('drop-concept', (_e, slug: string, i: number) => {
+  if (busy.has(slug)) throw new Error('Wait for the plan to finish changing.');
+  dropConcept({ root, slug }, Number(i));
+  return state(slug);
+});
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
 ipcMain.handle('rename', (_e, slug: string, name: string) => { renameGoal(root, slug, name); return state(); });
@@ -142,6 +153,46 @@ const call = (run: (c: Call) => Promise<void>) =>
   };
 ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));
 ipcMain.handle('retake', call(retake));
+ipcMain.handle('change-plan', (e, slug: string, text: string) => call((c) => changePlan(c, String(text)).then(() => {}))(e, slug));
+
+// ---- looking at pages (src/main/docs, prompts/look.md) ----
+// A hidden window draws PDF pages with the same PDF.js the app reads text with. It holds one
+// document at a time and closes after a minute unused, or with the main window.
+let drawer: Promise<BrowserWindow> | undefined;
+let idle: NodeJS.Timeout | undefined;
+function drawWindow(): Promise<BrowserWindow> {
+  clearTimeout(idle);
+  idle = setTimeout(() => { drawer?.then((w) => w.destroy()); drawer = undefined; }, 60_000);
+  drawer ??= (async () => {
+    const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
+    w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    w.webContents.on('will-navigate', (e) => e.preventDefault());
+    if (process.env.ELECTRON_RENDERER_URL) await w.loadURL(`${process.env.ELECTRON_RENDERER_URL}/render.html`);
+    else await w.loadFile(join(__dirname, '../renderer/render.html'));
+    return w;
+  })();
+  return drawer;
+}
+setEyes({
+  async render(pdf, page) {
+    const w = await drawWindow();
+    const id = createHash('sha256').update(pdf).digest('hex');
+    if (!(await w.webContents.executeJavaScript(`hasPdf(${JSON.stringify(id)})`))) {
+      await w.webContents.executeJavaScript(`loadPdf(${JSON.stringify(id)}, ${JSON.stringify(Buffer.from(pdf).toString('base64'))})`);
+    }
+    const url: string = await w.webContents.executeJavaScript(`drawPage(${JSON.stringify(id)}, ${Number(page)})`);
+    return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
+  },
+  look: (png) => ask({ cli: appCli(root), prompt: section(join(prompts, 'look.md'), 'Prompt'), images: [png] }),
+  crop(png, [l, t, w, h]) {
+    const img = nativeImage.createFromBuffer(Buffer.from(png));
+    const { width, height } = img.getSize();
+    const x = Math.round(width * l / 100), y = Math.round(height * t / 100);
+    const rect = { x, y, width: Math.min(width - x, Math.round(width * w / 100)), height: Math.min(height - y, Math.round(height * h / 100)) };
+    if (rect.width < 8 || rect.height < 8) throw new Error('too small');
+    return img.crop(rect).toPNG();
+  },
+});
 
 // Saved web images: ma-image://goal/<goal>/<file>, served only from that goal's images/ folder.
 // (A fixed host: Chromium would rewrite an all-digit goal name used as the host into an IP.)
@@ -209,6 +260,7 @@ app.whenReady().then(async () => {
   win.webContents.setWindowOpenHandler(({ url }) => { external(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (url !== win.webContents.getURL()) { e.preventDefault(); external(url); } });
   win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); // as the switch above, for this window's own frames
+  win.on('closed', () => { drawer?.then((w) => w.destroy()); drawer = undefined; clearTimeout(idle); });
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else win.loadFile(join(__dirname, '../renderer/index.html'));
 });

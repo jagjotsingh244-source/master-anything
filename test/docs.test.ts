@@ -24,13 +24,14 @@ function goal(cli: 'claude' | 'codex' | 'agy' = 'claude') {
   return { root, slug, cli, prompts, put };
 }
 
-test('which files count: text and PDFs, decided by the bytes, whatever the name', () => {
+test('which files count: text, PDFs and pictures (PNG, JPG), decided by the bytes, whatever the name', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ma-kind-'));
   const f = (name: string, body: string | Buffer) => { writeFileSync(join(dir, name), body); return join(dir, name); };
   for (const ok of [f('notes.md', '# Pods'), f('main.py', 'print("hi")'), f('slides.pdf', pdf(['x'])), f('cafe.txt', 'café ✓'), f('empty.txt', '')]) {
     assert.ok(readable(ok), ok);
   }
-  assert.equal(readable(f('photo.png', Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'))), false);
+  assert.equal(readable(f('photo.png', Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'))), true, 'a photo of notes is looked at');
+  assert.equal(readable(f('board.dat', Buffer.from('ffd8ffe000104a464946', 'hex'))), true, 'a JPG, whatever its name');
   assert.equal(readable(f('report.docx', Buffer.from('504b030414000600', 'hex'))), false);
   assert.equal(readable(f('old.txt', Buffer.from([0x63, 0x61, 0x66, 0xe9]))), false, 'Latin-1, not UTF-8');
   assert.equal(readable(f('big.txt', '✓'.repeat(30_000))), true, 'a character split at the 64 KB mark is fine');
@@ -55,12 +56,14 @@ test("a goal's files are read once into docs.json, in the background, by page, h
   const run = docs(g);
   assert.equal(docs(g), run, 'a second caller waits on the same run');
   assert.ok(reading(g));
-  assert.deepEqual(filesNow(g), { names: ['notes.md', 'scan.pdf', 'slides.pdf', 'talk.vtt'], empty: [], reading: true });
+  assert.deepEqual(filesNow(g), { names: ['notes.md', 'scan.pdf', 'slides.pdf', 'talk.vtt'], empty: [], reading: true, looking: 0 });
   const d = await run;
   assert.equal(reading(g), false);
-  assert.deepEqual(filesNow(g).empty, ['scan.pdf'], 'the window can say which file had no text');
+  assert.deepEqual(filesNow(g).empty, [], 'a scan waits to be looked at; it is not a file with no text');
   assert.deepEqual(d.files, ['notes.md', 'scan.pdf', 'slides.pdf', 'talk.vtt']);
-  assert.deepEqual(d.empty, ['scan.pdf'], 'a file with no text is reported');
+  assert.deepEqual(d.empty, []);
+  assert.deepEqual(d.toLook, [{ file: 'scan.pdf', page: 1 }, { file: 'slides.pdf', page: 1 }, { file: 'slides.pdf', page: 2 }],
+    'pages with little text are looked at: scanned, handwritten or drawn');
   assert.deepEqual(d.passages.map((p) => [p.file, p.where]),
     [['notes.md', 'Pods'], ['notes.md', 'Services'], ['slides.pdf', 'page 1'], ['slides.pdf', 'page 2'], ['talk.vtt', '']]);
   assert.match(d.passages[0].text, /# not a heading/, 'a comment in a code block is not a heading');
@@ -68,6 +71,9 @@ test("a goal's files are read once into docs.json, in the background, by page, h
 
   writeJson(join(g.root, g.slug, 'docs.json'), { ...d, passages: [] });
   assert.deepEqual((await docs(g)).passages, [], 'read from docs.json, not extracted again');
+  const { toLook: _, ...old } = d;
+  writeJson(join(g.root, g.slug, 'docs.json'), { ...old, passages: [] });
+  assert.equal((await docs(g)).passages.length, 5, 'a docs.json from before 0.10 is read again, to find pages to look at');
   g.put('more.md', 'Ingress routes outside traffic.');
   assert.equal((await docs(g)).passages.length, 6, 'a changed folder is read again');
 });
@@ -108,14 +114,16 @@ test('AC-9: a PDF, a Markdown file and a transcript reach the probe, the plan an
     await teach(g); // the story for Pods
     inputs[cli] = fake.calls().map((c) => c.input);
   }
-  const [clarify, probe, planCall, story] = inputs.claude;
+  const [clarify, probe, planCall, outline, story] = inputs.claude;
+  assert.match(outline, /You are planning how to teach one concept/);
+  assert.match(outline, /Concept: Pods: the unit your app runs in\n\nPages from the learner's files on this concept, its own pages first:\n### notes.md, Pods\n/);
   assert.equal(clarify.split('\n\n')[0], 'Goal: Kubernetes for my new job\nFiles: notes.md, slides.pdf, talk.vtt', 'clarify gets names only');
   for (const call of [probe, planCall]) {
     assert.match(call, /Files: notes.md, slides.pdf, talk.vtt\n\nPassages from the files:\n\n### notes.md, Pods\nA pod wraps/);
     assert.match(call, /### slides.pdf, page 1\nPods restart on crash\n\n### slides.pdf, page 2\nDeployments roll out/);
     assert.match(call, /### talk.vtt\nToday we look at pods\. A pod is the smallest unit\./);
   }
-  assert.match(story, /Passages from the learner's files on this concept:\n### notes.md, Pods\n/);
+  assert.match(story, /Passages from the learner's files on this concept, its own pages first:\n### notes.md, Pods\n/);
   assert.match(story, /### slides.pdf, page 1\nPods restart on crash/);
   assert.match(story, /### talk.vtt\nToday we look at pods/);
   assert.doesNotMatch(story, /Deployments roll out/, 'only passages for this concept');

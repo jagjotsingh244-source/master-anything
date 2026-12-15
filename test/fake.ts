@@ -11,9 +11,18 @@ const name = require('path').basename(process.argv[1]);
 let input = '';
 process.stdin.on('data', (d) => (input += d)).on('end', () => {
   if (name === 'agy') input = JSON.parse(input).message.content;
-  fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ name, argv: process.argv.slice(2), cwd: process.cwd(), input }) + '\\n');
+  let images = 0; // claude takes pictures in a stream-json message; codex as -i paths
+  if (name === 'claude' && input.startsWith('{"type":"user"')) {
+    const content = JSON.parse(input).message.content;
+    images = content.filter((c) => c.type === 'image' && c.source.data).length;
+    input = content.find((c) => c.type === 'text').text;
+  }
+  fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ name, argv: process.argv.slice(2), cwd: process.cwd(), input, images }) + '\\n');
   const r = JSON.parse(fs.readFileSync(process.env.FAKE_REPLIES, 'utf8'));
-  const out = input.includes("You are building a learner's Second Brain from a lesson") ? r.extract
+  const out = input.includes('You are reading one page from a learner') ? r.look
+    : input.includes('You are planning how to teach one concept') ? (r.outline ?? '## Part 1: The whole idea\\n- what it is')
+    : input.includes('You are changing a learning plan') ? r.change
+    : input.includes("You are building a learner's Second Brain from a lesson") ? r.extract
     : input.includes('You are merging new ideas into a knowledge graph') ? r.match
     : input.includes("You are working out where each of a learner's goals can go next") ? r.next
     : input.includes('You are checking whether a learner understands') ? r.test
@@ -41,8 +50,8 @@ export function fakeCli() {
   process.env.FAKE_REPLIES = join(dir, 'replies.json');
   return {
     replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; story?: string; lesson?: string; reply?: string; challenge?: string; feedback?: string; report?: string;
-      extract?: string; match?: string; next?: string; test?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
-    calls: (): { name: string; argv: string[]; cwd: string; input: string }[] =>
+      extract?: string; match?: string; next?: string; test?: string; outline?: string; look?: string; change?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
+    calls: (): { name: string; argv: string[]; cwd: string; input: string; images: number }[] =>
       readFileSync(process.env.FAKE_LOG!, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)),
     reset: () => writeFileSync(process.env.FAKE_LOG!, ''),
   };

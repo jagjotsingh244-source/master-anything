@@ -13,14 +13,16 @@ import { covers, words } from '../words.ts';
 // probe: the learner's answer on this concept, added for the window only (evidence()).
 // after: the concepts on the plan it builds on directly, by index, always earlier ones; none means it
 // hangs from the goal. The plan is drawn as that graph, top to bottom.
-export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; after: number[]; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
-export interface Plan { title: string; concepts: Concept[] }
+// pages: where the learner's files teach it, as the plan call wrote it ("notes.pdf 4–7; rag.md Retrieval").
+export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; after: number[]; pages?: string; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
+// depth: how deeply the goal needs each concept understood (the plan's `Depth:` line).
+export interface Plan { title: string; depth?: string; concepts: Concept[] }
 
 const line = /^- \[( |x)\] (.+?): (.+)$/;
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-// Throws unless every line is the title or "- [ ] Name: why" / "- [x] Name: why", each maybe ending
-// "(builds on: A; B)" before its "(already known)" or "(skipped)". A name it builds on that isn't an
+// Throws unless every line is the title, the `Depth:` line or "- [ ] Name: why" / "- [x] Name: why", each
+// maybe ending "(pages: …)", then "(builds on: A; B)", then "(already known)" or "(skipped)". A name it builds on that isn't an
 // earlier concept on the plan is dropped, so the graph only ever points back.
 // map: the probe's concept names. A name may hold ": " itself ("Attention: query, key and
 // value"), so a line that starts with one of them, then ": ", keeps that whole name.
@@ -28,7 +30,10 @@ export function parsePlan(md: string, map: string[] = []): Plan {
   const lines = md.replace(/^[\s\S]*?(?=^# Plan:)/m, '').replace(/```\s*$/, '').trim().split('\n');
   const title = lines[0]?.match(/^# Plan: (.+)$/)?.[1];
   const concepts: Concept[] = [];
+  let depth: string | undefined;
   for (const l of lines.slice(1).map((l) => l.trim()).filter(Boolean)) {
+    const d = !concepts.length && l.match(/^Depth:\s*(.+)$/);
+    if (d) { depth = d[1].trim(); continue; }
     const m = l.match(line);
     if (!m) throw new Error(`The plan came back in the wrong shape ("${l}"). Try again.`);
     const long = map.find((n) => n.length > m[2].length && `${m[2]}: ${m[3]}`.startsWith(n + ': '));
@@ -37,16 +42,19 @@ export function parsePlan(md: string, map: string[] = []): Plan {
     if (tag) why = why.slice(0, tag.index);
     const on = why.match(/\s*\(builds on: ([^)]*)\)$/);
     if (on) why = why.slice(0, on.index);
+    const pages = why.match(/\s*\(pages: ([^)]*)\)$/);
+    if (pages) why = why.slice(0, pages.index);
     const after = [...new Set((on?.[1].split(';') ?? []).map((n) => concepts.findIndex((k) => same(k.name, n))).filter((i) => i >= 0))];
-    concepts.push({ name, why, done: m[1] === 'x', known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped', after });
+    concepts.push({ name, why, done: m[1] === 'x', known: tag?.[1] === 'already known', skipped: tag?.[1] === 'skipped', after,
+      ...(pages?.[1].trim() ? { pages: pages[1].trim() } : {}) });
   }
   if (!title || !concepts.length) throw new Error('The plan came back in the wrong shape. Try again.');
-  return { title, concepts };
+  return depth ? { title, depth, concepts } : { title, concepts };
 }
 
 const planFile = ({ root, slug }: { root: string; slug: string }) => join(root, slug, 'plan.md');
-export const planMd = (plan: Plan) => `# Plan: ${plan.title}\n\n` + plan.concepts.map((k) =>
-  `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.after?.length ? ` (builds on: ${k.after.map((i) => plan.concepts[i].name).join('; ')})` : ''}` +
+export const planMd = (plan: Plan) => `# Plan: ${plan.title}\n\n${plan.depth ? `Depth: ${plan.depth}\n\n` : ''}` + plan.concepts.map((k) =>
+  `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.pages ? ` (pages: ${k.pages})` : ''}${k.after?.length ? ` (builds on: ${k.after.map((i) => plan.concepts[i].name).join('; ')})` : ''}` +
   `${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n';
 
 // Tick concept i as learned or skipped: the only progress record (FR-8).
@@ -59,7 +67,8 @@ export function tick(g: { root: string; slug: string }, i: number, skipped = fal
 export const readPlan = (g: { root: string; slug: string }): Plan | undefined =>
   existsSync(planFile(g)) ? parsePlan(readFileSync(planFile(g), 'utf8'), readProbe(g)?.concepts) : undefined;
 
-export async function writePlan(c: Call): Promise<Plan> {
+// What the plan's calls receive (prompts/plan.md "What the call receives").
+async function planContext(c: Call): Promise<{ context: string; concepts: string[] }> {
   const probe = readProbe(c);
   if (!probe || probe.answers.length < probe.questions.length) throw new Error('The probe is not finished yet.');
   const results = probe.questions.map((q, i) => {
@@ -71,10 +80,48 @@ export async function writePlan(c: Call): Promise<Plan> {
   const context = `Goal: ${title}\nClarifying question: ${probe.clarifier.question}\n` +
     `Learner's answer: ${probe.clarifier.answer}\n${await files(c, `${title} ${probe.clarifier.answer} ${probe.concepts.join(' ')}`)}\n\n` +
     `Concept map, in order: ${probe.concepts.join('; ')}\n\nProbe results:\n${JSON.stringify(results, null, 2)}`;
+  return { context, concepts: probe.concepts };
+}
+
+export async function writePlan(c: Call): Promise<Plan> {
+  const { context, concepts } = await planContext(c);
   const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context });
-  const plan = parsePlan(reply, probe.concepts);
+  const plan = parsePlan(reply, concepts);
   writeFileSync(planFile(c), planMd(plan));
   return plan;
+}
+
+// ---- review, before learning starts (plan.md "Review") ----
+const reviewing = (g: { root: string; slug: string }) => {
+  if (openGoal(g.root, g.slug).goal.phase !== 'plan') throw new Error('The plan can only change before learning starts.');
+};
+
+// The learner's typed change: one Change call rewrites the whole plan.
+export async function changePlan(c: Call, request: string): Promise<Plan> {
+  reviewing(c);
+  const want = request.trim();
+  if (!want) throw new Error('Say what to change.');
+  addMessage(c.root, c.slug, 'learner', want);
+  const { context, concepts } = await planContext(c);
+  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Change'),
+    context: `${context}\n\nThe plan as it stands:\n${planMd(readPlan(c)!)}\nWhat the learner asked to change: ${want}` });
+  const plan = parsePlan(reply, concepts);
+  writeFileSync(planFile(c), planMd(plan));
+  addMessage(c.root, c.slug, 'tutor', `Done. Your plan now has ${plan.concepts.length} concepts. Anything else to change?`);
+  return plan;
+}
+
+// The learner's ✕ on a concept: taken off with no call. What built on it now builds on nothing there.
+export function removeConcept(g: { root: string; slug: string }, i: number): Plan {
+  reviewing(g);
+  const plan = readPlan(g)!;
+  if (!plan.concepts[i]) throw new Error('That concept is not on the plan.');
+  if (plan.concepts.filter((k) => !k.done).length === 1 && !plan.concepts[i].done) throw new Error('Keep at least one concept to learn.');
+  const concepts = plan.concepts.filter((_, j) => j !== i)
+    .map((k) => ({ ...k, after: k.after.filter((j) => j !== i).map((j) => (j > i ? j - 1 : j)) }));
+  const next = { ...plan, concepts };
+  writeFileSync(planFile(g), planMd(next));
+  return next;
 }
 
 // Why each concept is in the path or left out, in the probe's own terms: the answer to
@@ -91,6 +138,8 @@ export function evidence(plan: Plan, probe: Pick<Probe, 'questions' | 'answers'>
   }) };
 }
 
+export const reviewAsk = 'Do you want to change or remove anything before you start? Remove a concept with its ✕, or type what to change.';
+
 // The goal's next model call, if it is waiting on one; otherwise nothing.
 export async function advance(c: Call): Promise<void> {
   const { goal, chat } = openGoal(c.root, c.slug);
@@ -104,5 +153,5 @@ export async function advance(c: Call): Promise<void> {
   saveGoal(c.root, c.slug, { ...goal, phase: 'plan' });
   const known = plan.concepts.filter((k) => k.known).length;
   addMessage(c.root, c.slug, 'tutor', `Your plan is ready: ${plan.concepts.length} concepts` +
-    (known ? `, ${known} of them already known.` : '.'));
+    (known ? `, ${known} of them already known.` : '.') + ' ' + reviewAsk);
 }

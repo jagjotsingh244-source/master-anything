@@ -21,25 +21,29 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 
 ### Probe
 - FR-3: The first probe question captures the learner's goal (topic, concept, goal or supplied resources).
-- FR-4: A learner can supply their own resources as input to the probe, the plan and teaching. Text files (Markdown, notes, transcripts, code) and PDFs count. The app extracts their text once, in the background, and gives each call the passages it needs, the same way for every CLI.
+- FR-4: A learner can supply their own resources as input to the probe, the plan and teaching. Text files (Markdown, notes, transcripts, code), PDFs and pictures (PNG, JPG) count. The app extracts their text once, in the background, and gives each call the passages it needs, the same way for every CLI.
+- FR-4a (v0.10): PDF pages with pictures or little text (scanned, handwritten or drawn), and pictures, are drawn as images on the learner's computer and looked at once each through the learner's CLI (`prompts/look.md`), in the background, without asking: adding the files is the permission (owner, 2026-12-15). What is read becomes passages with its page, and each diagram is cut out so lessons can show it. A CLI that cannot take pictures reads text only, and the app says why.
 - FR-5: Every later probe question is multiple choice with four options and an "I don't know" option, plus a confidence choice (four buttons: Guessing, Unsure, Fairly sure, Certain; a slider before 2026-12-14) and a reasoning box. Reasoning is optional when "I don't know" is selected. Answered questions stay in the conversation with the learner's choice and the right answer.
 - FR-6: Probe questions measure the learner's current knowledge of the concepts the goal or the supplied resources require.
 
 ### Plan
 - FR-7: From the probe results, the agent builds a plan: the concepts that make up the learner's goal, each placed after the concepts it needs, skipping concepts the learner already understands. Every concept is part of the goal; there is no separate overview or goal item.
 - FR-8: The learner can see the whole plan and which concepts are done and which remain.
+- FR-8a (v0.10): The plan says how deeply the goal needs each concept understood, following an expected standard when a file shows one, and which pages of the learner's files teach each concept.
+- FR-8b (v0.10): Before learning starts, the app asks whether the learner wants to change or remove anything. They can remove a concept, with no model call, or type a change, which one call applies to the whole plan.
 
 ### Teach
 - FR-9: Each concept opens with a short everyday story, with no technical words, about a problem the concept solves. Then comes a free-text question asking what will happen and what the learner would choose, and why; "I don't know" gets a hint. Only when the learner's reasoning about the story is right does the technical lesson begin (v0.5, DECISION-4ec04257).
 - FR-10: The agent explains and expands the concept starting from the learner's own reasoning, using visuals where they help understanding: diagrams, charts, drawings, photos, formulas or small interactive explorables. The reply that first teaches a concept includes one unless the idea has no shape to draw. How visuals work is designed with the owner before it is built.
 - FR-11: If the reasoning is wrong or incomplete, the agent corrects it in a loop until it is right or the learner chooses to skip: in the story stage in everyday words with a twist on the story (a fresh story after every second miss), in the technical stage by explaining the technical part again from a new angle. A right answer with wrong reasoning counts as wrong.
 - FR-12: Teaching questions test understanding (applying or predicting), never recall of definitions.
+- FR-12a (v0.10): When a concept starts, one call (`prompts/outline.md`) splits it into 1 to 4 parts and lists what each must cover from the concept's pages and the plan's depth. Each part gets its own story and technical lesson; the concept is done after its last part. Lessons cover every listed point.
 
 ### Final challenge
 - FR-13: After the plan's concepts are completed or skipped, the learner gets a final challenge: scenario questions set in their own goal, then questions asking them to outline how they would approach parts of their real goal in their own situation, each needing several concepts together, and last a question asking how they would now tackle their whole goal. The agent gives feedback on each answer and ends with a report on whether the goal was reached and which concepts to revisit.
 
 ### Context and storage
-- FR-14: Each model call for a concept receives a bounded context: that concept's chat history, a summary of whole-plan progress and the passages from the learner's files that match the concept, not every past conversation or whole files.
+- FR-14: Each model call for a concept receives a bounded context: that concept's chat history (from v0.10, the current part's), a summary of whole-plan progress and the passages from the learner's files that match the concept (from v0.10, its own pages first, up to about 30,000 characters), not every past conversation or whole files.
 - FR-15: Each phase (probe, plan, teach, final challenge) is driven by its own versioned `prompt.md` file with a declared list of the tools it may use. The teaching and explaining method, and each `prompt.md`'s content, are designed in a discussion with the owner and agreed before that phase is built; this spec fixes only the rough structure.
 - FR-16: Plans, progress and chats are stored as plain Markdown and JSON files in one local folder per learning goal.
 - FR-17: Reopening the app after closing it resumes exactly where the learner left off: same goal, phase, concept and conversation.
@@ -103,6 +107,9 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - AC-15: Given a fake Needs reply, a goal's needs leave out every idea, every concept a plan marked already known and every topic set aside; I know this and Not for me change them with no model call, and Put back undoes Not for me (checked with a fake CLI).
 - AC-16: Test me makes exactly one model call. A passed concept becomes an idea of its goal with the learner's answer as In your words, and leaves every goal's needs; an empty answer never passes (checked with a fake CLI).
 - AC-17: Probe, plan, teaching and final-challenge requests contain nothing from Second Brain (checked from logged requests), and a concept a plan marks already known is never shown as a need.
+- AC-18 (v0.10): With a fake CLI and fake page drawing: a scanned PDF page and a photo are looked at once each and become passages with their page; a figure is cut out and a lesson's `[figure: name]` shows it; with Antigravity the window says why pages were read as text only.
+- AC-19 (v0.10): A plan's depth line and pages are read and written back unchanged; a concept's lessons receive its own pages first; a concept outlined in two parts gets two stories and two lessons and is ticked only after the second part's right answer.
+- AC-20 (v0.10): Before learning, removing a concept makes no model call, and a typed change makes one Change call with the plan and the request; neither is possible once learning starts.
 
 ## Risks
 

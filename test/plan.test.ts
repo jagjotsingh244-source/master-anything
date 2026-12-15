@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMessage, createGoal, openGoal } from '../src/main/storage/index.ts';
 import { recordAnswer } from '../src/main/probe/index.ts';
-import { advance, parsePlan, planMd, readPlan } from '../src/main/plan/index.ts';
+import { advance, parsePlan, planMd, readPlan, reviewAsk } from '../src/main/plan/index.ts';
 import { fakeCli, questions } from './fake.ts';
 
 const prompts = join(import.meta.dirname, '..', 'prompts');
@@ -90,7 +90,7 @@ test('AC-3: after the probe, plan.md exists, the call got every answer, and the 
   assert.equal(readFileSync(join(root, slug, 'plan.md'), 'utf8'), plan);
   const { goal, chat } = openGoal(root, slug);
   assert.equal(goal.phase, 'plan');
-  assert.equal(chat.at(-1)!.text, 'Your plan is ready: 3 concepts, 1 of them already known.');
+  assert.equal(chat.at(-1)!.text, 'Your plan is ready: 3 concepts, 1 of them already known. ' + reviewAsk);
   const n = fake.calls().length;
   await advance(g); // nothing left to run
   assert.equal(fake.calls().length, n);

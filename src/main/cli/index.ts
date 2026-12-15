@@ -11,6 +11,7 @@
 // `onText` gets the reply so far as it is written (NFR-7, DECISION-fdfca0d7):
 // claude and agy stream; codex's headless mode only returns the whole reply.
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 export type Cli = 'claude' | 'codex' | 'agy';
@@ -33,18 +34,20 @@ export interface Ask {
   prompt: string;
   context?: string;
   web?: boolean;
+  images?: string[]; // PNG or JPG paths, for prompts/look.md: claude and codex only
   timeoutMs?: number;
   onText?: (text: string) => void;
 }
 
-export function args(cli: Cli, web = false, { model, effort }: Choice = choice): string[] {
+export function args(cli: Cli, web = false, { model, effort }: Choice = choice, images: string[] = []): string[] {
   const pick = cli === 'codex'
     ? [...(model ? ['-m', model] : []), ...(effort ? ['-c', `model_reasoning_effort="${effort}"`] : [])]
     : [...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])];
   if (cli === 'claude') {
     const webTools = web ? ['WebSearch', 'WebFetch'] : [];
     // --strict-mcp-config with no --mcp-config loads none of the learner's MCP servers.
-    return ['-p', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--no-session-persistence', '--strict-mcp-config',
+    // Pictures go in the stdin message itself (stdin()), which needs stream-json input.
+    return ['-p', ...(images.length ? ['--input-format', 'stream-json'] : []), '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--no-session-persistence', '--strict-mcp-config',
       '--tools', webTools.join(','), ...(web ? ['--allowedTools', webTools.join(',')] : []), ...pick];
   }
   if (cli === 'codex') {
@@ -54,7 +57,7 @@ export function args(cli: Cli, web = false, { model, effort }: Choice = choice):
     // is the ChatGPT account's connectors, which load even without that file.
     // --search (the hosted web_search tool) is a top-level flag: before `exec`.
     return [...(web ? ['--search'] : []), 'exec', '--skip-git-repo-check', '--ephemeral', '--ignore-user-config', '-c', 'features.apps=false', '-c', "default_permissions='goal'",
-      '-c', "permissions.goal.filesystem={':minimal'='read'}", ...pick, '-'];
+      '-c', "permissions.goal.filesystem={':minimal'='read'}", ...pick, ...images.flatMap((i) => ['-i', i]), '-'];
   }
   // agy does not read a plain prompt from stdin, only stream-json; '-p=' keeps
   // -p from swallowing the next flag. Deny rules are set per call because the
@@ -66,10 +69,16 @@ export function args(cli: Cli, web = false, { model, effort }: Choice = choice):
     '--input-format', 'stream-json', '--output-format', 'stream-json', ...pick, '-p='];
 }
 
-function stdin(cli: Cli, text: string): string {
+export function stdin(cli: Cli, text: string, images: string[] = []): string {
+  if (cli === 'claude' && images.length) {
+    const content = [...images.map((i) => ({ type: 'image', source: { type: 'base64',
+      media_type: /\.jpe?g$/i.test(i) ? 'image/jpeg' : 'image/png', data: readFileSync(i).toString('base64') } })), { type: 'text', text }];
+    return JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
+  }
   if (cli !== 'agy') return text;
   return JSON.stringify({ event: 'user', message: { role: 'user', content: text } }) + '\n';
 }
+export const noPictures = "agy can't look at pictures, so pages with pictures or handwriting were read as text only. Claude Code or Codex can look at them.";
 
 const events = (out: string) => out.split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
 
@@ -103,12 +112,13 @@ function grow(e: any, live: { text: string; step?: number }): boolean {
   return true;
 }
 
-export function ask({ cli, prompt, context, web, timeoutMs = 600_000, onText }: Ask): Promise<string> {
+export function ask({ cli, prompt, context, web, images = [], timeoutMs = 600_000, onText }: Ask): Promise<string> {
+  if (images.length && cli === 'agy') return Promise.reject(new Error(noPictures));
   // Windows npm installs of claude/codex are .cmd shims, which need a shell;
   // quote every arg (Windows paths cannot contain '"') so the empty
   // `--tools ""` survives. agy ships as an .exe and its JSON arg needs no shell.
   const win = process.platform === 'win32' && cli !== 'agy';
-  const argv = win ? args(cli, web).map((a) => `"${a}"`) : args(cli, web);
+  const argv = win ? args(cli, web, choice, images).map((a) => `"${a}"`) : args(cli, web, choice, images);
   const child = spawn(cli, argv, { cwd: tmpdir(), shell: win, timeout: timeoutMs, windowsHide: true });
   let out = '';
   let err = '';
@@ -123,7 +133,7 @@ export function ask({ cli, prompt, context, web, timeoutMs = 600_000, onText }: 
     for (const e of events(lines.join('\n'))) if (grow(e, live)) onText(live.text);
   });
   child.stderr.on('data', (d) => (err += d));
-  child.stdin.end(stdin(cli, context ? `${context}\n\n${prompt}` : prompt));
+  child.stdin.end(stdin(cli, context ? `${context}\n\n${prompt}` : prompt, images));
   return new Promise((resolve, reject) => {
     child.on('error', reject);
     child.on('close', (code, signal) => {

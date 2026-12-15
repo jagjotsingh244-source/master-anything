@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- A hidden window that draws PDF pages as pictures, for prompts/look.md. No network, no app pages. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; img-src data: blob:; worker-src blob:; connect-src data: blob:" />
+    <title>Orbit pages</title>
+  </head>
+  <body>
+    <script type="module" src="/src/render.ts"></script>
+  </body>
+</html>

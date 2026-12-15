@@ -25,7 +25,7 @@ export const label = (g: Goal) => g.name || g.title;
 // answer: how a teach reply marked the learner's answer (right, wrong, skip, none).
 // In the final phase, concept is the challenge question's index and attempt the challenge number.
 // sure: how sure the learner said they were of a lesson answer (Guessing, Unsure, Fairly sure, Certain), when they said.
-export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number; sure?: string }
+export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number; sure?: string; part?: number }
 
 // MA_ROOT: another data folder, for development and the README screenshots.
 export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Orbit');
@@ -106,10 +106,10 @@ export function openGoal(root: string, slug: string): { goal: Goal; chat: Messag
 }
 
 // ponytail: appendFileSync survives an app crash, not a power cut; add fsync if that ever matters.
-export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number, sure?: string): Message {
+export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number, sure?: string, part?: number): Message {
   const { phase } = readJson(join(root, slug, 'goal.json')) as Goal;
   const message: Message = { role, text, phase, at: new Date().toISOString(),
-    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }), ...(sure === undefined ? {} : { sure }) };
+    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }), ...(sure === undefined ? {} : { sure }), ...(part ? { part } : {}) };
   appendFileSync(join(root, slug, 'chat.jsonl'), JSON.stringify(message) + '\n');
   setLastGoal(root, slug);
   return message;

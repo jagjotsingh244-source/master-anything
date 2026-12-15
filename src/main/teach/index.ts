@@ -8,6 +8,11 @@
 // concept's story opens straight away.
 // Each call gets only this concept's chat, plan progress and the passages from
 // the learner's files that best match the concept (DECISION-5d1312c7, -b30df902).
+// Parts (0.10, prompts/outline.md): when a concept starts, one outline call splits it
+// into 1 to 4 parts and lists what each must cover. Each part runs story, then
+// technical lesson; a right technical answer ends the part, and the concept is done
+// after its last part. Messages carry their part (none = part 0). Lessons get the
+// concept's own pages first, up to about 30,000 characters.
 import { createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -17,7 +22,7 @@ import { ask } from '../cli/index.ts';
 import { addMessage, openGoal, saveGoal, type Message } from '../storage/index.ts';
 import { type Call, clarifier, readProbe, section } from '../probe/index.ts';
 import { type Plan, readPlan, tick } from '../plan/index.ts';
-import { best, block, docs } from '../docs/index.ts';
+import { block, docs, type Figure, lessonPassages } from '../docs/index.ts';
 
 type G = { root: string; slug: string };
 export type Verdict = 'right' | 'wrong' | 'skip' | 'none';
@@ -38,14 +43,61 @@ export const conceptChat = (chat: Message[], i: number) => chat.filter((m) => m.
 // Where the story stage ended: the first reply marked right, or -1 while it goes on.
 export const storyEnd = (mine: Message[]) => mine.findIndex((m) => m.role === 'tutor' && m.answer === 'right');
 
-// Does the goal wait on a teach call? (no story yet, the story stage just
-// ended so the lesson opens, or the learner has answered)
+// ---- parts (prompts/outline.md) ----
+export interface Part { name: string; points: string[] }
+const outlineFile = ({ root, slug }: G, i: number) => join(root, slug, 'outlines', `${i}.md`);
+// "## Part 1: name" then "- point" lines; at most 4 parts (the rest's points join the last).
+// A reply in another shape is one part, named for the concept, with any "- " lines as its points.
+export function parseOutline(md: string, concept: string): Part[] {
+  const parts: Part[] = [];
+  for (const l of md.replace(/```\w*/g, '').split('\n').map((l) => l.trim())) {
+    const h = l.match(/^#{1,4}\s*Part\s*\d+\s*[:.–-]\s*(.+)$/i);
+    if (h) parts.push({ name: h[1].trim(), points: [] });
+    else if (/^[-*] /.test(l)) (parts.at(-1) ?? (parts.push({ name: concept, points: [] }), parts[0])).points.push(l.slice(2).trim());
+  }
+  if (!parts.length) return [{ name: concept, points: [] }];
+  while (parts.length > 4) parts.at(-2)!.points.push(...parts.pop()!.points);
+  return parts;
+}
+// A concept begun before 0.10 has no outline: it is taught as one part, as it was.
+export const readOutline = (g: G, i: number, concept: string): Part[] | undefined =>
+  existsSync(outlineFile(g, i)) ? parseOutline(readFileSync(outlineFile(g, i), 'utf8'), concept) : undefined;
+
+export const partOf = (m: Message) => m.part ?? 0;
+// Each message's part: a tutor message says; a learner message belongs to the part of the reply it answers.
+export const partsOf = (mine: Message[]) => {
+  let p = 0;
+  return mine.map((m) => (m.role === 'tutor' || m.part !== undefined ? (p = partOf(m)) : p));
+};
+// The part being taught, its chat, where its story ended, and whether its lesson got a right answer.
+export function partNow(mine: Message[]) {
+  const at = partsOf(mine);
+  const p = mine.length ? Math.max(...at) : 0;
+  const chat = mine.filter((_, j) => at[j] === p);
+  const end = storyEnd(chat);
+  const done = end >= 0 && chat.slice(end + 1).some((m) => m.role === 'tutor' && m.answer === 'right');
+  return { p, chat, end, done };
+}
+
+// Does the goal wait on a teach call? (no outline or story yet, a part just ended so the
+// next one opens, the story stage just ended so the lesson opens, or the learner has answered)
 export function waiting(g: G): boolean {
   const { goal, chat } = openGoal(g.root, g.slug);
   const i = current(readPlan(g));
   if (goal.phase !== 'teach' || i < 0) return false;
-  const mine = conceptChat(chat, i);
-  return !mine.length || mine.at(-1)!.role === 'learner' || storyEnd(mine) === mine.length - 1;
+  const { chat: mine, end, done } = partNow(conceptChat(chat, i));
+  return done || !mine.length || mine.at(-1)!.role === 'learner' || end === mine.length - 1;
+}
+
+// For the window: the current concept's parts and which is being taught.
+export function partsNow(g: G): { names: string[]; now: number } | undefined {
+  const plan = readPlan(g);
+  const i = current(plan);
+  if (i < 0) return undefined;
+  const parts = readOutline(g, i, plan!.concepts[i].name);
+  if (!parts) return undefined;
+  const { p, done } = partNow(conceptChat(openGoal(g.root, g.slug).chat, i));
+  return { names: parts.map((x) => x.name), now: Math.min(done ? p + 1 : p, parts.length - 1) };
 }
 
 // ---- the reply's hidden last lines ----
@@ -161,6 +213,16 @@ export async function localiseImages(text: string, dir: string, get: typeof fetc
   return (out + text.slice(last)).replace(/\n{3,}/g, '\n\n').trim();
 }
 
+// ---- the learner's own diagrams ----
+// A line "[figure: name]" becomes that figure's picture, captioned with its file and page.
+// A name the app has no picture for is left out.
+export function showFigures(text: string, figures: Figure[] = []): string {
+  return text.replace(/^[ \t]*\[figure:\s*(.+?)\s*\][ \t]*$/gim, (_, name: string) => {
+    const f = figures.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    return f ? `![Your diagram: ${f.name.replace(/[[\]]/g, '')} · ${f.file}${f.where ? `, ${f.where}` : ''}](images/${f.image})` : '';
+  }).replace(/\n{3,}/g, '\n\n').trim();
+}
+
 // ---- what each call receives (prompts/teach.md "What each call receives") ----
 // stage: none for the story's Open; `story` for a story answer; `lesson` for the
 // technical Open; `technical` for a technical answer.
@@ -178,18 +240,29 @@ export async function context(c: Call, i: number, stage?: 'story' | 'lesson' | '
     correct: probe!.questions[q].answer, choice: a.choice === 'idk' ? "I don't know" : a.choice, right: a.right,
     confidence: a.confidence, reasoning: a.reasoning }, null, 2) : 'none';
   const p = prefs(c);
-  const passages = best((await docs(c)).passages, `${k.name} ${k.why}`);
+  const all = conceptChat(chat, i);
+  const parts = readOutline(c, i, k.name);
+  const { p: n, done } = partNow(all);
+  const at = stage ? n : all.length ? n + (done ? 1 : 0) : 0; // the story's Open starts a new part
+  const part = parts?.[at];
+  const passages = lessonPassages((await docs(c)).passages, k.pages, `${k.name} ${k.why} ${part ? `${part.name} ${part.points.join(' ')}` : ''}`);
   let out = `Goal: ${goal.title}\nClarifying question: ${cl.question}\nLearner's answer: ${cl.answer}\n\n` +
     `Plan:\n${plan.concepts.map((x, j) => `- ${x.name}: ${status(j)}`).join('\n')}\n\n` +
-    `Concept now: ${k.name}: ${k.why}\n\nQuiz answer on this concept: ${quiz}\n\n` +
+    (plan.depth ? `Depth: ${plan.depth}\n\n` : '') +
+    `Concept now: ${k.name}: ${k.why}\n\n` +
+    (parts && part ? `Part now: part ${at + 1} of ${parts.length}: ${part.name}\nPoints to cover in this part:\n` +
+      `${part.points.length ? part.points.map((x) => `- ${x}`).join('\n') : 'none listed'}\n` +
+      `Parts before it: ${at ? parts.slice(0, at).map((x, j) => `part ${j + 1}: ${x.name} (learned)`).join('; ') : 'none'}\n\n` : '') +
+    `Quiz answer on this concept: ${quiz}\n\n` +
     `Teaching preferences:\n${p.length ? p.map((x) => `- ${x}`).join('\n') : 'none'}\n\n` +
-    `Passages from the learner's files on this concept:\n${passages.length ? block(passages) : 'none'}`;
+    `Passages from the learner's files on this concept, its own pages first:\n${passages.length ? block(passages) : 'none'}`;
   if (!stage) return out;
-  const mine = conceptChat(chat, i);
+  const at2 = partsOf(all);
+  const mine = all.filter((_, j) => at2[j] === n);
   const end = storyEnd(mine);
   const said = (ms: Message[]) => ms.map((m) => `${m.role === 'tutor' ? 'Tutor' : `Learner${m.sure ? ` (${m.sure.toLowerCase()})` : ''}`}: ${m.text}`).join('\n\n');
-  out += `\n\nStory chat on this concept:\n${said(end < 0 ? mine : mine.slice(0, end + 1))}`;
-  if (stage === 'technical') out += `\n\nTechnical chat on this concept so far:\n${said(mine.slice(end + 1))}`;
+  out += `\n\nStory chat on this ${parts && parts.length > 1 ? 'part' : 'concept'}:\n${said(end < 0 ? mine : mine.slice(0, end + 1))}`;
+  if (stage === 'technical') out += `\n\nTechnical chat on this ${parts && parts.length > 1 ? 'part' : 'concept'} so far:\n${said(mine.slice(end + 1))}`;
   if (stage === 'story') { // every second miss on the story brings a fresh one (story.md)
     const misses = mine.filter((m) => m.role === 'tutor' && m.answer === 'wrong').length;
     out += `\n\nIf the answer is wrong: ${misses % 2 ? 'new story' : 'twist'}`;
@@ -217,37 +290,59 @@ function finishIfDone(g: G) {
   addMessage(g.root, g.slug, 'tutor', "That's every concept in your plan. Now a final challenge: a few real situations that use them together.");
 }
 
-// Runs the teach call the goal is waiting on, if any: the story, the lesson or one reply.
-// Story calls are offline; the technical stage may use the web (teach.md).
+// The outline call's context (prompts/outline.md "What the call receives").
+async function outlineContext(c: Call, i: number): Promise<string> {
+  const { goal } = openGoal(c.root, c.slug);
+  const plan = readPlan(c)!;
+  const k = plan.concepts[i];
+  const cl = clarifier(c.root, c.slug);
+  const passages = lessonPassages((await docs(c)).passages, k.pages, `${k.name} ${k.why}`);
+  return `Goal: ${goal.title}\nClarifying question: ${cl.question}\nLearner's answer: ${cl.answer}\n\n` +
+    `Depth: ${plan.depth ?? 'not given: go as deep as the goal needs'}\n\nConcept: ${k.name}: ${k.why}\n\n` +
+    `Pages from the learner's files on this concept, its own pages first:\n${passages.length ? block(passages) : 'none'}`;
+}
+
+// Runs the teach call the goal is waiting on, if any: the outline and first story, the next
+// part's story, the lesson or one reply. Story and outline calls are offline; the technical
+// stage may use the web (teach.md).
 export async function teach(c: Call): Promise<void> {
   if (!waiting(c)) return;
   const i = current(readPlan(c));
-  const mine = conceptChat(openGoal(c.root, c.slug).chat, i);
+  const k = readPlan(c)!.concepts[i];
+  const all = conceptChat(openGoal(c.root, c.slug).chat, i);
+  if (!all.length && !existsSync(outlineFile(c, i))) {
+    const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'outline.md'), 'Prompt'), context: await outlineContext(c, i) });
+    mkdirSync(join(c.root, c.slug, 'outlines'), { recursive: true });
+    writeFileSync(outlineFile(c, i), reply.trim() + '\n');
+  }
+  const parts = readOutline(c, i, k.name);
+  const last = (parts?.length ?? 1) - 1;
+  const { p, chat: mine, end, done } = partNow(all);
   const story = join(c.prompts, 'story.md');
   const lesson = join(c.prompts, 'teach.md');
   const images = join(c.root, c.slug, 'images');
-  if (!mine.length) {
+  const figures = async (text: string) => showFigures(await localiseImages(text, images), (await docs(c)).figures);
+  if (!mine.length || done) { // a concept's first story, or the next part's
     const text = await ask({ cli: c.cli, prompt: section(story, 'Open'), context: await context(c, i), onText: c.onText });
-    addMessage(c.root, c.slug, 'tutor', parseReply(text).text, i);
+    addMessage(c.root, c.slug, 'tutor', await figures(parseReply(text).text), i, undefined, undefined, undefined, done ? p + 1 : p);
     return;
   }
-  const end = storyEnd(mine);
   if (end === mine.length - 1) {
     // The lesson's Open also gets Reply's rules for questions, words, files, visuals and the web,
     // since it is the reply that first teaches the concept.
     const reply = section(lesson, 'Reply');
     const prompt = `${section(lesson, 'Open')}\n\n${reply.slice(reply.indexOf('**Every technical question:**'))}`;
     const text = await ask({ cli: c.cli, prompt, context: await context(c, i, 'lesson'), web: true, onText: c.onText });
-    addMessage(c.root, c.slug, 'tutor', await localiseImages(parseReply(text).text, images), i);
+    addMessage(c.root, c.slug, 'tutor', await figures(parseReply(text).text), i, undefined, undefined, undefined, p);
     return;
   }
   const technical = end >= 0;
   const r = parseReply(await ask({ cli: c.cli, prompt: section(technical ? lesson : story, 'Reply'),
     context: await context(c, i, technical ? 'technical' : 'story'), web: technical, onText: c.onText }));
   if (r.note && r.answer !== 'skip') addPref(c, r.note);
-  const text = await localiseImages(r.text, images);
-  const finished = r.answer === 'skip' || (r.answer === 'right' && technical);
+  const text = await figures(r.text);
+  const finished = r.answer === 'skip' || (r.answer === 'right' && technical && p >= last);
   if (finished) tick(c, i, r.answer === 'skip'); // before the message: a crash between them never strands a finished concept
-  addMessage(c.root, c.slug, 'tutor', text, i, r.answer);
+  addMessage(c.root, c.slug, 'tutor', text, i, r.answer, undefined, undefined, p);
   if (finished) finishIfDone(c);
 }

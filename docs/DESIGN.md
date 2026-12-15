@@ -95,7 +95,9 @@ Teaching type, like a good magazine page: the story opens with a drop cap (Instr
 ## Screens
 
 ### 1. New goal (first probe question, FR-3, FR-4)
-A centred title, "What do you want to *master*?" (with *master* in the accent), and a subline: "A topic, a concept, a goal, or your own files." Below sits one large composer. Files attach as chips (file icon, name, ×) using **Add files** or drag and drop. Start is the primary button. Small print: "Files stay on this computer. Drop any PDF, Markdown, transcript or other text file."
+A centred title, "What do you want to *master*?" (with *master* in the accent), and a subline: "A topic, a concept, a goal, or your own files." Below sits one large composer. Files attach as chips (file icon, name, ×) using **Add files** or drag and drop. Start is the primary button. Small print: "Files stay on this computer. Drop any PDF, photo of your notes, Markdown, transcript or other text file."
+
+From v0.10 the goal's opening message, under its file chips, says in a muted line "Looking at 6 pages with pictures or handwriting…" while pages are being looked at, and in the accent says why, if looking stopped (for example with Antigravity, which can't take pictures). There is no question before looking: adding the files is the learner's permission (owner, 2026-12-15).
 
 ### 2. Probe question (FR-5, AC-2)
 A centred box (`box` fill, 16px radius), max 480px:
@@ -109,7 +111,9 @@ A centred box (`box` fill, 16px radius), max 480px:
 Answered questions stay in the conversation above the open one, so the learner can scroll back: a compact box with "QUESTION 3 OF 10", Right or Not quite, the question, the learner's choice and the right answer, and their confidence and reasoning.
 
 ### 3. Plan (FR-7, FR-8)
-When the plan is ready it appears in the chat, in a tutor box under a "Your plan" kicker (v0.3). The heading says `6 concepts to learn, 4 you already know` in Instrument Serif, with the second part muted. A short paragraph says how the path was made, and the rule from `prompts/plan.md` for what counts as known: a right answer, fairly sure or certain, and reasoning that shows why. Then comes the plan path, and **Start learning** below the box. The chat opens at the top of the box.
+When the plan is ready it appears in the chat, in a tutor box under a "Your plan" kicker (v0.3). The heading says `6 concepts to learn, 4 you already know` in Instrument Serif, with the second part muted. A short paragraph says how the path was made, and the rule from `prompts/plan.md` for what counts as known: a right answer, fairly sure or certain, and reasoning that shows why. Then comes a line with the "Depth" kicker and the plan's depth (v0.10), the plan path, and **Start learning** below the box. The chat opens at the top of the box.
+
+**Review, before learning (v0.10, owner 2026-12-15).** Until **Start learning**, the box ends with "Do you want to change or remove anything before you start? Remove a concept with its ✕, or type what to change below." Each concept card not yet learned has a small ✕ in its top-right corner, muted until hovered; the last concept to learn has none. The composer stays open under the box, with the placeholder "Change anything? “Go deeper on the maths”, “Add Helm charts”…" and no "I don't know". A typed change shows as the learner's bubble, "Changing your plan…" while it is rewritten, then the box shows the new plan at the newest message.
 
 The plan path, one row per concept, each after the concepts it needs:
 - remaining: a hollow ink ring on the line
@@ -126,7 +130,9 @@ The **Plan** button slides in a right-hand panel about 340px wide with the same 
 ### 4. Teach chat (FR-9 – FR-12)
 A story block, then the question in Newsreader (weight 500). The learner answers in the bubble, and the tutor replies in its box. From v0.5 the story stage loops until the learner's reasoning is right, then the technical lesson opens in the next box by itself ("Writing your lesson…" while it is written). "I don't know" is always in the composer. A quiet **Skip concept** text button sits in the top bar next to Plan.
 
-A visual (a diagram, chart, drawing, web image or formula; DECISION-42c0fca4) sits full-width inside the tutor box on white, with a 12px radius and a hairline border. A web image has a caption with its source link.
+A visual (a diagram, chart, drawing, web image or formula; DECISION-42c0fca4) sits full-width inside the tutor box on white, with a 12px radius and a hairline border. A web image has a caption with its source link. One of the learner's own diagrams (v0.10) looks the same, captioned "Your diagram: <name> · <file>, page <n>".
+
+**Parts (v0.10).** A concept taught in parts has a heading at the start of each part: the kicker "Concept 8 of 15 · part 2 of 3", the concept name in Instrument Serif, and a row of chips, one per part. Chips are pills (12.5px Inter, 99px radius, glass fill): parts done have a green check, the part now is filled ink with page-coloured text, parts to come are muted. In the top bar the current step reads "Attention: how… · part 2 of 3", the name truncating and the part kept whole in muted text. A one-part concept shows neither.
 
 ### 5. Final project (FR-13)
 Each challenge question is a tutor box under a "Question 2 of 6" kicker: a case study, an "outline how you would approach…" question about the learner's own situation, or the goal itself. The question to answer is set apart under "Your turn". The learner answers in the composer, and feedback comes in the next box.
