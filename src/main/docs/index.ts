@@ -5,21 +5,46 @@
 // page (PDF) or nearest heading (Markdown), and saved in <goal>/docs.json.
 // Calls get passages picked with a BM25 keyword search (prompts/probe.md,
 // "Learner files").
-import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync } from 'node:fs';
+// Pictures and handwriting (0.10): PDF pages with pictures or little text, and
+// photos (PNG, JPG), are looked at once each through the learner's CLI
+// (prompts/look.md), after the text is read, so calls never wait on them.
+// Adding the files is the learner's permission: there is no extra question.
+// What a look reads becomes passages with its page; each diagram it finds is
+// cut out into <goal>/images, so a lesson can show it ([figure: name]).
+import { createHash } from 'node:crypto';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { readJson, writeJson } from '../storage/index.ts';
 
 type G = { root: string; slug: string };
 export interface Passage { file: string; where: string; text: string }
+// A diagram cut out of a page: its name (as the look named it), where it is, and its picture in <goal>/images.
+export interface Figure { name: string; file: string; where: string; image: string }
+// A page to look at: a PDF page, or a whole picture file (no page).
+export interface Page { file: string; page?: number }
 // files: what was read, to spot a changed folder; empty: files with no text to use.
-export interface Docs { files: string[]; empty: string[]; passages: Passage[] }
+// toLook: pages still to be looked at; notLooked: why looking stopped, for the window.
+export interface Docs { files: string[]; empty: string[]; passages: Passage[]; figures?: Figure[]; toLook?: Page[]; notLooked?: string }
+
+// How the app looks at pages, set by src/main (a hidden window draws PDF pages; the
+// learner's CLI reads them). Unset, as in most tests, pages wait unlooked.
+export interface Eyes {
+  render(pdf: Uint8Array, page: number): Promise<Uint8Array>; // the page as a PNG
+  look(png: string): Promise<string>; // prompts/look.md on the PNG at this path; throws when the CLI can't
+  crop(png: Uint8Array, box: number[]): Uint8Array; // box: left, top, width, height in percent
+}
+let eyes: Eyes | undefined;
+export const setEyes = (e?: Eyes) => { eyes = e; };
+export const maxLooks = 100; // pages per goal: a scanned book is read this far, and the window says so
 
 const size = 1000; // characters per passage
 
 // ---- which files count (FR-4): PDFs and UTF-8 text, decided by the bytes, not the name ----
 // `cut`: more bytes follow, so a character split at the end is not an error.
-function kind(b: Uint8Array, cut = false): 'pdf' | 'text' | undefined {
+function kind(b: Uint8Array, cut = false): 'pdf' | 'image' | 'text' | undefined {
   if (Buffer.from(b.subarray(0, 5)).toString('latin1') === '%PDF-') return 'pdf';
+  const hex = Buffer.from(b.subarray(0, 8)).toString('hex');
+  if (hex === '89504e470d0a1a0a' || hex.startsWith('ffd8ff')) return 'image'; // PNG, JPG
   if (b.includes(0)) return undefined; // binary, or UTF-16
   try { new TextDecoder('utf-8', { fatal: true }).decode(b, { stream: cut }); return 'text'; } catch { return undefined; }
 }
@@ -34,14 +59,21 @@ export function readable(file: string): boolean {
 }
 
 // ---- extraction ----
-// A file's text in sections: one per PDF page or Markdown heading, else one.
-async function sections(file: string): Promise<{ where: string; text: string }[]> {
+// Which PDF pages to look at: little text (scanned, handwritten, drawn) or a tenth or more in pictures.
+export const needsLook = (p: { textLength: number; imageCoverage: number }) => p.textLength < 50 || p.imageCoverage >= 0.1;
+
+// A file's text in sections: one per PDF page or Markdown heading, else one; and the pages to look at.
+async function sections(file: string): Promise<{ where: string; text: string }[] & { look?: (number | undefined)[] }> {
   const bytes = readFileSync(file);
   const k = kind(bytes);
+  if (k === 'image') return Object.assign([], { look: [undefined] });
   if (k === 'pdf') {
-    const { extractText, getDocumentProxy } = await import('unpdf');
-    const { text } = await extractText(await getDocumentProxy(new Uint8Array(bytes)), { mergePages: false });
-    return text.map((t, i) => ({ where: `page ${i + 1}`, text: t }));
+    const { extractText, getDocumentProxy, inspectPages } = await import('unpdf');
+    const pdf = await getDocumentProxy(new Uint8Array(bytes));
+    const { text } = await extractText(pdf, { mergePages: false });
+    let look: number[] = [];
+    try { look = (await inspectPages(pdf)).pages.flatMap((p, i) => (needsLook(p) ? [i + 1] : [])); } catch { /* text only */ }
+    return Object.assign(text.map((t, i) => ({ where: `page ${i + 1}`, text: t })), { look });
   }
   if (!k) return [];
   const text = new TextDecoder().decode(bytes);
@@ -84,19 +116,110 @@ export function fileNames({ root, slug }: G): string[] {
 }
 
 async function extract(g: G, files: string[]): Promise<Docs> {
-  const d: Docs = { files, empty: [], passages: [] };
+  const d: Docs = { files, empty: [], passages: [], figures: [], toLook: [] };
   for (const file of files) {
     let found: Passage[] = [];
+    let look: (number | undefined)[] = [];
     try {
-      found = (await sections(join(g.root, g.slug, 'resources', file)))
-        .flatMap((s) => pack(s.text).map((text) => ({ file, where: s.where, text })));
+      const s = await sections(join(g.root, g.slug, 'resources', file));
+      found = s.flatMap((x) => pack(x.text).map((text) => ({ file, where: x.where, text })));
+      look = s.look ?? [];
     } catch { /* a broken file: reported like one with no text */ }
-    if (!found.length) d.empty.push(file);
+    if (!found.length && !look.length) d.empty.push(file);
     d.passages.push(...found);
+    d.toLook!.push(...look.map((page) => (page ? { file, page } : { file })));
+  }
+  if (d.toLook!.length > maxLooks) {
+    d.notLooked = `Orbit looks at up to ${maxLooks} pages with pictures or handwriting per goal; ${d.toLook!.length - maxLooks} more were read as text only.`;
+    d.toLook = d.toLook!.slice(0, maxLooks);
   }
   writeJson(docsFile(g), d);
   return d;
 }
+
+// ---- looking at pages ----
+// The look's reply: the text to keep (Box lines out, figure headings as "Figure: name") and each figure's box.
+export function parseLook(reply: string): { text: string; figures: { name: string; box?: number[] }[] } {
+  const figures: { name: string; box?: number[] }[] = [];
+  const out: string[] = [];
+  for (const l of reply.replace(/^```\w*\n|\n```\s*$/g, '').split('\n')) {
+    const h = l.match(/^#{1,6}\s*Figure:\s*(.+?)\s*$/i);
+    if (h) { figures.push({ name: h[1] }); out.push(`Figure: ${h[1]}`); continue; }
+    const b = l.match(/^\s*\**Box:?\**:?\s*([\d.]+)%?\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?/i);
+    if (b) { if (figures.length) figures.at(-1)!.box = b.slice(1, 5).map(Number); continue; }
+    out.push(l);
+  }
+  return { text: out.join('\n').replace(/\n{3,}/g, '\n\n').trim(), figures };
+}
+
+const same = (a: Page, b: Page) => a.file === b.file && a.page === b.page;
+const looking = new Map<string, Promise<void>>();
+
+// Looks at each waiting page in turn, saving after each, so a restart picks up where it stopped.
+// A look the CLI can't make (agy takes no pictures) stops the run and says why, for the window.
+async function lookAll(g: G): Promise<void> {
+  for (;;) {
+    const d: Docs = readJson(docsFile(g));
+    const p = d.toLook?.[0];
+    if (!p || !eyes) return;
+    const where = p.page ? `page ${p.page}` : '';
+    let found: { text: string; figures: { name: string; box?: number[] }[] };
+    let png: Uint8Array;
+    try {
+      const bytes = readFileSync(join(g.root, g.slug, 'resources', p.file));
+      png = p.page ? await eyes.render(new Uint8Array(bytes), p.page) : new Uint8Array(bytes);
+      const hash = createHash('sha256').update(png).digest('hex').slice(0, 16);
+      const dir = join(g.root, g.slug, 'looks');
+      mkdirSync(dir, { recursive: true });
+      const seen = join(dir, `${hash}.md`); // the same page added again is not looked at twice
+      if (!existsSync(seen)) {
+        const ext = Buffer.from(png.subarray(0, 3)).toString('hex') === 'ffd8ff' ? 'jpg' : 'png';
+        const pic = join(dir, `${hash}.${ext}`);
+        writeFileSync(pic, png);
+        writeFileSync(seen, await eyes.look(pic));
+      }
+      found = parseLook(readFileSync(seen, 'utf8'));
+    } catch (e) {
+      const now: Docs = readJson(docsFile(g));
+      writeJson(docsFile(g), { ...now, notLooked: `Orbit read the text only of ${now.toLook?.length ?? 0} pages with pictures or handwriting: ${(e as Error).message}` });
+      return;
+    }
+    const figures: Figure[] = [];
+    for (const f of found.figures) {
+      if (!f.box || f.box.some((n) => !(n >= 0 && n <= 100)) || f.box[2] < 2 || f.box[3] < 2) continue;
+      try {
+        const [l, t, w, h] = f.box; // 2% more on each side: the model's boxes run tight
+        const cut = eyes.crop(png, [Math.max(0, l - 2), Math.max(0, t - 2), Math.min(100 - Math.max(0, l - 2), w + 4), Math.min(100 - Math.max(0, t - 2), h + 4)]);
+        const image = createHash('sha256').update(cut).digest('hex').slice(0, 16) + '.png';
+        mkdirSync(join(g.root, g.slug, 'images'), { recursive: true });
+        writeFileSync(join(g.root, g.slug, 'images', image), cut);
+        figures.push({ name: f.name, file: p.file, where, image });
+      } catch { /* described, not shown */ }
+    }
+    const now: Docs = readJson(docsFile(g));
+    if (!now.toLook?.some((x) => same(x, p))) continue; // the files changed meanwhile: this page is no longer wanted
+    const names = new Set((now.figures ?? []).map((f) => f.name.toLowerCase()));
+    for (const f of figures) { // names stay unique in the goal, so [figure: name] finds one picture
+      if (names.has(f.name.toLowerCase())) f.name = `${f.name} (${p.file}${where ? `, ${where}` : ''})`;
+      names.add(f.name.toLowerCase());
+    }
+    const read = pack(found.text).map((text) => ({ file: p.file, where, text }));
+    // before the first passage of a later page or a later file, so file order holds
+    const page = (x: Passage) => Number(x.where.match(/^page (\d+)$/)?.[1] ?? 0);
+    const later = (x: Passage) => now.files.indexOf(x.file) > now.files.indexOf(p.file) || (x.file === p.file && !!p.page && page(x) > p.page);
+    const at = now.passages.some(later) ? now.passages.findIndex(later) : now.passages.length;
+    now.passages.splice(at, 0, ...read);
+    if (read.length) now.empty = now.empty.filter((f) => f !== p.file);
+    writeJson(docsFile(g), { ...now, figures: [...(now.figures ?? []), ...figures], toLook: now.toLook.filter((x) => !same(x, p)) });
+  }
+}
+function startLooking(g: G) {
+  const key = join(g.root, g.slug);
+  if (!eyes || looking.has(key)) return;
+  looking.set(key, lookAll(g).catch(() => {}).finally(() => looking.delete(key)));
+}
+// For tests and the window: the run looking at this goal's pages, if any.
+export const lookingNow = (g: G) => looking.get(join(g.root, g.slug));
 
 // The goal's passages. The first call (when the goal is created) starts the
 // extraction; later calls wait on that same run, or read docs.json.
@@ -106,18 +229,24 @@ export function docs(g: G): Promise<Docs> {
   const files = fileNames(g);
   if (!running.has(key) && existsSync(docsFile(g))) {
     const d: Docs = readJson(docsFile(g));
-    if (d.files.join('\n') === files.join('\n')) return Promise.resolve(d);
+    // docs.json from before 0.10 has no toLook: read again once, to find the pages to look at
+    if (d.files.join('\n') === files.join('\n') && d.toLook) {
+      if (d.toLook?.length) startLooking(g);
+      return Promise.resolve(d);
+    }
   }
-  if (!running.has(key)) running.set(key, extract(g, files).finally(() => running.delete(key)));
+  if (!running.has(key)) running.set(key, extract(g, files).finally(() => running.delete(key)).then((d) => { startLooking(g); return d; }));
   return running.get(key)!;
 }
 export const reading = (g: G) => running.has(join(g.root, g.slug));
 
-// For the window: the goal's files, those with no text to use, and whether they are still being read.
-export function filesNow(g: G): { names: string[]; empty: string[]; reading: boolean } {
+// For the window: the goal's files, those with no text to use, whether they are still being read,
+// how many pages wait to be looked at, and why looking stopped.
+export function filesNow(g: G): { names: string[]; empty: string[]; reading: boolean; looking: number; notLooked?: string } {
   const names = fileNames(g);
   const d: Docs | undefined = existsSync(docsFile(g)) ? readJson(docsFile(g)) : undefined;
-  return { names, empty: d?.empty.filter((f) => names.includes(f)) ?? [], reading: reading(g) };
+  return { names, empty: d?.empty.filter((f) => names.includes(f) && !d.toLook?.some((p) => p.file === f)) ?? [], reading: reading(g),
+    looking: looking.has(join(g.root, g.slug)) ? d?.toLook?.length ?? 0 : 0, ...(d?.notLooked ? { notLooked: d.notLooked } : {}) };
 }
 
 // ---- picking passages ----
@@ -162,6 +291,35 @@ export function spread(ps: Passage[], query: string, budget = 40_000): Passage[]
     }
   }
   return out;
+}
+
+// The passages a plan line's `(pages: …)` names: "notes.pdf 4–7; rag.md Retrieval".
+// A file name, then page numbers and ranges, or a heading, or nothing for the whole file.
+export function ofPages(ps: Passage[], pages: string | undefined): Passage[] {
+  if (!pages) return [];
+  const names = [...new Set(ps.map((p) => p.file))].sort((a, b) => b.length - a.length);
+  const wanted = pages.split(';').map((e) => e.trim()).flatMap((e) => {
+    const file = names.find((n) => e.toLowerCase().startsWith(n.toLowerCase()));
+    if (!file) return [];
+    const ref = e.slice(file.length).replace(/^[\s,:]*(pages?|pp?\.)?\s*/i, '').trim();
+    if (/^[\d\s,–—-]+$/.test(ref) && /\d/.test(ref)) {
+      const nums = new Set(ref.split(',').flatMap((r) => {
+        const [a, b] = r.split(/[–—-]/).map((x) => Number(x.trim()));
+        return b >= a && b - a < 500 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : Number.isFinite(a) ? [a] : [];
+      }));
+      return [(p: Passage) => p.file === file && nums.has(Number(p.where.match(/^page (\d+)$/)?.[1]))];
+    }
+    return [(p: Passage) => p.file === file && (!ref || p.where.toLowerCase().includes(ref.toLowerCase()))];
+  });
+  return ps.filter((p) => wanted.some((w) => w(p)));
+}
+
+// Lessons (0.10): the concept's own pages first, in file order, then the best of the rest, up to the budget.
+export function lessonPassages(ps: Passage[], pages: string | undefined, query: string, budget = 30_000): Passage[] {
+  const own: Passage[] = [];
+  let used = 0;
+  for (const p of ofPages(ps, pages)) if (used + p.text.length <= budget) { own.push(p); used += p.text.length; }
+  return [...own, ...best(ps.filter((p) => !own.includes(p)), query, budget - used)];
 }
 
 // Teaching: the passages that best match the concept, up to the budget, in file order.

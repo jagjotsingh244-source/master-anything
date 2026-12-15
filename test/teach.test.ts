@@ -191,16 +191,17 @@ test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz an
     'Goal: Recursion for tree problems\nClarifying question: Where will you use recursion?\nLearner\'s answer: Interview tree questions\n\n' +
     'Plan:\n- Functions calling functions: already known\n- Base case: skipped\n- Recursive case: now\n\n' +
     'Concept now: Recursive case: how each call makes the problem smaller\n\n' +
+    'Part now: part 1 of 1: The whole idea\nPoints to cover in this part:\n- what it is\nParts before it: none\n\n' +
     'Quiz answer on this concept: ' + JSON.stringify({ question: 'Question 3?', options: { A: 'a', B: 'b', C: 'c', D: 'd' },
       correct: 'B', choice: "I don't know", right: false, confidence: 'Guessing', reasoning: '' }, null, 2) + '\n\n' +
     'Teaching preferences:\n- use cricket examples where they fit\n\n' +
-    'Passages from the learner\'s files on this concept:\nnone\n\n' +
+    'Passages from the learner\'s files on this concept, its own pages first:\nnone\n\n' +
     'Story chat on this concept:\nTutor: Story two.\n\nWhat would you do?\n\nLearner: My answer on concept two\n\nIf the answer is wrong: twist');
   assert.ok(!fake.calls().some((c, i) => i > 1 && c.input.includes('SECRET-FROM-CONCEPT-ONE') && c.input.includes('Concept now: Recursive case')),
     'another concept\'s chat never reaches the model');
   assert.deepEqual(prefs(g), ['use cricket examples where they fit']);
   assert.match(readFileSync(join(g.root, g.slug, 'teaching.md'), 'utf8'), /^# How to teach me\n\n- use cricket examples where they fit\n$/);
-  assert.match(fake.calls()[0].input, /Concept now: Base case[\s\S]*"reasoning": "It stops when memory runs out\."/, 'the quiz answer is aimed at');
+  assert.match(fake.calls().find((c) => c.input.includes('Write a short story'))!.input, /Concept now: Base case[\s\S]*"reasoning": "It stops when memory runs out\."/, 'the quiz answer is aimed at');
 });
 
 // Fake web responses for the image guards.
