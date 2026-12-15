@@ -38,7 +38,7 @@ declare global {
     create(title: string, files: string[]): Promise<State>; open(slug: string): Promise<State>;
     send(slug: string, text: string, sure?: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
-    start(slug: string): Promise<State>; dropConcept(slug: string, i: number): Promise<State>; changePlan(slug: string, text: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
+    start(slug: string): Promise<State>; changePlan(slug: string, text: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
     forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; removeConcept(goal: string, name: string, back?: boolean): Promise<Knowledge>; know(goal: string, name: string): Promise<Knowledge>;
     test(goal: string, answers: { name: string; question: string; answer: string }[]): Promise<{ results: Result[]; k: Knowledge }>;
@@ -253,7 +253,7 @@ function App() {
     if (m.role === 'learner') return <p key={i} className="learner">{m.text}{m.sure && <small className="said-sure">{m.sure}</small>}</p>;
     // The plan shows once, at its latest message, as it stands; earlier plan messages are text.
     if (m.phase === 'plan' && plan && i === lastPlan) return <PlanCard key={i} plan={plan} goal={s.goal!.title} now={teaching ? concept : -1} anchor={planCard}
-      onRemove={reviewing && !working ? async (j) => { setError(undefined); try { setS(await window.api.dropConcept(s.current!, j)); } catch (e) { fail(e); } } : undefined} />;
+      review={reviewing && !working} />;
     if (m.phase === 'plan' && i < lastPlan && /^Your plan is ready/.test(m.text)) return null;
     const turn = composer && !working && i === lastTutor;
     if (m.phase === 'final') {
@@ -572,7 +572,7 @@ function said(k: Concept): string | undefined {
 // one row below the lowest concept it builds on (plan.md's "builds on"), set near the middle of them
 // with a curve from each. A plan made before "builds on" is one chain, in its order. Numbers are the
 // order the concepts are taught.
-function PlanTree({ plan, goal, now, onRemove }: { plan: Plan; goal: string; now: number; onRemove?(i: number): void }) {
+function PlanTree({ plan, goal, now }: { plan: Plan; goal: string; now: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -638,8 +638,6 @@ function PlanTree({ plan, goal, now, onRemove }: { plan: Plan; goal: string; now
             <span className="cname"><span className="nm">{k.name}</span>{st === 'now' && <span className="tag">now</span>}
               {k.known && <span className="tag">known</span>}{k.skipped && <span className="tag">skipped</span>}</span>
             <span className="why">{k.why}</span>
-            {onRemove && !k.done && plan.concepts.filter((x) => !x.done).length > 1 &&
-              <button className="drop" aria-label={`Remove ${k.name}`} title="Remove from the plan" onClick={() => onRemove(i)}><IconX size={12} stroke={2} /></button>}
           </div>);
         })}
       </div>}
@@ -648,8 +646,8 @@ function PlanTree({ plan, goal, now, onRemove }: { plan: Plan; goal: string; now
 }
 
 // The plan in the chat, where it was made: what is on the path and why, and what is not.
-// onRemove: while the plan is reviewed, before learning starts, each concept has a ✕.
-function PlanCard({ plan, goal, now, anchor, onRemove }: { plan: Plan; goal: string; now: number; anchor: React.Ref<HTMLElement>; onRemove?(i: number): void }) {
+// review: before learning starts, the card asks for changes, which the learner types below it.
+function PlanCard({ plan, goal, now, anchor, review }: { plan: Plan; goal: string; now: number; anchor: React.Ref<HTMLElement>; review?: boolean }) {
   const known = plan.concepts.filter((k) => k.known).length;
   const learn = plan.concepts.length - known;
   return (
@@ -661,8 +659,8 @@ function PlanCard({ plan, goal, now, anchor, onRemove }: { plan: Plan; goal: str
         answer was right, you were fairly sure or certain, and your reasoning showed why. Anything else stays on the path, even a
         right answer you were unsure of.</p>
       {plan.depth && <p className="depth"><span className="kicker">Depth</span>{plan.depth}</p>}
-      <PlanTree plan={plan} goal={goal} now={now} onRemove={onRemove} />
-      {onRemove && <p className="review">Do you want to change or remove anything before you start? Remove a concept with its ✕, or type what to change below.</p>}
+      <PlanTree plan={plan} goal={goal} now={now} />
+      {review && <p className="review">Do you want to change or remove anything before you start? Type what to change below.</p>}
     </section>
   );
 }

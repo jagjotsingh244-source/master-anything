@@ -11,7 +11,7 @@ import { type Cli, ask, choose, clis, efforts, models, okModel, version } from '
 import { addMessage, appChoice, appCli, appCliPath, carryOver, createGoal, saveSettings, lastGoal, listGoals, oldRoot, openGoal, renameGoal, setLastGoal, defaultRoot as root } from './storage/index.ts';
 import { type Call, readProbe, recordAnswer, section } from './probe/index.ts';
 import { docs, filesNow, readable, setEyes } from './docs/index.ts';
-import { advance, changePlan, evidence, readPlan, removeConcept as dropConcept } from './plan/index.ts';
+import { advance, changePlan, evidence, readPlan } from './plan/index.ts';
 import { forget, ideaCount, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
 import { current, partsNow, readOutline, skip, start, teach, waiting } from './teach/index.ts';
 import { attempts, final, now, reached, retake, waiting as finalWaiting } from './final/index.ts';
@@ -103,13 +103,6 @@ ipcMain.handle('send', (_e, slug: string, text: string, sure?: string) => {
     i >= 0 && sures.includes(sure!) ? sure : undefined, i >= 0 ? partsNow(g)?.now : undefined); // how sure, on a lesson answer; its part
 });
 ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return state(slug); });
-// Plan review, before learning starts (prompts/plan.md "Review"): ✕ on a concept takes it off;
-// a typed change is one Change call.
-ipcMain.handle('drop-concept', (_e, slug: string, i: number) => {
-  if (busy.has(slug)) throw new Error('Wait for the plan to finish changing.');
-  dropConcept({ root, slug }, Number(i));
-  return state(slug);
-});
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
 ipcMain.handle('rename', (_e, slug: string, name: string) => { renameGoal(root, slug, name); return state(); });
@@ -153,6 +146,7 @@ const call = (run: (c: Call) => Promise<void>) =>
   };
 ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));
 ipcMain.handle('retake', call(retake));
+// Plan review, before learning starts (prompts/plan.md "Review"): a typed change is one Change call.
 ipcMain.handle('change-plan', (e, slug: string, text: string) => call((c) => changePlan(c, String(text)).then(() => {}))(e, slug));
 
 // ---- looking at pages (src/main/docs, prompts/look.md) ----

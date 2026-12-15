@@ -75,7 +75,7 @@ Depth: working understanding, enough to deploy and debug your team's apps
 
 **Those ticked boxes are the only record of progress.** There's no separate progress database to drift out of sync. You can open the file and read where you are.
 
-**You review it before you start.** Orbit asks whether you want to change or remove anything. Each concept has a ✕ that takes it off the plan, with no model call. Or type a change ("go deeper on the maths", "add Helm charts"), and one Change call rewrites the plan by the same rules; you can do that as often as you like until you press **Start learning**.
+**You review it before you start.** Orbit asks whether you want to change or remove anything. Type it ("drop the maths history", "go deeper on the maths", "add Helm charts"), and one Change call rewrites the plan by the same rules; you can do that as often as you like until you press **Start learning**.
 
 Under each concept, the window shows in italics what your probe answer showed. That's matched by the code, not the model: a concept is linked to the probe question whose concept shares at least 60% of its key words ([`src/main/words.ts`](src/main/words.ts)).
 

@@ -11,7 +11,6 @@ const api = {
   answer: (slug: string, a: { choice: string; confidence: string; reasoning: string }) => ipcRenderer.invoke('answer', slug, a),
   advance: (slug: string) => ipcRenderer.invoke('advance', slug),
   start: (slug: string) => ipcRenderer.invoke('start', slug),
-  dropConcept: (slug: string, i: number) => ipcRenderer.invoke('drop-concept', slug, i), // plan review: ✕ on a concept
   changePlan: (slug: string, text: string) => ipcRenderer.invoke('change-plan', slug, text), // plan review: a typed change
   skip: (slug: string) => ipcRenderer.invoke('skip', slug),
   retake: (slug: string) => ipcRenderer.invoke('retake', slug),

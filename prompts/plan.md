@@ -25,10 +25,9 @@ the goal. The plan skips what the learner has shown they already understand.
 3. **Show.** The app shows the whole plan, with each concept done or
    remaining. A ticked box means done.
 4. **Review** (one model call per change). Before learning starts, the app
-   asks the learner whether they want to change or remove anything. A
-   concept they remove is taken off by the app, with no call. A change they
-   type goes to the Change call, which rewrites the plan; the app saves it
-   and shows it again, until the learner starts learning.
+   asks the learner whether they want to change or remove anything. What
+   they type goes to the Change call, which rewrites the plan; the app saves
+   it and shows it again, until the learner starts learning.
 5. **Progress.** When teaching finishes a concept, the app ticks its box.
    The ticked boxes are the only record of progress.
 

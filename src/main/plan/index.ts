@@ -111,19 +111,6 @@ export async function changePlan(c: Call, request: string): Promise<Plan> {
   return plan;
 }
 
-// The learner's ✕ on a concept: taken off with no call. What built on it now builds on nothing there.
-export function removeConcept(g: { root: string; slug: string }, i: number): Plan {
-  reviewing(g);
-  const plan = readPlan(g)!;
-  if (!plan.concepts[i]) throw new Error('That concept is not on the plan.');
-  if (plan.concepts.filter((k) => !k.done).length === 1 && !plan.concepts[i].done) throw new Error('Keep at least one concept to learn.');
-  const concepts = plan.concepts.filter((_, j) => j !== i)
-    .map((k) => ({ ...k, after: k.after.filter((j) => j !== i).map((j) => (j > i ? j - 1 : j)) }));
-  const next = { ...plan, concepts };
-  writeFileSync(planFile(g), planMd(next));
-  return next;
-}
-
 // Why each concept is in the path or left out, in the probe's own terms: the answer to
 // the question on it. The plan starts from the probe's concept map, so names match closely;
 // a concept is matched only when a question's concept holds most of its key words.
@@ -138,7 +125,7 @@ export function evidence(plan: Plan, probe: Pick<Probe, 'questions' | 'answers'>
   }) };
 }
 
-export const reviewAsk = 'Do you want to change or remove anything before you start? Remove a concept with its ✕, or type what to change.';
+export const reviewAsk = 'Do you want to change or remove anything before you start? Type what to change.';
 
 // The goal's next model call, if it is waiting on one; otherwise nothing.
 export async function advance(c: Call): Promise<void> {

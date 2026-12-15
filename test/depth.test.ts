@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMessage, createGoal, openGoal, saveGoal } from '../src/main/storage/index.ts';
 import { recordAnswer, writeProbe } from '../src/main/probe/index.ts';
-import { changePlan, parsePlan, planMd, readPlan, removeConcept } from '../src/main/plan/index.ts';
+import { changePlan, parsePlan, planMd, readPlan } from '../src/main/plan/index.ts';
 import { docs, filesNow, lessonPassages, lookingNow, ofPages, parseLook, setEyes, type Passage } from '../src/main/docs/index.ts';
 import { parseOutline, partsNow, showFigures, start, teach, waiting } from '../src/main/teach/index.ts';
 import { args, ask } from '../src/main/cli/index.ts';
@@ -140,12 +140,8 @@ test('a concept with moving parts is taught part by part: each its own story and
   assert.equal(readPlan(g)!.concepts[1].done, true, 'done after its last part');
 });
 
-test('before learning, the learner can remove concepts or type a change, and the plan is rewritten', async () => {
+test('before learning, the learner types a change and the plan is rewritten', async () => {
   const g = await goal();
-  const p = removeConcept(g, 1);
-  assert.deepEqual(p.concepts.map((k) => [k.name, k.after]), [['Word vectors', []], ['Transformers', []]], 'what built on it hangs from the goal');
-  assert.throws(() => removeConcept(g, 1), /Keep at least one concept/);
-  writeFileSync(join(g.root, g.slug, 'plan.md'), plan);
   fake.replies({ change: plan.replace('- [ ] Transformers', '- [ ] Multi-head attention: several views at once (builds on: Attention)\n- [ ] Transformers') });
   const next = await changePlan(g, 'Add multi-head attention');
   const call = fake.calls().at(-1)!;
@@ -156,7 +152,6 @@ test('before learning, the learner can remove concepts or type a change, and the
   assert.deepEqual(chat.slice(-2).map((m) => [m.role, m.phase]), [['learner', 'plan'], ['tutor', 'plan']]);
   start(g);
   await assert.rejects(changePlan(g, 'more'), /before learning starts/);
-  assert.throws(() => removeConcept(g, 1), /before learning starts/);
 });
 
 test('pictures go to claude in its stream-json message and to codex as -i; agy says it cannot', async () => {

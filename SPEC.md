@@ -30,7 +30,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - FR-7: From the probe results, the agent builds a plan: the concepts that make up the learner's goal, each placed after the concepts it needs, skipping concepts the learner already understands. Every concept is part of the goal; there is no separate overview or goal item.
 - FR-8: The learner can see the whole plan and which concepts are done and which remain.
 - FR-8a (v0.10): The plan says how deeply the goal needs each concept understood, following an expected standard when a file shows one, and which pages of the learner's files teach each concept.
-- FR-8b (v0.10): Before learning starts, the app asks whether the learner wants to change or remove anything. They can remove a concept, with no model call, or type a change, which one call applies to the whole plan.
+- FR-8b (v0.10): Before learning starts, the app asks whether the learner wants to change or remove anything. They type what to change or remove, and one call applies it to the whole plan.
 
 ### Teach
 - FR-9: Each concept opens with a short everyday story, with no technical words, about a problem the concept solves. Then comes a free-text question asking what will happen and what the learner would choose, and why; "I don't know" gets a hint. Only when the learner's reasoning about the story is right does the technical lesson begin (v0.5, DECISION-4ec04257).
@@ -109,7 +109,7 @@ People who want to learn a topic, concept or goal, from scratch or from their ow
 - AC-17: Probe, plan, teaching and final-challenge requests contain nothing from Second Brain (checked from logged requests), and a concept a plan marks already known is never shown as a need.
 - AC-18 (v0.10): With a fake CLI and fake page drawing: a scanned PDF page and a photo are looked at once each and become passages with their page; a figure is cut out and a lesson's `[figure: name]` shows it; with Antigravity the window says why pages were read as text only.
 - AC-19 (v0.10): A plan's depth line and pages are read and written back unchanged; a concept's lessons receive its own pages first; a concept outlined in two parts gets two stories and two lessons and is ticked only after the second part's right answer.
-- AC-20 (v0.10): Before learning, removing a concept makes no model call, and a typed change makes one Change call with the plan and the request; neither is possible once learning starts.
+- AC-20 (v0.10): Before learning, a typed change makes one Change call with the plan and the request; it is not possible once learning starts.
 
 ## Risks
 
