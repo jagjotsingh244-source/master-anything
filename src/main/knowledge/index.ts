@@ -187,7 +187,10 @@ const pendingNow = (root: string, s: Store) => pending(root, s.version === VERSI
 
 // Concepts the opening questions showed the learner already knew: they count as known
 // (DECISION-SB-KNOWN), so Next never sends the learner to learn them.
-const knownConcepts = (root: string) => listGoals(root).flatMap(({ slug }) => (readPlan({ root, slug })?.concepts ?? []).filter((k) => k.known).map((k) => k.name));
+const knownConcepts = (root: string) => listGoals(root).flatMap(({ slug }) => {
+  const plan = readPlan({ root, slug });
+  return [...(plan?.concepts ?? []).filter((k) => k.known).map((k) => k.name), ...(plan?.left ?? []).map((k) => k.name)];
+});
 
 // Update, the learner's click (FR-25): the lessons since the last update one at a time, then
 // Next once. A lesson whose call fails stays pending for the next Update.

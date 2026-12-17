@@ -10,7 +10,7 @@ import { addMessage, createGoal, writeJson } from '../src/main/storage/index.ts'
 import { best, docs, filesNow, pack, readable, reading, spread, type Passage } from '../src/main/docs/index.ts';
 import { recordAnswer } from '../src/main/probe/index.ts';
 import { advance } from '../src/main/plan/index.ts';
-import { start, teach } from '../src/main/teach/index.ts';
+import { outlinesDone, start, teach } from '../src/main/teach/index.ts';
 import { fakeCli, pdf, questions } from './fake.ts';
 
 const prompts = join(import.meta.dirname, '..', 'prompts');
@@ -111,10 +111,12 @@ test('AC-9: a PDF, a Markdown file and a transcript reach the probe, the plan an
     for (let i = 0; i < 5; i++) recordAnswer(g.root, g.slug, { choice: 'idk', confidence: 'Guessing', reasoning: '' });
     await advance(g); // plan
     start(g);
-    await teach(g); // the story for Pods
-    inputs[cli] = fake.calls().map((c) => c.input);
+    await teach(g); // the story for Pods, and its outline alongside
+    await outlinesDone();
+    // the outline and the story run at once, so they may finish in either order
+    inputs[cli] = fake.calls().map((c) => c.input).sort((a, b) => Number(/planning how to teach/.test(b)) - Number(/planning how to teach/.test(a)));
   }
-  const [clarify, probe, planCall, outline, story] = inputs.claude;
+  const [outline, clarify, probe, planCall, story] = inputs.claude;
   assert.match(outline, /You are planning how to teach one concept/);
   assert.match(outline, /Concept: Pods: the unit your app runs in\n\nPages from the learner's files on this concept, its own pages first:\n### notes.md, Pods\n/);
   assert.equal(clarify.split('\n\n')[0], 'Goal: Kubernetes for my new job\nFiles: notes.md, slides.pdf, talk.vtt', 'clarify gets names only');

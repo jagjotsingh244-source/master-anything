@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
-import { args, ask, choose } from '../src/main/cli/index.ts';
+import { args, ask, choose, stepOf } from '../src/main/cli/index.ts';
 
 // Echoes argv, cwd and stdin back, in each CLI's own output format: claude and
 // agy stream-json, codex plain text. FAIL / HANG / ERROR misbehave; SLOW streams
@@ -117,4 +117,13 @@ test('settings: the chosen model and thinking level reach each CLI; unsafe names
   choose({ model: 'x" & calc', effort: 'huge' as never });
   assert.deepEqual(args('claude').slice(-2), ['--tools', '']);
   choose({});
+});
+
+test('what the model is doing comes from Claude Code\'s stream events, so a wait never looks stuck', () => {
+  const start = (content_block: object) => ({ type: 'stream_event', event: { type: 'content_block_start', content_block } });
+  assert.equal(stepOf(start({ type: 'thinking' })), 'thinking');
+  assert.equal(stepOf(start({ type: 'tool_use', name: 'WebSearch' })), 'searching');
+  assert.equal(stepOf(start({ type: 'tool_use', name: 'WebFetch' })), 'reading');
+  assert.equal(stepOf(start({ type: 'text' })), 'writing');
+  assert.equal(stepOf({ type: 'stream_event', event: { type: 'content_block_delta' } }), undefined);
 });

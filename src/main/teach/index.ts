@@ -8,7 +8,7 @@
 // concept's story opens straight away.
 // Each call gets only this concept's chat, plan progress and the passages from
 // the learner's files that best match the concept (DECISION-5d1312c7, -b30df902).
-// Parts (0.10, prompts/outline.md): when a concept starts, one outline call lists what
+// Parts (0.10, prompts/outline.md): when a concept starts, one outline call (alongside the story) lists what
 // it must cover and splits its technical teaching into 1 to 4 parts, only where it has
 // separate technical pieces. The concept has one story; then each part gets its own
 // lesson. A right technical answer ends the part, and the concept is done after its last. Messages carry their part (none = part 0). Lessons get the
@@ -250,6 +250,7 @@ export async function context(c: Call, i: number, stage?: 'story' | 'lesson' | '
   const passages = lessonPassages((await docs(c)).passages, k.pages, `${k.name} ${k.why} ${part ? `${part.name} ${part.points.join(' ')}` : ''}`);
   let out = `Goal: ${goal.title}\nClarifying question: ${cl.question}\nLearner's answer: ${cl.answer}\n\n` +
     `Plan:\n${plan.concepts.map((x, j) => `- ${x.name}: ${status(j)}`).join('\n')}\n\n` +
+    (plan.left?.length ? `Already known, so left out of the plan: ${plan.left.map((x) => x.name).join('; ')}\n\n` : '') +
     (plan.depth ? `Depth: ${plan.depth}\n\n` : '') +
     `Concept now: ${k.name}: ${k.why}\n\n` +
     (parts && part ? `Part now: part ${at + 1} of ${parts.length}: ${part.name}\nPoints to cover in this part:\n` +
@@ -308,6 +309,26 @@ async function outlineContext(c: Call, i: number): Promise<string> {
     `Pages from the learner's files on this concept, its own pages first:\n${passages.length ? block(passages) : 'none'}`;
 }
 
+// The concept's outline (prompts/outline.md), once: a call already running is waited on, not repeated.
+const outlining = new Map<string, Promise<void>>();
+function outline(c: Call, i: number): Promise<void> {
+  const file = outlineFile(c, i);
+  if (existsSync(file)) return Promise.resolve();
+  let run = outlining.get(file);
+  if (!run) {
+    run = (async () => {
+      const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'outline.md'), 'Prompt'), context: await outlineContext(c, i) });
+      mkdirSync(join(c.root, c.slug, 'outlines'), { recursive: true });
+      writeFileSync(file, reply.trim() + '\n');
+    })().finally(() => outlining.delete(file));
+    outlining.set(file, run);
+  }
+  return run;
+}
+
+// Every outline still being written, for the tests.
+export const outlinesDone = () => Promise.allSettled([...outlining.values()]).then(() => {});
+
 // Runs the teach call the goal is waiting on, if any: the outline and the concept's story, a
 // part's lesson, or one reply. Story and outline calls are offline; the technical
 // stage may use the web (teach.md).
@@ -316,20 +337,19 @@ export async function teach(c: Call): Promise<void> {
   const i = current(readPlan(c));
   const k = readPlan(c)!.concepts[i];
   const all = conceptChat(openGoal(c.root, c.slug).chat, i);
-  if (!all.length && !existsSync(outlineFile(c, i))) {
-    const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'outline.md'), 'Prompt'), context: await outlineContext(c, i) });
-    mkdirSync(join(c.root, c.slug, 'outlines'), { recursive: true });
-    writeFileSync(outlineFile(c, i), reply.trim() + '\n');
-  }
+  const { p, chat: mine, end, technical, done } = partNow(all);
+  // The outline is only needed by the first lesson, so it is written while the story is: the
+  // learner waits for one call, not two. A failed one is tried again before that lesson.
+  if (!all.length) outline(c, i).catch(() => {});
+  else if (!done && p === 0 && end === mine.length - 1) await outline(c, i);
   const parts = readOutline(c, i, k.name);
   const last = (parts?.length ?? 1) - 1;
-  const { p, chat: mine, end, technical, done } = partNow(all);
   const story = join(c.prompts, 'story.md');
   const lesson = join(c.prompts, 'teach.md');
   const images = join(c.root, c.slug, 'images');
   const figures = async (text: string) => showFigures(await localiseImages(text, images), (await docs(c)).figures);
   if (!mine.length) { // the concept's one story
-    const text = await ask({ cli: c.cli, prompt: section(story, 'Open'), context: await context(c, i), onText: c.onText });
+    const text = await ask({ cli: c.cli, prompt: section(story, 'Open'), context: await context(c, i), onText: c.onText, onStep: c.onStep });
     addMessage(c.root, c.slug, 'tutor', await figures(parseReply(text).text), i);
     return;
   }
@@ -338,12 +358,12 @@ export async function teach(c: Call): Promise<void> {
     // since it is the reply that first teaches the concept.
     const reply = section(lesson, 'Reply');
     const prompt = `${section(lesson, 'Open')}\n\n${reply.slice(reply.indexOf('**Every technical question:**'))}`;
-    const text = await ask({ cli: c.cli, prompt, context: await context(c, i, 'lesson'), web: true, onText: c.onText });
+    const text = await ask({ cli: c.cli, prompt, context: await context(c, i, 'lesson'), web: true, onText: c.onText, onStep: c.onStep });
     addMessage(c.root, c.slug, 'tutor', await figures(parseReply(text).text), i, undefined, undefined, undefined, done ? p + 1 : p);
     return;
   }
   const r = parseReply(await ask({ cli: c.cli, prompt: section(technical ? lesson : story, 'Reply'),
-    context: await context(c, i, technical ? 'technical' : 'story'), web: technical, onText: c.onText }));
+    context: await context(c, i, technical ? 'technical' : 'story'), web: technical, onText: c.onText, onStep: c.onStep }));
   if (r.note && r.answer !== 'skip') addPref(c, r.note);
   const text = await figures(r.text);
   const finished = r.answer === 'skip' || (r.answer === 'right' && technical && p >= last);

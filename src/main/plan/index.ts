@@ -16,7 +16,11 @@ import { covers, words } from '../words.ts';
 // pages: where the learner's files teach it, as the plan call wrote it ("notes.pdf 4–7; rag.md Retrieval").
 export interface Concept { name: string; why: string; done: boolean; known: boolean; skipped: boolean; after: number[]; pages?: string; probe?: Pick<Answer, 'choice' | 'confidence' | 'right'> }
 // depth: how deeply the goal needs each concept understood (the plan's `Depth:` line).
-export interface Plan { title: string; depth?: string; concepts: Concept[] }
+// left: concepts the learner showed they already know, left out of the plan, each with what they showed
+// (`## Left out`). reasons: why the plan is as it is, one decision a line (`## Why`). A plan made before
+// 0.10.1 has neither: its known concepts are ticked lines marked "(already known)".
+export interface Left { name: string; why: string }
+export interface Plan { title: string; depth?: string; concepts: Concept[]; left?: Left[]; reasons?: string[] }
 
 const line = /^- \[( |x)\] (.+?): (.+)$/;
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -30,10 +34,24 @@ export function parsePlan(md: string, map: string[] = []): Plan {
   const lines = md.replace(/^[\s\S]*?(?=^# Plan:)/m, '').replace(/```\s*$/, '').trim().split('\n');
   const title = lines[0]?.match(/^# Plan: (.+)$/)?.[1];
   const concepts: Concept[] = [];
+  const left: Left[] = [];
+  const reasons: string[] = [];
   let depth: string | undefined;
+  let part: 'plan' | 'left' | 'why' = 'plan';
   for (const l of lines.slice(1).map((l) => l.trim()).filter(Boolean)) {
-    const d = !concepts.length && l.match(/^Depth:\s*(.+)$/);
+    const d = !concepts.length && part === 'plan' && l.match(/^Depth:\s*(.+)$/);
     if (d) { depth = d[1].trim(); continue; }
+    const h = l.match(/^##\s+(Left out|Why)\b/i);
+    if (h) { part = h[1].toLowerCase() === 'why' ? 'why' : 'left'; continue; }
+    if (part !== 'plan') {
+      const b = l.match(/^[-*]\s+(.+)$/);
+      if (!b) continue; // prose around the lists is not kept
+      if (part === 'why') { reasons.push(b[1].trim()); continue; }
+      const long = map.find((n) => b[1].startsWith(n + ': '));
+      const at = long ? long.length : b[1].indexOf(': ');
+      if (at > 0) left.push({ name: b[1].slice(0, at).trim(), why: b[1].slice(at + 2).trim() });
+      continue;
+    }
     const m = l.match(line);
     if (!m) throw new Error(`The plan came back in the wrong shape ("${l}"). Try again.`);
     const long = map.find((n) => n.length > m[2].length && `${m[2]}: ${m[3]}`.startsWith(n + ': '));
@@ -49,13 +67,15 @@ export function parsePlan(md: string, map: string[] = []): Plan {
       ...(pages?.[1].trim() ? { pages: pages[1].trim() } : {}) });
   }
   if (!title || !concepts.length) throw new Error('The plan came back in the wrong shape. Try again.');
-  return depth ? { title, depth, concepts } : { title, concepts };
+  return { title, ...(depth ? { depth } : {}), concepts, ...(left.length ? { left } : {}), ...(reasons.length ? { reasons } : {}) };
 }
 
 const planFile = ({ root, slug }: { root: string; slug: string }) => join(root, slug, 'plan.md');
 export const planMd = (plan: Plan) => `# Plan: ${plan.title}\n\n${plan.depth ? `Depth: ${plan.depth}\n\n` : ''}` + plan.concepts.map((k) =>
   `- [${k.done ? 'x' : ' '}] ${k.name}: ${k.why}${k.pages ? ` (pages: ${k.pages})` : ''}${k.after?.length ? ` (builds on: ${k.after.map((i) => plan.concepts[i].name).join('; ')})` : ''}` +
-  `${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n';
+  `${k.known ? ' (already known)' : k.skipped ? ' (skipped)' : ''}`).join('\n') + '\n' +
+  (plan.left?.length ? `\n## Left out\n\n${plan.left.map((k) => `- ${k.name}: ${k.why}`).join('\n')}\n` : '') +
+  (plan.reasons?.length ? `\n## Why\n\n${plan.reasons.map((r) => `- ${r}`).join('\n')}\n` : '');
 
 // Tick concept i as learned or skipped: the only progress record (FR-8).
 export function tick(g: { root: string; slug: string }, i: number, skipped = false): Plan {
@@ -85,7 +105,7 @@ async function planContext(c: Call): Promise<{ context: string; concepts: string
 
 export async function writePlan(c: Call): Promise<Plan> {
   const { context, concepts } = await planContext(c);
-  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context });
+  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context, onStep: c.onStep });
   const plan = parsePlan(reply, concepts);
   writeFileSync(planFile(c), planMd(plan));
   return plan;
@@ -104,7 +124,7 @@ export async function changePlan(c: Call, request: string): Promise<Plan> {
   addMessage(c.root, c.slug, 'learner', want);
   const { context, concepts } = await planContext(c);
   const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Change'),
-    context: `${context}\n\nThe plan as it stands:\n${planMd(readPlan(c)!)}\nWhat the learner asked to change: ${want}` });
+    context: `${context}\n\nThe plan as it stands:\n${planMd(readPlan(c)!)}\nWhat the learner asked to change: ${want}`, onStep: c.onStep });
   const plan = parsePlan(reply, concepts);
   writeFileSync(planFile(c), planMd(plan));
   addMessage(c.root, c.slug, 'tutor', `Done. Your plan now has ${plan.concepts.length} concepts. Anything else to change?`);
@@ -138,7 +158,7 @@ export async function advance(c: Call): Promise<void> {
   if (probe.answers.length < probe.questions.length) return; // the learner is answering
   const plan = existsSync(planFile(c)) ? readPlan(c)! : await writePlan(c);
   saveGoal(c.root, c.slug, { ...goal, phase: 'plan' });
-  const known = plan.concepts.filter((k) => k.known).length;
+  const known = (plan.left?.length ?? 0) + plan.concepts.filter((k) => k.known).length;
   addMessage(c.root, c.slug, 'tutor', `Your plan is ready: ${plan.concepts.length} concepts` +
-    (known ? `, ${known} of them already known.` : '.') + ' ' + reviewAsk);
+    (known ? `, with ${known} you already know left out.` : '.') + ' ' + reviewAsk);
 }

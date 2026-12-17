@@ -121,6 +121,20 @@ textarea::placeholder { color: var(--placeholder); }
 .error { font-size: 13.5px; color: var(--error); text-align: center; margin: 14px auto 0; }
 .link { border: 0; background: none; padding: 0; text-decoration: underline; color: inherit; }
 .thinking { font: italic 17px/1.5 var(--read); color: var(--muted); margin: 18px auto 0; }
+.thinking p { margin: 0; display: flex; align-items: center; gap: 10px; }
+.thinking small { display: block; margin: 4px 0 0 34px; font: 12.5px/1.4 var(--ui); font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; animation: arrive .4s ease; }
+.thinking small.slow { color: var(--ink-2); }
+.pulse { display: inline-flex; gap: 4px; }
+.pulse i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+.pulse i:nth-child(2) { animation-delay: .15s; }
+.pulse i:nth-child(3) { animation-delay: .3s; }
+@keyframes pulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: none; } }
+/* "I don't know" in the probe: how sure and why fold away (owner, 2026-12-17). */
+.fold { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .35s cubic-bezier(.2, .7, .2, 1), opacity .25s ease; }
+.fold > div { overflow: hidden; min-height: 0; }
+.fold.shut { grid-template-rows: 0fr; opacity: 0; }
+.probe .row.next { justify-content: flex-end; margin-top: 12px; }
+.next-soon { font-size: 13px; color: var(--muted); margin: 6px 0 0; animation: arrive .4s ease; }
 .notice { font-size: 13px; color: var(--accent); margin: 8px auto 0; text-align: right; }
 .goal-msg .chips { margin: 8px 0 0; }
 .goal-msg .chip { background: var(--surface); }
@@ -671,3 +685,7 @@ textarea::placeholder { color: var(--placeholder); }
 .plan-card .depth .kicker { display: inline; margin-right: 8px; }
 .plan-card .review { margin: 16px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
 .notice.soft { color: var(--muted); }
+.plan-card .why-list { margin: 20px 0 0; }
+.plan-card .why-list ul { margin: 6px 0 0; padding: 0 0 0 18px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
+.plan-card .why-list li { margin: 0 0 6px; }
+.plan-card .why-list li b { font-weight: 600; color: var(--ink); }

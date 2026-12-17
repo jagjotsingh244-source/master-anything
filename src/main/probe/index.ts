@@ -5,7 +5,7 @@
 // one by one. The probe only measures: right or wrong, no explanation.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ask, type Cli } from '../cli/index.ts';
+import { ask, type Cli, type Step } from '../cli/index.ts';
 import { openGoal, readJson, writeJson } from '../storage/index.ts';
 import { block, docs, fileNames, spread } from '../docs/index.ts';
 
@@ -35,7 +35,8 @@ export async function files(g: { root: string; slug: string }, query: string): P
 }
 
 // onText: the reply so far, for calls whose text the learner reads (clarify, teach, final feedback and report).
-export interface Call { root: string; slug: string; cli: Cli; prompts: string; onText?: (text: string) => void }
+// onStep: what the model is doing meanwhile (thinking, searching the web…), for every call the learner waits on.
+export interface Call { root: string; slug: string; cli: Cli; prompts: string; onText?: (text: string) => void; onStep?: (step: Step) => void }
 export const probeFile = ({ root, slug }: { root: string; slug: string }) => join(root, slug, 'probe.json');
 
 // The clarifier is the first tutor message; the learner's reply is the next one.
@@ -49,7 +50,7 @@ export function clarifier(root: string, slug: string) {
 export async function clarify(c: Call): Promise<string> {
   const context = `Goal: ${openGoal(c.root, c.slug).goal.title}\n${names(c)}`;
   const prompt = section(join(c.prompts, 'probe.md'), 'Call 1: Clarify');
-  return ask({ cli: c.cli, prompt, context, onText: c.onText });
+  return ask({ cli: c.cli, prompt, context, onText: c.onText, onStep: c.onStep });
 }
 
 // Throws unless the reply is exactly the agreed shape, so a bad reply never
@@ -73,7 +74,7 @@ export async function writeProbe(c: Call): Promise<Probe> {
   const context = `Goal: ${title}\nClarifying question: ${question}\n` +
     `Learner's answer: ${answer}\n${await files(c, `${title} ${answer}`)}`;
   const prompt = section(join(c.prompts, 'probe.md'), 'Call 2: Questions');
-  const probe: Probe = { clarifier: { question, answer }, ...parseProbe(await ask({ cli: c.cli, prompt, context })), answers: [] };
+  const probe: Probe = { clarifier: { question, answer }, ...parseProbe(await ask({ cli: c.cli, prompt, context, onStep: c.onStep })), answers: [] };
   writeJson(probeFile(c), probe);
   return probe;
 }

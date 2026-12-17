@@ -10,7 +10,7 @@ import { addMessage, createGoal, openGoal, saveGoal } from '../src/main/storage/
 import { recordAnswer, writeProbe } from '../src/main/probe/index.ts';
 import { changePlan, parsePlan, planMd, readPlan } from '../src/main/plan/index.ts';
 import { docs, filesNow, lessonPassages, lookingNow, ofPages, parseLook, setEyes, type Passage } from '../src/main/docs/index.ts';
-import { parseOutline, partsNow, showFigures, start, teach, waiting } from '../src/main/teach/index.ts';
+import { outlinesDone, parseOutline, partsNow, showFigures, start, teach, waiting } from '../src/main/teach/index.ts';
 import { args, ask } from '../src/main/cli/index.ts';
 import { fakeCli, pdf, questions } from './fake.ts';
 
@@ -106,7 +106,10 @@ test('one story per concept, then a lesson for each technical part, done after t
   fake.replies({ outline: '## Part 1: Keyword search with BM25\n- BM25 scores (page 2)\n## Part 2: Vector search\n- embeddings (page 3)',
     open: 'Story one.\n\nWhat happens?' });
   await teach(g);
-  const [outline, story] = fake.calls();
+  await outlinesDone(); // the outline is written alongside the story
+  const outline = fake.calls().find((c) => /planning how to teach/.test(c.input))!;
+  const story = fake.calls().find((c) => c !== outline)!;
+  assert.equal(fake.calls().length, 2);
   assert.match(outline.input, /Depth: exam level[\s\S]*Concept: Attention: how a word takes meaning[\s\S]*### notes.pdf, page 2\nBM25 scores/);
   assert.deepEqual(outline.argv.slice(outline.argv.indexOf('--tools'), outline.argv.indexOf('--tools') + 2), ['--tools', ''], 'the outline call is offline');
   assert.doesNotMatch(story.input, /Part now/, 'the story covers the whole concept');

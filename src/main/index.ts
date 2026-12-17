@@ -141,7 +141,8 @@ const call = (run: (c: Call) => Promise<void>) =>
     if (busy.has(slug)) return state(slug);
     busy.add(slug);
     const onText = (text: string) => { if (!e.sender.isDestroyed()) e.sender.send('partial', slug, text); };
-    try { await run({ root, slug, cli: appCli(root), prompts, onText }); } finally { busy.delete(slug); }
+    const onStep = (step: string) => { if (!e.sender.isDestroyed()) e.sender.send('step', slug, step); };
+    try { await run({ root, slug, cli: appCli(root), prompts, onText, onStep }); } finally { busy.delete(slug); }
     return state(slug);
   };
 ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));

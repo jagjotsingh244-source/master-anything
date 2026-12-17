@@ -37,6 +37,17 @@ export interface Ask {
   images?: string[]; // PNG or JPG paths, for prompts/look.md: claude and codex only
   timeoutMs?: number;
   onText?: (text: string) => void;
+  onStep?: (step: Step) => void;
+}
+// What the model is doing before and between the text the learner sees, so a long wait never looks stuck.
+// Claude Code says (its stream-json events); the other CLIs do not.
+export type Step = 'thinking' | 'searching' | 'reading' | 'writing';
+export function stepOf(e: any): Step | undefined {
+  if (e?.type !== 'stream_event' || e.event?.type !== 'content_block_start') return;
+  const b = e.event.content_block;
+  if (b?.type === 'thinking' || b?.type === 'redacted_thinking') return 'thinking';
+  if (b?.type === 'text') return 'writing';
+  if (/tool_use/.test(b?.type ?? '')) return /fetch/i.test(b.name ?? '') ? 'reading' : /search/i.test(b.name ?? '') ? 'searching' : 'thinking';
 }
 
 export function args(cli: Cli, web = false, { model, effort }: Choice = choice, images: string[] = []): string[] {
@@ -112,7 +123,7 @@ function grow(e: any, live: { text: string; step?: number }): boolean {
   return true;
 }
 
-export function ask({ cli, prompt, context, web, images = [], timeoutMs = 600_000, onText }: Ask): Promise<string> {
+export function ask({ cli, prompt, context, web, images = [], timeoutMs = 600_000, onText, onStep }: Ask): Promise<string> {
   if (images.length && cli === 'agy') return Promise.reject(new Error(noPictures));
   // Windows npm installs of claude/codex are .cmd shims, which need a shell;
   // quote every arg (Windows paths cannot contain '"') so the empty
@@ -127,10 +138,14 @@ export function ask({ cli, prompt, context, web, images = [], timeoutMs = 600_00
   child.stdout.setEncoding('utf8'); // a character split between chunks stays whole
   child.stdout.on('data', (d: string) => {
     out += d;
-    if (!onText || cli === 'codex') return;
+    if ((!onText && !onStep) || cli === 'codex') return;
     const lines = (line + d).split('\n');
     line = lines.pop()!;
-    for (const e of events(lines.join('\n'))) if (grow(e, live)) onText(live.text);
+    for (const e of events(lines.join('\n'))) {
+      const step = stepOf(e);
+      if (step) onStep?.(step);
+      if (grow(e, live)) onText?.(live.text);
+    }
   });
   child.stderr.on('data', (d) => (err += d));
   child.stdin.end(stdin(cli, context ? `${context}\n\n${prompt}` : prompt, images));

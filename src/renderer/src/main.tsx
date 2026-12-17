@@ -43,7 +43,7 @@ declare global {
     forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; removeConcept(goal: string, name: string, back?: boolean): Promise<Knowledge>; know(goal: string, name: string): Promise<Knowledge>;
     test(goal: string, answers: { name: string; question: string; answer: string }[]): Promise<{ results: Result[]; k: Knowledge }>;
     note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
-    onPartial(f: (slug: string, text: string) => void): () => void;
+    onPartial(f: (slug: string, text: string) => void): () => void; onStep(f: (slug: string, step: string) => void): () => void;
     models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string }): Promise<State>;
   } }
 }
@@ -104,6 +104,8 @@ function App() {
   const planCard = useRef<HTMLElement>(null);
   useEffect(() => { window.api.state().then(setS); }, []);
   useEffect(() => window.api.onPartial((slug, text) => setLive({ slug, text })), []);
+  const [step, setStep] = useState<{ slug: string; step: string }>(); // what the model is doing while the learner waits
+  useEffect(() => window.api.onStep((slug, step) => setStep({ slug, step })), []);
   useEffect(() => { setPlanOpen(false); }, [s?.current]); // the plan itself is in the chat
   useEffect(() => {
     if (!skipping) return;
@@ -130,7 +132,7 @@ function App() {
     window.api.advance(slug)
       .then((n) => setS((cur) => (cur?.current === slug ? n : cur)))
       .catch((e) => setError(message(e)))
-      .finally(() => { setWorking(false); setLive(undefined); });
+      .finally(() => { setWorking(false); setLive(undefined); setStep(undefined); });
   }, [waiting, working, error, s?.current]);
   const asking = !!probe && s?.goal?.phase === 'probe' && probe.answers.length < probe.total && shown === undefined;
   const liveText = working && live?.slug === s?.current ? streaming(live!.text) : '';
@@ -180,7 +182,7 @@ function App() {
         setS({ ...s, chat: [...chat, { role: 'learner', text, phase: 'plan', at: new Date().toISOString() }] });
         setWorking(true);
         try { const n = await window.api.changePlan(slug, text); setS((cur) => (cur?.current === slug ? n : cur)); }
-        finally { setWorking(false); setLive(undefined); }
+        finally { setWorking(false); setLive(undefined); setStep(undefined); }
         return;
       }
       const said = (teaching || finale) && text !== "I don't know" && sure >= 0 ? confidences[sure] : undefined;
@@ -379,9 +381,14 @@ function App() {
               const answered = i < probe.answers.length;
               if (!answered && !(asking && i === probe.answers.length)) return null;
               return <ProbeCard key={i} probe={probe} index={i} anchor={!answered || shown === i ? card : undefined}
-                compact={answered && shown !== i} onContinue={shown === i ? () => setShown(undefined) : undefined}
+                compact={answered && shown !== i} last={i === probe.total - 1}
                 onAnswer={async (a) => {
-                  try { setS(await window.api.answer(s.current!, a)); setShown(i); } catch (e) { fail(e); }
+                  try {
+                    const n = await window.api.answer(s.current!, a);
+                    setS(n); setShown(i);
+                    // The verdict shows a moment, then the next question opens by itself (owner, 2026-12-17).
+                    setTimeout(() => setShown((cur) => (cur === i ? undefined : cur)), n.probe?.answers[i]?.right ? 1400 : 2400);
+                  } catch (e) { fail(e); }
                 }} />;
             })}
             {chat.map((m, i) => m.phase !== 'probe' && say(m, i))}
@@ -390,7 +397,7 @@ function App() {
             {working && (liveText ? (<div className="turn">
               {fresh ? head(concept) : lessonNext && head(concept, s.teach!.parts?.now ?? 0)}
               <Rich text={liveText} slug={s.current!} className={'tutor rich' + (fresh ? ' story' : '')} live />
-            </div>) : <p className="thinking">{thinking}</p>)}
+            </div>) : <Waiting key={chat.length + thinking} text={thinking} step={step?.slug === s.current ? step.step : undefined} />)}
             {error && <p className="error">{error} <button className="link" onClick={() => setError(undefined)}>Try again</button></p>}
             <div ref={end} />
           </div>
@@ -417,9 +424,9 @@ function App() {
 // One probe question (FR-5, AC-2). Open: options, how sure, why. Just answered:
 // right or wrong only, then Continue. Earlier answers stay in the conversation
 // as compact cards: the learner's choice, the right answer, how sure and why.
-function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
-  probe: NonNullable<State['probe']>; index: number; compact?: boolean; anchor?: React.Ref<HTMLElement>;
-  onAnswer(a: { choice: string; confidence: string; reasoning: string }): void; onContinue?(): void;
+function ProbeCard({ probe, index, onAnswer, compact, anchor, last }: {
+  probe: NonNullable<State['probe']>; index: number; compact?: boolean; anchor?: React.Ref<HTMLElement>; last?: boolean;
+  onAnswer(a: { choice: string; confidence: string; reasoning: string }): void;
 }) {
   const q = probe.questions[index];
   const result = probe.answers[index];
@@ -427,7 +434,8 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
   const [confidence, setConfidence] = useState(1); // ponytail: starts at "Unsure" so an untouched choice never skips a concept
   const [reasoning, setReasoning] = useState('');
   const ready = !!choice && (choice === 'idk' || !!reasoning.trim());
-  const next = () => ready && onAnswer({ choice: choice!, confidence: confidences[confidence], reasoning });
+  const idk = choice === 'idk'; // "I don't know" needs no how sure and no why: they fold away
+  const next = () => ready && onAnswer({ choice: choice!, confidence: idk ? confidences[0] : confidences[confidence], reasoning: idk ? '' : reasoning });
   const mark = (l: string) => !result ? (choice === l ? ' chosen' : '')
     : l === q.answer ? ' right' : l === result.choice ? ' wrong' : ' faded';
   const option = (l: (typeof letters)[number]) => (
@@ -435,7 +443,7 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
       <span className="badge">{result && l === q.answer ? <IconCheck size={13} stroke={2.5} /> : l}</span>{q.options[l]}
     </button>
   );
-  const idk = (
+  const idkButton = (
     <button className={'option idk' + (!result && choice === 'idk' ? ' chosen' : result?.choice === 'idk' ? ' wrong' : result ? ' faded' : '')}
       disabled={!!result} onClick={() => setChoice('idk')}>
       <span className="badge"><IconHelpCircle size={15} stroke={1.75} /></span>I don't know
@@ -448,8 +456,8 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
       <div className="probe-head"><span className="kicker">Question {index + 1} of {probe.total}</span>{verdict}</div>
       <h2 className="question">{q.question}</h2>
       {letters.filter((l) => l === result.choice || l === q.answer).map(option)}
-      {result.choice === 'idk' && idk}
-      <p className="said">{result.confidence}{result.reasoning && <> · “{result.reasoning}”</>}</p>
+      {result.choice === 'idk' && idkButton}
+      {result.choice !== 'idk' && <p className="said">{result.confidence}{result.reasoning && <> · “{result.reasoning}”</>}</p>}
     </section>
   );
   return (
@@ -458,21 +466,48 @@ function ProbeCard({ probe, index, onAnswer, onContinue, compact, anchor }: {
       <div className="bar"><span style={{ width: `${((index + (result ? 1 : 0)) / probe.total) * 100}%` }} /></div>
       <h2 className="question">{q.question}</h2>
       {letters.map(option)}
-      {idk}
+      {idkButton}
       {result ? (<>
         <p className={'verdict ' + (result.right ? 'ok' : 'no')}>{result.right ? 'Right.' : `Not quite. The answer is ${q.answer}.`}</p>
-        {onContinue && <div className="row"><button className="primary" autoFocus onClick={onContinue}>Continue</button></div>}
+        <p className="next-soon">{last ? 'That was the last question.' : 'Next question…'}</p>
       </>) : (<>
-        <Sure value={confidence} onChange={setConfidence} />
-        <div className="reason">
-          <textarea rows={2} value={reasoning} onChange={(e) => setReasoning(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); next(); } }}
-            placeholder={choice === 'idk' ? 'Anything to add? This is optional.' : `Why did you pick ${choice ?? 'it'}? One sentence is enough.`} />
-          <button className="primary" disabled={!ready} onClick={next}>Next</button>
-        </div>
+        <div className={'fold' + (idk ? ' shut' : '')} aria-hidden={idk || undefined} inert={idk || undefined}><div>
+          <Sure value={confidence} onChange={setConfidence} />
+          <div className="reason">
+            <textarea rows={2} value={reasoning} onChange={(e) => setReasoning(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); next(); } }}
+              placeholder={`Why did you pick ${choice ?? 'it'}? One sentence is enough.`} />
+          </div>
+        </div></div>
+        <div className="row next"><button className="primary" disabled={!ready} onClick={next}>Next</button></div>
       </>)}
     </section>
   );
+}
+
+// While the learner waits for a reply: what is being written, what the model is doing now (Claude Code
+// says: thinking, searching the web, reading a page) and how long it has taken, so a long wait never looks stuck.
+const steps: Record<string, string> = { thinking: 'Thinking it through', searching: 'Searching the web', reading: 'Reading a page from the web', writing: 'Writing' };
+function Waiting({ text, step }: { text: string; step?: string }) {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const t = setInterval(() => setSecs(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const doing = step && steps[step];
+  // A new line under the wait stays in view, as long as the learner has not scrolled up to read.
+  const box = useRef<HTMLDivElement>(null);
+  const lines = (doing ? 1 : 0) + (secs >= 3 ? 1 : 0) + (secs >= 25 ? 1 : 0);
+  useEffect(() => {
+    const chat = box.current?.parentElement;
+    if (chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 160) chat.scrollTop = chat.scrollHeight;
+  }, [lines]);
+  return (<div className="thinking" role="status" ref={box}>
+    <p><span className="pulse" aria-hidden="true"><i /><i /><i /></span>{text}</p>
+    {(doing || secs >= 3) && <small>{[doing, secs >= 3 && `${secs}s`].filter(Boolean).join(' · ')}</small>}
+    {secs >= 25 && <small className="slow">Still working. A full lesson or plan can take a minute or two, more with a high thinking level.</small>}
+  </div>);
 }
 
 const mac = /Mac/.test(navigator.platform);
@@ -498,7 +533,10 @@ function Sure({ value, onChange, small }: { value: number; onChange(i: number): 
     </div></div>);
 }
 
-// Settings (DECISION-4ec04257): which CLI runs every call, its model and thinking level.
+// Settings (DECISION-4ec04257): which CLI runs every call, its model (from the CLI's own list, or
+// typed under Other…) and thinking level.
+const other = '\u0000other';
+const modelName = (m: string) => (/^(fable|opus|sonnet|haiku)$/.test(m) ? `${short(m)} (latest)` : m);
 const providers = [['claude', 'Claude Code'], ['codex', 'Codex'], ['agy', 'Antigravity']];
 const thinking = [['', 'CLI default'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['xhigh', 'Extra high'], ['max', 'Max']];
 function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onSaved(n: State): void }) {
@@ -506,6 +544,7 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
   const [model, setModel] = useState(s.model ?? '');
   const [effort, setEffort] = useState(s.effort ?? '');
   const [list, setList] = useState<string[]>([]);
+  const [typing, setTyping] = useState(false); // Other…: a model name the list does not have
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   useEffect(() => { setList([]); window.api.models(cli).then(setList).catch(() => {}); }, [cli]);
@@ -521,14 +560,20 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
       <h2>Settings</h2>
       <p className="summary">Used for every question, lesson and challenge.</p>
       <label>Provider
-        <select value={cli} onChange={(e) => { setCli(e.target.value); setModel(''); }}>
+        <select value={cli} onChange={(e) => { setCli(e.target.value); setModel(''); setTyping(false); }}>
           {providers.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>
       <label>Model
-        <input list="models" value={model} placeholder="CLI default" spellCheck={false} onChange={(e) => setModel(e.target.value)} />
-        <datalist id="models">{list.map((m) => <option key={m} value={m} />)}</datalist>
+        <select value={typing ? other : model} onChange={(e) => { const v = e.target.value; setTyping(v === other); if (v !== other) setModel(v); }}>
+          <option value="">CLI default</option>
+          {[...new Set([...list, ...(model && !typing && !list.includes(model) ? [model] : [])])].map((m) => <option key={m} value={m}>{modelName(m)}</option>)}
+          <option value={other}>Other…</option>
+        </select>
       </label>
+      {typing && <label>Model name
+        <input value={model} autoFocus placeholder="The model's name, as the CLI knows it" spellCheck={false} onChange={(e) => setModel(e.target.value)} />
+      </label>}
       <label>Thinking
         <select value={effort} onChange={(e) => setEffort(e.target.value)}>
           {thinking.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -654,19 +699,25 @@ function PlanTree({ plan, goal, now }: { plan: Plan; goal: string; now: number }
 // The plan in the chat, where it was made: what is on the path and why, and what is not.
 // review: before learning starts, the card asks for changes, which the learner types below it.
 function PlanCard({ plan, goal, now, anchor, review }: { plan: Plan; goal: string; now: number; anchor: React.Ref<HTMLElement>; review?: boolean }) {
-  const known = plan.concepts.filter((k) => k.known).length;
-  const learn = plan.concepts.length - known;
+  const old = plan.concepts.filter((k) => k.known).length; // a plan made before 0.10.1 keeps known concepts as ticked lines
+  const left = plan.left ?? [];
+  const learn = plan.concepts.length - old;
+  const out = left.length + old;
   return (
     <section className="tutor plan-card" ref={anchor}>
       <span className="kicker">Your plan</span>
-      <h2>{learn} {learn === 1 ? 'concept' : 'concepts'} to learn{known > 0 && <span className="soft">, {known} you already know</span>}</h2>
+      <h2>{learn} {learn === 1 ? 'concept' : 'concepts'} to learn{out > 0 && <span className="soft">, {out} left out because you know {out === 1 ? 'it' : 'them'}</span>}</h2>
       <p>Your goal at the top, and below it what you learn to reach it, each concept under the ones it builds on. The numbers are
-        the order you learn them in.{known > 0 && ' What you already know is marked known, so you skip it.'} A concept counts as known only when your probe
-        answer was right, you were fairly sure or certain, and your reasoning showed why. Anything else stays on the path, even a
-        right answer you were unsure of.</p>
+        the order you learn them in. A concept is left out only when your probe answer was right, you were fairly sure or certain,
+        and your reasoning showed why. Anything else stays, even a right answer you were unsure of or reasoning that missed a step.</p>
       {plan.depth && <p className="depth"><span className="kicker">Depth</span>{plan.depth}</p>}
       <PlanTree plan={plan} goal={goal} now={now} />
-      {review && <p className="review">Do you want to change or remove anything before you start? Type what to change below.</p>}
+      {left.length > 0 && <div className="why-list"><span className="kicker">Left out</span>
+        <ul>{left.map((k) => <li key={k.name}><b>{k.name}</b>: {k.why}</li>)}</ul></div>}
+      {!!plan.reasons?.length && <div className="why-list"><span className="kicker">Why this plan</span>
+        <ul>{plan.reasons.map((r, i) => { const m = r.match(/^([^:]{1,60}):\s+(.+)$/);
+          return <li key={i}>{m ? <><b>{m[1]}</b>: {m[2]}</> : r}</li>; })}</ul></div>}
+      {review && <p className="review">Do you want to change or remove anything before you start? Type what to change below{left.length > 0 && ', or ask to put back a concept that was left out'}.</p>}
     </section>
   );
 }
