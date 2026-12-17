@@ -37,6 +37,12 @@ const api = {
     ipcRenderer.on('partial', h);
     return () => { ipcRenderer.off('partial', h); };
   },
+  // What the model is doing meanwhile: thinking, searching the web, reading a page, writing.
+  onStep: (f: (slug: string, step: string) => void) => {
+    const h = (_e: unknown, slug: string, step: string) => f(slug, step);
+    ipcRenderer.on('step', h);
+    return () => { ipcRenderer.off('step', h); };
+  },
 };
 contextBridge.exposeInMainWorld('api', api);
 export type Api = typeof api;

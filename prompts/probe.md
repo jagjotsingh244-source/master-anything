@@ -50,8 +50,8 @@ opens a file.
   - Probe questions and plan: every passage when they fit in about 40,000
     characters; otherwise the best-matching passage from each stretch of the
     files, so every part of every file is represented.
-  - Teaching: the passages that best match the concept being taught, up to
-    about 6,000 characters.
+  - Teaching: see story.md and teach.md: up to about 30,000 characters for a
+    concept's outline and its lesson, less for the story and the replies.
 
 ## What each call receives
 

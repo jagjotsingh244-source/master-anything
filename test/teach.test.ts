@@ -77,7 +77,8 @@ test('a side question or "I don\'t know" in the story stage does not count; only
   start(g);
   fake.replies({ open: 'Story.\n\nWhat happens, and what would you choose?' });
   await teach(g);
-  assert.deepEqual(tools(fake.calls().at(-1)!.argv), ['--tools', ''], 'story calls are offline');
+  const storyCall = fake.calls().find((c) => !/planning how to teach/.test(c.input))!; // the outline runs alongside
+  assert.deepEqual(tools(storyCall.argv), ['--tools', ''], 'story calls are offline');
   addMessage(g.root, g.slug, 'learner', "What's a stack frame?", 1);
   fake.replies({ story: 'A plate on a pile…\n\nSo, what happens in the story?\n\nAnswer: none' });
   await teach(g);
@@ -194,7 +195,6 @@ test('AC-5: each call gets only this concept\'s chat plus plan progress, quiz an
     'Quiz answer on this concept: ' + JSON.stringify({ question: 'Question 3?', options: { A: 'a', B: 'b', C: 'c', D: 'd' },
       correct: 'B', choice: "I don't know", right: false, confidence: 'Guessing', reasoning: '' }, null, 2) + '\n\n' +
     'Teaching preferences:\n- use cricket examples where they fit\n\n' +
-    'Passages from the learner\'s files on this concept, its own pages first:\nnone\n\n' +
     'Story chat on this concept:\nTutor: Story two.\n\nWhat would you do?\n\nLearner: My answer on concept two\n\nIf the answer is wrong: twist');
   assert.ok(!fake.calls().some((c, i) => i > 1 && c.input.includes('SECRET-FROM-CONCEPT-ONE') && c.input.includes('Concept now: Recursive case')),
     'another concept\'s chat never reaches the model');

@@ -46,7 +46,7 @@ The probe only measures. It never teaches, because teaching in the middle of a t
 
 The parser accepts only that exact shape: 5 to 15 questions, each tied to a concept on the map, four non-empty options and a valid answer letter.
 
-**Answering.** Each question has "I don't know", a confidence choice (Guessing, Unsure, Fairly sure, Certain) and a one-line reason, which is required unless you chose "I don't know". The code marks right or wrong by comparing letters. The window isn't even sent the answer key for a question until you've answered it.
+**Answering.** Each question has "I don't know", a confidence choice (Guessing, Unsure, Fairly sure, Certain) and a one-line reason, which is required unless you chose "I don't know". Choosing "I don't know" folds the confidence and reason away, since neither applies. After **Next** the card shows right or wrong for a moment, then the next question opens by itself. The code marks right or wrong by comparing letters. The window isn't even sent the answer key for a question until you've answered it.
 
 Confidence and reasoning are there because a right answer alone doesn't show understanding. A lucky guess and a real grasp look the same on a multiple-choice sheet. They look different once you say how sure you were and why.
 
@@ -56,7 +56,9 @@ Prompt: [`prompts/plan.md`](prompts/plan.md). Code: [`src/main/plan/index.ts`](s
 
 ![The plan arrives after the last probe question: 9 concepts to learn and 6 already known, laid out under the goal with each concept below the ones it builds on, ending at Start learning](docs/screenshots/plan.webp)
 
-One call turns the probe into a plan. A concept counts as known only when all three hold: your answer was right, you were Fairly sure or Certain, and your reasoning shows you understand why. A right answer with low confidence stays on the path. So does a concept nobody asked about.
+One call turns the probe into a plan. A concept counts as known only when all three hold: your answer was right, you were Fairly sure or Certain, and your reasoning shows you understand why. **A known concept is left out of the plan**, so the path holds only what you still need. A right answer with low confidence stays on the path, and so does one whose reasoning missed a step, or a concept nobody asked about.
+
+**Every decision comes with its reason.** When the plan first appears in the chat, it lists what was left out and what you showed for each, then why the plan is as it is: why each concept is on it, from your probe answer ("you picked the right answer but were unsure"), what was added that the probe didn't ask about, anything split or joined, why the order is what it is, and what set the depth.
 
 The plan includes every concept the goal needs, not just what your files cover: files add to a plan, they never limit it. Each concept is sized for one sitting, placed after the concepts it builds on, and follows the order your files teach in where that doesn't break dependencies. There's no "overview" item at the start and no "the goal" item at the end, because every concept is a part of the goal.
 
@@ -69,8 +71,18 @@ The reply is a Markdown checklist, saved as `plan.md`:
 
 Depth: working understanding, enough to deploy and debug your team's apps
 
-- [x] Containers: you explained why an app runs the same everywhere (already known)
-- [ ] Pods: the smallest thing Kubernetes runs, and what it restarts (pages: k8s-onboarding.pdf 3–5) (builds on: Containers)
+- [ ] Images: how your app is packed so a cluster can run it
+- [ ] Pods: the smallest thing Kubernetes runs, and what it restarts (pages: k8s-onboarding.pdf 3–5) (builds on: Images)
+
+## Left out
+
+- Containers: you were certain, and explained why an app runs the same everywhere
+
+## Why
+
+- Images: you picked the right answer but were unsure, so it gets a proper lesson.
+- Pods: you thought a crashed pod stays down; it is restarted, and that changes how you debug.
+- Depth: working level, because you will deploy and debug, not run the cluster.
 ```
 
 **Those ticked boxes are the only record of progress.** There's no separate progress database to drift out of sync. You can open the file and read where you are.
@@ -87,11 +99,13 @@ Prompts: [`prompts/outline.md`](prompts/outline.md), [`prompts/story.md`](prompt
 
 Every concept is taught twice over: first its logic in everyday life, then the real subject. I split it this way because most confusion isn't about vocabulary. It's a wrong mental model, and jargon hides a wrong model very well. So the logic is checked before any technical words exist.
 
+The story is only a vehicle. What you come away with is the concept's idea, which holds well beyond the story, so every confirmation and correction states that idea as a general rule in everyday words, corrects your reasoning against it and then shows it in the story. Wrong reasoning is always corrected; the tutor just never argues over story details that don't depend on the idea. Explanations take the room they need: no step is cut short to keep a reply brief.
+
 The plan sizes every concept so its logic fits **one story**. The technical side can still have several pieces, and those are what get split, never the story.
 
 #### The outline: what the lesson must cover, and its parts
 
-When a concept starts, one outline call reads its pages from your files and does two things:
+When a concept starts, one outline call, made at the same time as the story so you wait for only one, reads its pages from your files and does two things:
 
 - **It lists what the lesson must cover**: every definition, formula, step, rule, exception and worked example on those pages, each with its page, plus what the plan's depth needs that the pages leave out, marked `(beyond your files)`.
 - **It splits the technical lesson only where the concept holds separate technical pieces.** Most concepts are one part. A concept on finding the right passage, say, covers keyword search with BM25 and vector search with embeddings, so it gets two technical parts, at most four. A concept is never split just to make it smaller.
@@ -107,7 +121,7 @@ The tutor tells an everyday story of about 80 to 120 words whose outcome depends
 Every reply is judged on your **reasoning**, not your answer. A right answer with a wrong or missing reason counts as wrong. Then:
 
 - **Right reasoning:** a line or two confirming it, in your words. The technical lesson opens straight away.
-- **Wrong or partly wrong:** what was right first, then each wrong assumption fixed in everyday words, then a new question. The code decides what kind: a **twist** on the same story ("Now suppose…"), or after every second miss a **new story** from a different angle, so you aren't stuck on a framing that isn't working.
+- **Wrong or partly wrong:** what was right first, then each wrong assumption fixed: the idea it misses, step by step why the idea holds, and what that means in the story. Then a new question. The code decides what kind: a **twist** on the same story ("Now suppose…"), or after every second miss a **new story** from a different angle, so you aren't stuck on a framing that isn't working.
 - **"I don't know":** a gentle hint and the same question again. It isn't counted as wrong.
 
 You can also say how sure you are of an answer, as in the probe and the final challenge. It never changes the mark. It changes the reply: a right guess is told why it was right, so you know it wasn't luck, and a mistake you were certain of has its wrong step named plainly.
@@ -148,7 +162,7 @@ Two of the visuals need the code to step in:
 - **Web images are fetched by the app, not the model.** Only `https`, only public hosts (loopback, private, link-local and `.local` names are refused, and every redirect is checked again), at most 5 MB, and the file type is read from the bytes: PNG, JPG, GIF or WebP, never SVG. The image is saved once into the goal's folder, so the lesson still works offline. One image per reply; an image that fails is quietly left out, and the text stands without it.
 - **Explorables run sealed.** Each is served as its own page in a frame sandboxed to a unique origin, with a content policy that allows inline script and style and nothing else. The whole window is kept off the network: host names don't resolve, every request goes to a proxy that isn't there, and WebRTC can't use UDP. A test opens the real app with an explorable that tries every way out.
 
-Only the technical stage may use the web, and its search terms name the topic only, never your words or name. The story stage, probe, plan, final challenge and Second Brain are all offline.
+Only the first technical reply of each part may use the web (later replies reuse what it found and stay offline, which saves usage), and its search terms name the topic only, never your words or name. The story stage, probe, plan, final challenge and Second Brain are all offline.
 
 ### 4. Final challenge
 
@@ -205,7 +219,7 @@ I started from the coding agent people already pay for. Each model call is one h
 
 - **No key, no account, no server.** You use your existing subscription. There's nothing of mine between you and the model, and nothing to keep running.
 - **Your data stays local.** The only things that leave your computer are the prompts the CLI sends to its own provider.
-- **One app, three models.** Swapping Claude Code for Codex or Antigravity is a setting, not a rewrite. **Settings** also picks the model and how hard it thinks; all three take the same five effort levels.
+- **One app, three models.** Swapping Claude Code for Codex or Antigravity is a setting, not a rewrite. **Settings** also picks the model, from a dropdown of that CLI's models (or any name under Other…), and how hard it thinks; all three take the same five effort levels. Light jobs (reading pictures, outlining each concept, building the plan) run on a separate **light model**, Sonnet by default with Claude Code, thinking at most Medium, so they cost much less of your plan.
 
 The cost is that a CLI is built to be an agent with tools, and a tutor shouldn't be one. So every call is locked down ([`src/main/cli/index.ts`](src/main/cli/index.ts)):
 
@@ -214,7 +228,7 @@ The cost is that a CLI is built to be an agent with tools, and a tutor shouldn't
 - **Antigravity** runs sandboxed, with deny rules set on every call for reading files, writing files, commands, MCP, page reading and downloads, because a user's own settings might auto-approve them.
 - Every call runs in a temp folder. The prompt and context go in through stdin, which also avoids Windows' command-line length limit. A call that runs over 10 minutes is stopped.
 
-Claude Code and Antigravity stream JSON events, so replies appear word by word as they're written. The code rebuilds the text from the deltas and starts over when the model begins a new message after a tool call, because only the last message is the reply. Codex's headless mode only returns whole replies, so with Codex a reply appears all at once.
+Claude Code and Antigravity stream JSON events, so replies appear word by word as they're written. Before the first word, the window shows what the model is doing where the CLI says (Claude Code: thinking, searching the web, reading a page) and the seconds passed, so a long wait never looks stuck. The code rebuilds the text from the deltas and starts over when the model begins a new message after a tool call, because only the last message is the reply. Codex's headless mode only returns whole replies, so with Codex a reply appears all at once.
 
 ### Context engineering: the app decides what the model sees
 
@@ -232,9 +246,9 @@ No CLI opens a file. When you create a goal, the app copies your files into its 
 
 - What counts as a file is decided by its bytes, not its name: PDFs (read page by page), photos of your notes (PNG or JPG), and UTF-8 text such as notes, Markdown, code and transcripts. Subtitles lose their cue numbers and timings.
 - Text is cut into passages of about 1,000 characters, by paragraph, then sentence, and each passage is headed with its file and its page or nearest Markdown heading, for example `### rag-notes.md, Chunking`. They're saved in `docs.json`.
-- Each call gets passages picked by a BM25 keyword search. The probe and the plan get every passage if they fit in about 40,000 characters, and otherwise the best match from each stretch of each file, so every part of every file is represented. Teaching gets the concept's own pages first, as the plan named them, then the best matches from the rest, up to about 30,000 characters.
+- Each call gets passages picked by a BM25 keyword search. The probe and the plan get every passage if they fit in about 40,000 characters, and otherwise the best match from each stretch of each file, so every part of every file is represented. Teaching gets the concept's own pages first, as the plan named them, then the best matches from the rest, up to about 30,000 characters, but only where they're used: the outline and the lesson's first reply get the full amount, later technical replies about 6,000 for the part being taught, the story's opening about 4,000 (it only needs a situation to build on), and story replies none. Sending the same pages with every reply was the biggest cost in 0.10.
 
-**Pictures and handwriting.** Text extraction misses what's drawn or handwritten, so after the text is read, the app finds the PDF pages with under 50 characters of text (scanned, handwritten or drawn) or a tenth or more covered by pictures, and takes each photo you added as one such page. Adding the files is your permission: there's no extra question. Each page is drawn as a picture on your computer, in a hidden window with the same PDF.js that reads the text, and sent once through your CLI with [`prompts/look.md`](prompts/look.md). The reply copies out the handwriting (formulas in LaTeX, `[unclear]` rather than a guess) and describes each diagram with every label and number, plus where it sits on the page. That text becomes passages with its page, like the PDF's own, and each diagram is cut out of the page into the goal's `images/` so a lesson can show it. A page is looked at once and remembered, at most 100 pages per goal. It runs in the background, so no call waits for it. Claude Code gets the picture inside its stream-json message and Codex with `-i`; Antigravity can't take pictures headless, so with it the app reads text only and tells you why.
+**Pictures and handwriting.** Text extraction misses what's drawn or handwritten, so after the text is read, the app finds the PDF pages with under 50 characters of text (scanned, handwritten or drawn) or a tenth or more covered by pictures, and takes each photo you added as one such page. Adding the files is your permission: there's no extra question. Each page is drawn as a picture on your computer, in a hidden window with the same PDF.js that reads the text, and sent once through your CLI with [`prompts/look.md`](prompts/look.md). The reply copies out the handwriting (formulas in LaTeX, `[unclear]` rather than a guess) and describes each diagram with every label and number, plus where it sits on the page. That text becomes passages with its page, like the PDF's own, and each diagram is cut out of the page into the goal's `images/` so a lesson can show it. A page is looked at once and remembered. Scanned or handwritten pages and photos are looked at straight away, at most 40 per goal, so the probe and plan can see them; a page with its own text and pictures waits until a concept that names it is about to be taught, and a page no concept names is never looked at. It runs in the background, on the light model from Settings, so no call waits for it. Claude Code gets the picture inside its stream-json message and Codex with `-i`; Antigravity can't take pictures headless, so with it the app reads text only and tells you why.
 
 Because the code picks the passages, all three CLIs see exactly the same material, and the tutor behaves the same on each. The clarifying question only needs file names, so it never waits for extraction.
 

@@ -1,11 +1,11 @@
 ---
 phase: teach (technical stage)
-version: 4
-status: agreed with the owner 2026-12-10; parts, depth, the learner's diagrams and words for newcomers agreed 2026-12-15
+version: 5
+status: agreed with the owner 2026-12-10; parts, depth, the learner's diagrams and words for newcomers agreed 2026-12-15; explanations take the room they need (owner, 2026-12-17)
 tools:
-  claude: [WebSearch, WebFetch]   # web only; no files, commands or downloads
-  codex: [web_search]             # web only; reads and writes no files
-  agy: [search_web]               # web search only; files, pages, commands and downloads denied
+  claude: [WebSearch, WebFetch]   # Open only (0.10.1); web only; no files, commands or downloads
+  codex: [web_search]             # Open only; web only; reads and writes no files
+  agy: [search_web]               # Open only; web search only; files, pages, commands and downloads denied
 ---
 
 # Teach: the technical lesson, built on the learner's own story logic
@@ -37,6 +37,7 @@ Everything story.md receives, plus:
 
 | | Open | Reply |
 |---|---|---|
+| Passages from the learner's files (in place of story.md's): Open, this concept's own pages first, then the best-matching rest, up to about 30,000 characters; Reply, the best matches for the part now, mostly from the concept's own pages, up to about 6,000 (0.10.1) | yes | yes |
 | The whole story stage of this concept (story, answers, fixes) | yes | yes |
 | This concept's technical chat so far | no | yes |
 | How sure the learner was of each answer, when they said | no | yes |
@@ -44,8 +45,10 @@ Everything story.md receives, plus:
 
 ## Tools
 
-Teaching calls may search the web and read pages. The model decides when.
-They may not read or write files, run commands or download anything. Probe,
+The lesson's Open may search the web and read pages. The model decides when.
+Replies stay offline (0.10.1): the lesson has already looked up what the
+concept needs, and every web page read is paid for in the learner's plan.
+No teaching call may read or write files, run commands or download anything. Probe,
 plan and final calls stay offline. Web images the tutor picks are downloaded
 by the app, not the model. An explorable runs in a sandboxed frame with no
 network and no access to the app.
@@ -62,7 +65,7 @@ learner's own words: each part of the story and each step of their
 reasoning, and what it is called in the real subject ("The queue at the
 counter in the story is what engineers call a buffer…").
 
-**Teach the concept technically**, as much as it needs, in short paragraphs:
+**Teach the concept technically**, as much as it needs, in clear paragraphs:
 the real terms, how it works, and where it shows up in their goal. Include
 one visual, unless the idea has no shape to draw.
 
@@ -142,7 +145,10 @@ appears. Write for someone meeting this concept for the first time: explain
 each term in plain words before you rely on it, take one step at a time with
 each step built on the one before, and do not assume anything that has not
 been taught in this plan or shown by the learner. The depth line decides how
-far you go, never how much you assume. Warm and direct: no "Great
+far you go, never how much you assume. Take the room the explanation needs:
+do not cut a step short to keep the reply brief, because a skipped step is
+what a newcomer gets stuck on. Being understood matters more than being
+brief, but never pad or repeat. Warm and direct: no "Great
 question!", no "please".
 
 **The learner's files.** If passages from their files are given, teach with

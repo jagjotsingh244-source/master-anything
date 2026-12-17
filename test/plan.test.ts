@@ -90,8 +90,29 @@ test('AC-3: after the probe, plan.md exists, the call got every answer, and the 
   assert.equal(readFileSync(join(root, slug, 'plan.md'), 'utf8'), plan);
   const { goal, chat } = openGoal(root, slug);
   assert.equal(goal.phase, 'plan');
-  assert.equal(chat.at(-1)!.text, 'Your plan is ready: 3 concepts, 1 of them already known. ' + reviewAsk);
+  assert.equal(chat.at(-1)!.text, 'Your plan is ready: 3 concepts, with 1 you already know left out. ' + reviewAsk);
   const n = fake.calls().length;
   await advance(g); // nothing left to run
   assert.equal(fake.calls().length, n);
+});
+
+test('known concepts are left out of the plan, and every decision has a reason (0.10.1)', () => {
+  const md = '# Plan: Kubernetes\n\nDepth: working level\n\n- [ ] Pods: the unit your app runs in\n' +
+    '- [ ] Deployments: keeping apps running (builds on: Pods)\n\n## Left out\n\n- Containers: you were certain and explained why\n' +
+    '- Attention: query, key and value: you showed how a word weighs the others\n\n## Why\n\n- Pods: you chose "I don\'t know".\n- Order: follows k8s.pdf.\n';
+  const plan = parsePlan(md, ['Attention: query, key and value']);
+  assert.deepEqual(plan.concepts.map((k) => k.name), ['Pods', 'Deployments']);
+  assert.deepEqual(plan.left, [{ name: 'Containers', why: 'you were certain and explained why' },
+    { name: 'Attention: query, key and value', why: 'you showed how a word weighs the others' }], 'a name with a colon stays whole');
+  assert.deepEqual(plan.reasons, ['Pods: you chose "I don\'t know".', 'Order: follows k8s.pdf.']);
+  assert.deepEqual(parsePlan(planMd(plan), ['Attention: query, key and value']), plan, 'saved and read back the same');
+  assert.equal(parsePlan('# Plan: X\n\n- [ ] A: why\n').left, undefined, 'nothing left out, no section');
+});
+
+test('the plan prompt leaves known concepts out and keeps unsure or slightly wrong ones', () => {
+  const p = readFileSync(join(import.meta.dirname, '../prompts/plan.md'), 'utf8');
+  assert.match(p, /Leave a known concept out of the plan: it gets no line\./);
+  assert.match(p, /a right answer whose reasoning is weak or slightly\nwrong/);
+  assert.match(p, /\*\*Explain every decision\.\*\* Under `## Why`/);
+  assert.doesNotMatch(p, /- \[x\] Containers/);
 });

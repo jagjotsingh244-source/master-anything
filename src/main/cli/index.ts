@@ -21,12 +21,21 @@ export const clis: Cli[] = ['claude', 'codex', 'agy'];
 // call; unset means the CLI's own default. All three CLIs take the same levels.
 export const efforts = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 export type Effort = typeof efforts[number];
-export interface Choice { model?: string; effort?: Effort }
+// light: the model for light jobs (Ask.light): 'same' means the main model; unset means Sonnet with
+// Claude Code, which reads pages and outlines well for much less of the learner's plan, and the main model elsewhere.
+export interface Choice { model?: string; effort?: Effort; light?: string }
 // A model name goes on the command line (through a shell on Windows): plain names only.
 export const okModel = (m: string) => /^[\w.:/\[\]-]{1,80}$/.test(m);
 let choice: Choice = {};
 export function choose(c: Choice): void {
-  choice = { model: c.model && okModel(c.model) ? c.model : undefined, effort: efforts.includes(c.effort!) ? c.effort : undefined };
+  choice = { model: c.model && okModel(c.model) ? c.model : undefined, effort: efforts.includes(c.effort!) ? c.effort : undefined,
+    light: c.light && (c.light === 'same' || okModel(c.light)) ? c.light : undefined };
+}
+// A light job's model and thinking level: the light model, thinking at most Medium.
+export function lightChoice(cli: Cli, c: Choice = choice): Choice {
+  const model = c.light === 'same' ? c.model : c.light ?? (cli === 'claude' ? 'sonnet' : c.model);
+  const effort = c.effort && efforts.indexOf(c.effort) > efforts.indexOf('medium') ? 'medium' : c.effort;
+  return { model, effort };
 }
 
 export interface Ask {
@@ -35,8 +44,20 @@ export interface Ask {
   context?: string;
   web?: boolean;
   images?: string[]; // PNG or JPG paths, for prompts/look.md: claude and codex only
+  light?: boolean; // a light job (reading a picture, an outline, the plan): lightChoice()
   timeoutMs?: number;
   onText?: (text: string) => void;
+  onStep?: (step: Step) => void;
+}
+// What the model is doing before and between the text the learner sees, so a long wait never looks stuck.
+// Claude Code says (its stream-json events); the other CLIs do not.
+export type Step = 'thinking' | 'searching' | 'reading' | 'writing';
+export function stepOf(e: any): Step | undefined {
+  if (e?.type !== 'stream_event' || e.event?.type !== 'content_block_start') return;
+  const b = e.event.content_block;
+  if (b?.type === 'thinking' || b?.type === 'redacted_thinking') return 'thinking';
+  if (b?.type === 'text') return 'writing';
+  if (/tool_use/.test(b?.type ?? '')) return /fetch/i.test(b.name ?? '') ? 'reading' : /search/i.test(b.name ?? '') ? 'searching' : 'thinking';
 }
 
 export function args(cli: Cli, web = false, { model, effort }: Choice = choice, images: string[] = []): string[] {
@@ -112,13 +133,14 @@ function grow(e: any, live: { text: string; step?: number }): boolean {
   return true;
 }
 
-export function ask({ cli, prompt, context, web, images = [], timeoutMs = 600_000, onText }: Ask): Promise<string> {
+export function ask({ cli, prompt, context, web, images = [], light, timeoutMs = 600_000, onText, onStep }: Ask): Promise<string> {
   if (images.length && cli === 'agy') return Promise.reject(new Error(noPictures));
   // Windows npm installs of claude/codex are .cmd shims, which need a shell;
   // quote every arg (Windows paths cannot contain '"') so the empty
   // `--tools ""` survives. agy ships as an .exe and its JSON arg needs no shell.
   const win = process.platform === 'win32' && cli !== 'agy';
-  const argv = win ? args(cli, web, choice, images).map((a) => `"${a}"`) : args(cli, web, choice, images);
+  const pick = light ? lightChoice(cli) : choice;
+  const argv = win ? args(cli, web, pick, images).map((a) => `"${a}"`) : args(cli, web, pick, images);
   const child = spawn(cli, argv, { cwd: tmpdir(), shell: win, timeout: timeoutMs, windowsHide: true });
   let out = '';
   let err = '';
@@ -127,10 +149,14 @@ export function ask({ cli, prompt, context, web, images = [], timeoutMs = 600_00
   child.stdout.setEncoding('utf8'); // a character split between chunks stays whole
   child.stdout.on('data', (d: string) => {
     out += d;
-    if (!onText || cli === 'codex') return;
+    if ((!onText && !onStep) || cli === 'codex') return;
     const lines = (line + d).split('\n');
     line = lines.pop()!;
-    for (const e of events(lines.join('\n'))) if (grow(e, live)) onText(live.text);
+    for (const e of events(lines.join('\n'))) {
+      const step = stepOf(e);
+      if (step) onStep?.(step);
+      if (grow(e, live)) onText?.(live.text);
+    }
   });
   child.stderr.on('data', (d) => (err += d));
   child.stdin.end(stdin(cli, context ? `${context}\n\n${prompt}` : prompt, images));

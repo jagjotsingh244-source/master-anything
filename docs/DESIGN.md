@@ -106,12 +106,14 @@ A centred box (`box` fill, 16px radius), max 480px:
 3. Options A–D as cards, each with a round letter badge. The chosen card gets an ink border and a filled ink badge.
 4. **I don't know** as a dashed fifth card with a help icon.
 5. "How sure are you?" with four buttons in a row: Guessing, Unsure, Fairly sure, Certain (owner, 2026-12-14). One is chosen at a time, filled in ink; Unsure is chosen to begin with. Arrow keys move the choice. The page's own progress bar is hidden while these questions are asked, so the card's bar is the only one.
-6. A reasoning box with the placeholder "Why did you pick B? One sentence is enough." and **Next** inside it. Reasoning is required, except when "I don't know" is chosen.
+6. A reasoning box with the placeholder "Why did you pick B? One sentence is enough.", and **Next** below it on the right. Reasoning is required, except when "I don't know" is chosen.
+7. Choosing **I don't know** folds 5 and 6 away (v0.10.1, owner 2026-12-17): they shrink to nothing and fade over about 0.35s, leaving only **Next**. Choosing an option again unfolds them.
+8. After **Next**, the card marks the right option and says "Right." or "Not quite. The answer is C.", with "Next question…" in muted text under it. About 1.4s later (2.4s after a wrong answer, so the right one can be read) the next question opens by itself; there is no Continue button.
 
 Answered questions stay in the conversation above the open one, so the learner can scroll back: a compact box with "QUESTION 3 OF 10", Right or Not quite, the question, the learner's choice and the right answer, and their confidence and reasoning.
 
 ### 3. Plan (FR-7, FR-8)
-When the plan is ready it appears in the chat, in a tutor box under a "Your plan" kicker (v0.3). The heading says `6 concepts to learn, 4 you already know` in Instrument Serif, with the second part muted. A short paragraph says how the path was made, and the rule from `prompts/plan.md` for what counts as known: a right answer, fairly sure or certain, and reasoning that shows why. Then comes a line with the "Depth" kicker and the plan's depth (v0.10), the plan path, and **Start learning** below the box. The chat opens at the top of the box.
+When the plan is ready it appears in the chat, in a tutor box under a "Your plan" kicker (v0.3). The heading says `6 concepts to learn, 4 left out because you know them` in Instrument Serif, with the second part muted. A short paragraph says how the path was made, and the rule from `prompts/plan.md` for what is left out: a right answer, fairly sure or certain, and reasoning that shows why; anything else stays, even a right answer the learner was unsure of or reasoning that missed a step. Then comes a line with the "Depth" kicker and the plan's depth (v0.10), the plan path, then (v0.10.1, owner 2026-12-17) a **Left out** list (each concept in semibold, then what the learner showed) and a **Why this plan** list, one line per decision from the plan's `## Why`, and **Start learning** below the box. Known concepts are no longer drawn on the path; a plan made before 0.10.1 still shows them as known. The chat opens at the top of the box.
 
 **Review, before learning (v0.10, owner 2026-12-15).** Until **Start learning**, the box ends with "Do you want to change or remove anything before you start? Type what to change below." (owner: the learner just types it, no buttons on the cards). The composer stays open under the box, with the placeholder "Change anything? “Go deeper on the maths”, “Add Helm charts”…" and no "I don't know". A typed change shows as the learner's bubble, "Changing your plan…" while it is rewritten, then the box shows the new plan at the newest message.
 
@@ -129,6 +131,8 @@ The **Plan** button slides in a right-hand panel about 340px wide with the same 
 
 ### 4. Teach chat (FR-9 – FR-12)
 A story block, then the question in Newsreader (weight 500). The learner answers in the bubble, and the tutor replies in its box. From v0.5 the story stage loops until the learner's reasoning is right, then the technical lesson opens in the next box by itself ("Writing your lesson…" while it is written). "I don't know" is always in the composer. A quiet **Skip concept** text button sits in the top bar next to Plan.
+
+**Waiting** (v0.10.1, owner 2026-12-17): wherever a reply is awaited, the italic line ("Writing your lesson…") has three small accent dots pulsing before it. Under it, in muted Inter at 12.5px, what the model is doing now when the CLI says (Claude Code: "Thinking it through", "Searching the web", "Reading a page from the web", "Writing") and, from 3 seconds, the seconds passed: "Searching the web · 14s". After 25 seconds a second line says "Still working. A full lesson or plan can take a minute or two, more with a high thinking level." The words appear as soon as the reply starts streaming.
 
 A visual (a diagram, chart, drawing, web image or formula; DECISION-42c0fca4) sits full-width inside the tutor box on white, with a 12px radius and a hairline border. A web image has a caption with its source link. One of the learner's own diagrams (v0.10) looks the same, captioned "Your diagram: <name> · <file>, page <n>".
 
@@ -169,7 +173,9 @@ Right-clicking or double-clicking a goal in the sidebar opens a menu at the poin
 ### 9. Settings (v0.5)
 **Settings** at the bottom of the sidebar opens a sheet like the plan panel, titled "Settings", with "Used for every question, lesson and challenge." under it. One setting covers every call (DECISION-4ec04257):
 - **Provider:** Claude Code, Codex or Antigravity.
-- **Model:** a text field, "CLI default" when empty, suggesting the CLI's models: Claude Code's aliases (fable, opus, sonnet, haiku), and the lists `codex` and `agy` give. Any other name can be typed.
+- **Model:** a dropdown (v0.10.1, owner 2026-12-17): "CLI default", then the CLI's models (Claude Code's aliases, shown as "Opus (latest)" and so on, and the lists `codex` and `agy` give), then "Other…", which opens a Model name field for any other name. Changing the provider resets it to CLI default.
+- **Thinking** hint (v0.10.1): "Medium suits most learning. High and Max think longer on every question and lesson, so they are slower and use much more of your plan."
+- **Light jobs** (v0.10.1): a dropdown, "Sonnet (recommended)" first with Claude Code (or "Same as the model above" with the others), then "Same as the model above" and the CLI's other models. Under it: "Reading pictures and handwriting, outlining each concept and building your plan. A lighter model does these well for much less of your plan, thinking at most Medium." 
 - **Thinking:** CLI default, Low, Medium, High, Extra high or Max, with "More thinking gives deeper answers but is slower and uses more of your plan."
 
 **Save** checks the CLI runs (on macOS it finds the CLI's full path through the learner's shell, as the install does), then saves to `app.json`. If it can't, the sheet stays open with the reason.
