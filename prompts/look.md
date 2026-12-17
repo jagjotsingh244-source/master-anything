@@ -15,7 +15,12 @@ in the background, after the text is read, so no call waits on it.
 ## Workflow
 
 1. **Find.** A PDF page is looked at when it has under 50 characters of text
-   or pictures cover a tenth of it or more. At most 100 pages per goal.
+   or pictures cover a tenth of it or more. A page with little text (scanned,
+   handwritten, drawn) and a photo are looked at right after the text is read,
+   at most 40 per goal, so the probe and the plan see them. A page with its
+   own text and pictures waits until a concept whose plan line names it is
+   about to be taught (0.10.1); a page no concept names is never looked at.
+   Looks run on the light model in Settings.
 2. **Draw.** The app draws the page as a picture, on the learner's computer.
 3. **Look** (one model call per page). The picture goes to the learner's CLI
    with this prompt. Claude Code and Codex can take pictures; with

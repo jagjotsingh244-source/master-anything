@@ -22,7 +22,7 @@ import { ask } from '../cli/index.ts';
 import { addMessage, openGoal, saveGoal, type Message } from '../storage/index.ts';
 import { type Call, clarifier, readProbe, section } from '../probe/index.ts';
 import { type Plan, readPlan, tick } from '../plan/index.ts';
-import { block, docs, type Figure, lessonPassages } from '../docs/index.ts';
+import { best, block, docs, type Figure, lessonPassages, lookFor, ofPages } from '../docs/index.ts';
 
 type G = { root: string; slug: string };
 export type Verdict = 'right' | 'wrong' | 'skip' | 'none';
@@ -247,7 +247,16 @@ export async function context(c: Call, i: number, stage?: 'story' | 'lesson' | '
   const { p: n, done } = partNow(all);
   const at = !stage ? 0 : stage === 'lesson' && done ? n + 1 : n; // a lesson's Open after a part's right answer starts the next part
   const part = stage === 'lesson' || stage === 'technical' ? parts?.[at] : undefined; // the story covers the whole concept
-  const passages = lessonPassages((await docs(c)).passages, k.pages, `${k.name} ${k.why} ${part ? `${part.name} ${part.points.join(' ')}` : ''}`);
+  // Pages go only where they are used (0.10.1): the lesson's Open teaches from the concept's pages, up to
+  // about 30,000 characters; a technical reply gets the best 6,000 for its part, mostly from those pages; the
+  // story's Open gets 4,000 to find an everyday situation in; a story reply, in everyday words, gets none.
+  const pool = (await docs(c)).passages;
+  const query = `${k.name} ${k.why} ${part ? `${part.name} ${part.points.join(' ')}` : ''}`;
+  const own = ofPages(pool, k.pages);
+  const passages = stage === 'story' ? [] : stage === 'lesson' ? lessonPassages(pool, k.pages, query)
+    : stage === 'technical' ? best(own.length ? own : pool, query, 6_000) : lessonPassages(pool, k.pages, query, 4_000);
+  const heading = stage === 'technical' ? `Passages from the learner's files that best match this ${part ? 'part' : 'concept'}`
+    : "Passages from the learner's files on this concept, its own pages first";
   let out = `Goal: ${goal.title}\nClarifying question: ${cl.question}\nLearner's answer: ${cl.answer}\n\n` +
     `Plan:\n${plan.concepts.map((x, j) => `- ${x.name}: ${status(j)}`).join('\n')}\n\n` +
     (plan.left?.length ? `Already known, so left out of the plan: ${plan.left.map((x) => x.name).join('; ')}\n\n` : '') +
@@ -258,7 +267,8 @@ export async function context(c: Call, i: number, stage?: 'story' | 'lesson' | '
       `Parts before it: ${at ? parts.slice(0, at).map((x, j) => `part ${j + 1}: ${x.name} (learned)`).join('; ') : 'none'}\n\n` : '') +
     `Quiz answer on this concept: ${quiz}\n\n` +
     `Teaching preferences:\n${p.length ? p.map((x) => `- ${x}`).join('\n') : 'none'}\n\n` +
-    `Passages from the learner's files on this concept, its own pages first:\n${passages.length ? block(passages) : 'none'}`;
+    (stage === 'story' ? '' : `${heading}:\n${passages.length ? block(passages) : 'none'}`);
+  out = out.trimEnd();
   if (!stage) return out;
   const ps = partsOf(all);
   const first = all.filter((_, j) => ps[j] === 0); // the concept's one story is in part 0
@@ -317,7 +327,8 @@ function outline(c: Call, i: number): Promise<void> {
   let run = outlining.get(file);
   if (!run) {
     run = (async () => {
-      const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'outline.md'), 'Prompt'), context: await outlineContext(c, i) });
+      await lookFor(c, readPlan(c)!.concepts[i].pages).catch(() => {}); // the pictures on its pages, read first
+      const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'outline.md'), 'Prompt'), context: await outlineContext(c, i), light: true });
       mkdirSync(join(c.root, c.slug, 'outlines'), { recursive: true });
       writeFileSync(file, reply.trim() + '\n');
     })().finally(() => outlining.delete(file));
@@ -354,6 +365,8 @@ export async function teach(c: Call): Promise<void> {
     return;
   }
   if (done || end === mine.length - 1) { // the first part's lesson, after the story, or the next part's
+    const next = readPlan(c)!.concepts.findIndex((x, j) => j > i && !x.done);
+    if (next >= 0) lookFor(c, readPlan(c)!.concepts[next].pages).catch(() => {}); // ready by the time it is taught
     // The lesson's Open also gets Reply's rules for questions, words, files, visuals and the web,
     // since it is the reply that first teaches the concept.
     const reply = section(lesson, 'Reply');
@@ -363,7 +376,7 @@ export async function teach(c: Call): Promise<void> {
     return;
   }
   const r = parseReply(await ask({ cli: c.cli, prompt: section(technical ? lesson : story, 'Reply'),
-    context: await context(c, i, technical ? 'technical' : 'story'), web: technical, onText: c.onText, onStep: c.onStep }));
+    context: await context(c, i, technical ? 'technical' : 'story'), onText: c.onText, onStep: c.onStep })); // replies stay offline (0.10.1)
   if (r.note && r.answer !== 'skip') addPref(c, r.note);
   const text = await figures(r.text);
   const finished = r.answer === 'skip' || (r.answer === 'right' && technical && p >= last);

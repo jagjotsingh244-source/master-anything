@@ -24,7 +24,7 @@ import logoUrl from './logo.svg';
 
 type Shown = Omit<Question, 'answer'> & { answer?: Question['answer'] };
 interface State {
-  goals: { slug: string; goal: Goal; done: number; total: number; reached: boolean }[]; ideas: number; current?: string; cli: string; model?: string; effort?: string; goal?: Goal; chat?: Message[];
+  goals: { slug: string; goal: Goal; done: number; total: number; reached: boolean }[]; ideas: number; current?: string; cli: string; model?: string; effort?: string; light?: string; goal?: Goal; chat?: Message[];
   probe?: { total: number; answers: Answer[]; questions: Shown[] }; plan?: Plan;
   // concept: plan index being taught, -1 when none; parts: its parts and the one taught now (prompts/outline.md);
   // outlines: each concept's part names, null before it is outlined
@@ -44,7 +44,7 @@ declare global {
     test(goal: string, answers: { name: string; question: string; answer: string }[]): Promise<{ results: Result[]; k: Knowledge }>;
     note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
     onPartial(f: (slug: string, text: string) => void): () => void; onStep(f: (slug: string, step: string) => void): () => void;
-    models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string }): Promise<State>;
+    models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string; light: string }): Promise<State>;
   } }
 }
 
@@ -543,6 +543,7 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
   const [cli, setCli] = useState(s.cli);
   const [model, setModel] = useState(s.model ?? '');
   const [effort, setEffort] = useState(s.effort ?? '');
+  const [light, setLight] = useState(s.light ?? ''); // '' = the suggestion (Sonnet with Claude Code), 'same' = the main model
   const [list, setList] = useState<string[]>([]);
   const [typing, setTyping] = useState(false); // Other…: a model name the list does not have
   const [saving, setSaving] = useState(false);
@@ -550,7 +551,7 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
   useEffect(() => { setList([]); window.api.models(cli).then(setList).catch(() => {}); }, [cli]);
   const save = async () => {
     setSaving(true); setError(undefined);
-    try { onSaved(await window.api.saveSettings({ cli, model, effort })); }
+    try { onSaved(await window.api.saveSettings({ cli, model, effort, light })); }
     catch (e) { setError(String((e as Error).message).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); setSaving(false); }
   };
   return (<>
@@ -560,7 +561,7 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
       <h2>Settings</h2>
       <p className="summary">Used for every question, lesson and challenge.</p>
       <label>Provider
-        <select value={cli} onChange={(e) => { setCli(e.target.value); setModel(''); setTyping(false); }}>
+        <select value={cli} onChange={(e) => { setCli(e.target.value); setModel(''); setTyping(false); setLight(''); }}>
           {providers.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>
@@ -579,7 +580,16 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
           {thinking.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>
-      <p className="why">More thinking gives deeper answers but is slower and uses more of your plan.</p>
+      <p className="why">Medium suits most learning. High and Max think longer on every question and lesson, so they are slower and use much more of your plan.</p>
+      <label>Light jobs
+        <select value={light} onChange={(e) => setLight(e.target.value)}>
+          <option value="">{cli === 'claude' ? 'Sonnet (recommended)' : 'Same as the model above'}</option>
+          {cli === 'claude' && <option value="same">Same as the model above</option>}
+          {list.filter((m) => !(cli === 'claude' && m === 'sonnet')).map((m) => <option key={m} value={m}>{modelName(m)}</option>)}
+          {light && light !== 'same' && !list.includes(light) && <option value={light}>{light}</option>}
+        </select>
+      </label>
+      <p className="why">Reading pictures and handwriting, outlining each concept and building your plan. A lighter model does these well for much less of your plan, thinking at most Medium.</p>
       {error && <p className="error">{error}</p>}
       <button className="primary wide" disabled={saving} onClick={save}>{saving ? 'Checking…' : 'Save'}</button>
     </aside>

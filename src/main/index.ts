@@ -36,15 +36,17 @@ const where = (cli: Cli) => new Promise<string | undefined>((resolve) => {
   });
 });
 ipcMain.handle('models', (_e, cli: Cli) => (clis.includes(cli) ? models(cli) : []));
-ipcMain.handle('save-settings', async (_e, s: { cli: Cli; model?: string; effort?: string }) => {
+ipcMain.handle('save-settings', async (_e, s: { cli: Cli; model?: string; effort?: string; light?: string }) => {
   if (!clis.includes(s.cli)) throw new Error('Pick Claude Code, Codex or Antigravity.');
   const model = String(s.model ?? '').trim();
   if (model && !okModel(model)) throw new Error('A model name has only letters, numbers and . - _ : / [ ]');
   const effort = efforts.find((x) => x === s.effort);
+  const light = String(s.light ?? '').trim();
+  if (light && light !== 'same' && !okModel(light)) throw new Error('A model name has only letters, numbers and . - _ : / [ ]');
   const path = await where(s.cli);
   if (path) onPath(path);
   try { await version(s.cli); } catch { throw new Error(`Can't run ${cliName[s.cli]}. Install it and sign in, then try again.`); }
-  saveSettings(root, { cli: s.cli, cliPath: path, model: model || undefined, effort });
+  saveSettings(root, { cli: s.cli, cliPath: path, model: model || undefined, effort, light: light || undefined });
   choose(appChoice(root));
   return state();
 });
@@ -178,7 +180,7 @@ setEyes({
     const url: string = await w.webContents.executeJavaScript(`drawPage(${JSON.stringify(id)}, ${Number(page)})`);
     return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
   },
-  look: (png) => ask({ cli: appCli(root), prompt: section(join(prompts, 'look.md'), 'Prompt'), images: [png] }),
+  look: (png) => ask({ cli: appCli(root), prompt: section(join(prompts, 'look.md'), 'Prompt'), images: [png], light: true }),
   crop(png, [l, t, w, h]) {
     const img = nativeImage.createFromBuffer(Buffer.from(png));
     const { width, height } = img.getSize();

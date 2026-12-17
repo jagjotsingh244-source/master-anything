@@ -105,7 +105,7 @@ async function planContext(c: Call): Promise<{ context: string; concepts: string
 
 export async function writePlan(c: Call): Promise<Plan> {
   const { context, concepts } = await planContext(c);
-  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context, onStep: c.onStep });
+  const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Prompt'), context, light: true, onStep: c.onStep });
   const plan = parsePlan(reply, concepts);
   writeFileSync(planFile(c), planMd(plan));
   return plan;
@@ -124,7 +124,7 @@ export async function changePlan(c: Call, request: string): Promise<Plan> {
   addMessage(c.root, c.slug, 'learner', want);
   const { context, concepts } = await planContext(c);
   const reply = await ask({ cli: c.cli, prompt: section(join(c.prompts, 'plan.md'), 'Change'),
-    context: `${context}\n\nThe plan as it stands:\n${planMd(readPlan(c)!)}\nWhat the learner asked to change: ${want}`, onStep: c.onStep });
+    context: `${context}\n\nThe plan as it stands:\n${planMd(readPlan(c)!)}\nWhat the learner asked to change: ${want}`, light: true, onStep: c.onStep });
   const plan = parsePlan(reply, concepts);
   writeFileSync(planFile(c), planMd(plan));
   addMessage(c.root, c.slug, 'tutor', `Done. Your plan now has ${plan.concepts.length} concepts. Anything else to change?`);

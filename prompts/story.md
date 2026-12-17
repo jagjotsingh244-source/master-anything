@@ -46,7 +46,7 @@ that idea, using the story only to make it visible.
 | The learner's probe answer for this concept, if there was one | yes | yes |
 | Teaching preferences from `teaching.md` | yes | yes |
 | The plan's depth line | yes | yes |
-| Passages from the learner's files: this concept's own pages first, then the best-matching rest, up to about 30,000 characters | yes | yes |
+| Passages from the learner's files: this concept's own pages first, then the best-matching rest, up to about 4,000 characters (0.10.1: a story needs only a situation to build on) | yes | no |
 | This concept's story chat so far | no | yes |
 | How sure the learner was of each answer, when they said | no | yes |
 | If the answer is wrong: `twist` or `new story` | no | yes |

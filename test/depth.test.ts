@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { addMessage, createGoal, openGoal, saveGoal } from '../src/main/storage/index.ts';
 import { recordAnswer, writeProbe } from '../src/main/probe/index.ts';
 import { changePlan, parsePlan, planMd, readPlan } from '../src/main/plan/index.ts';
-import { docs, filesNow, lessonPassages, lookingNow, ofPages, parseLook, setEyes, type Passage } from '../src/main/docs/index.ts';
+import { docs, filesNow, lessonPassages, lookFor, lookingNow, ofPages, parseLook, setEyes, type Passage } from '../src/main/docs/index.ts';
 import { outlinesDone, parseOutline, partsNow, showFigures, start, teach, waiting } from '../src/main/teach/index.ts';
 import { args, ask } from '../src/main/cli/index.ts';
 import { fakeCli, pdf, questions } from './fake.ts';
@@ -120,10 +120,15 @@ test('one story per concept, then a lesson for each technical part, done after t
 
   const say = async (text: string, reply: Record<string, string>) => { addMessage(g.root, g.slug, 'learner', text, 1); fake.replies(reply); await teach(g); };
   await say('It picks the closest', { story: 'Right.\n\nAnswer: right' });
+  assert.doesNotMatch(fake.calls().at(-1)!.input, /Passages from the learner's files/, 'a story reply carries no pages (0.10.1)');
   fake.replies({ lesson: 'Lesson one.\n\nQuestion?' });
   await teach(g);
   assert.match(fake.calls().at(-1)!.input, /Part now: part 1 of 2: Keyword search with BM25\nPoints to cover in this part:\n- BM25 scores \(page 2\)\nParts before it: none/);
   await say('Rare words count more', { reply: 'Yes.\n\nAnswer: right' });
+  const reply = fake.calls().at(-1)!;
+  assert.match(reply.input, /Passages from the learner's files that best match this part:\n### notes.pdf, page 2\nBM25 scores/);
+  assert.ok(reply.input.split('best match this part:')[1].split('\n\nStory chat')[0].length <= 6_200, 'about 6,000 characters of pages');
+  assert.deepEqual(reply.argv.slice(reply.argv.indexOf('--tools'), reply.argv.indexOf('--tools') + 2), ['--tools', ''], 'replies stay offline');
   assert.equal(readPlan(g)!.concepts[1].done, false, 'a part done is not the concept done');
   assert.equal(waiting(g), true, 'the next part opens by itself');
   assert.deepEqual(partsNow(g)!.now, 1);
@@ -246,5 +251,29 @@ test("a CLI that can't look at pictures leaves the pages as text and says why", 
     await docs(g);
     await lookingNow(g);
     assert.match(filesNow(g).notLooked!, /read the text only of 1 pages[\s\S]*agy can't look at pictures/);
+  } finally { setEyes(undefined); }
+});
+
+test('a picture page with its own text waits until a concept that names it is taught (0.10.1)', async () => {
+  const g = await goal();
+  writeFileSync(join(g.root, g.slug, 'resources', 'notes.pdf'), pdf(['A page with a chart and enough words to stand without a look at it.', '']));
+  const looked: string[] = [];
+  setEyes({ render: async (_pdf, page) => Buffer.from(`89504e470d0a1a0a${page.toString(16).padStart(2, '0')}`, 'hex'),
+    look: async (pic) => { looked.push(pic); return 'Chart text'; }, crop: (p) => p });
+  try {
+    const file = join(g.root, g.slug, 'docs.json');
+    await docs(g);
+    await lookingNow(g);
+    const d = JSON.parse(readFileSync(file, 'utf8'));
+    writeFileSync(file, JSON.stringify({ ...d, toLook: [{ file: 'notes.pdf', page: 1, later: true }] })); // as inspectPages marks a chart page
+    await docs(g);
+    await lookingNow(g);
+    const n = looked.length;
+    assert.equal(filesNow(g).looking, 0, 'not counted as waiting');
+    await lookFor(g, 'notes.pdf 3–4');
+    assert.equal(looked.length, n, 'a concept on other pages does not look at it');
+    await lookFor(g, 'notes.pdf 1');
+    assert.equal(looked.length, n + 1, 'looked at once its concept comes');
+    assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).toLook, []);
   } finally { setEyes(undefined); }
 });

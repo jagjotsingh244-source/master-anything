@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
-import { args, ask, choose, stepOf } from '../src/main/cli/index.ts';
+import { args, ask, choose, lightChoice, stepOf } from '../src/main/cli/index.ts';
 
 // Echoes argv, cwd and stdin back, in each CLI's own output format: claude and
 // agy stream-json, codex plain text. FAIL / HANG / ERROR misbehave; SLOW streams
@@ -126,4 +126,11 @@ test('what the model is doing comes from Claude Code\'s stream events, so a wait
   assert.equal(stepOf(start({ type: 'tool_use', name: 'WebFetch' })), 'reading');
   assert.equal(stepOf(start({ type: 'text' })), 'writing');
   assert.equal(stepOf({ type: 'stream_event', event: { type: 'content_block_delta' } }), undefined);
+});
+
+test('light jobs use a lighter model and think at most Medium (0.10.1)', () => {
+  assert.deepEqual(lightChoice('claude', { model: 'opus', effort: 'max' }), { model: 'sonnet', effort: 'medium' }, 'Sonnet by default with Claude Code');
+  assert.deepEqual(lightChoice('claude', { model: 'opus', effort: 'low', light: 'same' }), { model: 'opus', effort: 'low' });
+  assert.deepEqual(lightChoice('claude', { model: 'opus', light: 'haiku' }), { model: 'haiku', effort: undefined });
+  assert.deepEqual(lightChoice('codex', { model: 'gpt-5', effort: 'high' }), { model: 'gpt-5', effort: 'medium' }, 'the main model elsewhere, unless one is picked');
 });

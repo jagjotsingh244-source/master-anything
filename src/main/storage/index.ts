@@ -132,9 +132,10 @@ export const appCli = (root: string): Cli => app(root).cli ?? 'claude';
 // macOS only: the CLI's full path, since an app opened from the Dock gets a bare PATH (INSTALL.md).
 export const appCliPath = (root: string): string | undefined => app(root).cliPath || undefined;
 // The model and thinking level picked in Settings; empty means the CLI's default.
-export const appChoice = (root: string): Choice => ({ model: app(root).model || undefined, effort: app(root).effort || undefined });
+// light: the model for light jobs (reading pictures, outlines, the plan); 'same' = the main model, unset = the CLI's suggestion.
+export const appChoice = (root: string): Choice => ({ model: app(root).model || undefined, effort: app(root).effort || undefined, light: app(root).light || undefined });
 export function saveSettings(root: string, s: { cli: Cli; cliPath?: string } & Choice): void {
   mkdirSync(root, { recursive: true });
   const { cliPath, ...rest } = app(root);
-  writeJson(join(root, 'app.json'), { ...rest, cli: s.cli, ...(s.cliPath ? { cliPath: s.cliPath } : {}), model: s.model ?? '', effort: s.effort ?? '' });
+  writeJson(join(root, 'app.json'), { ...rest, cli: s.cli, ...(s.cliPath ? { cliPath: s.cliPath } : {}), model: s.model ?? '', effort: s.effort ?? '', light: s.light ?? '' });
 }
