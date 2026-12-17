@@ -109,9 +109,10 @@ ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root,
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
 ipcMain.handle('rename', (_e, slug: string, name: string) => { renameGoal(root, slug, name); return state(); });
 // Delete moves the goal's folder to the Trash, so it can be put back.
-ipcMain.handle('remove', async (_e, slug: string, keep: boolean) => {
+// Its ideas leave Second Brain with it, unless another goal taught them too (owner, 2026-12-17).
+ipcMain.handle('remove', async (_e, slug: string) => {
   if (busy.has(slug)) throw new Error('Wait for the reply to finish, then delete this goal.');
-  await removeGoal(root, slug, !!keep, (dir) => shell.trashItem(dir));
+  await removeGoal(root, slug, false, (dir) => shell.trashItem(dir));
   return state();
 });
 ipcMain.handle('knowledge', () => knowledge(root));

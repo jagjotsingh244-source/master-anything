@@ -271,7 +271,7 @@ Everything lives in `~/Documents/Orbit/`, one folder per goal ([`src/main/storag
 | `images/` | web images the tutor showed, and the diagrams cut out of your pages |
 | `final/` | each challenge attempt and its report |
 
-Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp file and renamed into place, so a crash never leaves half a file. Renaming a goal changes only its label in the window: the model still gets the goal as you first wrote it. Deleting a goal moves its folder to the Trash.
+Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp file and renamed into place, so a crash never leaves half a file. Renaming a goal changes only its label in the window: the model still gets the goal as you first wrote it. Deleting a goal moves its folder to the Trash and takes its ideas out of Second Brain, except ideas another goal also taught.
 
 ### How it was checked
 

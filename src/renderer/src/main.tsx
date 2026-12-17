@@ -39,7 +39,7 @@ declare global {
     send(slug: string, text: string, sure?: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
     start(slug: string): Promise<State>; changePlan(slug: string, text: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
-    rename(slug: string, name: string): Promise<State>; remove(slug: string, keep: boolean): Promise<State>; knowledge(): Promise<Knowledge>;
+    rename(slug: string, name: string): Promise<State>; remove(slug: string): Promise<State>; knowledge(): Promise<Knowledge>;
     forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; removeConcept(goal: string, name: string, back?: boolean): Promise<Knowledge>; know(goal: string, name: string): Promise<Knowledge>;
     test(goal: string, answers: { name: string; question: string; answer: string }[]): Promise<{ results: Result[]; k: Knowledge }>;
     note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
@@ -319,9 +319,9 @@ function App() {
       {menu && <GoalMenu at={menu} name={(({ goal }) => goal.name || goal.title)(s.goals.find((g) => g.slug === menu.slug)!)}
         onClose={() => setMenu(undefined)}
         onRename={() => { const g = s.goals.find((x) => x.slug === menu.slug)!; setRenaming({ slug: menu.slug, text: g.goal.name || g.goal.title }); setMenu(undefined); }}
-        onDelete={async (keep) => {
+        onDelete={async () => {
           setMenu(undefined);
-          try { stay(await window.api.remove(menu.slug, keep)); } catch (e) { fail(e); }
+          try { stay(await window.api.remove(menu.slug)); } catch (e) { fail(e); }
         }} />}
 
       {view === 'knowledge' ? <SecondBrain goals={s.goals.map((g) => g.slug + g.goal.name).join()} cli={providers.find(([id]) => id === s.cli)?.[1] ?? 'AI'}
@@ -756,12 +756,11 @@ function Rail({ plan, name, now, onPlan, part }: { plan: Plan; name: string; now
 }
 
 // The goal menu (right-click or double-click a goal): rename, or delete after saying
-// where the goal goes, with the choice to drop its ideas from Second Brain.
+// where the goal goes and that its ideas leave Second Brain with it (owner, 2026-12-17).
 function GoalMenu({ at, name, onClose, onRename, onDelete }: {
-  at: { slug: string; x: number; y: number }; name: string; onClose(): void; onRename(): void; onDelete(keep: boolean): void;
+  at: { slug: string; x: number; y: number }; name: string; onClose(): void; onRename(): void; onDelete(): void;
 }) {
   const [count, setCount] = useState<number>(); // its ideas in the graph, once Delete is chosen
-  const [drop, setDrop] = useState(false);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     addEventListener('keydown', esc);
@@ -778,12 +777,11 @@ function GoalMenu({ at, name, onClose, onRename, onDelete }: {
         <button role="menuitem" className="danger" onClick={confirm}><IconTrash size={15} stroke={1.75} />Delete…</button>
       </>) : (<>
         <p className="q">Delete “{name}”?</p>
-        <p className="d">Its chat, plan and files move to the {bin}.</p>
-        {count > 0 && <label className="check"><input type="checkbox" checked={drop} onChange={(e) => setDrop(e.target.checked)} />
-          <span>Also remove its {count} {count === 1 ? 'idea' : 'ideas'} from your Second Brain</span></label>}
+        <p className="d">Its chat, plan and files move to the {bin}{count > 0
+          ? <>, and its {count} {count === 1 ? 'idea leaves' : 'ideas leave'} your Second Brain. Ideas another goal also taught stay.</> : '.'}</p>
         <div className="row">
           <button className="secondary" autoFocus onClick={onClose}>Cancel</button>
-          <button className="primary danger" onClick={() => onDelete(!drop)}>Move to {bin}</button>
+          <button className="primary danger" onClick={() => onDelete()}>Move to {bin}</button>
         </div>
       </>)}
     </div>

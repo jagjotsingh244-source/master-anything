@@ -146,7 +146,7 @@ That he'd have heard the result somehow. Nothing reaches him after he leaves, ju
 
 ### The update card
 - **New lessons.** When lessons were taught since the last update, opening Second Brain shows: "3 new lessons since your last update. Updating uses some of your Claude Code usage." with **Update** (primary) and **Not now**. The CLI's name follows Settings.
-- **Deleting a goal needs no update.** Its cloud and its needs leave the map at once.
+- **Deleting a goal needs no update.** Its cloud, its ideas (except those another goal also taught) and its needs leave the map at once (v0.10.1: always, with no checkbox).
 - **Not now** keeps the last picture, with a quiet line at the top: "3 lessons not added · Update".
 - **While updating:** "Adding “Embeddings”… 2 of 3", then "Working out what your goals need…". The map stays usable.
 - **If a step fails,** its lesson waits and the card offers Update again, as the old Add them did.
