@@ -178,6 +178,7 @@ async function checkForUpdate(): Promise<void> {
   try { offer = await latest(app.getVersion()); } catch { return; } // offline: try again later
   if (offer) for (const w of BrowserWindow.getAllWindows()) w.webContents.send('new-version', shown(offer));
 }
+ipcMain.handle('app-version', () => app.getVersion()); // shown at the foot of Settings
 ipcMain.handle('new-version', () => (offer ? shown(offer) : undefined));
 let updating = false;
 ipcMain.handle('install-update', async (e) => {

@@ -38,3 +38,11 @@ test('top-bar buttons sit above the window drag strip, so every part of them tak
   assert.match(button, /-webkit-app-region: no-drag/);
   assert.ok(Number(button.match(/z-index: (\d+)/)?.[1]) > strip && /position: relative/.test(button));
 });
+
+test('Settings shows the running version (FR-13d)', () => {
+  const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  assert.match(read('src/main/index.ts'), /ipcMain\.handle\('app-version', \(\) => app\.getVersion\(\)\)/);
+  assert.match(read('src/preload/index.ts'), /appVersion: \(\) => ipcRenderer\.invoke\('app-version'\)/);
+  assert.match(read('src/renderer/src/main.tsx'), /<p className="app-version">Orbit \{appVersion\}<\/p>/);
+  assert.match(doc, /\*\*Version\*\*/);
+});

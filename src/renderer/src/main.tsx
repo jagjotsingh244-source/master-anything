@@ -47,7 +47,7 @@ declare global {
     note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
     onPartial(f: (slug: string, text: string) => void): () => void; onStep(f: (slug: string, step: string) => void): () => void;
     newVersion(): Promise<{ version: string; headline: string } | undefined>; onNewVersion(f: (v: { version: string; headline: string }) => void): () => void;
-    installUpdate(): Promise<void>; onUpdateProgress(f: (share: number) => void): () => void;
+    appVersion(): Promise<string>; installUpdate(): Promise<void>; onUpdateProgress(f: (share: number) => void): () => void;
     sideChat(slug: string, at: number): Promise<Turn[]>; sideAsk(slug: string, at: number, question: string): Promise<Turn[]>;
     onSidePartial(f: (slug: string, at: number, text: string) => void): () => void;
     models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string; light: string }): Promise<State>;
@@ -693,6 +693,8 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
   const [typing, setTyping] = useState(false); // Other…: a model name the list does not have
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
+  const [appVersion, setAppVersion] = useState('');
+  useEffect(() => { window.api.appVersion().then(setAppVersion).catch(() => {}); }, []);
   useEffect(() => { setList([]); window.api.models(cli).then(setList).catch(() => {}); }, [cli]);
   const save = async () => {
     setSaving(true); setError(undefined);
@@ -737,6 +739,7 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
       <p className="why">Reading pictures and handwriting, outlining each concept and building your plan. A lighter model does these well for much less of your plan, thinking at most Medium.</p>
       {error && <p className="error">{error}</p>}
       <button className="primary wide" disabled={saving} onClick={save}>{saving ? 'Checking…' : 'Save'}</button>
+      {appVersion && <p className="app-version">Orbit {appVersion}</p>}
     </aside>
   </>);
 }

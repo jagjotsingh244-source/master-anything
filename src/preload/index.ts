@@ -45,6 +45,7 @@ const api = {
     return () => { ipcRenderer.off('step', h); };
   },
   // A newer release (src/main/update): asked for on open, told as it is found; Update installs it and restarts.
+  appVersion: () => ipcRenderer.invoke('app-version') as Promise<string>,
   newVersion: () => ipcRenderer.invoke('new-version'),
   onNewVersion: (f: (v: { version: string; headline: string }) => void) => {
     const h = (_e: unknown, v: { version: string; headline: string }) => f(v);

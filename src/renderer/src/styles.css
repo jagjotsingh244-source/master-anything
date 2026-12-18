@@ -761,3 +761,5 @@ textarea::placeholder { color: var(--placeholder); }
   border-radius: 12px; padding: 6px 6px 6px 12px; }
 .side-composer textarea { padding: 6px 0; font-size: 14px; max-height: 120px; }
 .side-composer .send { width: 32px; height: 32px; border-radius: 8px; }
+
+.settings .app-version { margin: 14px 0 0; text-align: center; font: 12.5px/1.4 var(--ui); color: var(--placeholder); }

@@ -186,6 +186,8 @@ Right-clicking or double-clicking a goal in the sidebar opens a menu at the poin
 - **Light jobs** (v0.10.1): a dropdown, "Sonnet (recommended)" first with Claude Code (or "Same as the model above" with the others), then "Same as the model above" and the CLI's other models. Under it: "Reading pictures and handwriting, outlining each concept and building your plan. A lighter model does these well for much less of your plan, thinking at most Medium." 
 - **Thinking:** CLI default, Low, Medium, High, Extra high or Max, with "More thinking gives deeper answers but is slower and uses more of your plan."
 
+**Version** (v0.11.1): under Save, centred in muted Inter at 12.5px, "Orbit 0.11.1", the version of the app that is running, so a learner can see whether an update has landed.
+
 **Save** checks the CLI runs (on macOS it finds the CLI's full path through the learner's shell, as the install does), then saves to `app.json`. If it can't, the sheet stays open with the reason.
 
 ## Voice
