@@ -13,7 +13,7 @@ These steps are written for the coding agent this link was pasted into, and for 
 
 ## What will happen
 
-- Download Orbit v0.10.1 from this project's GitHub Releases page.
+- Download Orbit v0.11.0 from this project's GitHub Releases page.
 - Check the download's SHA-256 fingerprint against the one below, and stop if it differs.
 - Install it for your user only, with no admin password: on macOS to `~/Applications/Orbit.app`, on Windows to `%LOCALAPPDATA%\Programs\Orbit` with a Start menu shortcut. An older copy there, or one from when the app was called Master Anything, is moved to a temporary folder, not deleted.
 - The app is not code-signed (that needs a paid Apple or Microsoft certificate). So the install removes the "downloaded from the internet" mark from the app's files; otherwise macOS Gatekeeper or Windows SmartScreen would block it.
@@ -24,8 +24,8 @@ These steps are written for the coding agent this link was pasted into, and for 
 
 | System | File | SHA-256 |
 | --- | --- | --- |
-| macOS (Apple silicon and Intel) | [Orbit-0.10.1-mac.zip](https://github.com/jagjotsingh244-source/orbit/releases/download/v0.10.1/Orbit-0.10.1-mac.zip) | `18d097a00cfd886029b4f8627e08b319f420c33b045f7ddddfc7c3c0db36948a` |
-| Windows (x64) | [Orbit-0.10.1-win.zip](https://github.com/jagjotsingh244-source/orbit/releases/download/v0.10.1/Orbit-0.10.1-win.zip) | `7bd998e1033cf65fd82e47c9a93f81572da1b23964a6d8149c3d898ad1a05eba` |
+| macOS (Apple silicon and Intel) | [Orbit-0.11.0-mac.zip](https://github.com/jagjotsingh244-source/orbit/releases/download/v0.11.0/Orbit-0.11.0-mac.zip) | `6274d113309fe87d9af17f6f86de8a704595510340ab82725eeaa0d210ad84a7` |
+| Windows (x64) | [Orbit-0.11.0-win.zip](https://github.com/jagjotsingh244-source/orbit/releases/download/v0.11.0/Orbit-0.11.0-win.zip) | `78d34c58710b7397a1874d2aa70281b32324fc6c4e1462947f921d5878f499e4` |
 
 ## macOS
 
@@ -34,8 +34,8 @@ Install:
 ```sh
 set -e
 cd "$(mktemp -d)"
-curl -fL -o app.zip https://github.com/jagjotsingh244-source/orbit/releases/download/v0.10.1/Orbit-0.10.1-mac.zip
-echo "18d097a00cfd886029b4f8627e08b319f420c33b045f7ddddfc7c3c0db36948a  app.zip" | shasum -a 256 -c
+curl -fL -o app.zip https://github.com/jagjotsingh244-source/orbit/releases/download/v0.11.0/Orbit-0.11.0-mac.zip
+echo "6274d113309fe87d9af17f6f86de8a704595510340ab82725eeaa0d210ad84a7  app.zip" | shasum -a 256 -c
 mkdir -p ~/Applications
 for a in "Orbit.app" "Master Anything.app"; do if [ -e ~/Applications/"$a" ]; then mv ~/Applications/"$a" "$(mktemp -d)/"; fi; done
 ditto -x -k app.zip ~/Applications
@@ -62,9 +62,9 @@ Install:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$zip = Join-Path $env:TEMP 'Orbit-0.10.1-win.zip'
-curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/orbit/releases/download/v0.10.1/Orbit-0.10.1-win.zip
-if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '7bd998e1033cf65fd82e47c9a93f81572da1b23964a6d8149c3d898ad1a05eba') { throw 'SHA-256 does not match; stopping.' }
+$zip = Join-Path $env:TEMP 'Orbit-0.11.0-win.zip'
+curl.exe -fL -o $zip https://github.com/jagjotsingh244-source/orbit/releases/download/v0.11.0/Orbit-0.11.0-win.zip
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '78d34c58710b7397a1874d2aa70281b32324fc6c4e1462947f921d5878f499e4') { throw 'SHA-256 does not match; stopping.' }
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\Orbit'
 if (Test-Path $dir) { Move-Item $dir (Join-Path $env:TEMP "Orbit old $(Get-Date -Format yyyyMMddHHmmss)") }
 $old = Join-Path $env:LOCALAPPDATA 'Programs\Master Anything'

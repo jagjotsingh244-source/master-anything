@@ -303,7 +303,7 @@ Atlas is `graph.json`, beside the goal folders. JSON is written to a temp file a
 Paste this into Claude Code, Codex or Antigravity:
 
 ```text
-Install Orbit by following https://raw.githubusercontent.com/jagjotsingh244-source/orbit/v0.10.1/INSTALL.md
+Install Orbit by following https://raw.githubusercontent.com/jagjotsingh244-source/orbit/v0.11.0/INSTALL.md
 ```
 
 The agent shows you the steps in plain text and asks before it runs anything. It downloads the release for macOS or Windows, checks its SHA-256, installs the app for your user only and connects it to the CLI you pasted the link into. [INSTALL.md](INSTALL.md) is short enough to read first.
