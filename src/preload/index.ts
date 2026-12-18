@@ -13,9 +13,10 @@ const api = {
   start: (slug: string) => ipcRenderer.invoke('start', slug),
   changePlan: (slug: string, text: string) => ipcRenderer.invoke('change-plan', slug, text), // plan review: a typed change
   skip: (slug: string) => ipcRenderer.invoke('skip', slug),
-  retake: (slug: string) => ipcRenderer.invoke('retake', slug),
+  again: (slug: string) => ipcRenderer.invoke('again', slug),
+  begin: (slug: string) => ipcRenderer.invoke('begin', slug),
   rename: (slug: string, name: string) => ipcRenderer.invoke('rename', slug, name),
-  remove: (slug: string) => ipcRenderer.invoke('remove', slug), // its ideas leave Second Brain with it
+  remove: (slug: string) => ipcRenderer.invoke('remove', slug), // its ideas leave Atlas with it
   models: (cli: string): Promise<string[]> => ipcRenderer.invoke('models', cli),
   saveSettings: (s: { cli: string; model: string; effort: string }) => ipcRenderer.invoke('save-settings', s),
   knowledge: () => ipcRenderer.invoke('knowledge'),
@@ -42,6 +43,19 @@ const api = {
     const h = (_e: unknown, slug: string, step: string) => f(slug, step);
     ipcRenderer.on('step', h);
     return () => { ipcRenderer.off('step', h); };
+  },
+  // A newer release (src/main/update): asked for on open, told as it is found; Update installs it and restarts.
+  newVersion: () => ipcRenderer.invoke('new-version'),
+  onNewVersion: (f: (v: { version: string; headline: string }) => void) => {
+    const h = (_e: unknown, v: { version: string; headline: string }) => f(v);
+    ipcRenderer.on('new-version', h);
+    return () => { ipcRenderer.off('new-version', h); };
+  },
+  installUpdate: () => ipcRenderer.invoke('install-update'),
+  onUpdateProgress: (f: (share: number) => void) => {
+    const h = (_e: unknown, share: number) => f(share);
+    ipcRenderer.on('update-progress', h);
+    return () => { ipcRenderer.off('update-progress', h); };
   },
 };
 contextBridge.exposeInMainWorld('api', api);

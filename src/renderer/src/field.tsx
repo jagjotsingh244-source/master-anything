@@ -10,7 +10,7 @@
 // The birds move after the Lumen dashboard's moths (HorizonX, licensed by the owner): they
 // drift and gather, one darts away now and then, and they scatter from the pointer. They
 // stay on the silver side; text sits on frosted glass above them (styles.css). They rest
-// while Second Brain is open and hold still with reduced motion.
+// while Atlas is open and hold still with reduced motion.
 import { useEffect, useRef } from 'react';
 
 const SIDE = 232; // sidebar width, as in styles.css
@@ -87,7 +87,7 @@ void main() {
   dark = max(dark, step(p.x, uSide - 6.));
   float silver = t;
   t = mix(t, .025, dark);
-  // Second Brain: the window turns over, silver on the left and black on the right, in a grainy sweep from the left.
+  // Atlas: the window turns over, silver on the left and black on the right, in a grainy sweep from the left.
   // uInv is eased already (0 -> 1). The front runs left to right with ink-like fingers that change as
   // it travels, and a faint shadow runs just ahead of it; the grain below dithers both.
   float fingers = .06 * (vn2(vec2(p.y / 75., uInv * 1.6)) - .5) + .025 * (vn2(vec2(p.y / 28., uInv * 2.4 + 3.)) - .5)

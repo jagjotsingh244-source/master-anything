@@ -1,10 +1,10 @@
 // The app window: goal list (rename and delete on right-click or double-click),
 // one conversation per goal (probe questions and the plan stay in it), the plan
-// panel, the teach chat, the final challenge and Second Brain (brain.tsx). Matches the
+// panel, the teach chat, TeachBack and Atlas (brain.tsx). Matches the
 // Editorial design (docs/DESIGN.md).
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconArrowUp, IconBrain, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlus, IconSettings, IconTrash, IconX } from '@tabler/icons-react';
+import { IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlayerSkipForward, IconPlus, IconSettings, IconTrash, IconWorld, IconX } from '@tabler/icons-react';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/newsreader';
@@ -16,7 +16,7 @@ import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Concept, Plan } from '../../main/plan/index.ts';
 import type { Knowledge, Result } from '../../main/knowledge/index.ts';
-import { SecondBrain } from './brain.tsx';
+import { Atlas } from './brain.tsx';
 import { Rich } from './rich.tsx';
 import { streaming } from './text.ts';
 import './styles.css';
@@ -29,7 +29,8 @@ interface State {
   // concept: plan index being taught, -1 when none; parts: its parts and the one taught now (prompts/outline.md);
   // outlines: each concept's part names, null before it is outlined
   teach?: { concept: number; waiting: boolean; parts?: { names: string[]; now: number }; outlines: (string[] | null)[] };
-  final?: { question: number; total: number; attempt: number; reported: boolean; waiting: boolean }; // question -1: none open
+  // TeachBack (src/main/teachback): round -1 when every round is done; hinting: the beginner's last message is a hint
+  teachback?: { attempt: number; rounds: number; round: number; started: boolean; reported: boolean; beginner?: { name: string; who: string }; hinting: boolean; waiting: boolean };
   files?: { names: string[]; empty: string[]; reading: boolean; looking: number; notLooked?: string };
 }
 declare global {
@@ -38,18 +39,20 @@ declare global {
     create(title: string, files: string[]): Promise<State>; open(slug: string): Promise<State>;
     send(slug: string, text: string, sure?: string): Promise<Message>; advance(slug: string): Promise<State>;
     answer(slug: string, a: { choice: string; confidence: string; reasoning: string }): Promise<State>;
-    start(slug: string): Promise<State>; changePlan(slug: string, text: string): Promise<State>; skip(slug: string): Promise<State>; retake(slug: string): Promise<State>;
+    start(slug: string): Promise<State>; changePlan(slug: string, text: string): Promise<State>; skip(slug: string): Promise<State>; again(slug: string): Promise<State>; begin(slug: string): Promise<State>;
     rename(slug: string, name: string): Promise<State>; remove(slug: string): Promise<State>; knowledge(): Promise<Knowledge>;
     forget(id: string): Promise<Knowledge>; update(): Promise<Knowledge>; removeConcept(goal: string, name: string, back?: boolean): Promise<Knowledge>; know(goal: string, name: string): Promise<Knowledge>;
     test(goal: string, answers: { name: string; question: string; answer: string }[]): Promise<{ results: Result[]; k: Knowledge }>;
     note(id: string): Promise<string>; saveNote(id?: string, name?: string): Promise<boolean>; onGraph(f: () => void): () => void;
     onPartial(f: (slug: string, text: string) => void): () => void; onStep(f: (slug: string, step: string) => void): () => void;
+    newVersion(): Promise<{ version: string; headline: string } | undefined>; onNewVersion(f: (v: { version: string; headline: string }) => void): () => void;
+    installUpdate(): Promise<void>; onUpdateProgress(f: (share: number) => void): () => void;
     models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string; light: string }): Promise<State>;
   } }
 }
 
 const phaseLabel: Record<Phase, string> = {
-  probe: 'Finding where you are', plan: 'Your plan', teach: 'Learning', final: 'Final challenge',
+  probe: 'Finding where you are', plan: 'Your plan', teach: 'Learning', teachback: 'TeachBack', final: 'TeachBack',
 };
 const letters = ['A', 'B', 'C', 'D'] as const;
 const confidences = ['Guessing', 'Unsure', 'Fairly sure', 'Certain'];
@@ -77,7 +80,7 @@ function Orb({ color, part, now, reached }: { color: string; part: number; now?:
 }
 // Where a goal is, in a few characters: the concept being taught, or the phase.
 const where = (g: State['goals'][number]) => g.goal.phase === 'teach' && g.total ? `${Math.min(g.done + 1, g.total)}/${g.total}`
-  : g.goal.phase === 'final' ? 'Final' : g.goal.phase === 'plan' ? 'Plan' : '';
+  : g.goal.phase === 'teachback' ? 'TeachBack' : g.goal.phase === 'plan' ? 'Plan' : '';
 
 function Mark({ size = 26 }: { size?: number }) {
   return <img className="mark-logo" src={logoUrl} width={size} height={size} alt="" aria-hidden="true" />;
@@ -121,10 +124,10 @@ function App() {
   const chat = s?.chat ?? [];
   const probe = s?.probe;
   const teaching = s?.goal?.phase === 'teach';
-  const finale = s?.goal?.phase === 'final';
+  const back = s?.goal?.phase === 'teachback';
   const waiting = !!s?.current && ((s.goal?.phase === 'probe' && (
     !chat.some((m) => m.role === 'tutor') || (!probe && clarified(chat)) ||
-    (!!probe && probe.answers.length === probe.total && shown === undefined))) || (teaching && !!s.teach?.waiting) || (finale && !!s.final?.waiting));
+    (!!probe && probe.answers.length === probe.total && shown === undefined))) || (teaching && !!s.teach?.waiting) || (back && !!s.teachback?.waiting));
   useEffect(() => {
     if (!waiting || working || error) return;
     const slug = s!.current!;
@@ -143,7 +146,7 @@ function App() {
     else if (planNew && planCard.current) planCard.current.scrollIntoView({ block: 'start' });
     else end.current?.scrollIntoView();
   }, [chat.length, s?.current, working, asking, shown, probe?.answers.length, planNew, view]);
-  // Where I learned it (Second Brain) opens a chat at the start of that lesson.
+  // Where I learned it (Atlas) opens a chat at the start of that lesson.
   const [jump, setJump] = useState<number>();
   useEffect(() => {
     if (jump === undefined || view !== 'goal') return;
@@ -185,10 +188,10 @@ function App() {
         finally { setWorking(false); setLive(undefined); setStep(undefined); }
         return;
       }
-      const said = (teaching || finale) && text !== "I don't know" && sure >= 0 ? confidences[sure] : undefined;
+      const said = (teaching || back) && text !== "I don't know" && text !== 'Skip it' && sure >= 0 ? confidences[sure] : undefined;
       const m = await window.api.send(s.current, text, said);
       setSure(-1);
-      setS(teaching || finale ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // the reply is now due
+      setS(teaching || back ? await window.api.open(s.current) : { ...s, chat: [...chat, m] }); // the reply is now due
     } catch (e) { fail(e); }
   };
   const keys = (e: React.KeyboardEvent) => {
@@ -213,11 +216,12 @@ function App() {
   const progress = plan ? done / plan.concepts.length : probe ? probe.answers.length / probe.total : 0;
   const concept = s.teach?.concept ?? -1;
   const skipHere = skipping?.slug === s.current;
+  const tb = s.teachback;
   const reviewing = s.goal?.phase === 'plan'; // plan review: type a change, or start learning (prompts/plan.md "Review")
   const composer = !skipHere && (reviewing || (s.goal?.phase === 'probe' && chat.some((m) => m.role === 'tutor') && !clarified(chat)) ||
-    (teaching && concept >= 0 && !s.teach!.waiting) || (finale && s.final!.question >= 0 && !s.final!.waiting));
-  const thinking = finale ? (!s.final!.total || s.final!.reported ? 'Writing your challenge…'
-      : s.final!.question < 0 ? 'Writing your report…' : 'Reading your answer…')
+    (teaching && concept >= 0 && !s.teach!.waiting) || (back && tb!.started && tb!.round >= 0 && !tb!.waiting));
+  const thinking = back ? (!tb!.attempt || tb!.reported ? 'Planning your TeachBack…'
+      : tb!.round < 0 ? 'Writing your report…' : `${tb!.beginner?.name ?? 'Your beginner'} is thinking…`)
     : teaching ? (() => { // one story per concept, then a lesson per part (src/main/teach): a lesson is due after a tutor message
       const mine = chat.filter((m) => m.phase === 'teach' && m.concept === concept);
       return !mine.length ? (s.teach!.parts ? 'Writing your story…' : 'Reading your pages…')
@@ -231,7 +235,8 @@ function App() {
     try { setS(await f(s.current!)); } catch (e) { fail(e); }
   };
   const startLearning = act(window.api.start);
-  const newChallenge = async () => { setWorking(true); await act(window.api.retake)(); setWorking(false); };
+  const newTeachBack = async () => { setWorking(true); await act(window.api.again)(); setWorking(false); };
+  const beginRound = act(window.api.begin);
   const lastTutor = chat.findLastIndex((m) => m.role === 'tutor');
   // The reply being written starts the concept (its story) or, when the last message is the tutor's, a part's lesson.
   const mineNow = teaching && concept >= 0 ? chat.filter((m) => m.phase === 'teach' && m.concept === concept) : [];
@@ -260,7 +265,17 @@ function App() {
       review={reviewing && !working} />;
     if (m.phase === 'plan' && i < lastPlan && /^Your plan is ready/.test(m.text)) return null;
     const turn = composer && !working && i === lastTutor;
-    if (m.phase === 'final') {
+    if (m.phase === 'teachback') { // a round opens with its header; a hint carries its number; the report has no round
+      const first = m.role === 'tutor' && m.concept !== undefined &&
+        chat.findIndex((x) => x.phase === 'teachback' && x.attempt === m.attempt && x.concept === m.concept) === i;
+      const same = m.attempt === tb?.attempt;
+      return (<div key={i} className="turn">
+        {first && <RoundHead round={m.concept!} rounds={same ? tb!.rounds : m.concept! + 1} beginner={same && m.concept === 0 ? tb!.beginner : undefined} />}
+        <Rich text={m.text} slug={s.current!} className={'tutor rich' + (m.concept === undefined && /^## (Goal reached|Almost there|Not yet)\n/.test(m.text) ? ' report' : '')}
+          turn={turn} at={i} badge={m.hint ? `Hint ${m.hint}` : undefined} />
+      </div>);
+    }
+    if (m.phase === 'final') { // the old final challenge, kept as it was
       const kind = /^\*\*Question \d+ of \d+\*\*/.test(m.text) ? ' challenge' : /^## (Goal reached|Almost there|Not yet)\n/.test(m.text) ? ' report' : '';
       return <Rich key={i} text={m.text} slug={s.current!} className={'tutor rich' + kind} turn={turn} at={i} />;
     }
@@ -286,7 +301,7 @@ function App() {
           <IconPlus size={16} stroke={1.75} />New goal<kbd>{mac ? '⌘N' : 'Ctrl N'}</kbd>
         </button>
         <button className={'item' + (view === 'knowledge' ? ' selected' : '')} onClick={() => setView('knowledge')}>
-          <span className="ico"><IconBrain size={16} stroke={1.75} /></span><span className="name">Second Brain</span>
+          <span className="ico"><IconWorld size={16} stroke={1.75} /></span><span className="name">Atlas</span>
           {s.ideas > 0 && <span className="meta">{s.ideas}</span>}
         </button>
         {([['Learning', s.goals.filter((g) => !g.reached)], ['Goal reached', s.goals.filter((g) => g.reached)]] as const).map(([title, goals]) =>
@@ -315,6 +330,7 @@ function App() {
           <span className="gear"><IconSettings size={16} stroke={1.75} /></span>
         </button>
       </aside>
+      <UpdatePopup />
       {settingsOpen && <SettingsPanel s={s} onClose={() => setSettingsOpen(false)} onSaved={(n) => { setS(n); setSettingsOpen(false); }} />}
       {menu && <GoalMenu at={menu} name={(({ goal }) => goal.name || goal.title)(s.goals.find((g) => g.slug === menu.slug)!)}
         onClose={() => setMenu(undefined)}
@@ -324,7 +340,7 @@ function App() {
           try { stay(await window.api.remove(menu.slug)); } catch (e) { fail(e); }
         }} />}
 
-      {view === 'knowledge' ? <SecondBrain goals={s.goals.map((g) => g.slug + g.goal.name).join()} cli={providers.find(([id]) => id === s.cli)?.[1] ?? 'AI'}
+      {view === 'knowledge' ? <Atlas goals={s.goals.map((g) => g.slug + g.goal.name).join()} cli={providers.find(([id]) => id === s.cli)?.[1] ?? 'AI'}
         onOpen={async (slug, concept) => { await open(slug); setJump(concept); }}
         onLearn={async (text) => { await open(); setDraft(text); }} /> : !s.current ? (
         <main className="page hero" onDragOver={(e) => e.preventDefault()}
@@ -353,7 +369,7 @@ function App() {
             {teaching && plan && concept >= 0 ? <Rail plan={plan} name={s.goal!.name || s.goal!.title} now={concept} onPlan={() => setPlanOpen(true)}
               part={s.teach!.parts && s.teach!.parts.names.length > 1 ? `part ${s.teach!.parts.now + 1} of ${s.teach!.parts.names.length}` : undefined} />
               : <span>{s.goal!.name || s.goal!.title}<span className="slash">/</span>
-              {finale && s.final!.question >= 0 ? `Final challenge, ${s.final!.question + 1} of ${s.final!.total}` : phaseLabel[s.goal!.phase]}</span>}
+              {back && tb!.started && tb!.round >= 0 ? `TeachBack, round ${tb!.round + 1} of ${tb!.rounds}` : back && tb!.reported ? 'TeachBack report' : phaseLabel[s.goal!.phase]}</span>}
             <span className="actions">
               {teaching && concept >= 0 && !working && !skipHere && <button className="quiet" onClick={() => {
                 setError(undefined); setPlanOpen(false); setSkipping({ slug: s.current!, name: plan?.concepts[concept]?.name ?? 'this concept' });
@@ -393,7 +409,8 @@ function App() {
             })}
             {chat.map((m, i) => m.phase !== 'probe' && say(m, i))}
             {reviewing && !working && <div className="row start"><button className="primary" onClick={startLearning}>Start learning</button></div>}
-            {finale && s.final!.reported && !working && <div className="row start"><button className="primary" onClick={newChallenge}>New challenge</button></div>}
+            {back && tb!.attempt > 0 && !tb!.started && !working && <TeachBackStart rounds={tb!.rounds} concepts={plan?.concepts.length ?? 0} onStart={beginRound} />}
+            {back && tb!.reported && !working && <div className="row start"><button className="primary" onClick={newTeachBack}>New TeachBack</button></div>}
             {working && (liveText ? (<div className="turn">
               {fresh ? head(concept) : lessonNext && head(concept, s.teach!.parts?.now ?? 0)}
               <Rich text={liveText} slug={s.current!} className={'tutor rich' + (fresh ? ' story' : '')} live />
@@ -402,12 +419,14 @@ function App() {
             <div ref={end} />
           </div>
           {composer && !working && (
-            <>{(teaching || finale) && <Sure value={sure} onChange={(i) => setSure(i === sure ? -1 : i)} small />}
+            <>{(teaching || back) && <Sure value={sure} onChange={(i) => setSure(i === sure ? -1 : i)} small />}
             <form className="composer" onSubmit={(e) => { e.preventDefault(); submit(); }}>
               <textarea value={draft} rows={1} autoFocus={!reviewing}
-                placeholder={reviewing ? 'Change anything? “Go deeper on the maths”, “Add Helm charts”…' : 'Write your answer'}
+                placeholder={reviewing ? 'Change anything? “Go deeper on the maths”, “Add Helm charts”…' : back ? `Explain it to ${tb!.beginner?.name ?? 'your beginner'}` : 'Write your answer'}
                 onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} />
-              {!reviewing && <button type="button" className="secondary" onClick={() => submit("I don't know")}>
+              {back && tb!.hinting ? <button type="button" className="secondary" onClick={() => submit('Skip it')}>
+                <IconPlayerSkipForward size={16} stroke={1.75} />Skip it
+              </button> : !reviewing && <button type="button" className="secondary" onClick={() => submit("I don't know")}>
                 <IconHelpCircle size={16} stroke={1.75} />I don't know
               </button>}
               <button className="send" aria-label="Send" disabled={!draft.trim()}><IconArrowUp size={18} stroke={2} /></button>
@@ -419,6 +438,70 @@ function App() {
       )}
     </div>
   );
+}
+
+// A newer release (src/main/update): a pop-up with Update or Cancel (owner, 2026-12-18). Update downloads it,
+// checks it and restarts into it; Cancel closes it until the app is next opened.
+function UpdatePopup() {
+  const [v, setV] = useState<{ version: string; headline: string }>();
+  const [closed, setClosed] = useState(false);
+  const [share, setShare] = useState<number>();
+  const [err, setErr] = useState<string>();
+  useEffect(() => { window.api.newVersion().then((x) => x && setV(x)); return window.api.onNewVersion(setV); }, []);
+  useEffect(() => window.api.onUpdateProgress(setShare), []);
+  if (!v || closed) return null;
+  const going = share !== undefined && !err;
+  const update = async () => {
+    setErr(undefined); setShare(0);
+    try { await window.api.installUpdate(); setShare(1); } catch (e) { setErr(message(e)); setShare(undefined); }
+  };
+  return (<div className="sheet-back update-back" role="presentation">
+    <section className="sheet update" role="dialog" aria-modal="true" aria-labelledby="update-title">
+      <span className="tb-k">New version</span>
+      <h2 id="update-title">Orbit {v.version} is here</h2>
+      {v.headline && <p className="summary">{v.headline.replace(/^Orbit [\d.]+:\s*/, '')}</p>}
+      {going ? <><div className="update-bar"><span style={{ width: `${Math.round((share ?? 0) * 100)}%` }} /></div>
+        <p className="soft">{(share ?? 0) < 1 ? `Downloading… ${Math.round((share ?? 0) * 100)}%` : 'Restarting into the new version…'}</p></>
+        : <p className="soft">Your goals and Atlas stay as they are. Orbit restarts when the update is in.</p>}
+      {err && <p className="error">{err}</p>}
+      {!going && <div className="row">
+        <button className="secondary" onClick={() => setClosed(true)}>Cancel</button>
+        <button className="primary" autoFocus onClick={update}>Update</button>
+      </div>}
+    </section>
+  </div>);
+}
+
+// TeachBack's start (prompts/teachback.md): how many rounds and how it works, never what is in them,
+// so nothing gives away which concepts come where (owner, 2026-12-18).
+function TeachBackStart({ rounds, concepts, onStart }: { rounds: number; concepts: number; onStart(): void }) {
+  return (<section className="tb-intro">
+    <span className="tb-k">TeachBack</span>
+    <h2 className="tb-big">Now you're the teacher.</h2>
+    <p className="tb-lede">You'll explain what you learned to a curious beginner, one real situation at a time.</p>
+    <div className={'tb-track' + (rounds > 6 ? ' many' : '')} aria-label={`${rounds} rounds`}>
+      {Array.from({ length: rounds }, (_, i) => <div key={i} className="tb-step">
+        {i > 0 && <span className="tb-line" />}
+        <div className={'tb-node' + (i === 0 ? ' now' : '')}><i>{i + 1}</i>{rounds <= 6 && <span>Round {i + 1}</span>}</div>
+      </div>)}
+    </div>
+    <div className="tb-how">
+      <div><b>Explain it your way</b><span>No options to pick from. Answer in your own words, and say why.</span></div>
+      <div><b>Stuck? Hints first</b><span>Each hint goes a little further, until your reasoning is right. You can always skip.</span></div>
+      <div><b>Every idea counts</b><span>All {concepts} concepts come up across the rounds. Your explanations go to your Atlas.</span></div>
+    </div>
+    <button className="primary tb-go" onClick={onStart}>Start round 1</button>
+  </section>);
+}
+
+// Over a round's first message: the rounds as bars, and on round 1 the beginner the learner teaches.
+function RoundHead({ round, rounds, beginner }: { round: number; rounds: number; beginner?: { name: string; who: string } }) {
+  return (<div className="tb-head">
+    <div className="tb-mini" aria-label={`Round ${round + 1} of ${rounds}`}>{rounds <= 12 && Array.from({ length: rounds }, (_, i) =>
+      <i key={i} className={i < round ? 'd' : i === round ? 'now' : ''} />)}<span>Round {round + 1} of {rounds}</span></div>
+    {beginner && <div className="tb-partner"><div className="av">{beginner.name.slice(0, 1).toUpperCase()}</div>
+      <div><b>{beginner.name}</b><span>{beginner.who}</span></div></div>}
+  </div>);
 }
 
 // One probe question (FR-5, AC-2). Open: options, how sure, why. Just answered:
@@ -559,7 +642,7 @@ function SettingsPanel({ s, onClose, onSaved }: { s: State; onClose(): void; onS
     <aside className="plan settings" aria-label="Settings">
       <button className="close" aria-label="Close settings" onClick={onClose}><IconX size={16} /></button>
       <h2>Settings</h2>
-      <p className="summary">Used for every question, lesson and challenge.</p>
+      <p className="summary">Used for every question, lesson and TeachBack.</p>
       <label>Provider
         <select value={cli} onChange={(e) => { setCli(e.target.value); setModel(''); setTyping(false); setLight(''); }}>
           {providers.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -756,7 +839,7 @@ function Rail({ plan, name, now, onPlan, part }: { plan: Plan; name: string; now
 }
 
 // The goal menu (right-click or double-click a goal): rename, or delete after saying
-// where the goal goes and that its ideas leave Second Brain with it (owner, 2026-12-17).
+// where the goal goes and that its ideas leave Atlas with it (owner, 2026-12-17).
 function GoalMenu({ at, name, onClose, onRename, onDelete }: {
   at: { slug: string; x: number; y: number }; name: string; onClose(): void; onRename(): void; onDelete(): void;
 }) {
@@ -778,7 +861,7 @@ function GoalMenu({ at, name, onClose, onRename, onDelete }: {
       </>) : (<>
         <p className="q">Delete “{name}”?</p>
         <p className="d">Its chat, plan and files move to the {bin}{count > 0
-          ? <>, and its {count} {count === 1 ? 'idea leaves' : 'ideas leave'} your Second Brain. Ideas another goal also taught stay.</> : '.'}</p>
+          ? <>, and its {count} {count === 1 ? 'idea leaves' : 'ideas leave'} your Atlas. Ideas another goal also taught stay.</> : '.'}</p>
         <div className="row">
           <button className="secondary" autoFocus onClick={onClose}>Cancel</button>
           <button className="primary danger" onClick={() => onDelete()}>Move to {bin}</button>

@@ -1,4 +1,4 @@
-// A fake claude/codex/agy on PATH for the probe, plan, teach, final and graph tests, so they spend
+// A fake claude/codex/agy on PATH for the probe, plan, teach, TeachBack and graph tests, so they spend
 // no subscription tokens. It logs every call and answers by which prompt it got, in each
 // CLI's own format: claude and agy stream the reply in two parts, codex prints it whole.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,12 +22,12 @@ process.stdin.on('data', (d) => (input += d)).on('end', () => {
   const out = input.includes('You are reading one page from a learner') ? r.look
     : input.includes('You are planning how to teach one concept') ? (r.outline ?? '## Part 1: The whole idea\\n- what it is')
     : input.includes('You are changing a learning plan') ? r.change
-    : input.includes("You are building a learner's Second Brain from a lesson") ? r.extract
+    : input.includes("You are building a learner's Atlas from a lesson") ? r.extract
     : input.includes('You are merging new ideas into a knowledge graph') ? r.match
     : input.includes("You are working out where each of a learner's goals can go next") ? r.next
     : input.includes('You are checking whether a learner understands') ? r.test
-    : input.includes('You are writing a final challenge') ? r.challenge
-    : input.includes('You are giving feedback on one answer') ? r.feedback
+    : input.includes('You are planning TeachBack rounds') ? r.rounds
+    : input.includes('You are a curious beginner in a TeachBack round') ? r.beginner
     : input.includes('You are writing the goal report') ? r.report
     : input.includes('Ask them one question') ? r.clarify : input.includes('map the concepts') ? r.questions
     : input.includes('Write a short story') ? r.open : input.includes("checking one learner's logic") ? r.story
@@ -49,7 +49,7 @@ export function fakeCli() {
   process.env.FAKE_LOG = join(dir, 'log.jsonl');
   process.env.FAKE_REPLIES = join(dir, 'replies.json');
   return {
-    replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; story?: string; lesson?: string; reply?: string; challenge?: string; feedback?: string; report?: string;
+    replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; story?: string; lesson?: string; reply?: string; rounds?: string; beginner?: string; report?: string;
       extract?: string; match?: string; next?: string; test?: string; outline?: string; look?: string; change?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
     calls: (): { name: string; argv: string[]; cwd: string; input: string; images: number }[] =>
       readFileSync(process.env.FAKE_LOG!, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)),

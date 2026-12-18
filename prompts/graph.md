@@ -8,14 +8,14 @@ tools:
   agy: []      # offline
 ---
 
-# Second Brain: what the learner was taught, and where each goal can go next
+# Atlas: what the learner was taught, and where each goal can go next
 
-Second Brain holds the ideas the tutor taught, the reasoning that links them
+Atlas holds the ideas the tutor taught, the reasoning that links them
 and the learner's own notes on each, grouped by the goal that taught them.
 Around each goal it shows, by subject, a few concepts one step past that
 goal, built on what the learner knows. What a goal rests on is the chat's
 job: the probe finds it and the plan teaches it. The design is
-`docs/SECOND-BRAIN.md`.
+`docs/ATLAS.md`.
 
 ## Workflow
 
@@ -48,7 +48,7 @@ it never sends the learner to learn them.
 ## What Extract receives
 
 - Goal text, and the name of the concept just taught
-- The names of the blobs (subjects) Second Brain already uses
+- The names of the blobs (subjects) Atlas already uses
 - The graph so far from this goal: each idea's id, name, statement and blob,
   and each chain
 - The lesson for this concept, in order: the tutor's messages and the
@@ -56,7 +56,7 @@ it never sends the learner to learn them.
 
 ## Extract
 
-You are building a learner's Second Brain from a lesson. Below is a tutor's
+You are building a learner's Atlas from a lesson. Below is a tutor's
 teaching of one concept with the learner's replies, and the ideas and chains
 already taken from earlier concepts of the same goal.
 

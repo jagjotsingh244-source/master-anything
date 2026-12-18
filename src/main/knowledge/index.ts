@@ -1,4 +1,4 @@
-// Second Brain (v0.8, docs/SECOND-BRAIN.md).
+// Atlas (v0.8, docs/ATLAS.md).
 // It holds the ideas the tutor taught, grouped by the goal that taught them, the reasoning
 // between them (chains: premises that together give a conclusion), the learner's own notes on
 // each idea, and where each goal can go next: a few medium steps one past it, built on what the
@@ -208,12 +208,12 @@ export function update(c: Ctx, changed: () => void): void {
       for (const [n, p] of jobs.entries()) {
         adding = `Adding “${p.name}”… ${n + 1} of ${jobs.length}`;
         changed();
-        try { await add(c, p.slug, p.i); } catch (e) { console.error(`Second Brain: ${p.slug} concept ${p.i + 1}:`, e); }
+        try { await add(c, p.slug, p.i); } catch (e) { console.error(`Atlas: ${p.slug} concept ${p.i + 1}:`, e); }
       }
       if (jobs.length || !read(c.root).next) {
         adding = 'Working out where each goal can go next…';
         changed();
-        try { await ahead(c); } catch (e) { console.error('Second Brain: next:', e); }
+        try { await ahead(c); } catch (e) { console.error('Atlas: next:', e); }
       }
     } finally {
       adding = undefined;
@@ -288,7 +288,7 @@ async function add(c: Ctx, slug: string, i: number): Promise<void> {
   // Every subject it uses: of ideas and of next concepts, so one subject keeps one name.
   const blobs = subjects(s);
   const context = `Goal: ${goal.title}\nConcept just taught: ${readPlan({ root: c.root, slug })!.concepts[i].name}\n\n` +
-    `Blobs Second Brain already has: ${blobs.join(', ') || '(none yet)'}\n\n` +
+    `Blobs Atlas already has: ${blobs.join(', ') || '(none yet)'}\n\n` +
     `The graph so far from this goal:\nIdeas:\n${mine.map((n) => `- ${n.id}: ${n.name} [${n.blob ?? 'no blob yet'}]: ${n.statement}`).join('\n') || '(none yet)'}\n` +
     `Chains:\n${so.map((x) => `- ${chainText(x)}`).join('\n') || '(none yet)'}\n\n` +
     `The lesson on this concept:\n\n${conceptChat(chat, i).map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Learner'}: ${prose(m.text)}`).join('\n\n---\n\n')}`;
@@ -443,11 +443,35 @@ function comingOf(root: string, s: Store): Coming[] {
     .map((k) => { const subject = s.subjects?.[k.name.toLowerCase()]; return { goal: slug, name: k.name, ...(subject ? { subject } : {}) }; }));
 }
 
-// How many ideas Second Brain holds, for the sidebar count; cheap, so every state() can ask.
+// How many ideas Atlas holds, for the sidebar count; cheap, so every state() can ask.
 export const ideaCount = (root: string) => read(root).ideas.length;
 
+// TeachBack's explanations (src/main/teachback, words.json) are each idea's "In your words" for that
+// goal's concept, in place of the lesson's (owner, 2026-12-18). Read when shown, never stored here.
+function taughtBack(root: string, s: Store): Store {
+  const said = new Map<string, Record<string, string>>();
+  const of = (slug: string) => {
+    if (!said.has(slug)) {
+      const f = join(root, slug, 'teachback', 'words.json');
+      let w: Record<string, string> = {};
+      try { if (existsSync(f)) w = readJson(f); } catch { /* a torn file: the lessons' words stay */ }
+      said.set(slug, w);
+    }
+    return said.get(slug)!;
+  };
+  const names = new Map<string, string[]>();
+  const name = (slug: string, i: number) => {
+    if (!names.has(slug)) names.set(slug, existsSync(join(root, slug, 'goal.json')) ? (readPlan({ root, slug })?.concepts ?? []).map((k) => k.name) : []);
+    return names.get(slug)![i];
+  };
+  return { ...s, ideas: s.ideas.map((n) => !n.notes ? n : { ...n, notes: n.notes.map((x) => {
+    const w = of(x.goal)[name(x.goal, x.concept) ?? ''];
+    return typeof w === 'string' && w.trim() ? { ...x, words: w.trim().slice(0, 600) } : x;
+  }) }) };
+}
+
 export function knowledge(root: string): Knowledge {
-  const s = read(root);
+  const s = taughtBack(root, read(root));
   const sources = [...listGoals(root).map(({ slug, goal }) => ({ id: slug, name: label(goal), color: goal.color })),
     ...Object.entries(s.kept).map(([id, k]) => ({ id, ...k, deleted: true }))];
   return { sources, ideas: s.ideas, chains: s.chains, pending: pendingNow(root, s).length, adding,
@@ -457,7 +481,7 @@ export function knowledge(root: string): Knowledge {
 // Notes as Markdown, made from graph.json when asked (DECISION-SB-P05): one note with front
 // matter for View .md and Download .md, or every note in one file for Download all.
 export function markdown(root: string, id?: string): string {
-  const s = read(root);
+  const s = taughtBack(root, read(root));
   const names = new Map<string, string>(listGoals(root).map(({ slug, goal }) => [slug, label(goal)]));
   for (const [k, v] of Object.entries(s.kept)) names.set(k, v.name);
   const name = (id: string) => s.ideas.find((n) => n.id === id)?.name ?? id;
@@ -477,5 +501,5 @@ export function markdown(root: string, id?: string): string {
       part('Leads to', [...new Set(s.chains.filter((c) => c.premises.includes(n.id)).map((c) => c.conclusion))].map((x) => `- [[${name(x)}]]`));
   };
   if (id !== undefined) { const n = s.ideas.find((x) => x.id === id); return n ? one(n, '#') + '\n' : ''; }
-  return `# My Second Brain\n\n${s.ideas.length} ideas, exported from Orbit.\n\n` + s.ideas.map((n) => one(n, '##')).join('\n\n') + '\n';
+  return `# My Atlas\n\n${s.ideas.length} ideas, exported from Orbit.\n\n` + s.ideas.map((n) => one(n, '##')).join('\n\n') + '\n';
 }

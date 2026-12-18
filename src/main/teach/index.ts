@@ -266,6 +266,7 @@ export async function context(c: Call, i: number, stage?: 'story' | 'lesson' | '
       `${part.points.length ? part.points.map((x) => `- ${x}`).join('\n') : 'none listed'}\n` +
       `Parts before it: ${at ? parts.slice(0, at).map((x, j) => `part ${j + 1}: ${x.name} (learned)`).join('; ') : 'none'}\n\n` : '') +
     `Quiz answer on this concept: ${quiz}\n\n` +
+    (stage === 'lesson' || stage === 'technical' ? earlier(c, plan, chat, i) : '') +
     `Teaching preferences:\n${p.length ? p.map((x) => `- ${x}`).join('\n') : 'none'}\n\n` +
     (stage === 'story' ? '' : `${heading}:\n${passages.length ? block(passages) : 'none'}`);
   out = out.trimEnd();
@@ -287,6 +288,28 @@ export async function context(c: Call, i: number, stage?: 'story' | 'lesson' | '
   return out;
 }
 
+// Earlier concepts a technical question may bring back (teach.md "Earlier concepts"): the plan's concepts
+// before this one, taught or skipped, that it builds on or the learner was unsure or wrong on; those it
+// builds on first, then the weakest. At most five. Empty when there are none.
+function earlier(c: Call, plan: Plan, chat: Message[], i: number): string {
+  const probe = readProbe(c);
+  const rows = plan.concepts.slice(0, i).flatMap((k, j) => {
+    if (k.known || !k.done) return [];
+    const q = probe?.questions.findIndex((x) => x.concept.toLowerCase() === k.name.toLowerCase()) ?? -1;
+    const a = q >= 0 ? probe!.answers[q] : undefined;
+    const mine = conceptChat(chat, j);
+    const why = [
+      plan.concepts[i].after.includes(j) && 'this concept builds on it',
+      k.skipped && 'skipped',
+      mine.some((m) => m.role === 'tutor' && m.answer === 'wrong') && 'teaching needed corrections',
+      mine.some((m) => m.role === 'learner' && (m.sure === 'Guessing' || m.sure === 'Unsure')) && 'the learner was unsure',
+      a && (!a.right || a.confidence === 'Guessing' || a.confidence === 'Unsure') && 'the opening quiz showed a gap',
+    ].filter(Boolean) as string[];
+    return why.length ? [{ j, why, on: plan.concepts[i].after.includes(j) }] : [];
+  }).sort((x, y) => Number(y.on) - Number(x.on) || y.why.length - x.why.length).slice(0, 5);
+  return rows.length ? `Earlier concepts a question may bring back:\n${rows.map((r) => `- ${plan.concepts[r.j].name} (concept ${r.j + 1}): ${r.why.join('; ')}`).join('\n')}\n\n` : '';
+}
+
 // ---- the flow ----
 // plan -> teach, when the learner starts learning.
 export function start(g: G): void {
@@ -303,8 +326,8 @@ export function skip(g: G): void {
 function finishIfDone(g: G) {
   if (current(readPlan(g)) >= 0) return;
   const { goal } = openGoal(g.root, g.slug);
-  saveGoal(g.root, g.slug, { ...goal, phase: 'final' }); // src/main/final takes it from here
-  addMessage(g.root, g.slug, 'tutor', "That's every concept in your plan. Now a final challenge: a few real situations that use them together.");
+  saveGoal(g.root, g.slug, { ...goal, phase: 'teachback' }); // src/main/teachback takes it from here
+  addMessage(g.root, g.slug, 'tutor', "That's every concept in your plan. Now TeachBack: you teach it all to a curious beginner.");
 }
 
 // The outline call's context (prompts/outline.md "What the call receives").
