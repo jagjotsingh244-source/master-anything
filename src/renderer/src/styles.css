@@ -325,11 +325,11 @@ textarea::placeholder { color: var(--placeholder); }
 .plan-card h2 .soft { color: var(--muted); }
 .plan-card > p { margin: 0 0 18px; font-size: 16.5px; line-height: 1.55; }
 
-/* Second Brain (v0.7, DESIGN.md screen 8): on the app's own page, with a faint dot grid. A soft cloud in
+/* Atlas (v0.7, DESIGN.md screen 8): on the app's own page, with a faint dot grid. A soft cloud in
    each goal's colour holds what it taught; dashed clouds hold what the goal in focus still needs. Controls
    float over the map in the app's white cards. Motion after Obsidian's graph view (drift, drag, hover). */
 .brain { overflow: hidden; color-scheme: dark;
-  /* Dark space, inside Second Brain only (v0.8 decision 8): the app's colours, night versions. */
+  /* Dark space, inside Atlas only (v0.8 decision 8): the app's colours, night versions. */
   --page: #06070A; --surface: rgb(18 20 27 / .82); --bubble: rgb(255 255 255 / .07); --ink: #ECE8DF; --ink-2: #CFCAC0; --muted: #8E8A82;
   --placeholder: #6E6A63; --line: rgb(255 255 255 / .1); --line-strong: rgb(255 255 255 / .16); --box: rgb(255 255 255 / .05); --box-line: rgb(255 255 255 / .1);
   --accent: #E8A27C; --ok: #8FC7A4;
@@ -462,7 +462,7 @@ textarea::placeholder { color: var(--placeholder); }
 .field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
 .no-field .app { background: linear-gradient(90deg, #070707 232px, #D9D9D6 232px); }
 .sidebar, .page { position: relative; z-index: 1; }
-/* --turn (0 dark, 1 silver) is set by field.tsx as the Second Brain wave crosses the sidebar, so the text follows it. */
+/* --turn (0 dark, 1 silver) is set by field.tsx as Atlas wave crosses the sidebar, so the text follows it. */
 .sidebar { --t: calc(var(--turn, 0) * 100%); background: none; border-right: 0;
   color: color-mix(in srgb, #141414 var(--t), #EDEDEA);
   --side-text: color-mix(in srgb, #262624 var(--t), #a1a1a6); --side-muted: color-mix(in srgb, #4B4B47 var(--t), #a1a1a6);
@@ -485,7 +485,7 @@ textarea::placeholder { color: var(--placeholder); }
 .option:hover { background: rgb(255 255 255 / .6); }
 .sheet-back { background: rgb(20 20 20 / .18); backdrop-filter: blur(6px); }
 
-/* Second Brain turns the window over (field.tsx): the sidebar becomes silver, the map black, no birds. */
+/* Atlas turns the window over (field.tsx): the sidebar becomes silver, the map black, no birds. */
 .turned .sidebar .item.selected { box-shadow: inset 1px 1px 0 rgb(255 255 255 / .7), 0 8px 20px -12px rgb(0 0 0 / .3); }
 .sidebar .item, .new-goal, .foot .gear { transition: background-color .2s ease, color .2s ease; }
 /* the map arrives once the black has reached it */
@@ -495,7 +495,7 @@ textarea::placeholder { color: var(--placeholder); }
 .brain { background: radial-gradient(1px 1px at 12% 18%, #fff7 50%, transparent), radial-gradient(1px 1px at 78% 12%, #fff6 50%, transparent),
   radial-gradient(1.5px 1.5px at 64% 34%, #fff8 50%, transparent), radial-gradient(1px 1px at 30% 62%, #fff5 50%, transparent),
   radial-gradient(1px 1px at 88% 58%, #fff6 50%, transparent), radial-gradient(1px 1px at 55% 72%, #fff5 50%, transparent), transparent; }
-/* Second Brain's sky (cosmos.ts): particle galaxies and planets on one canvas, names laid over it. */
+/* Atlas's sky (cosmos.ts): particle galaxies and planets on one canvas, names laid over it. */
 .brain .cosmos { position: absolute; inset: 0; }
 .brain .cosmos-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
 .brain .cosmos-names { position: absolute; inset: 0; pointer-events: none; }
@@ -579,7 +579,7 @@ textarea::placeholder { color: var(--placeholder); }
 .ptree .pnode .why { line-height: 1.38; padding-bottom: 0; max-height: calc(2 * 1.38em); }
 
 /* ---- Design pass, 2026-12-13 (owner): sentence-case labels, the step rail, Skip with Undo,
-   Second Brain's next step and List view. ---- */
+   Atlas's next step and List view. ---- */
 .kicker, .rich .kicker, .brain .card .kicker, .brain .card h4, .brain .shared h4, .mark-tag, .ptree .pnode .tag {
   text-transform: none; letter-spacing: 0; }
 .kicker, .rich .kicker { font-size: 12.5px; font-weight: 500; }
@@ -617,7 +617,7 @@ textarea::placeholder { color: var(--placeholder); }
 @keyframes toast-time { to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .page > .toast { animation: none; } }
 
-/* Second Brain: the goal's next step, planet labels, Sky / List */
+/* Atlas: the goal's next step, planet labels, Sky / List */
 .brain .note.goal .up { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; }
 .brain .note.goal .up > .soft:first-child { font-size: 12.5px; }
 .brain .note.goal .up-name { font: 400 24px/1.2 var(--display); color: var(--ink); text-align: left; padding: 0; }
@@ -689,3 +689,48 @@ textarea::placeholder { color: var(--placeholder); }
 .plan-card .why-list ul { margin: 6px 0 0; padding: 0 0 0 18px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
 .plan-card .why-list li { margin: 0 0 6px; }
 .plan-card .why-list li b { font-weight: 600; color: var(--ink); }
+
+/* TeachBack (prompts/teachback.md): the start page, a round's header with the beginner, hint badges */
+.chat > .tb-intro { max-width: 600px; margin: 56px auto 40px; text-align: center; }
+.tb-k { font: 10.5px/1.4 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 6px; }
+.tb-big { font: 400 44px/1.1 var(--display); color: var(--ink); margin: 4px 0 14px; }
+.tb-lede { font: 18px/1.55 var(--read); color: var(--ink-2); margin: 0 auto 34px; max-width: 470px; }
+.tb-track { display: flex; align-items: flex-start; justify-content: center; flex-wrap: wrap; row-gap: 12px; margin: 0 0 38px; }
+.tb-step { display: flex; align-items: flex-start; }
+.tb-node { display: grid; justify-items: center; gap: 8px; width: 70px; }
+.tb-track.many .tb-node { width: 34px; }
+.tb-node i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 600 13px var(--ui); font-style: normal; color: var(--muted);
+  border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.tb-node.now i { border: 1px solid var(--accent); color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent); }
+.tb-node span { font: 11.5px var(--ui); color: var(--muted); }
+.tb-line { width: 44px; height: 1px; background: var(--line-strong); margin-top: 17px; }
+.tb-track.many .tb-line { width: 14px; }
+.tb-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; margin: 0 0 34px; }
+.tb-how div { padding: 14px; border-radius: 14px; border: .5px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 75%, transparent); }
+.tb-how b { display: block; font: 600 13.5px var(--ui); color: var(--ink); margin-bottom: 5px; }
+.tb-how span { font: 13px/1.45 var(--ui); color: var(--ink-2); }
+.tb-go { padding: 12px 26px; font-size: 15px; }
+.tb-head { margin: 26px 0 6px; }
+.tb-mini { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+.tb-mini i { width: 22px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+.tb-mini i.d { background: var(--ink-2); }
+.tb-mini i.now { background: var(--accent); }
+.tb-mini span { font: 12px var(--ui); color: var(--muted); margin-left: 6px; }
+.tb-partner { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; border: .5px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.tb-partner .av { flex: 0 0 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font: 400 20px var(--display); color: var(--page); background: var(--ink); }
+.tb-partner b { display: block; font: 600 14.5px var(--ui); color: var(--ink); }
+.tb-partner span { font: 13.5px/1.4 var(--ui); color: var(--ink-2); }
+.tutor[data-badge]::before { content: attr(data-badge); display: inline-block; font: 11px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase;
+  padding: 5px 9px; border-radius: 99px; margin-bottom: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+@media (max-width: 900px) { .tb-how { grid-template-columns: 1fr; } }
+
+/* A new version (src/main/update): a small sheet over the whole window, Update or Cancel. */
+.sheet-back.update-back { position: fixed; z-index: 50; }
+.sheet.update { width: min(440px, calc(100% - 60px)); padding: 24px 24px 20px; gap: 0; }
+.sheet.update h2 { font: 400 30px/1.15 var(--display); color: var(--ink); margin: 2px 0 10px; }
+.sheet.update .summary { font: 16px/1.5 var(--read); color: var(--ink-2); margin: 0 0 12px; }
+.sheet.update .soft { font: 13px/1.45 var(--ui); color: var(--muted); margin: 0 0 18px; }
+.sheet.update .row { display: flex; justify-content: flex-end; gap: 8px; }
+.update-bar { height: 4px; border-radius: 2px; background: var(--line-strong); overflow: hidden; margin: 6px 0 10px; }
+.update-bar span { display: block; height: 100%; background: var(--accent); transition: width .2s; }

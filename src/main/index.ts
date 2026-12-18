@@ -1,5 +1,5 @@
 // Electron main process: one window, and IPC over the goal-folder storage
-// and the probe, plan, teach and final phases.
+// and the probe, plan, teach and TeachBack phases.
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -14,7 +14,8 @@ import { docs, filesNow, readable, setEyes } from './docs/index.ts';
 import { advance, changePlan, evidence, readPlan } from './plan/index.ts';
 import { forget, ideaCount, know, knowledge, markdown, remove as removeConcept, removeGoal, test, update } from './knowledge/index.ts';
 import { current, partsNow, readOutline, skip, start, teach, waiting } from './teach/index.ts';
-import { attempts, final, now, reached, retake, waiting as finalWaiting } from './final/index.ts';
+import { again, attempts, begin, now, reached, teachback, waiting as backWaiting } from './teachback/index.ts';
+import { type Release, fetchRelease, latest, startSwap } from './update/index.ts';
 
 // prompts/ ships inside the packaged app beside out/ (scripts/release.mjs).
 const prompts = join(__dirname, '../../prompts');
@@ -65,7 +66,7 @@ function state(current = lastGoal(root)) {
     // parts: the concept now's parts and which is taught; outlines: each concept's part names, once outlined.
     teach: current ? { concept: conceptNow(current), waiting: waiting({ root, slug: current }), parts: partsNow({ root, slug: current }),
       outlines: plan?.concepts.map((k, i) => readOutline({ root, slug: current }, i, k.name)?.map((p) => p.name) ?? null) ?? [] } : undefined,
-    final: current ? { ...now({ root, slug: current }), waiting: finalWaiting({ root, slug: current }) } : undefined,
+    teachback: current ? { ...now({ root, slug: current }), waiting: backWaiting({ root, slug: current }) } : undefined,
     files: current ? filesNow({ root, slug: current }) : undefined,
   };
 }
@@ -91,25 +92,27 @@ ipcMain.handle('create', (_e, title: string, files: string[] = []) => {
 });
 ipcMain.handle('open', (_e, slug: string) => { setLastGoal(root, slug); return state(slug); });
 // A learner message in teaching belongs to the concept being taught (FR-14),
-// and in the final challenge to the question being answered.
+// and in TeachBack to the round the learner is on.
 const sures = ['Guessing', 'Unsure', 'Fairly sure', 'Certain'];
 ipcMain.handle('send', (_e, slug: string, text: string, sure?: string) => {
   const g = { root, slug };
-  if (openGoal(root, slug).goal.phase === 'final') {
-    const q = now(g).question;
-    return addMessage(root, slug, 'learner', String(text), q >= 0 ? q : undefined, undefined, attempts(g),
-      q >= 0 && sures.includes(sure!) ? sure : undefined); // how sure, on a challenge answer
+  if (openGoal(root, slug).goal.phase === 'teachback') {
+    const r = now(g);
+    if (r.round < 0 || !r.started) throw new Error('There is no TeachBack round open.');
+    return addMessage(root, slug, 'learner', String(text), r.round, undefined, attempts(g),
+      sures.includes(sure!) ? sure : undefined); // how sure, on an explanation
   }
   const i = openGoal(root, slug).goal.phase === 'teach' ? conceptNow(slug) : -1;
   return addMessage(root, slug, 'learner', String(text), i >= 0 ? i : undefined, undefined, undefined,
     i >= 0 && sures.includes(sure!) ? sure : undefined, i >= 0 ? partsNow(g)?.now : undefined); // how sure, on a lesson answer; its part
 });
 ipcMain.handle('start', (_e, slug: string) => { start({ root, slug }); return state(slug); });
+ipcMain.handle('begin', (_e, slug: string) => { begin({ root, slug }); return state(slug); }); // Start round 1
 ipcMain.handle('skip', (_e, slug: string) => { if (!busy.has(slug)) skip({ root, slug }); return state(slug); });
 ipcMain.handle('answer', (_e, slug: string, a) => { recordAnswer(root, slug, a); return state(slug); });
 ipcMain.handle('rename', (_e, slug: string, name: string) => { renameGoal(root, slug, name); return state(); });
 // Delete moves the goal's folder to the Trash, so it can be put back.
-// Its ideas leave Second Brain with it, unless another goal taught them too (owner, 2026-12-17).
+// Its ideas leave Atlas with it, unless another goal taught them too (owner, 2026-12-17).
 ipcMain.handle('remove', async (_e, slug: string) => {
   if (busy.has(slug)) throw new Error('Wait for the reply to finish, then delete this goal.');
   await removeGoal(root, slug, false, (dir) => shell.trashItem(dir));
@@ -117,7 +120,7 @@ ipcMain.handle('remove', async (_e, slug: string) => {
 });
 ipcMain.handle('knowledge', () => knowledge(root));
 ipcMain.handle('forget', (_e, id: string) => { forget(root, String(id)); return knowledge(root); });
-// Second Brain (src/main/knowledge) changes only when the learner presses Update (FR-25):
+// Atlas (src/main/knowledge) changes only when the learner presses Update (FR-25):
 // the window hears as each lesson goes in.
 const changed = () => { for (const w of BrowserWindow.getAllWindows()) w.webContents.send('graph'); };
 ipcMain.handle('update', () => { update({ root, cli: appCli(root), prompts }, changed); return knowledge(root); });
@@ -132,12 +135,12 @@ ipcMain.handle('test', async (_e, goal: string, answers: { name: string; questio
 ipcMain.handle('note', (_e, id: string) => markdown(root, String(id)));
 ipcMain.handle('save-note', async (e, id?: string, name?: string) => {
   const w = BrowserWindow.fromWebContents(e.sender)!;
-  const file = (String(name ?? 'Second Brain').replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Note') + '.md';
+  const file = (String(name ?? 'Atlas').replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Note') + '.md';
   const r = await dialog.showSaveDialog(w, { defaultPath: join(app.getPath('downloads'), file), filters: [{ name: 'Markdown', extensions: ['md'] }] });
   if (!r.canceled && r.filePath) writeFileSync(r.filePath, markdown(root, id === undefined ? undefined : String(id)));
   return !r.canceled;
 });
-// One model call at a time per goal: whichever the goal waits on, or a New challenge.
+// One model call at a time per goal: whichever the goal waits on, or a New TeachBack.
 // The reply so far goes to the window as it is written (NFR-7).
 const call = (run: (c: Call) => Promise<void>) =>
   async (e: IpcMainInvokeEvent, slug: string) => {
@@ -148,10 +151,33 @@ const call = (run: (c: Call) => Promise<void>) =>
     try { await run({ root, slug, cli: appCli(root), prompts, onText, onStep }); } finally { busy.delete(slug); }
     return state(slug);
   };
-ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await final(c); }));
-ipcMain.handle('retake', call(retake));
+ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await teachback(c); }));
+ipcMain.handle('again', call(again));
 // Plan review, before learning starts (prompts/plan.md "Review"): a typed change is one Change call.
 ipcMain.handle('change-plan', (e, slug: string, text: string) => call((c) => changePlan(c, String(text)).then(() => {}))(e, slug));
+
+// ---- a new version (src/main/update) ----
+// The packaged app asks GitHub for the latest release once the window is up and every 12 hours.
+// The window shows Update or Cancel; Cancel asks again next time the app opens.
+let offer: Release | undefined;
+const shown = (r: Release) => ({ version: r.version, headline: r.headline });
+async function checkForUpdate(): Promise<void> {
+  if (!app.isPackaged || offer) return;
+  try { offer = await latest(app.getVersion()); } catch { return; } // offline: try again later
+  if (offer) for (const w of BrowserWindow.getAllWindows()) w.webContents.send('new-version', shown(offer));
+}
+ipcMain.handle('new-version', () => (offer ? shown(offer) : undefined));
+let updating = false;
+ipcMain.handle('install-update', async (e) => {
+  if (!offer || updating) return;
+  if (busy.size) throw new Error('Wait for the reply to finish, then update.');
+  updating = true;
+  try {
+    const dir = await fetchRelease(offer, (share) => { if (!e.sender.isDestroyed()) e.sender.send('update-progress', share); });
+    startSwap(dir);
+  } catch (err) { updating = false; throw err; }
+  setTimeout(() => app.quit(), 200); // the swap waits for this process to end, then opens the new version
+});
 
 // ---- looking at pages (src/main/docs, prompts/look.md) ----
 // A hidden window draws PDF pages with the same PDF.js the app reads text with. It holds one
@@ -261,5 +287,7 @@ app.whenReady().then(async () => {
   win.on('closed', () => { drawer?.then((w) => w.destroy()); drawer = undefined; clearTimeout(idle); });
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else win.loadFile(join(__dirname, '../renderer/index.html'));
+  win.webContents.once('did-finish-load', () => setTimeout(checkForUpdate, 3_000));
+  setInterval(checkForUpdate, 12 * 60 * 60 * 1000);
 });
 app.on('window-all-closed', () => app.quit());

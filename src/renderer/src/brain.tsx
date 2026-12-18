@@ -1,4 +1,4 @@
-// Second Brain (v0.8, docs/SECOND-BRAIN.md): every goal is a particle galaxy drifting about the window
+// Atlas (v0.8, docs/ATLAS.md): every goal is a particle galaxy drifting about the window
 // with its name beneath. Click one and it settles in the middle while its subjects come out of it as
 // planets, spheres of points sized by how many concepts you know in them, the subject most of its lessons
 // are in nearest. Click a planet and only it stays: it glides left and grows, its next concepts glow round
@@ -42,14 +42,14 @@ export function planetsOf(k: Knowledge, goal: string): Planet[] {
   })).sort((a, b) => b.mine - a.mine || b.known - a.known);
 }
 type Props = { goals: string; cli: string; onOpen(slug: string, concept?: number): void; onLearn(text: string): void };
-export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
+export function Atlas({ goals, cli, onOpen, onLearn }: Props) {
   const [k, setK] = useState<Knowledge>();
   const [focus, setFocus] = useState<string>();
   const [open, setOpen] = useState<string>(); // the planet opened, in the goal in focus
   const [card, setCard] = useState<Card>();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
-  const [later, setLater] = useState(false); // Not now, until Second Brain is opened again
+  const [later, setLater] = useState(false); // Not now, until Atlas is opened again
   const [sure, setSure] = useState(false); // removing a deleted goal's ideas asks once more
   const [sheet, setSheet] = useState<{ name: string; md: string; copied?: boolean }>(); // View .md
   const [mode, setMode] = useState<'sky' | 'list'>('sky'); // List: the same goals, subjects and concepts as rows
@@ -157,8 +157,8 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
         </div>
         {(n.notes?.length ?? 0) > 1 && <p className="soft where">Also learned in {n.notes!.slice(1).map((x) => <button key={x.goal + x.concept} className="link" onClick={() => onOpen(x.goal, x.concept)}>{source(x.goal).name}</button>)}</p>}
         {here && <p className="quiet"><button className="link" onClick={async () => { setK(await window.api.removeConcept(here, n.name)); back(); }}>Remove from this goal</button></p>}
-        {!live && (!sure ? <button className="secondary" onClick={() => setSure(true)}>Remove from Second Brain…</button>
-          : <div className="row"><p className="soft">Remove the ideas only “{homes[0].name}” taught from your Second Brain?</p>
+        {!live && (!sure ? <button className="secondary" onClick={() => setSure(true)}>Remove from Atlas…</button>
+          : <div className="row"><p className="soft">Remove the ideas only “{homes[0].name}” taught from your Atlas?</p>
             <button className="secondary" autoFocus onClick={() => setSure(false)}>Cancel</button>
             <button className="primary danger" onClick={async () => { setK(await window.api.forget(homes[0].id)); setCard(undefined); }}>Remove</button></div>)}
       </>);
@@ -303,7 +303,7 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
       {!has ? (
         <div className="empty"><h1>Nothing here <i>yet</i></h1>
           <p>Each goal you learn becomes a galaxy of what you learned. Open one and its subjects orbit as planets, with a few concepts one step past your goal.</p></div>
-      ) : <div ref={sky} className="cosmos" role="group" aria-label="Your Second Brain" aria-hidden={mode === 'list'} />}
+      ) : <div ref={sky} className="cosmos" role="group" aria-label="Your Atlas" aria-hidden={mode === 'list'} />}
       {has && mode === 'list' && <div className="list">{listView()}</div>}
       <div className="side">
         {has && <div className="toprow"><div className="float search"><IconSearch size={15} stroke={1.75} />
@@ -323,7 +323,7 @@ export function SecondBrain({ goals, cli, onOpen, onLearn }: Props) {
         {has && <p className="crumbs">{focus ? <><button className="link" onClick={() => { setCard(undefined); setOpen(undefined); setFocus(undefined); }}>All goals</button> ›{' '}
           {open ? <><button className="link" onClick={() => hand.current!.goal(focus)}>{source(focus).name}</button> › <b>{open}</b></> : <b>{source(focus).name}</b>}</>
           : <><b>All goals</b> · {new Set(k.ideas.map((n) => home(k, n))).size} goals, {k.ideas.length} concepts</>}
-          {' · '}<button className="link" onClick={() => window.api.saveNote(undefined, 'Second Brain')}>Download all</button></p>}
+          {' · '}<button className="link" onClick={() => window.api.saveNote(undefined, 'Atlas')}>Download all</button></p>}
         {k.adding ? <p className="float note">{k.adding}</p>
           : k.pending > 0 && !later ? <div className="float note">
             <p>{lessons(k.pending)} since your last update.</p>

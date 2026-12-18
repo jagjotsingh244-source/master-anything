@@ -1,4 +1,4 @@
-// The Second Brain's sky, drawn as particles on one canvas. Each goal is a tilted galaxy of a few thousand
+// Atlas's sky, drawn as particles on one canvas. Each goal is a tilted galaxy of a few thousand
 // points that turns slowly and drifts about the window. Open a goal and it settles in the middle, smaller,
 // while its subjects come out of it as planets: spheres of points that turn and breathe, sized by how many
 // concepts you know in them. Open a planet and everything else fades while it glides left and grows; its

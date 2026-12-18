@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { addMessage, createGoal, openGoal, saveGoal } from '../src/main/storage/index.ts';
 import { recordAnswer, writeProbe } from '../src/main/probe/index.ts';
 import { parsePlan, planMd, readPlan } from '../src/main/plan/index.ts';
-import { localiseImages, parseReply, prefs, publicHost, saveImage, skip, start, teach, waiting } from '../src/main/teach/index.ts';
+import { context, localiseImages, parseReply, prefs, publicHost, saveImage, skip, start, teach, waiting } from '../src/main/teach/index.ts';
 import { fakeCli, questions } from './fake.ts';
 
 const prompts = join(import.meta.dirname, '..', 'prompts');
@@ -166,7 +166,7 @@ test('AC-4: skip moves on, by button or by asking in chat, and ticks (skipped)',
   await teach(g);
   assert.match(readFileSync(join(g.root, g.slug, 'plan.md'), 'utf8'), /- \[x\] Recursive case: .* \(skipped\)/);
   const { goal: done, chat } = openGoal(g.root, g.slug);
-  assert.equal(done.phase, 'final', 'after the last concept the final challenge is next');
+  assert.equal(done.phase, 'teachback', 'after the last concept TeachBack is next');
   assert.match(chat.at(-1)!.text, /every concept in your plan/);
 });
 
@@ -242,4 +242,22 @@ test('web images: the reply points at the saved copy with its source; a failed i
   assert.equal(readdirSync(dir).length, 1);
   const two = await localiseImages('![one](https://a.org/1.png)\n\n![two](https://a.org/2.png)\n\nEnd.', dir, web(png), pub);
   assert.match(two, /^!\[one\]\(images\/[0-9a-f]{16}\.png\)\n\nEnd\.$/, 'one web image per reply');
+});
+
+test('a lesson may bring back one earlier concept: those it builds on, and where the learner was unsure or wrong', async () => {
+  const g = await goal();
+  writeFileSync(join(g.root, g.slug, 'plan.md'), plan
+    .replace('- [ ] Base case: how a recursive function knows when to stop', '- [x] Base case: how a recursive function knows when to stop')
+    .replace('- [ ] Recursive case: how each call makes the problem smaller', '- [ ] Recursive case: how each call makes the problem smaller (builds on: Base case)'));
+  saveGoal(g.root, g.slug, { ...openGoal(g.root, g.slug).goal, phase: 'teach' });
+  addMessage(g.root, g.slug, 'tutor', 'A story', 1);
+  addMessage(g.root, g.slug, 'learner', 'It stops at the end', 1, undefined, undefined, 'Unsure');
+  addMessage(g.root, g.slug, 'tutor', 'Not quite', 1, 'wrong');
+  const lesson = await context(g, 2, 'lesson');
+  assert.match(lesson, /Earlier concepts a question may bring back:\n- Base case \(concept 2\): this concept builds on it; teaching needed corrections; the learner was unsure; the opening quiz showed a gap/);
+  assert.doesNotMatch(lesson, /- Functions calling functions \(concept 1\)/, 'an already known concept is not brought back');
+  assert.match(await context(g, 2, 'technical'), /Earlier concepts a question may bring back/);
+  assert.doesNotMatch(await context(g, 2), /Earlier concepts/, 'the story stage stays on the concept now');
+  assert.doesNotMatch(await context(g, 1, 'lesson'), /Earlier concepts/, 'none before it: no line');
+  assert.match(readFileSync(join(prompts, 'teach.md'), 'utf8'), /\*\*Earlier concepts\.\*\*[\s\S]*at most one of them/);
 });

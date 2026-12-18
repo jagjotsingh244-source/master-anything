@@ -151,7 +151,8 @@ function grain(el: HTMLElement, born: number[], now: number) {
 }
 
 // at: the message's place in the chat, which names its explorable (ma-explore://goal/<goal>/<at>).
-export function Rich({ text, slug, className, live, turn, at }: { text: string; slug: string; className: string; live?: boolean; turn?: boolean; at?: number }) {
+// badge: a small label over the message (TeachBack's "Hint 2"), drawn by CSS from data-badge.
+export function Rich({ text, slug, className, live, turn, at, badge }: { text: string; slug: string; className: string; live?: boolean; turn?: boolean; at?: number; badge?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const born = useRef<number[]>([]);
   const __html = useMemo(() => html(text, slug), [text, slug]); // not re-parsed on every keystroke in the composer
@@ -177,5 +178,5 @@ export function Rich({ text, slug, className, live, turn, at }: { text: string; 
       grain(el, b, now);
     }
   }, [text, live, turn, at, slug]);
-  return <div ref={ref} className={className + (live ? ' live' : '')} dangerouslySetInnerHTML={{ __html }} />;
+  return <div ref={ref} className={className + (live ? ' live' : '')} data-badge={badge} dangerouslySetInnerHTML={{ __html }} />;
 }

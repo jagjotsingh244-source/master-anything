@@ -1,8 +1,8 @@
-// Goal rename and delete, the plan's evidence from the probe, and Second Brain (v0.8,
-// docs/SECOND-BRAIN.md). Its calls use the fake CLI.
+// Goal rename and delete, the plan's evidence from the probe, and Atlas (v0.8,
+// docs/ATLAS.md). Its calls use the fake CLI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addMessage, createGoal, listGoals, openGoal, renameGoal, saveGoal } from '../src/main/storage/index.ts';
@@ -136,7 +136,15 @@ test("update: nothing runs after a lesson; Update reads the lesson with the lear
   assert.match(md, /## In your words\nText gets cut[\s\S]*## At first you thought\nThought a token[\s\S]*## Leads to\n- \[\[Context window\]\]/);
   assert.match(markdown(r, ctx.id), /## Follows from\n- \[\[Token\]\]/);
   assert.doesNotMatch(markdown(r, ctx.id), /In your words/);
-  assert.match(markdown(r), /^# My Second Brain\n\n2 ideas[\s\S]*## Token[\s\S]*## Context window/, 'Download all: every note in one file');
+  assert.match(markdown(r), /^# My Atlas\n\n2 ideas[\s\S]*## Token[\s\S]*## Context window/, 'Download all: every note in one file');
+
+  // TeachBack's explanation of the concept is its ideas' "In your words", shown and exported; the store keeps the lesson's.
+  mkdirSync(join(r, a, 'teachback'), { recursive: true });
+  writeFileSync(join(r, a, 'teachback', 'words.json'), JSON.stringify({ Tokens: 'The model sees pieces of words, not words.' }));
+  assert.equal(knowledge(r).ideas.find((n) => n.name === 'Token')!.notes![0].words, 'The model sees pieces of words, not words.');
+  assert.match(markdown(r, tok.id), /## In your words\nThe model sees pieces of words, not words\./);
+  assert.equal(store(r).ideas.find((n) => n.name === 'Token')!.notes![0].words, 'Text gets cut into tokens before the model sees it.');
+  rmSync(join(r, a, 'teachback'), { recursive: true });
 
   const b = taught(r, 'Build my first AI agent', '# Plan: Build my first AI agent\n\n- [x] The agent loop: model, tool, repeat\n', ['An agent calls the model in a loop.']);
   fake.replies({ extract: JSON.stringify({ ideas: [{ id: 'p1', name: 'Context limit', statement: 'A model attends to only a fixed number of tokens at once.', inYourWords: 'It can only look at so much.' },
@@ -146,7 +154,7 @@ test("update: nothing runs after a lesson; Update reads the lesson with the lear
   update(brainCtx(r), () => {});
   await idle();
   const [extract, match] = fake.calls();
-  assert.match(extract.input, /Blobs Second Brain already has: Machine learning/);
+  assert.match(extract.input, /Blobs Atlas already has: Machine learning/);
   assert.match(extract.input, /The graph so far from this goal:\nIdeas:\n\(none yet\)/);
   assert.match(match.input, /You are merging new ideas/);
   assert.ok(match.input.includes(`- ${ctx.id}: Context window: A model attends`), 'the candidates are the other goal\'s ideas, by id');
@@ -217,7 +225,7 @@ test('Next: what it reads, how its reply lands, and what the app takes away (kno
   update(brainCtx(r), () => {});
   await idle();
   const calls = fake.calls(), [extract, again] = [calls[0], calls.at(-1)!];
-  assert.match(extract.input, /Blobs Second Brain already has: Machine learning, Math\n/, "Extract is offered every subject, also the next concepts'");
+  assert.match(extract.input, /Blobs Atlas already has: Machine learning, Math\n/, "Extract is offered every subject, also the next concepts'");
   assert.match(again.input, /Topics the learner said they don't want to learn:\n- softmax \(for Understand how LLMs work\)/);
   assert.match(again.input, /Next concepts saved last time:\n\[\{"chat":/);
   remove(r, a, 'Softmax', true);
@@ -261,10 +269,10 @@ test('Test next: one Test call marks the answers; a concept passed joins its goa
   await assert.rejects(testMe(brainCtx(r), a, [{ name: 'Probability', question: 'q', answer: 'x' }]), /couldn't be marked/);
 });
 
-test('the probe, plan, teaching and final never read Second Brain, and finishing a lesson calls nothing', () => {
+test('the probe, plan, teaching and TeachBack never read Atlas, and finishing a lesson calls nothing', () => {
   const src = (f: string) => readFileSync(join(import.meta.dirname, '..', 'src', 'main', f), 'utf8');
-  for (const f of ['probe/index.ts', 'plan/index.ts', 'teach/index.ts', 'final/index.ts', 'docs/index.ts', 'cli/index.ts'])
-    assert.doesNotMatch(src(f), /knowledge|graph\.json/, `${f} must not read Second Brain`);
+  for (const f of ['probe/index.ts', 'plan/index.ts', 'teach/index.ts', 'teachback/index.ts', 'docs/index.ts', 'cli/index.ts'])
+    assert.doesNotMatch(src(f), /knowledge|graph\.json/, `${f} must not read Atlas`);
   const advance = src('index.ts').match(/ipcMain\.handle\('advance'.*/)![0];
   assert.doesNotMatch(advance, /update|build|knowledge/);
 });

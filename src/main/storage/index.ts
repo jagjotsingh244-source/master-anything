@@ -17,22 +17,25 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Choice, Cli } from '../cli/index.ts';
 
-export type Phase = 'probe' | 'plan' | 'teach' | 'final';
+// 'final' was the final challenge, replaced by TeachBack (owner, 2026-12-18): old messages keep it,
+// and a goal still in it moves to 'teachback' when read (readGoal).
+export type Phase = 'probe' | 'plan' | 'teach' | 'teachback' | 'final';
 // title: the goal every model call is about. name: the learner's own label for it in the window.
 export interface Goal { title: string; name?: string; color: string; phase: Phase; createdAt: string }
 export const label = (g: Goal) => g.name || g.title;
 // concept: the plan index a teach message belongs to, so each call gets only that concept's chat (FR-14).
 // answer: how a teach reply marked the learner's answer (right, wrong, skip, none).
-// In the final phase, concept is the challenge question's index and attempt the challenge number.
+// In TeachBack, concept is the round's index, attempt the TeachBack number, and hint the hint's number
+// in a row (the old final challenge used concept for its question and attempt for the challenge).
 // sure: how sure the learner said they were of a lesson answer (Guessing, Unsure, Fairly sure, Certain), when they said.
-export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number; sure?: string; part?: number }
+export interface Message { role: 'learner' | 'tutor'; text: string; phase: Phase; at: string; concept?: number; answer?: string; attempt?: number; sure?: string; part?: number; hint?: number }
 
 // MA_ROOT: another data folder, for development and the README screenshots.
 export const defaultRoot = process.env.MA_ROOT || join(homedir(), 'Documents', 'Orbit');
 // The folder the app used while it was called Master Anything (up to v0.8).
 export const oldRoot = join(homedir(), 'Documents', 'Master Anything');
 
-// Orbit was called Master Anything: move its goals, Second Brain and settings into the new
+// Orbit was called Master Anything: move its goals, Atlas and settings into the new
 // folder, once. Nothing is overwritten: an entry already in the new folder stays, and so does the
 // old one, so the old folder goes only once it is empty. app.json is merged, the new one's
 // settings first (the install writes the CLI there before the app first opens).
@@ -57,11 +60,21 @@ export function writeJson(file: string, data: unknown): void {
 }
 export const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 
+// A goal's goal.json. A goal left in the old final challenge moves to TeachBack, once.
+function readGoal(root: string, slug: string): Goal {
+  const file = join(root, slug, 'goal.json');
+  const goal = readJson(file) as Goal;
+  if (goal.phase !== 'final') return goal;
+  const moved = { ...goal, phase: 'teachback' as const };
+  writeJson(file, moved);
+  return moved;
+}
+
 export function listGoals(root: string): { slug: string; goal: Goal }[] {
   if (!existsSync(root)) return [];
   return readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(root, d.name, 'goal.json')))
-    .map((d) => ({ slug: d.name, goal: readJson(join(root, d.name, 'goal.json')) as Goal }))
+    .map((d) => ({ slug: d.name, goal: readGoal(root, d.name) }))
     .sort((a, b) => a.goal.createdAt.localeCompare(b.goal.createdAt));
 }
 
@@ -95,7 +108,7 @@ export function renameGoal(root: string, slug: string, name: string): void {
 }
 
 export function openGoal(root: string, slug: string): { goal: Goal; chat: Message[] } {
-  const goal = readJson(join(root, slug, 'goal.json')) as Goal;
+  const goal = readGoal(root, slug);
   const file = join(root, slug, 'chat.jsonl');
   const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n') : [];
   const chat: Message[] = [];
@@ -106,10 +119,10 @@ export function openGoal(root: string, slug: string): { goal: Goal; chat: Messag
 }
 
 // ponytail: appendFileSync survives an app crash, not a power cut; add fsync if that ever matters.
-export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number, sure?: string, part?: number): Message {
-  const { phase } = readJson(join(root, slug, 'goal.json')) as Goal;
+export function addMessage(root: string, slug: string, role: Message['role'], text: string, concept?: number, answer?: string, attempt?: number, sure?: string, part?: number, hint?: number): Message {
+  const { phase } = readGoal(root, slug);
   const message: Message = { role, text, phase, at: new Date().toISOString(),
-    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }), ...(sure === undefined ? {} : { sure }), ...(part ? { part } : {}) };
+    ...(concept === undefined ? {} : { concept }), ...(answer === undefined ? {} : { answer }), ...(attempt === undefined ? {} : { attempt }), ...(sure === undefined ? {} : { sure }), ...(part ? { part } : {}), ...(hint ? { hint } : {}) };
   appendFileSync(join(root, slug, 'chat.jsonl'), JSON.stringify(message) + '\n');
   setLastGoal(root, slug);
   return message;

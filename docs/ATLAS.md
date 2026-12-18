@@ -1,10 +1,12 @@
-# Second Brain v0.8: galaxies and planets
+# Atlas v0.8: galaxies and planets
+
+> Renamed from Second Brain to Atlas (owner, 2026-12-18). Older entries below, file names such as `docs/mockups/second-brain-v3.html` and the eval folder keep the old name.
 
 > Status: **built** (2026-12-12), with an interim look until the UI redesign. Talked through with the owner on 2026-12-12. Clickable mockup: `docs/mockups/second-brain-v3.html` (the learned concepts are made up; every Next concept is a real model reply). The AI step was tested before any UI was built: `docs/evals/second-brain-next/`. The functionality below stays when the look is redesigned. The v0.7 design follows after this section, for history.
 
 ## In plain words
 
-Second Brain is a map of what you know and where each goal can go next. The chat's job is to get you to your goal; Second Brain's job is to look across goals and past them.
+Atlas is a map of what you know and where each goal can go next. The chat's job is to get you to your goal; Atlas's job is to look across goals and past them.
 
 - **Every goal chat is a galaxy,** turning slowly. Its stars are the concepts you learned in that chat. Galaxies of related goals sit near each other, joined by faint bridges; an unrelated goal floats on its own.
 - **Click a galaxy** and the others fade. Its **subjects orbit as planets** (Math, Machine learning, Deep learning…). The closest orbit is the subject most of this goal's lessons are in. Subjects aren't built in: the AI names them from your goals.
@@ -12,10 +14,10 @@ Second Brain is a map of what you know and where each goal can go next. The chat
 - **Click a planet** and it opens, the orbits stop, and its concepts sit on it:
   - **Known** (solid dots): what you know in this subject, each marked with the goal it came from.
   - **Next** (glowing moons just outside): a few medium steps one past the goal, built on what you know. Not needed for the goal, but they widen it.
-  - If the goal's plan still has concepts in this subject, one line says so ("2 more coming up in your chat") with **Go to chat**. The chat teaches them; Second Brain doesn't.
+  - If the goal's plan still has concepts in this subject, one line says so ("2 more coming up in your chat") with **Go to chat**. The chat teaches them; Atlas doesn't.
 - **The card beside it:** every concept has **Remove from this goal**; next concepts also have **I know this**. **Test next** asks one question on each; a pass makes it known and the planet grows, a miss stays as next. **Learn next** fills in New goal with what's left.
 - **Learn once, helps more than one goal:** a next concept that two goals share is ringed on its planet, tagged "helps 2 goals", and listed in a small panel on the map of all goals.
-- **Dark space:** Second Brain alone is a dark starfield; the rest of the app keeps its look until the UI redesign.
+- **Dark space:** Atlas alone is a dark starfield; the rest of the app keeps its look until the UI redesign.
 
 **A running example (from the eval).** You learned calculus basics in one chat and how neural networks learn in another. Open *Neural networks*: Machine learning orbits closest, because most of its lessons are there; Math is the biggest planet, because you know six Math concepts (Gradient from this chat, five from *Calculus basics*). Open Math: Partial derivative glows as next, "builds on your Gradient and Derivative: the slope along one weight at a time, which a gradient is made of", and it's tagged "helps 2 goals", because *Calculus basics* lists it next too.
 
@@ -28,10 +30,10 @@ Second Brain is a map of what you know and where each goal can go next. The chat
 5. **Remove from this goal** on any concept hides it for this goal only; it stays known and stays in your other goals. Put back undoes it.
 6. One planet per subject, shared by every galaxy: known concepts are the same everywhere and never counted twice. Next is worked out per goal.
 7. Related galaxies sit close, joined by faint bridges (v0.7 decision 7, kept).
-8. **Dark space** inside Second Brain only; replaces v0.7 decision 9 until the whole app's UI is redesigned.
+8. **Dark space** inside Atlas only; replaces v0.7 decision 9 until the whole app's UI is redesigned.
 9. **Test next** and **Learn next** (owner, 2026-12-12). A pass makes the concept known and grows the planet; a miss stays as next.
-10. **Second Brain is wider than the chat.** Concepts in a goal's plan are the chat's job: a planet only counts them, with Go to chat. Concepts that help more than one goal are shown as connections.
-11. **No first principles in Second Brain** (owner, 2026-12-12). The probe already maps "the underlying concepts the goal rests on" and asks about foundations (`prompts/probe.md`, Call 2), and the plan teaches every concept not proven known, each after what it needs (`prompts/plan.md`). Listing them again would repeat the chat.
+10. **Atlas is wider than the chat.** Concepts in a goal's plan are the chat's job: a planet only counts them, with Go to chat. Concepts that help more than one goal are shown as connections.
+11. **No first principles in Atlas** (owner, 2026-12-12). The probe already maps "the underlying concepts the goal rests on" and asks about foundations (`prompts/probe.md`, Call 2), and the plan teaches every concept not proven known, each after what it needs (`prompts/plan.md`). Listing them again would repeat the chat.
 12. **No new-territory planets.** The eval allowed one per goal in every run and the model never used one, so it's cut rather than designed for.
 
 ## What changes from v0.7
@@ -44,9 +46,9 @@ Second Brain is a map of what you know and where each goal can go next. The chat
 | Subject card: needs, Test me, Learn all | Planet card: Known (all goals), Next, Test next, Learn next; one line for what the plan still teaches |
 | Not for me (removes from every goal) | **Remove from this goal** (per goal), with Put back |
 | Goal clouds joined where they share ideas | Kept, plus **Learn once, helps more than one goal** for shared next concepts |
-| The app's light page | Dark starfield inside Second Brain |
+| The app's light page | Dark starfield inside Atlas |
 
-Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, Go to chat, .md export; search; probe, plan and teaching never read Second Brain.
+Unchanged: Extract, Match and Merge; Update and Not now; notes, In your words, Go to chat, .md export; search; probe, plan and teaching never read Atlas.
 
 ## How it works
 
@@ -69,13 +71,13 @@ Seven runs of the Next prompt on a realistic four-goal brain (Sonnet and Opus; d
 
 ---
 
-# Second Brain (v0.7)
+# Atlas (v0.7)
 
 > Status: built in v0.7 on the owner's go-ahead (2026-12-11, "build it and push it and release"), after a clickable mockup (`docs/mockups/second-brain-v2.html`) the owner reviewed. It replaces v0.6's directions, blob strength and Do I know…? (DECISION-a3211892). Extract and Match are unchanged from v0.6; the Needs and Test prompts are new and were reviewed with the build.
 
 ## In plain words
 
-Second Brain is a map of what you've learned, in your own words, and of what each goal still needs.
+Atlas is a map of what you've learned, in your own words, and of what each goal still needs.
 
 - **Each goal is a cloud** of the concepts you learned in that chat. Goals that share concepts, or whose reasoning runs into each other, sit closer and are joined by lines where they meet.
 - **Click a goal** and the other clouds fade. Around it, dashed **subject clouds** (Math, Vector databases, Physics…) hold the concepts that goal rests on that you haven't learned yet, down to what you already know. No subject list is built in: the AI names subjects from your own goals.
@@ -84,7 +86,7 @@ Second Brain is a map of what you've learned, in your own words, and of what eac
   - **Learn all** fills in New goal with all of them ("Learn Partial derivative and Minimum of a function, for Understand how neural networks learn"), for you to edit and send. The probe then checks what they rest on, as for any goal.
   - **I know this** moves one straight into the goal; **Not for me** takes it out of every goal's needs, with **Put back**.
 - **Search** finds a concept you learned, or one still needed, and takes you to it; a learned one has **Go to chat**, back to the lesson where you learned it.
-- **Second Brain updates only when you say so,** because updating uses your coding agent's usage.
+- **Atlas updates only when you say so,** because updating uses your coding agent's usage.
 
 **A running example.** You learned how neural networks learn: loss, gradient, gradient descent, learning rate. Clicking that cloud shows **Math · 3 to learn** (Derivative, then Partial derivative and Minimum of a function, which rest on it) and **Machine learning · 3 to learn** (Artificial neuron, Weights, Training data). You press Test me on Math and explain the derivative as the slope at a point; it passes and joins the goal's cloud, and Partial derivative is now ready to learn.
 
@@ -101,7 +103,7 @@ Second Brain is a map of what you've learned, in your own words, and of what eac
 The card on the right is the note:
 - **At the top:** the goals that taught the idea, how it got there when it was not taught ("passed a test", "you said you knew it"), and its name.
 - **The idea:** its statement, taken from the tutor's teaching as today.
-- **In your words:** how you explained it in the lesson, kept close to your own wording. If you never explained it, for example because you answered "I don't know", it says "You haven't explained this one in your own words yet."
+- **In your words:** how you explained it in the lesson, kept close to your own wording. Once you have taught the concept back in TeachBack, your TeachBack explanation takes its place (owner, 2026-12-18); it is read from the goal's `teachback/words.json` when Atlas is shown or exported, so `graph.json` keeps the lesson's. If you never explained it, for example because you answered "I don't know", it says "You haven't explained this one in your own words yet."
 - **At first you thought:** a mistake you made and then corrected, with the correction. Left out when there was none.
 - **Rests on** and **Leads to:** linked names.
 - **Go to chat** opens the goal's chat at the lesson that taught it; "Also learned in" links the other lessons.
@@ -145,7 +147,7 @@ That he'd have heard the result somehow. Nothing reaches him after he leaves, ju
 - **Learn the rest** fills in New goal with the ones not passed.
 
 ### The update card
-- **New lessons.** When lessons were taught since the last update, opening Second Brain shows: "3 new lessons since your last update. Updating uses some of your Claude Code usage." with **Update** (primary) and **Not now**. The CLI's name follows Settings.
+- **New lessons.** When lessons were taught since the last update, opening Atlas shows: "3 new lessons since your last update. Updating uses some of your Claude Code usage." with **Update** (primary) and **Not now**. The CLI's name follows Settings.
 - **Deleting a goal needs no update.** Its cloud, its ideas (except those another goal also taught) and its needs leave the map at once (v0.10.1: always, with no checkbox).
 - **Not now** keeps the last picture, with a quiet line at the top: "3 lessons not added · Update".
 - **While updating:** "Adding “Embeddings”… 2 of 3", then "Working out what your goals need…". The map stays usable.
@@ -158,7 +160,7 @@ That he'd have heard the result somehow. Nothing reaches him after he leaves, ju
 | Step | Runs | What it does | Done by |
 |---|---|---|---|
 | 1. Extract | At Update, for each new lesson | Lists the lesson's core ideas and the reasoning between them, each idea's subject, and the learner's notes from their replies | AI |
-| 2. Match | At Update, only when other goals hold similar ideas | Says which new ideas Second Brain already holds | AI |
+| 2. Match | At Update, only when other goals hold similar ideas | Says which new ideas Atlas already holds | AI |
 | 3. Merge | After each lesson | Adds the ideas, notes and links | App |
 | 4. Needs | Once per Update | For each goal, the concepts it rests on that the learner hasn't learned, down to what they know, each with a subject, why, what it rests on and which ideas rest on it. Keeps last time's needs steady | AI |
 | 5. Test | Only on Check my answers | Marks each answer pass or not, and for a pass writes the statement and In your words | AI judges, app moves |
@@ -181,7 +183,7 @@ These calls use no tools and get none of your files.
 1. A goal is a cloud of the concepts learned in its chat. Clicking it hides the other clouds and shows subject clouds holding what that goal still needs.
 2. Needs come from the goal itself, down to first principles; no subject list or rule is written into a prompt. The system has to generalise to any goal.
 3. Every suggested concept has I know this and Not for me.
-4. Test me is a quiz inside Second Brain; passing moves the concept into the goal.
+4. Test me is a quiz inside Atlas; passing moves the concept into the goal.
 5. Learn all starts one goal with all the subject's concepts, and the probe checks what they rest on.
 6. Search finds any concept and goes to the chat where it was learned.
 7. Goal clouds that share concepts are joined by lines.
@@ -191,16 +193,16 @@ These calls use no tools and get none of your files.
 These replace v0.6's directions, blob strength, ghost dots, Learn next, Coming up and Do I know…? (v0.6 decisions 4, 5, 8, 11 and 12, and P3, P4, P7, P8, P9 and P11). The rest stand.
 
 ### v0.6, decided by the owner (2026-12-10)
-1. Rename Knowledge graph to Second Brain. Each note holds the learner's own reasoning for its idea.
+1. Rename Knowledge graph to Atlas. Each note holds the learner's own reasoning for its idea.
 2. Use our own animated map in the app, built on an open-source graph library. There's no Obsidian integration and no "Open in Obsidian" button. d3-force already lays out the graph, so this adds no new dependency.
 3. Any note can be viewed or downloaded as a Markdown file, for use in other AI tools.
-4. Ideas gather into subject blobs, and Second Brain links related blobs itself.
-5. The learner never sets Second Brain a goal. It works out by itself what the learner is trying to learn and which directions they're heading in. Each blob is measured by what its direction needs from it, down to first principles, never against the whole field. What's missing becomes "learn this next, because…".
+4. Ideas gather into subject blobs, and Atlas links related blobs itself.
+5. The learner never sets Atlas a goal. It works out by itself what the learner is trying to learn and which directions they're heading in. Each blob is measured by what its direction needs from it, down to first principles, never against the whole field. What's missing becomes "learn this next, because…".
 6. Being taught means learned: strength counts ideas and never grades understanding.
 7. The AI makes every judgement: which blob, which direction, what's needed, what's covered and what comes next.
 8. Weak blobs look different from strong ones, and connected blobs sit closer.
-9. No update after every lesson. Opening Second Brain offers Update or keeping the old picture, and says updating uses the learner's usage.
-10. Second Brain may read every chat, every completed lesson and every concept, including concepts the plan marks "already known". The probe, plan and teaching never read Second Brain: the opening questions alone decide what's known and what gets taught again.
+9. No update after every lesson. Opening Atlas offers Update or keeping the old picture, and says updating uses the learner's usage.
+10. Atlas may read every chat, every completed lesson and every concept, including concepts the plan marks "already known". The probe, plan and teaching never read Atlas: the opening questions alone decide what's known and what gets taught again.
 11. A search answers "do I know this?", and every idea links back to the lesson where it was learned.
 12. One app can serve unrelated directions, such as AI and car engines. Each has its own group of connected blobs and its own weaknesses.
 
@@ -218,10 +220,10 @@ These replace v0.6's directions, blob strength, ghost dots, Learn next, Coming u
 - **P11. A blob two directions need appears once, with a strength for each.** On the map it glows by the weaker one, and clicking a direction's name shows only that direction. *Instead of:* a separate copy of the blob in each direction. *Why:* what you learn in Math counts for both, and glowing by the weaker strength never hides a gap.
 
 ### Settled from the open question
-- **Concepts you already knew** count as known (decision 10). Their names go to Needs, and the app takes them out of what any goal needs, so Second Brain never tells you to learn them. They get no note, because they were never taught.
+- **Concepts you already knew** count as known (decision 10). Their names go to Needs, and the app takes them out of what any goal needs, so Atlas never tells you to learn them. They get no note, because they were never taught.
 
 ## Not in this version
-- **Ask your Second Brain:** a chat that answers from your notes.
+- **Ask your Atlas:** a chat that answers from your notes.
 - **Fading concepts and review quizzes:** spaced repetition is a release-1 non-goal in SPEC.md.
-- **A replay** of your Second Brain growing.
+- **A replay** of your Atlas growing.
 - **Editing notes** in the app.

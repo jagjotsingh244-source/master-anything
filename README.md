@@ -4,7 +4,7 @@
 
 <!-- Product video goes here. -->
 
-A desktop app that teaches you any topic properly, through the coding agent you already have. It finds where your understanding stops, plans a path from there to your goal, and teaches one concept at a time through your own reasoning, with your own files as the examples. A final challenge then checks that you can use what you learned on problems you haven't seen. Everything you learn joins your Second Brain, a map of what you know and where each goal can go next.
+A desktop app that teaches you any topic properly, through the coding agent you already have. It finds where your understanding stops, plans a path from there to your goal, and teaches one concept at a time through your own reasoning, with your own files as the examples. Then TeachBack turns it around: you teach it all to a curious beginner, who asks why until your reasoning holds. Everything you learn joins your Atlas, a map of what you know and where each goal can go next.
 
 It runs on Claude Code, Codex or Antigravity, so there's no account, no API key and no Orbit server. Your goals, plans and chats stay in plain files on your computer.
 
@@ -16,17 +16,17 @@ So the model writes questions, stories, lessons and feedback, and judges reasoni
 
 - **where you are.** The current phase and concept are read from files (`goal.json`, `probe.json`, the ticks in `plan.md`, the chat), not remembered by a model.
 - **whether an answer was right in the probe.** The code compares your letter with the answer key.
-- **how many questions there are.** The probe's range is checked by the parser, and the final challenge's count is worked out by the code from the size of your plan.
+- **how many questions there are.** The probe's range is checked by the parser, and TeachBack's rounds are checked to cover every concept in the plan.
 - **progress.** A concept is finished only when the code ticks its box in `plan.md`.
-- **verdicts.** The final report's verdict is a formula over the marks, written by the code before the model writes the report around it.
+- **verdicts.** The TeachBack report's verdict is a formula over the marks, written by the code before the model writes the report around it.
 
-The loop itself is tiny. The window calls `advance`, and the code runs whichever of the probe, teaching or final step is waiting, one call per goal at a time ([`src/main/index.ts`](src/main/index.ts), [`src/main/plan/index.ts`](src/main/plan/index.ts) `advance()`). Because the state lives on disk, closing the app mid-lesson and reopening it lands you exactly where you were.
+The loop itself is tiny. The window calls `advance`, and the code runs whichever of the probe, teaching or TeachBack step is waiting, one call per goal at a time ([`src/main/index.ts`](src/main/index.ts), [`src/main/plan/index.ts`](src/main/plan/index.ts) `advance()`). Because the state lives on disk, closing the app mid-lesson and reopening it lands you exactly where you were.
 
 Prompts live in [`prompts/`](prompts), one Markdown file per phase. Each file has a front matter that declares the tools its calls may use, a written workflow, a table of exactly what each call receives, and then the prompt sections. The code loads one section by its heading (`section()` in [`src/main/probe/index.ts`](src/main/probe/index.ts)), so what you read in the file is what the model gets. Every prompt was written and agreed by hand before the code for its phase was built.
 
 ## How it works
 
-Every learning goal is one chat in the sidebar, where a ring round its colour shows how much of its plan you've learned and goals you've reached sit apart. Each goal moves through four steps: the probe finds where you are, the plan maps the path, teaching takes you one concept at a time, and the final challenge checks it all works together. Second Brain sits beside them, across all your goals.
+Every learning goal is one chat in the sidebar, where a ring round its colour shows how much of its plan you've learned and goals you've reached sit apart. Each goal moves through four steps: the probe finds where you are, the plan maps the path, teaching takes you one concept at a time, and TeachBack has you teach it all back. Atlas sits beside them, across all your goals.
 
 ### 1. Probe: finding where you are
 
@@ -91,7 +91,7 @@ Depth: working understanding, enough to deploy and debug your team's apps
 
 Under each concept, the window shows in italics what your probe answer showed. That's matched by the code, not the model: a concept is linked to the probe question whose concept shares at least 60% of its key words ([`src/main/words.ts`](src/main/words.ts)).
 
-A live run found a bug worth mentioning. A concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, and the final challenge then refused the plan. The parser now checks names against the probe's concept map first. It has a test.
+A live run found a bug worth mentioning. A concept name with a colon in it, such as "Embeddings: tokens as points in space", was cut at the colon, and the final challenge (now TeachBack) then refused the plan. The parser now checks names against the probe's concept map first. It has a test.
 
 ### 3. Teaching: one story, then the technical lesson
 
@@ -124,7 +124,7 @@ Every reply is judged on your **reasoning**, not your answer. A right answer wit
 - **Wrong or partly wrong:** what was right first, then each wrong assumption fixed: the idea it misses, step by step why the idea holds, and what that means in the story. Then a new question. The code decides what kind: a **twist** on the same story ("Now suppose…"), or after every second miss a **new story** from a different angle, so you aren't stuck on a framing that isn't working.
 - **"I don't know":** a gentle hint and the same question again. It isn't counted as wrong.
 
-You can also say how sure you are of an answer, as in the probe and the final challenge. It never changes the mark. It changes the reply: a right guess is told why it was right, so you know it wasn't luck, and a mistake you were certain of has its wrong step named plainly.
+You can also say how sure you are of an answer, as in the probe and TeachBack. It never changes the mark. It changes the reply: a right guess is told why it was right, so you know it wasn't luck, and a mistake you were certain of has its wrong step named plainly.
 
 #### Stage 2: the technical lesson
 
@@ -135,6 +135,8 @@ It's written for someone meeting the concept for the first time: each term is ex
 ![The tutor writes a lesson on embeddings with latitude and longitude, then draws a pretend map of meaning where the customer's "send them back and get my money" lands next to the refund policy](docs/screenshots/teach-diagram.webp)
 
 Every technical question asks you to predict what a system does, choose between approaches, or find what goes wrong, in a situation you haven't seen. Never "What is…?". A wrong answer gets the technical part explained again from a different angle, so it isn't a repeat, followed by a new question. "I don't know" counts as wrong at this stage, because the logic is already in place.
+
+Later concepts are built on earlier ones, so a question can bring one back: at most one, preferring one this concept builds on that you were unsure or wrong on, named in an *Also uses* line over the question. The code picks the candidates, up to five, from the plan's "builds on" links, your probe answers, how sure you said you were and the corrections teaching needed.
 
 #### How the loop decides
 
@@ -162,39 +164,39 @@ Two of the visuals need the code to step in:
 - **Web images are fetched by the app, not the model.** Only `https`, only public hosts (loopback, private, link-local and `.local` names are refused, and every redirect is checked again), at most 5 MB, and the file type is read from the bytes: PNG, JPG, GIF or WebP, never SVG. The image is saved once into the goal's folder, so the lesson still works offline. One image per reply; an image that fails is quietly left out, and the text stands without it.
 - **Explorables run sealed.** Each is served as its own page in a frame sandboxed to a unique origin, with a content policy that allows inline script and style and nothing else. The whole window is kept off the network: host names don't resolve, every request goes to a proxy that isn't there, and WebRTC can't use UDP. A test opens the real app with an explorable that tries every way out.
 
-Only the first technical reply of each part may use the web (later replies reuse what it found and stay offline, which saves usage), and its search terms name the topic only, never your words or name. The story stage, probe, plan, final challenge and Second Brain are all offline.
+Only the first technical reply of each part may use the web (later replies reuse what it found and stay offline, which saves usage), and its search terms name the topic only, never your words or name. The story stage, probe, plan, TeachBack and Atlas are all offline.
 
-### 4. Final challenge
+### 4. TeachBack
 
-Prompt: [`prompts/final.md`](prompts/final.md). Code: [`src/main/final/index.ts`](src/main/final/index.ts).
+Prompt: [`prompts/teachback.md`](prompts/teachback.md). Code: [`src/main/teachback/index.ts`](src/main/teachback/index.ts).
 
-![Question 1 of 6: the team lead wants temperature 0 to stop the bot inventing policies. The learner types an answer and the feedback is written](docs/screenshots/final.webp)
+![TeachBack starts: five rounds, nothing about what is in them. Start round 1 brings Sam, a curious beginner, who asks why the bot asked for an order number again. The learner's first explanation gets a hint, they explain again, and Sam asks the next why](docs/screenshots/teachback.webp)
 
-Teaching checks each concept alone. The final challenge checks whether they work together, on situations you haven't seen. The code decides the shape of the set:
+Teaching checks each concept alone. TeachBack checks whether you can explain them, together, to someone who knows nothing about them. You teach one **curious beginner**, fitted to your setting (a new teammate, a friend, a customer), round by round. Each round starts from a real situation from your goal, and the beginner asks what a beginner asks: "Why is that?", "How does that happen?", "What if…?". An answer that's right without a reason isn't enough: they ask why before they move on.
 
-- **Case studies:** one for every three concepts in the plan, at least 2 and at most 3. Each is a realistic 80 to 150 word situation from your goal, with real constraints and only the information a person in it would have, and a question that needs two or three concepts together. The kinds are mixed: predict, decide, diagnose, judge.
-- **Approach questions:** 1, or 2 if the plan has more than 8 concepts. Each takes one part of your real goal and asks how you'd go about it.
-- **The goal question,** always last: your own goal, step by step.
+One call plans every round when TeachBack starts. A round can combine concepts that belong together, every concept in the plan is in at least one round, and concepts you skipped or needed corrections on get the most attention. There's no fixed number of rounds: as many as the concepts need. You see how many rounds there are and nothing else, so the start never gives away which concepts come where.
 
-That's 4 to 6 questions. The parser checks the count, the order of kinds, and that every plan concept appears at least once. Concepts you skipped or needed corrections on appear more often.
+**Where your reasoning has a gap, the beginner gives a hint and you explain again.** The hint is a beginner's confusion pointing at the gap ("Wait, but if it only sees what's sent, how could it remember anything?"), never the answer. Each hint in a row goes further than the last, with no limit, until your reasoning is right. While a hint is open, **Skip it** sits beside the box: the beginner explains the step briefly and moves on.
 
-Each answer gets one round of feedback, with no correction loop, and hidden marks: `Mark: <concept> = solid` or `shaky` for each concept the question used. A concept the model forgot to mark counts as shaky, so a gap is never hidden by an omission.
+Each beginner reply ends with hidden lines the code strips: `Hint: yes` or `no`, and for each concept settled, `Mark: <concept> = explained` or `skipped`, with `Words: <concept> = …`, your explanation in a sentence or two. Since the hints go on until you get it right, there's no solid or shaky: a concept is explained or skipped, and the code counts the hints it took. When every concept in a round is marked, the next round opens by itself.
 
-Then the code works out the result. A concept is shaky if any question marked it shaky. **Goal reached** means nothing is shaky, **Almost there** means at most a quarter of the plan (rounded up) is shaky, and **Not yet** means more than that. The model writes the report around that verdict, with the evidence for each concept and what to revisit. **New challenge** writes a fresh set and is told the earlier questions, so it doesn't repeat them.
+Then the code works out the result. **Goal reached** means nothing was skipped, **Almost there** means at most a quarter of the plan (rounded up) was skipped, and **Not yet** means more than that. The model writes the report around that verdict: what you can now explain, each concept with what showed it and which step took hints, and what to revisit. **New TeachBack** plans fresh rounds and is told the earlier situations, so it doesn't repeat them. Your explanations become each idea's **In your words** in Atlas.
 
-![The goal report being written: Almost there, a summary, then each concept marked solid or shaky with the evidence, and New challenge](docs/screenshots/report.webp)
+![The goal report being written: Almost there, a summary, then each concept explained or skipped with the hints it took, what to revisit, and New TeachBack](docs/screenshots/report.webp)
 
-### 5. Second Brain
+Goals that were in the old final challenge move to TeachBack and start it fresh; a goal the old challenge reached stays reached.
 
-Prompt: [`prompts/graph.md`](prompts/graph.md). Code: [`src/main/knowledge/index.ts`](src/main/knowledge/index.ts). Design: [`docs/SECOND-BRAIN.md`](docs/SECOND-BRAIN.md).
+### 5. Atlas
 
-The chat's job is to get you to your goal. Second Brain's job is to look across your goals and one step past them. Each goal is a galaxy whose stars are the concepts you learned in that chat, and related goals sit close together. Open a goal and its subjects orbit as planets, each sized by how much of that subject you know across all goals. Open a planet and you see what you know there and a few **next** concepts: medium steps one past the goal, built on what you know.
+Prompt: [`prompts/graph.md`](prompts/graph.md). Code: [`src/main/knowledge/index.ts`](src/main/knowledge/index.ts). Design: [`docs/ATLAS.md`](docs/ATLAS.md).
 
-![Second Brain: four goals as galaxies on a starry sky. Opening How LLMs work shows its next concept and its subjects as planets, and opening a planet lists what you know there and what comes next](docs/screenshots/second-brain.webp)
+The chat's job is to get you to your goal. Atlas's job is to look across your goals and one step past them. Each goal is a galaxy whose stars are the concepts you learned in that chat, and related goals sit close together. Open a goal and its subjects orbit as planets, each sized by how much of that subject you know across all goals. Open a planet and you see what you know there and a few **next** concepts: medium steps one past the goal, built on what you know.
+
+![Atlas: four goals as galaxies on a starry sky. Opening How LLMs work shows its next concept and its subjects as planets, and opening a planet lists what you know there and what comes next](docs/screenshots/atlas.webp)
 
 Its look in this version is interim, and a full redesign is coming. The behaviour below is what stays.
 
-**Nothing runs after a lesson.** Second Brain changes only when you press **Update**, because it spends your subscription and you should choose when. Then:
+**Nothing runs after a lesson.** Atlas changes only when you press **Update**, because it spends your subscription and you should choose when. Then:
 
 1. **Extract**, one call per lesson since the last update, reads the lesson and lists its core ideas, the chains of reasoning between them, each idea's subject and your notes. Statements come only from the tutor's messages. Your notes come only from your replies, including **At first you thought** when you corrected a mistake.
 2. **Match** runs only when your other goals hold similar ideas. The code finds up to five candidates for each new idea with BM25, and the model decides which are the same idea. This is how goals join.
@@ -207,7 +209,7 @@ The code then filters what Next returned. It takes out anything you already know
 
 Next was tested before any of its UI was built. The eval in [`docs/evals/second-brain-next/`](docs/evals/second-brain-next/) ran the prompt seven times on a four-goal brain. It broke no rules, kept 17 of 17 concepts steady when given its last list, and never used the "new field" option it was allowed, so that option was cut before it was designed.
 
-The probe, plan and teaching never read Second Brain. Your opening questions alone decide what you already know in a new goal.
+The probe, plan and teaching never read Atlas. Your opening questions alone decide what you already know in a new goal.
 
 ## Engineering decisions
 
@@ -236,7 +238,7 @@ No call gets your whole history. Each one gets a context the code assembles for 
 
 - The **clarifying question** gets the goal and the names of your files. Nothing else.
 - A **teaching reply** gets the goal and your clarifying answer, the plan with each concept's status and its depth line, the current concept and why it's in the plan, in a lesson the part being taught with the points it must cover and the parts before it, your probe answer on it, your teaching preferences, this concept's pages from your files, the concept's story chat, and **only this part's technical chat**. Earlier concepts' chats and earlier parts' lessons are left out.
-- A **final feedback** call gets the plan's concept names (not how each went), the question, and the chat on that question only.
+- A **TeachBack beginner** call gets the plan's concept names (not how each went), who the beginner is, this round's concepts and which are marked, how many hints in a row it has given, and the chat of this round only.
 
 Keeping calls this small keeps the tutor focused on one thing and makes every call cheap and fast.
 
@@ -269,13 +271,13 @@ Everything lives in `~/Documents/Orbit/`, one folder per goal ([`src/main/storag
 | `looks/` | each page looked at, and what was read from it |
 | `teaching.md` | your teaching preferences |
 | `images/` | web images the tutor showed, and the diagrams cut out of your pages |
-| `final/` | each challenge attempt and its report |
+| `teachback/` | each TeachBack's rounds and marks, its report, and your latest explanation of each concept |
 
-Second Brain is `graph.json`, beside the goal folders. JSON is written to a temp file and renamed into place, so a crash never leaves half a file. Renaming a goal changes only its label in the window: the model still gets the goal as you first wrote it. Deleting a goal moves its folder to the Trash and takes its ideas out of Second Brain, except ideas another goal also taught.
+Atlas is `graph.json`, beside the goal folders. JSON is written to a temp file and renamed into place, so a crash never leaves half a file. Renaming a goal changes only its label in the window: the model still gets the goal as you first wrote it. Deleting a goal moves its folder to the Trash and takes its ideas out of Atlas, except ideas another goal also taught.
 
 ### How it was checked
 
-- `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Second Brain: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. It also covers the plan's depth and pages, changing the plan before learning, outlines, one story per concept with a lesson per technical part, which pages are looked at, figures cut out and shown, and pictures reaching each CLI. The sandbox test builds and opens the real app.
+- `npm test` runs the whole suite against a fake CLI script, so it never spends tokens. It covers every phase and its parser, the passages (identical for all three CLIs), streaming, the window's text rules, the design tokens, goal rename and delete, the install script, and Atlas: Extract, Match and Merge, Next and what the code filters out of it, the caps, Remove from this goal and Put back, carrying over older graphs, Test next, and that the probe, plan, teaching and finishing a lesson never touch it. It also covers the plan's depth and pages, changing the plan before learning, outlines, one story per concept with a lesson per technical part, which pages are looked at, figures cut out and shown, and pictures reaching each CLI. The sandbox test builds and opens the real app.
 - Looking at pages was also run for real: a handwritten PDF page was drawn in Electron's hidden window, read by Claude Code, and its diagram cut out by the box it gave.
 - The clips are a staged session in the built window, recorded frame by frame and sped up where the tutor writes; while you type, the clip zooms in on the box. The learner is a developer whose support bot forgets order numbers, costs about three times more on tickets full of order codes, and sometimes makes up refund policies, with the goal "Understand how LLMs like ChatGPT and Claude work" and two of their own files. The tutor's words are modelled on an earlier live run with Claude Code, but in the clips they are scripted, as is the learner's side.
 - Earlier versions were driven through the built app with real mouse and key events. One of those runs found that the window's drag strip swallowed clicks on the top of the top-bar buttons, which is fixed.
@@ -295,6 +297,10 @@ The agent shows you the steps in plain text and asks before it runs anything. It
 
 The app isn't code-signed yet, so the install clears the "downloaded from the internet" mark that would otherwise make macOS or Windows block it, and asks you first. Linux isn't supported in this release.
 
+### Updates
+
+From 0.11.0, Orbit checks for a new version when it opens and every 12 hours while it's open. It asks GitHub for the latest release, and sends nothing about you or your goals. When a newer version is out, a pop-up names it with **Update** and **Cancel**. Update downloads the zip for your system, checks its SHA-256 against the one in the release notes, unpacks it, and once Orbit quits, a small script puts the new copy where the old one was, clears the "downloaded from the internet" mark as the install does, and opens it. The old copy goes to a temporary folder, and your goals and Atlas in `Documents/Orbit` aren't touched. Cancel closes the pop-up until Orbit next opens. It can't update while a reply is being written. Versions before 0.11.0 have no update check: update them once by pasting the install line again ([`src/main/update/index.ts`](src/main/update/index.ts)).
+
 ### Develop
 
 ```sh
@@ -312,7 +318,7 @@ To publish a release by hand, set the version with `npm version <version> --no-g
 
 ### Stack
 
-Electron, React 19 and TypeScript. Mermaid for diagrams, KaTeX for formulas, unpdf for PDFs; Second Brain is drawn on a canvas by its own small particle engine. Tests use Node's built-in runner. Nothing else.
+Electron, React 19 and TypeScript. Mermaid for diagrams, KaTeX for formulas, unpdf for PDFs; Atlas is drawn on a canvas by its own small particle engine. Tests use Node's built-in runner. Nothing else.
 
 ## License
 

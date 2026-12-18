@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const doc = readFileSync(new URL('../docs/DESIGN.md', import.meta.url), 'utf8');
 
 test('DESIGN.md covers every screen', () => {
-  for (const s of ['New goal', 'Probe question', 'Plan', 'Teach chat', 'Final project', 'CLI connection status'])
+  for (const s of ['New goal', 'Probe question', 'Plan', 'Teach chat', 'TeachBack', 'CLI connection status'])
     assert.match(doc, new RegExp(`^### \\d\\. ${s}`, 'm'), s);
 });
 

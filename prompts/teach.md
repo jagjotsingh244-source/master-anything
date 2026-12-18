@@ -1,7 +1,7 @@
 ---
 phase: teach (technical stage)
-version: 5
-status: agreed with the owner 2026-12-10; parts, depth, the learner's diagrams and words for newcomers agreed 2026-12-15; explanations take the room they need (owner, 2026-12-17)
+version: 6
+status: agreed with the owner 2026-12-10; parts, depth, the learner's diagrams and words for newcomers agreed 2026-12-15; explanations take the room they need (owner, 2026-12-17); earlier concepts brought back in questions (owner, 2026-12-18)
 tools:
   claude: [WebSearch, WebFetch]   # Open only (0.10.1); web only; no files, commands or downloads
   codex: [web_search]             # Open only; web only; reads and writes no files
@@ -42,6 +42,7 @@ Everything story.md receives, plus:
 | This concept's technical chat so far | no | yes |
 | How sure the learner was of each answer, when they said | no | yes |
 | The part now and its points, and the parts before it (prompts/outline.md) | yes | yes |
+| Earlier concepts a question may bring back: up to five taught or skipped before this one, that this concept builds on or the learner was unsure or wrong on, each with why | yes | yes |
 
 ## Tools
 
@@ -49,7 +50,7 @@ The lesson's Open may search the web and read pages. The model decides when.
 Replies stay offline (0.10.1): the lesson has already looked up what the
 concept needs, and every web page read is paid for in the learner's plan.
 No teaching call may read or write files, run commands or download anything. Probe,
-plan and final calls stay offline. Web images the tutor picks are downloaded
+plan and TeachBack calls stay offline. Web images the tutor picks are downloaded
 by the app, not the model. An explorable runs in a sandboxed frame with no
 network and no access to the app.
 
@@ -139,6 +140,16 @@ missing reason counts as wrong.
   the lesson. They must apply the idea to a situation they have not seen;
 - is new, never the last question reworded;
 - is one question, at the end of the reply.
+
+**Earlier concepts.** Later concepts are built on earlier ones, so a
+technical question may bring one back. If earlier concepts are listed, a
+question may also need at most one of them, where the situation really uses
+it: prefer one this concept builds on that the learner was unsure or wrong
+on. Then put one line in italics just before the question, naming it and
+why: *Also uses: Why some text needs more tokens (concept 2), which you were
+unsure of.* Do not reteach it; if their answer gets the earlier concept
+wrong, fix that step as you would any other. Most questions use only the
+concept now.
 
 **Words.** Use the real terms, but explain each one the first time it
 appears. Write for someone meeting this concept for the first time: explain
