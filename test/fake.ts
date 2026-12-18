@@ -29,6 +29,7 @@ process.stdin.on('data', (d) => (input += d)).on('end', () => {
     : input.includes('You are planning TeachBack rounds') ? r.rounds
     : input.includes('You are a curious beginner in a TeachBack round') ? r.beginner
     : input.includes('You are writing the goal report') ? r.report
+    : input.includes('You are answering a side question') ? r.aside
     : input.includes('Ask them one question') ? r.clarify : input.includes('map the concepts') ? r.questions
     : input.includes('Write a short story') ? r.open : input.includes("checking one learner's logic") ? r.story
     : input.includes('reasoned correctly about an everyday story') ? r.lesson : input.includes('the technical chat so far are below') ? r.reply : r.plan;
@@ -50,7 +51,7 @@ export function fakeCli() {
   process.env.FAKE_REPLIES = join(dir, 'replies.json');
   return {
     replies: (r: { clarify?: string; questions?: string; plan?: string; open?: string; story?: string; lesson?: string; reply?: string; rounds?: string; beginner?: string; report?: string;
-      extract?: string; match?: string; next?: string; test?: string; outline?: string; look?: string; change?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
+      extract?: string; match?: string; next?: string; test?: string; outline?: string; look?: string; change?: string; aside?: string }) => writeFileSync(process.env.FAKE_REPLIES!, JSON.stringify(r)),
     calls: (): { name: string; argv: string[]; cwd: string; input: string; images: number }[] =>
       readFileSync(process.env.FAKE_LOG!, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)),
     reset: () => writeFileSync(process.env.FAKE_LOG!, ''),

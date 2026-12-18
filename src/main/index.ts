@@ -16,6 +16,7 @@ import { forget, ideaCount, know, knowledge, markdown, remove as removeConcept, 
 import { current, partsNow, readOutline, skip, start, teach, waiting } from './teach/index.ts';
 import { again, attempts, begin, now, reached, teachback, waiting as backWaiting } from './teachback/index.ts';
 import { type Release, fetchRelease, latest, startSwap } from './update/index.ts';
+import { sideAsk, sideChat } from './aside/index.ts';
 
 // prompts/ ships inside the packaged app beside out/ (scripts/release.mjs).
 const prompts = join(__dirname, '../../prompts');
@@ -153,6 +154,17 @@ const call = (run: (c: Call) => Promise<void>) =>
   };
 ipcMain.handle('advance', call(async (c) => { await advance(c); await teach(c); await teachback(c); }));
 ipcMain.handle('again', call(again));
+// Side questions (src/main/aside, prompts/aside.md): apart from the lesson, so they don't wait on it
+// or block it; one at a time per message. The answer so far streams as 'aside-partial'.
+const asking = new Set<string>();
+ipcMain.handle('side-chat', (_e, slug: string, at: number) => sideChat({ root, slug }, Number(at)));
+ipcMain.handle('side-ask', async (e, slug: string, at: number, question: string) => {
+  const key = `${slug}#${at}`;
+  if (asking.has(key)) throw new Error('Wait for the answer to finish.');
+  asking.add(key);
+  const onText = (text: string) => { if (!e.sender.isDestroyed()) e.sender.send('aside-partial', slug, Number(at), text); };
+  try { return await sideAsk({ root, slug, cli: appCli(root), prompts, onText }, Number(at), String(question)); } finally { asking.delete(key); }
+});
 // Plan review, before learning starts (prompts/plan.md "Review"): a typed change is one Change call.
 ipcMain.handle('change-plan', (e, slug: string, text: string) => call((c) => changePlan(c, String(text)).then(() => {}))(e, slug));
 

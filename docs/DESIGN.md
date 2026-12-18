@@ -138,6 +138,8 @@ A visual (a diagram, chart, drawing, web image or formula; DECISION-42c0fca4) si
 
 **Parts (v0.10).** A concept has one story, under its usual heading. When its technical lesson is in parts, each part's lesson gets a heading too: the kicker "Concept 8 of 15 · part 2 of 3", the concept name in Instrument Serif, and a row of chips, one per part. Chips are pills (12.5px Inter, 99px radius, glass fill): parts done have a green check, the part now is filled ink with page-coloured text, parts to come are muted. In the top bar the current step reads "Attention: how… · part 2 of 3", the name truncating and the part kept whole in muted text. A one-part concept shows neither.
 
+**Side questions (FR-13c, owner 2026-12-18).** Under each tutor box in the plan and the lessons, centred, a small secondary button: a speech-bubble question icon and "Ask about this" (12.5px Inter, 9px radius, muted; ink when hovered or when its window is open). It opens a floating side window on the right (380px wide, up to 640px tall, 14px radius, a lifted shadow) that can be dragged by its header. The header reads **Side question** with "Doesn't count in your lesson" in muted text and a close button with a 34px target and a 20px ×. Under it, the message quoted in Newsreader with an accent bar ("About: "…""), then the side chat: the learner's questions in grey bubbles on the right, the answers in Newsreader, streaming as they are written. A muted line "Answers here don't change your plan, notes or progress." sits above a small composer ("Ask anything about this message"). Escape closes it. Not shown in the probe or TeachBack.
+
 ### 5. TeachBack (FR-13)
 TeachBack replaced the final project (owner, 2026-12-18). Mockups were agreed before it was built.
 

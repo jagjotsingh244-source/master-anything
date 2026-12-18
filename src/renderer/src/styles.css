@@ -734,3 +734,30 @@ textarea::placeholder { color: var(--placeholder); }
 .sheet.update .row { display: flex; justify-content: flex-end; gap: 8px; }
 .update-bar { height: 4px; border-radius: 2px; background: var(--line-strong); overflow: hidden; margin: 6px 0 10px; }
 .update-bar span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+
+/* Side questions (prompts/aside.md): "Ask about this" under a message, and the floating side window */
+.ask-row { display: flex; justify-content: center; margin-top: 8px; }
+.ask-side { display: flex; align-items: center; gap: 6px; border: .5px solid var(--line-strong); background: var(--surface);
+  color: var(--side-muted); border-radius: 9px; padding: 5px 10px; font: 12.5px/1 var(--ui); }
+.ask-side:hover, .ask-side.on { color: var(--ink); border-color: var(--ink); }
+.side-window { position: fixed; right: 22px; top: 70px; width: 380px; height: min(640px, calc(100% - 92px)); z-index: 40;
+  display: flex; flex-direction: column; background: var(--surface); border: .5px solid var(--line); border-radius: 14px;
+  box-shadow: 0 22px 60px -18px rgb(0 0 0 / .45); font: 14px/1.5 var(--ui); }
+.side-window header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-bottom: .5px solid var(--line);
+  color: var(--muted); font-size: 12.5px; cursor: grab; user-select: none; -webkit-app-region: no-drag; }
+.side-window header b { color: var(--ink); font-weight: 600; flex: 1; font-size: 13px; }
+.side-close { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; background: none; color: var(--muted); }
+.side-close:hover { background: var(--bubble); color: var(--ink); }
+.side-about { margin: 12px 14px 4px; padding: 9px 12px; border-left: 2px solid var(--accent); background: var(--box); border-radius: 6px;
+  color: var(--muted); font: 13.5px/1.45 var(--read); }
+.side-msgs { flex: 1; overflow: auto; padding: 4px 14px 10px; }
+.side-empty, .side-wait { color: var(--placeholder); font-size: 13px; margin: 14px 0 0; }
+.side-q { margin: 12px 0 0 auto; width: fit-content; max-width: 85%; background: var(--bubble); border-radius: 14px 14px 4px 14px;
+  padding: 8px 12px; white-space: pre-wrap; }
+.side-a { margin: 10px 0 0; font: 15.5px/1.55 var(--read); color: var(--ink-2); }
+.side-a > :first-child { margin-top: 0; } .side-a > :last-child { margin-bottom: 0; }
+.side-note { color: var(--placeholder); font-size: 12px; margin: 0; padding: 0 14px 8px; }
+.side-composer { display: flex; gap: 8px; align-items: flex-end; margin: 0 12px 12px; background: #fff; border: .5px solid var(--line-strong);
+  border-radius: 12px; padding: 6px 6px 6px 12px; }
+.side-composer textarea { padding: 6px 0; font-size: 14px; max-height: 120px; }
+.side-composer .send { width: 32px; height: 32px; border-radius: 8px; }

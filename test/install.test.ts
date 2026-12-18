@@ -66,6 +66,6 @@ test('README covers install, workflow and design choices, and links the pinned I
 
 test('README shows the probe, teaching and TeachBack, and every image it shows exists (AC-8)', () => {
   const images = [...readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)|<img src="([^"]+)"/g)].map((m) => m[1] ?? m[2]);
-  for (const shot of ['probe', 'teach', 'teachback']) assert.ok(images.some((i) => i.startsWith(`docs/screenshots/${shot}`)), shot);
+  for (const shot of ['probe', 'teach', 'teachback', 'side-question']) assert.ok(images.some((i) => i.startsWith(`docs/screenshots/${shot}`)), shot);
   for (const i of images) assert.ok(existsSync(new URL(`../${i}`, import.meta.url)), i);
 });

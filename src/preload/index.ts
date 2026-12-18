@@ -52,6 +52,14 @@ const api = {
     return () => { ipcRenderer.off('new-version', h); };
   },
   installUpdate: () => ipcRenderer.invoke('install-update'),
+  // Side questions about one message (prompts/aside.md)
+  sideChat: (slug: string, at: number) => ipcRenderer.invoke('side-chat', slug, at),
+  sideAsk: (slug: string, at: number, question: string) => ipcRenderer.invoke('side-ask', slug, at, question),
+  onSidePartial: (f: (slug: string, at: number, text: string) => void) => {
+    const h = (_e: unknown, slug: string, at: number, text: string) => f(slug, at, text);
+    ipcRenderer.on('aside-partial', h);
+    return () => { ipcRenderer.off('aside-partial', h); };
+  },
   onUpdateProgress: (f: (share: number) => void) => {
     const h = (_e: unknown, share: number) => f(share);
     ipcRenderer.on('update-progress', h);
