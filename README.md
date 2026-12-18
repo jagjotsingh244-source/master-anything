@@ -164,7 +164,7 @@ Two of the visuals need the code to step in:
 - **Web images are fetched by the app, not the model.** Only `https`, only public hosts (loopback, private, link-local and `.local` names are refused, and every redirect is checked again), at most 5 MB, and the file type is read from the bytes: PNG, JPG, GIF or WebP, never SVG. The image is saved once into the goal's folder, so the lesson still works offline. One image per reply; an image that fails is quietly left out, and the text stands without it.
 - **Explorables run sealed.** Each is served as its own page in a frame sandboxed to a unique origin, with a content policy that allows inline script and style and nothing else. The whole window is kept off the network: host names don't resolve, every request goes to a proxy that isn't there, and WebRTC can't use UDP. A test opens the real app with an explorable that tries every way out.
 
-Only the first technical reply of each part may use the web (later replies reuse what it found and stay offline, which saves usage), and its search terms name the topic only, never your words or name. The story stage, probe, plan, TeachBack and Atlas are all offline.
+Only the first technical reply of each part may use the web (later replies reuse what it found and stay offline, which saves usage), and its search terms name the topic only, never your words or name. The story stage, probe, plan, TeachBack, side questions and Atlas are all offline.
 
 ### 4. TeachBack
 
@@ -210,6 +210,18 @@ The code then filters what Next returned. It takes out anything you already know
 Next was tested before any of its UI was built. The eval in [`docs/evals/second-brain-next/`](docs/evals/second-brain-next/) ran the prompt seven times on a four-goal brain. It broke no rules, kept 17 of 17 concepts steady when given its last list, and never used the "new field" option it was allowed, so that option was cut before it was designed.
 
 The probe, plan and teaching never read Atlas. Your opening questions alone decide what you already know in a new goal.
+
+### Side questions: ask about any message
+
+Prompt: [`prompts/aside.md`](prompts/aside.md). Code: [`src/main/aside/index.ts`](src/main/aside/index.ts).
+
+![Under the lesson, Ask about this opens a side window on the right. The learner asks what "meaning space" means, the answer streams in using the lesson's own map example, then they ask why it needs hundreds of numbers, and close the window](docs/screenshots/side-question.webp)
+
+Sometimes one word in a lesson stops you. Asking about it in the lesson's chat would count as your answer and pull the lesson off course. So under each of Orbit's messages in the plan, the stories and the lessons there's a small **Ask about this** button. It opens a floating **side window** about that one message: it quotes the message, has its own small chat, and can be dragged anywhere. Escape or the close button puts it away.
+
+The side chat is kept apart from the lesson. It's saved in the goal's `aside/` folder, never in the lesson's chat, and it changes nothing in your plan, progress, Atlas notes or how sure Orbit thinks you are. Each question is one offline call that sees the goal, the concept, that one message, the side chat so far and your question. The prompt answers only what you asked, in a few plain sentences, and won't give away the answer to the question the message asks you: if your side question would answer it, it explains the idea around it and leaves that part to you. A concept from later in the plan gets one line at most.
+
+The button isn't offered in the opening quiz or in TeachBack, because those test you.
 
 ## Engineering decisions
 
@@ -272,6 +284,7 @@ Everything lives in `~/Documents/Orbit/`, one folder per goal ([`src/main/storag
 | `teaching.md` | your teaching preferences |
 | `images/` | web images the tutor showed, and the diagrams cut out of your pages |
 | `teachback/` | each TeachBack's rounds and marks, its report, and your latest explanation of each concept |
+| `aside/` | the side questions about each message, one file per message |
 
 Atlas is `graph.json`, beside the goal folders. JSON is written to a temp file and renamed into place, so a crash never leaves half a file. Renaming a goal changes only its label in the window: the model still gets the goal as you first wrote it. Deleting a goal moves its folder to the Trash and takes its ideas out of Atlas, except ideas another goal also taught.
 

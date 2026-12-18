@@ -4,7 +4,7 @@
 // Editorial design (docs/DESIGN.md).
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconPaperclip, IconPencil, IconPlayerSkipForward, IconPlus, IconSettings, IconTrash, IconWorld, IconX } from '@tabler/icons-react';
+import { IconArrowUp, IconCheck, IconFile, IconHelpCircle, IconMessageQuestion, IconPaperclip, IconPencil, IconPlayerSkipForward, IconPlus, IconSettings, IconTrash, IconWorld, IconX } from '@tabler/icons-react';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/newsreader';
@@ -16,6 +16,7 @@ import type { Goal, Message, Phase } from '../../main/storage/index.ts';
 import type { Answer, Question } from '../../main/probe/index.ts';
 import type { Concept, Plan } from '../../main/plan/index.ts';
 import type { Knowledge, Result } from '../../main/knowledge/index.ts';
+import type { Turn } from '../../main/aside/index.ts';
 import { Atlas } from './brain.tsx';
 import { Rich } from './rich.tsx';
 import { streaming } from './text.ts';
@@ -47,6 +48,8 @@ declare global {
     onPartial(f: (slug: string, text: string) => void): () => void; onStep(f: (slug: string, step: string) => void): () => void;
     newVersion(): Promise<{ version: string; headline: string } | undefined>; onNewVersion(f: (v: { version: string; headline: string }) => void): () => void;
     installUpdate(): Promise<void>; onUpdateProgress(f: (share: number) => void): () => void;
+    sideChat(slug: string, at: number): Promise<Turn[]>; sideAsk(slug: string, at: number, question: string): Promise<Turn[]>;
+    onSidePartial(f: (slug: string, at: number, text: string) => void): () => void;
     models(cli: string): Promise<string[]>; saveSettings(s: { cli: string; model: string; effort: string; light: string }): Promise<State>;
   } }
 }
@@ -148,6 +151,7 @@ function App() {
   }, [chat.length, s?.current, working, asking, shown, probe?.answers.length, planNew, view]);
   // Where I learned it (Atlas) opens a chat at the start of that lesson.
   const [jump, setJump] = useState<number>();
+  const [side, setSide] = useState<{ slug: string; at: number }>(); // the side window, about one message (prompts/aside.md)
   useEffect(() => {
     if (jump === undefined || view !== 'goal') return;
     document.getElementById(`concept-${jump}`)?.scrollIntoView({ block: 'start' });
@@ -257,6 +261,9 @@ function App() {
   };
   const lastPlan = chat.findLastIndex((m) => m.phase === 'plan' && m.role === 'tutor');
 
+  // "Ask about this" under Orbit's messages in the plan and the lessons, never in the quiz or TeachBack.
+  const ask = (i: number) => <div className="ask-row"><button className={'ask-side' + (side && side.slug === s.current && side.at === i ? ' on' : '')}
+    onClick={() => setSide({ slug: s.current!, at: i })}><IconMessageQuestion size={14} stroke={1.8} />Ask about this</button></div>;
   // One saved message. Every tutor message sits in a box (owner, DECISION-0240f5b5).
   const say = (m: Message, i: number) => {
     if (m.role === 'learner') return <p key={i} className="learner">{m.text}{m.sure && <small className="said-sure">{m.sure}</small>}</p>;
@@ -279,6 +286,7 @@ function App() {
       const kind = /^\*\*Question \d+ of \d+\*\*/.test(m.text) ? ' challenge' : /^## (Goal reached|Almost there|Not yet)\n/.test(m.text) ? ' report' : '';
       return <Rich key={i} text={m.text} slug={s.current!} className={'tutor rich' + kind} turn={turn} at={i} />;
     }
+    if (m.phase === 'plan') return <div key={i} className="turn"><Rich text={m.text} slug={s.current!} className="tutor rich" turn={turn} at={i} />{ask(i)}</div>;
     if (m.phase !== 'teach') return <Rich key={i} text={m.text} slug={s.current!} className="tutor rich" turn={turn} at={i} />;
     const mine = m.concept === undefined ? [] : chat.map((x, j) => [x, j] as const).filter(([x]) => x.phase === 'teach' && x.concept === m.concept);
     const story = mine[0]?.[1] === i; // the concept's first message is its story
@@ -289,6 +297,7 @@ function App() {
       {story && head(m.concept!)}
       {lessonStart && head(m.concept!, m.part ?? 0)}
       <Rich text={m.text} slug={s.current!} className={'tutor rich' + (story ? ' story' : '')} turn={turn} at={i} />
+      {m.role === 'tutor' && ask(i)}
     </div>);
   };
 
@@ -331,6 +340,8 @@ function App() {
         </button>
       </aside>
       <UpdatePopup />
+      {side && side.slug === s?.current && s.chat?.[side.at] && <SideWindow key={`${side.slug}#${side.at}`} slug={side.slug} at={side.at}
+        text={s.chat![side.at].text} onClose={() => setSide(undefined)} />}
       {settingsOpen && <SettingsPanel s={s} onClose={() => setSettingsOpen(false)} onSaved={(n) => { setS(n); setSettingsOpen(false); }} />}
       {menu && <GoalMenu at={menu} name={(({ goal }) => goal.name || goal.title)(s.goals.find((g) => g.slug === menu.slug)!)}
         onClose={() => setMenu(undefined)}
@@ -442,6 +453,57 @@ function App() {
 
 // A newer release (src/main/update): a pop-up with Update or Cancel (owner, 2026-12-18). Update downloads it,
 // checks it and restarts into it; Cancel closes it until the app is next opened.
+// The side window (prompts/aside.md): a floating chat about one message, kept apart from the lesson.
+// It can be dragged by its header; Escape closes it.
+function SideWindow({ slug, at, text, onClose }: { slug: string; at: number; text: string; onClose(): void }) {
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [q, setQ] = useState('');
+  const [asking, setAsking] = useState<string>(); // the question waiting for its answer
+  const [partial, setPartial] = useState('');
+  const [err, setErr] = useState<string>();
+  const [pos, setPos] = useState<{ x: number; y: number }>(); // moved from its corner
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { window.api.sideChat(slug, at).then(setTurns).catch(() => {}); }, [slug, at]);
+  useEffect(() => window.api.onSidePartial((sl, a, t) => { if (sl === slug && a === at) setPartial(t); }), [slug, at]);
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onClose]);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [turns, partial, asking]);
+  const send = async () => {
+    const question = q.trim();
+    if (!question || asking) return;
+    setAsking(question); setPartial(''); setErr(undefined); setQ('');
+    try { setTurns(await window.api.sideAsk(slug, at, question)); } catch (e) { setErr(message(e)); setQ(question); }
+    setAsking(undefined); setPartial('');
+  };
+  const drag = (e: React.PointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+    const dx = e.clientX - box.left, dy = e.clientY - box.top;
+    const move = (m: PointerEvent) => setPos({ x: Math.max(0, Math.min(innerWidth - box.width, m.clientX - dx)), y: Math.max(0, Math.min(innerHeight - 120, m.clientY - dy)) });
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  };
+  const about = text.replace(/[#*_`>\[\]]/g, '').replace(/\s+/g, ' ').trim();
+  return (<section className="side-window" role="dialog" aria-label="Side question" style={pos && { left: pos.x, top: pos.y, right: 'auto' }}>
+    <header onPointerDown={drag}><b>Side question</b><span>Doesn't count in your lesson</span>
+      <button className="side-close" aria-label="Close" onClick={onClose}><IconX size={20} stroke={2} /></button></header>
+    <p className="side-about">About: "{about.length > 90 ? about.slice(0, 90).trimEnd() + '…' : about}"</p>
+    <div className="side-msgs">
+      {!turns.length && !asking && <p className="side-empty">Ask about a word, a step or anything in this message you didn't follow.</p>}
+      {turns.map((t, i) => <div key={i}><p className="side-q">{t.q}</p><Rich text={t.a} slug={slug} className="side-a rich" /></div>)}
+      {asking && <div><p className="side-q">{asking}</p>{partial ? <Rich text={streaming(partial)} slug={slug} className="side-a rich" live />
+        : <p className="side-wait">Thinking…</p>}</div>}
+      {err && <p className="error">{err}</p>}
+      <div ref={end} />
+    </div>
+    <p className="side-note">Answers here don't change your plan, notes or progress.</p>
+    <div className="side-composer">
+      <textarea rows={1} value={q} autoFocus placeholder="Ask anything about this message" onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
+      <button className="send" aria-label="Ask" disabled={!q.trim() || !!asking} onClick={send}><IconArrowUp size={16} stroke={2.2} /></button>
+    </div>
+  </section>);
+}
+
 function UpdatePopup() {
   const [v, setV] = useState<{ version: string; headline: string }>();
   const [closed, setClosed] = useState(false);
